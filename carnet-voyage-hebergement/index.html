@@ -443,6 +443,10 @@
   .sync-code{width:100%;padding:10px 11px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:monospace;background:var(--paper-raised);color:var(--ink);}
   .sync-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
   .sync-row .btn{flex:1 1 130px;}
+  .trip-dates{flex-wrap:wrap;gap:6px;}
+  .trip-dates input[type="date"]{flex:0 0 auto;border:1.5px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--paper-raised);color:var(--ink);font-size:13px;font-family:inherit;}
+  .tab-date{font-size:10.5px;font-weight:600;opacity:.9;}
+  .cover-dates{font-size:13.5px;font-weight:700;color:var(--ink);margin:-4px 0 10px;}
 </style>
 </head>
 <body>
@@ -453,6 +457,13 @@
     <div class="trip-sub">
       <span>📍</span>
       <input id="tripPlace" placeholder="Destination (ex. Lisbonne, Portugal)" />
+    </div>
+    <div class="trip-sub trip-dates">
+      <span>📅</span>
+      <span>Du</span>
+      <input type="date" id="tripStart" onchange="onTripDatesChange()" />
+      <span>au</span>
+      <input type="date" id="tripEnd" onchange="onTripDatesChange()" />
     </div>
     <div class="backup-row">
       <button class="backup-btn" onclick="exportData()">⬇️ Sauvegarder une copie</button>
@@ -998,6 +1009,10 @@ function renderCoverPageContent(){
   const ic = (id)=>`<span class="stat-icon">${renderIconSvg(id)}</span>`;
 
   let html = `<div class="cover-title">📋 Récap' du voyage</div>`;
+  if(state.startDate){
+    const nbJours = state.days.length;
+    html += `<div class="cover-dates">📅 ${state.endDate && state.endDate !== state.startDate ? 'Du ' + formatDateLong(state.startDate) + ' au ' + formatDateLong(state.endDate) : formatDateLong(state.startDate)} · ${nbJours} jour${nbJours>1?'s':''}</div>`;
+  }
 
   html += `<div class="cover-section-title">${ic('voiture')}Trajets totaux du séjour</div><div class="day-stats">`;
   if(s.carDur>0 || s.carDist>0) html += `<div class="day-stat">${ic('voiture')}Voiture : <b>${[formatMinutes(s.carDur),formatMeters(s.carDist)].filter(Boolean).join(' - ')}</b></div>`;
@@ -1340,7 +1355,7 @@ function getSyncPayload(){
 function syncBlocked(){
   const modal = document.querySelector('#actOverlay.active, #dayOverlay.active');
   const ae = document.activeElement;
-  return !!modal || !!(ae && (ae.id === 'tripName' || ae.id === 'tripPlace'));
+  return !!modal || !!(ae && (ae.id === 'tripName' || ae.id === 'tripPlace' || ae.id === 'tripStart' || ae.id === 'tripEnd'));
 }
 function applyRemoteState(json){
   deferredRemote = json;
@@ -1518,9 +1533,15 @@ function newTrip(){
   alert("Nouveau voyage créé. Pour retrouver l'ancien, utilisez « ⬆️ Restaurer une copie » avec le fichier téléchargé.");
 }
 
+function setIfNotFocused(id, value){
+  const el = document.getElementById(id);
+  if(el && document.activeElement !== el) el.value = value;
+}
 function render(){
-  document.getElementById('tripName').value = state.tripName;
-  document.getElementById('tripPlace').value = state.tripPlace;
+  setIfNotFocused('tripName', state.tripName);
+  setIfNotFocused('tripPlace', state.tripPlace);
+  setIfNotFocused('tripStart', state.startDate || '');
+  setIfNotFocused('tripEnd', state.endDate || '');
 
   const tabs = document.getElementById('dayTabs');
   tabs.innerHTML = '';
@@ -1549,7 +1570,10 @@ function render(){
       btn.style.borderColor = dc;
       btn.style.color = dc;
     }
-    btn.innerHTML = `<span class="num" style="${d.id===activeDayId?'':'color:'+dc+';'}">JOUR ${i+1}</span><span>${escapeHtml(d.title||'Sans titre')}</span>`;
+    const showTitle = !/^jour\s*\d+$/i.test((d.title||'').trim());
+    btn.innerHTML = `<span class="num" style="${d.id===activeDayId?'':'color:'+dc+';'}">JOUR ${i+1}</span>`
+      + (d.date ? `<span class="tab-date">${shortDate(d.date)}</span>` : '')
+      + (showTitle ? `<span>${escapeHtml(d.title||'Sans titre')}</span>` : '');
     btn.onclick = ()=>{ activeDayId = d.id; render(); };
     tabs.appendChild(btn);
   });
@@ -1841,6 +1865,62 @@ function formatDate(iso){
     return d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
   }catch(e){ return iso; }
 }
+function formatDateLong(iso){
+  try{
+    const d = new Date(iso+'T00:00:00');
+    return d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  }catch(e){ return iso; }
+}
+function parseISO(s){ const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function toISO(dt){ return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
+function addDaysISO(iso, n){ const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
+function daysBetweenISO(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+function shortDate(iso){
+  try{
+    const d = parseISO(iso);
+    const wd = d.toLocaleDateString('fr-FR', {weekday:'short'});
+    return wd + ' ' + String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+  }catch(e){ return iso; }
+}
+
+/* ---- Dates du voyage : création automatique des jours ---- */
+function applyTripDates(){
+  const start = state.startDate, end = state.endDate;
+  if(!start) return;
+  const n = end ? daysBetweenISO(start, end) + 1 : state.days.length;
+  if(n < 1){ alert('La date de fin doit être après la date de début.'); return; }
+  if(n > 60){ alert('Un voyage ne peut pas dépasser 60 jours.'); return; }
+  if(n < state.days.length){
+    const extra = state.days.slice(n);
+    const hasContent = extra.some(d => (d.activities||[]).length > 0);
+    if(!hasContent || confirm('Le voyage dure ' + n + ' jour(s) mais l\'appli en contient ' + state.days.length + '. Supprimer les ' + extra.length + ' jour(s) en trop (certains contiennent des activités) ?')){
+      state.days = state.days.slice(0, n);
+    }
+  }
+  while(state.days.length < n){
+    const i = state.days.length;
+    state.days.push({ id: uid(), title: 'Jour ' + (i+1), date: '', color: nextDayColor(i), activities: [] });
+  }
+  state.days.forEach((d, i) => { d.date = addDaysISO(start, i); });
+  if(activeDayId !== '__cover__' && !state.days.find(d => d.id === activeDayId)) activeDayId = '__cover__';
+  saveState();
+  render();
+}
+function onTripDatesChange(){
+  state.startDate = document.getElementById('tripStart').value || '';
+  state.endDate = document.getElementById('tripEnd').value || '';
+  if(state.startDate && state.endDate && state.endDate < state.startDate){
+    alert('La date de fin doit être après la date de début.');
+    state.endDate = '';
+    document.getElementById('tripEnd').value = '';
+  }
+  if(!state.startDate){ saveState(); render(); return; }
+  applyTripDates();
+}
+function syncTripDatesFromDays(){
+  const dated = state.days.map(d => d.date).filter(Boolean).sort();
+  if(dated.length){ state.startDate = dated[0]; state.endDate = dated[dated.length-1]; }
+}
 
 function escapeHtml(str){
   return (str||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1863,7 +1943,8 @@ function openNewDayModal(){
   pickedDayColor = nextDayColor(state.days.length);
   document.getElementById('dayModalTitle').textContent = 'Nouveau jour';
   document.getElementById('fDayTitle').value = 'Jour ' + (state.days.length+1);
-  document.getElementById('fDayDate').value = '';
+  const lastDay = state.days[state.days.length-1];
+  document.getElementById('fDayDate').value = (lastDay && lastDay.date) ? addDaysISO(lastDay.date, 1) : '';
   document.getElementById('fDayDeparture').value = '';
   document.getElementById('fDayWeather').value = '';
   document.getElementById('fDayAttention').value = '';
@@ -1920,6 +2001,7 @@ function saveDay(){
       state.days[idx+1].departure = nextDeparture;
     }
   }
+  syncTripDatesFromDays();
   saveState();
   closeDayModal();
   render();
@@ -1929,6 +2011,7 @@ function deleteDay(dayId){
   if(!confirm('Supprimer ce jour et toutes ses activités ?')) return;
   state.days = state.days.filter(d=>d.id!==dayId);
   if(activeDayId===dayId) activeDayId = state.days[0].id;
+  syncTripDatesFromDays();
   saveState();
   render();
 }
