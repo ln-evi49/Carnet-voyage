@@ -97,14 +97,12 @@
 
   /* ---- Day tabs ---- */
   .day-tabs{
-    display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;
-    -webkit-overflow-scrolling:touch;
+    display:grid;grid-template-columns:repeat(auto-fill, minmax(78px, 1fr));
+    gap:8px;padding:2px 2px 14px;
   }
-  .day-tabs::-webkit-scrollbar{display:none;}
   .day-tab{
-    flex:0 0 auto;
-    width:92px;
-    padding:9px 8px;
+    min-width:0;
+    padding:9px 6px;
     border-radius:16px;
     border:1.5px solid var(--line);
     background:var(--paper-raised);
@@ -286,9 +284,10 @@
   }
   .icon-svg{width:20px;height:20px;display:block;}
   .gap-icon{color:var(--cat-color,var(--ink-soft));display:inline-flex;vertical-align:-3px;margin-right:2px;}
-  .stat-icon{display:inline-flex;vertical-align:-4px;margin-right:4px;}
+  .stat-icon{display:inline-flex;vertical-align:-4px;margin-right:4px;font-size:15px;line-height:1;}
   .stat-icon .icon-svg{width:16px;height:16px;}
   .gap-icon .icon-svg{width:15px;height:15px;}
+  .gap-icon{font-size:14px;line-height:1;}
   .activity-subline{
     font-size:12.5px;color:var(--ink-soft);margin-top:6px;
   }
@@ -394,6 +393,7 @@
     font-size:14.5px;color:var(--ink);font-family:inherit;outline:none;
   }
   .field textarea{resize:vertical;min-height:56px;}
+  #fInfo,#fNotes{min-height:150px;line-height:1.45;}
   .field-row{display:flex;gap:10px;}
   .field-row .field{flex:1;}
   .compact-row{flex-wrap:wrap;}
@@ -447,6 +447,30 @@
   .trip-dates input[type="date"]{flex:0 0 auto;border:1.5px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--paper-raised);color:var(--ink);font-size:13px;font-family:inherit;}
   .tab-date{font-size:10.5px;font-weight:600;opacity:.9;}
   .cover-dates{font-size:13.5px;font-weight:700;color:var(--ink);margin:-4px 0 10px;}
+  .option-block{margin-bottom:12px;}
+  .option-head{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-soft);margin:0 2px 6px;}
+  .option-head .spacer{flex:1;}
+  .option-row{display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding-bottom:4px;}
+  .option-row .activity{flex:1 0 165px;min-width:0;margin-bottom:0;}
+  .activity.compact{padding:10px 10px;}
+  .activity.compact .activity-top{flex-wrap:wrap;gap:6px;}
+  .activity.compact .activity-actions{width:100%;justify-content:flex-end;order:5;}
+  .activity.compact .activity-icon{width:30px;height:30px;}
+  .activity.compact .icon-svg{width:16px;height:16px;}
+  .activity.compact .activity-title{font-size:14.5px;word-break:break-word;}
+  .activity.is-chosen{box-shadow:0 0 0 2px var(--cat-color,var(--ink));}
+  .activity.not-chosen{opacity:.88;}
+  .option-pick{width:100%;margin-top:8px;padding:7px 8px;border-radius:9px;border:1.5px dashed var(--cat-color,var(--ink-soft));background:transparent;color:var(--cat-color,var(--ink));font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .option-pick.on{background:var(--cat-color,var(--ink));color:#fff;border-style:solid;}
+  .cover-cashbacks{display:flex;flex-direction:column;gap:6px;}
+  .cover-cashback-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;background:#EAF7EE;border:1px solid #BFE0CB;color:#1E6E4B;border-radius:8px;padding:6px 9px;}
+  .cover-cashback-item small{display:block;font-weight:400;opacity:.8;}
+  .cover-cashback-item b{white-space:nowrap;}
+  .cover-total-net{background:#EAF7EE;color:#1E6E4B;margin-top:6px;}
+  .day-nav{display:flex;gap:8px;justify-content:space-between;align-items:stretch;margin-top:18px;}
+  .day-nav > span{flex:1;}
+  .day-nav-btn{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .day-nav-up{flex:1.2;color:var(--ink-soft);}
 </style>
 </head>
 <body>
@@ -573,8 +597,12 @@
 
     <div class="modal-box">
       <div class="field">
-        <label>Adresse</label>
+        <label>📍 Adresse du site</label>
         <input id="fAddress" placeholder="Ex. R. de Santa Cruz, Lisbonne" />
+      </div>
+      <div class="field">
+        <label>🤝 Adresse du point de rendez-vous</label>
+        <input id="fMeetingAddress" placeholder="Si différent du site (ex. devant l'office de tourisme)" />
       </div>
 
       <div class="field">
@@ -600,17 +628,21 @@
       <div class="field-row compact-row">
         <div class="field compact-field">
           <label>Début</label>
-          <input id="fTimeStart" type="time" />
+          <input id="fTimeStart" type="time" oninput="updateEndNextDay()" onchange="updateEndNextDay()" />
         </div>
         <div class="field compact-field">
           <label>Fin</label>
-          <input id="fTimeEnd" type="time" />
+          <input id="fTimeEnd" type="time" oninput="updateEndNextDay()" onchange="updateEndNextDay()" />
         </div>
         <div class="field compact-field">
           <label>⏳ Durée</label>
           <input id="fDuration" placeholder="1h35 ou de 14h à 16h" />
         </div>
       </div>
+      <label class="checkbox-line">
+        <input type="checkbox" id="fEndNextDay" />
+        <span>🌙 L'activité se termine le lendemain (coché automatiquement si la fin est avant le début)</span>
+      </label>
 
       <div class="field">
         <label>Tarif</label>
@@ -749,6 +781,7 @@
 
     <div class="modal-actions">
       <button class="btn delete" id="actDeleteBtn" onclick="deleteActivity()" style="display:none;">Supprimer</button>
+      <button class="btn ghost" id="actUngroupBtn" onclick="ungroupActivity()" style="display:none;">↩ Sortir du groupe d'options</button>
       <button class="btn ghost" onclick="closeActModal()">Annuler</button>
       <button class="btn primary" onclick="saveActivity()">Enregistrer</button>
     </div>
@@ -800,6 +833,7 @@ const ICONS = [
   {id:'cafe',        symbol:'☕', label:'Pause café'},
   {id:'visite',      symbol:'🎯', label:'Visite / Activité'},
   {id:'monument',    symbol:'🏛️', label:'Monument / Musée'},
+  {id:'eglise',      symbol:'⛪', label:'Édifice religieux'},
   {id:'plage',       symbol:'🏖️', label:'Plage'},
   {id:'parc',        symbol:'🎡', label:'Parc / Attraction'},
   {id:'vue',         symbol:'📷', label:'Point de vue'},
@@ -854,13 +888,21 @@ const ICON_SVGS = {
   cheval: '<path d="M7 20 V12 C7 7 9.5 4 12 4 C14.5 4 17 7 17 12 V20"/><circle cx="7" cy="20" r="1" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1" fill="currentColor" stroke="none"/><circle cx="8.3" cy="7.3" r="0.9" fill="currentColor" stroke="none"/><circle cx="15.7" cy="7.3" r="0.9" fill="currentColor" stroke="none"/>',
   massage: '<path d="M12 2 C16 8 19 11.5 19 15.5 C19 19.6 15.9 22 12 22 C8.1 22 5 19.6 5 15.5 C5 11.5 8 8 12 2 Z"/>',
   surprise: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><rect x="2.5" y="6" width="19" height="4" rx="1"/><line x1="12" y1="6" x2="12" y2="20"/><path d="M12 6 C9 6 8 4 9 2.5 C10.5 1.5 12 3.5 12 6 Z"/><path d="M12 6 C15 6 16 4 15 2.5 C13.5 1.5 12 3.5 12 6 Z"/>',
+  eglise: '<path d="M12 2 V7 M10 4.5 H14"/><path d="M5 21 V12 L12 7 L19 12 V21 Z"/><path d="M10 21 V16 C10 14.9 10.9 14 12 14 C13.1 14 14 14.9 14 16 V21"/>',
   chateau: '<rect x="4" y="11" width="16" height="10"/><rect x="4" y="7" width="3" height="4"/><rect x="10.5" y="7" width="3" height="4"/><rect x="17" y="7" width="3" height="4"/><rect x="10" y="15" width="4" height="6"/><line x1="12" y1="4" x2="12" y2="7"/><path d="M12 4 L15 5.5 L12 6.5 Z" fill="currentColor" stroke="none"/>',
   etape: '<path d="M12 2 C7.6 2 4 5.6 4 10 C4 15.5 12 22 12 22 C12 22 20 15.5 20 10 C20 5.6 16.4 2 12 2 Z"/><circle cx="12" cy="10" r="3"/>',
   autre: '<path d="M12 2 L14.6 8.6 L21.8 9.1 L16.3 13.8 L18.1 20.8 L12 17 L5.9 20.8 L7.7 13.8 L2.2 9.1 L9.4 8.6 Z"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="2.5" x2="8" y2="7"/><line x1="16" y1="2.5" x2="16" y2="7"/>',
   thermometer: '<path d="M12 3 C13.1 3 14 3.9 14 5 V14.5 C15.2 15.2 16 16.5 16 18 C16 20.2 14.2 22 12 22 C9.8 22 8 20.2 8 18 C8 16.5 8.8 15.2 10 14.5 V5 C10 3.9 10.9 3 12 3 Z"/><circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"/>',
 };
+const ICON_MODE = 'emoji'; // 'emoji' = icônes en couleur ; 'svg' = dessins à la couleur du jour
+const EXTRA_EMOJI = {calendar:'🗓️', thermometer:'🌡️'};
 function renderIconSvg(iconId, extraClass){
+  if(ICON_MODE === 'emoji'){
+    if(EXTRA_EMOJI[iconId]) return EXTRA_EMOJI[iconId];
+    const found = ICONS.find(i=>i.id===iconId);
+    if(found) return found.symbol;
+  }
   const svg = ICON_SVGS[iconId];
   if(!svg) return iconById(iconId).symbol;
   return `<svg class="icon-svg${extraClass?' '+extraClass:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
@@ -934,10 +976,12 @@ function computeDayTotals(d){
     if(a.countInTotals === false) return;
     const dr = parseDurationRange(a.duration);
     durMinMin += dr.min; durMinMax += dr.max;
-    const gapDur = parseDurationMinutes(a.walk);
-    const gapDist = parseDistanceMeters(a.walk);
-    if(a.walkTransport === 'voiture'){ carDur += gapDur; carDist += gapDist; }
-    else if(!a.walkTransport || a.walkTransport === 'marche'){ footDur += gapDur; footDist += gapDist; }
+    getWalkLegs(a).forEach(leg=>{
+      const gapDur = parseDurationMinutes(leg.text);
+      const gapDist = parseDistanceMeters(leg.text);
+      if(leg.transport === 'voiture'){ carDur += gapDur; carDist += gapDist; }
+      else if(!leg.transport || leg.transport === 'marche'){ footDur += gapDur; footDist += gapDist; }
+    });
     if(a.hike){ footDur += parseDurationMinutes(a.hike); footDist += parseDistanceMeters(a.hike); }
   });
   return {durMinMin, durMinMax, carDur, carDist, footDur, footDist};
@@ -975,8 +1019,22 @@ function computeCashbackAmount(price, percent){
   return min===max ? formatEuros(min) : `de ${formatEuros(min)} à ${formatEuros(max)}`;
 }
 
+// Cashback d'une activité (en euros) : pourcentage appliqué au tarif total (ex. "60€ x2" = 120€),
+// sinon montant saisi à la main.
+function cashbackRange(a){
+  const pct = parseFloat(String(a.cashbackPercent || '').replace(',', '.'));
+  if(pct > 0){
+    const pr = parsePriceRange(a.price);
+    if(pr.min > 0 || pr.max > 0) return { min: pr.min * pct / 100, max: pr.max * pct / 100 };
+  }
+  if(a.cashbackAmount) return parsePriceRange(a.cashbackAmount);
+  return { min: 0, max: 0 };
+}
+
 function computeTripSummary(){
   let carDur=0, carDist=0, footDur=0, footDist=0;
+  const cashbacks = [];
+  const cashbackTotal = { min: 0, max: 0 };
   const budget = {
     hebergement:{min:0,max:0}, transport:{min:0,max:0},
     repas:{min:0,max:0}, activites:{min:0,max:0}
@@ -997,9 +1055,15 @@ function computeTripSummary(){
       else if(a.category === 'transport') bucket = 'transport';
       else if(a.category === 'repas') bucket = 'repas';
       budget[bucket].min += pr.min; budget[bucket].max += pr.max;
+      const cb = cashbackRange(a);
+      if(cb.min > 0 || cb.max > 0){
+        cashbacks.push({ title: a.title || 'Sans titre', site: a.cashbackSite || '', percent: a.cashbackPercent || '',
+          dayLabel: d.date ? formatDate(d.date) : (d.title || 'Jour'), min: cb.min, max: cb.max });
+        cashbackTotal.min += cb.min; cashbackTotal.max += cb.max;
+      }
     });
   });
-  return {carDur, carDist, footDur, footDist, budget, alerts};
+  return {carDur, carDist, footDur, footDist, budget, alerts, cashbacks, cashbackTotal};
 }
 
 function renderCoverPageContent(){
@@ -1026,7 +1090,15 @@ function renderCoverPageContent(){
     <div class="day-stat">${ic('voiture')}Transport : <b>${formatBudget(s.budget.transport)}</b></div>
     <div class="day-stat">${ic('repas')}Alimentation : <b>${formatBudget(s.budget.repas)}</b></div>
   </div>
-  <div class="cover-total">💰 Total estimé : ${totalMin===totalMax ? formatEuros(totalMin) : `de ${formatEuros(totalMin)} à ${formatEuros(totalMax)}`}</div>`;
+  <div class="cover-total">💰 ${s.cashbacks.length ? 'Total avant cashback' : 'Total estimé'} : ${totalMin===totalMax ? formatEuros(totalMin) : `de ${formatEuros(totalMin)} à ${formatEuros(totalMax)}`}</div>`;
+
+  if(s.cashbacks.length){
+    const netMin = Math.max(0, totalMin - s.cashbackTotal.min), netMax = Math.max(0, totalMax - s.cashbackTotal.max);
+    html += `<div class="cover-section-title">💸 Cashback à déduire</div><div class="cover-cashbacks">`
+      + s.cashbacks.map(c=>`<div class="cover-cashback-item"><span>${escapeHtml(c.title)}${c.site ? ' · ' + escapeHtml(c.site) : ''}${c.percent ? ' · ' + escapeHtml(String(c.percent)) + ' %' : ''}<small>${escapeHtml(c.dayLabel)}</small></span><b>− ${formatBudget(c)}</b></div>`).join('')
+      + `</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − ${formatBudget(s.cashbackTotal)}</div>`
+      + `<div class="cover-total cover-total-net">✅ Total après cashback : ${netMin===netMax ? formatEuros(netMin) : `de ${formatEuros(netMin)} à ${formatEuros(netMax)}`}</div>`;
+  }
 
   html += `<div class="cover-section-title">🚨 Alertes en attente</div>`;
   if(s.alerts.length===0){
@@ -1537,6 +1609,18 @@ function setIfNotFocused(id, value){
   const el = document.getElementById(id);
   if(el && document.activeElement !== el) el.value = value;
 }
+function goDay(id){
+  activeDayId = id;
+  render();
+  if(window.scrollTo) window.scrollTo(0, 0);
+}
+function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
+  return '<div class="day-nav">'
+    + (prevId ? `<button class="day-nav-btn" onclick="goDay('${prevId}')">◀ ${prevLabel}</button>` : '<span></span>')
+    + (showUp ? '<button class="day-nav-btn day-nav-up" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">⬆ Tous les jours</button>' : '')
+    + (nextId ? `<button class="day-nav-btn" onclick="goDay('${nextId}')">${nextLabel} ▶</button>` : '<span></span>')
+    + '</div>';
+}
 function render(){
   setIfNotFocused('tripName', state.tripName);
   setIfNotFocused('tripPlace', state.tripPlace);
@@ -1588,7 +1672,7 @@ function render(){
 
   const coverPanel = document.createElement('div');
   coverPanel.className = 'day-panel cover-page' + (activeDayId==='__cover__' ? ' active' : '');
-  coverPanel.innerHTML = renderCoverPageContent();
+  coverPanel.innerHTML = renderCoverPageContent() + (state.days.length ? dayNavHtml('', '', state.days[0].id, 'Jour 1', false) : '');
   panels.appendChild(coverPanel);
 
   state.days.forEach((d,i)=>{
@@ -1612,7 +1696,7 @@ function render(){
       ${d.attention ? `<div class="day-attention">⚠️ ${escapeHtml(d.attention)}</div>` : ''}
       ${renderDayStatsBar(d, dc)}
       ${d.departure ? `<div class="day-departure" style="background:color-mix(in srgb, ${dc} 30%, white);color:var(--ink);">🕖 Départ vers ${escapeHtml(d.departure)}</div>` : ''}
-      ${d.morningAddress ? renderMorningAddress(d.morningAddress, (d.activities[0]||{}).address) : ''}
+      ${d.morningAddress ? renderMorningAddress(d.morningAddress, (d.activities[0]||{}).meetingAddress || (d.activities[0]||{}).address) : ''}
       <div id="acts-${d.id}"></div>
       ${renderDayEveningBlock(d, dc)}
     `;
@@ -1625,8 +1709,26 @@ function render(){
       empty.textContent = 'Aucune activité pour l’instant.';
       actContainer.appendChild(empty);
     } else {
-      d.activities.forEach((a,idx)=>{
-        actContainer.appendChild(renderActivity(d.id,dc,a,idx,d.activities.length,idx>0?prevActivityLabel(d.activities[idx-1],d.date):'',d.date));
+      const blocks = getBlocks(d.activities);
+      blocks.forEach((block, bi)=>{
+        const prevLabel = bi > 0 ? blockLabel(blocks[bi-1], d.date) : '';
+        if(block.length === 1){
+          actContainer.appendChild(renderActivity(d.id,dc,block[0],bi,blocks.length,prevLabel,d.date,false));
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'option-block';
+          const head = document.createElement('div');
+          head.className = 'option-head';
+          head.innerHTML = `<span>🔀 Au choix · une seule option retenue</span><span class="spacer"></span>`
+            + `<button class="icon-btn" title="Monter" ${bi===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${d.id}','${block[0].id}',-1)">▲</button>`
+            + `<button class="icon-btn" title="Descendre" ${bi===blocks.length-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${d.id}','${block[0].id}',1)">▼</button>`;
+          wrap.appendChild(head);
+          const row = document.createElement('div');
+          row.className = 'option-row';
+          block.forEach(a=>row.appendChild(renderActivity(d.id,dc,a,bi,blocks.length,prevLabel,d.date,true)));
+          wrap.appendChild(row);
+          actContainer.appendChild(wrap);
+        }
       });
     }
 
@@ -1635,6 +1737,12 @@ function render(){
     addBtn.textContent = '+ Ajouter une activité';
     addBtn.onclick = ()=>openNewActivityModal(d.id);
     actContainer.appendChild(addBtn);
+
+    const navEl = document.createElement('div');
+    navEl.innerHTML = dayNavHtml(
+      i === 0 ? '__cover__' : state.days[i-1].id, i === 0 ? "Récap'" : 'Jour ' + i,
+      i < state.days.length - 1 ? state.days[i+1].id : '', 'Jour ' + (i + 2), true);
+    panel.appendChild(navEl);
   });
 }
 
@@ -1702,17 +1810,22 @@ function prevActivityLabel(prev, dayDate){
   return locked ? 'la surprise' : prev.title;
 }
 
-function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate){
+function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped){
   const cat = catById(a.category);
   const icon = iconById(a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
-  el.className = 'activity';
+  el.className = 'activity' + (grouped ? ' compact' + (a.countInTotals === false ? ' not-chosen' : ' is-chosen') : '');
   el.style.setProperty('--cat-color', dayColor || cat.color);
   el.style.setProperty('--cat-tag-color', cat.color);
 
   let timeStr = '';
-  if(a.timeStart) timeStr = a.timeEnd ? `de ${a.timeStart} à ${a.timeEnd}` : a.timeStart;
+  if(a.timeStart){
+    const endsNextDay = a.endNextDay || !!(a.timeEnd && a.timeEnd < a.timeStart);
+    timeStr = a.timeEnd ? `de ${a.timeStart} à ${a.timeEnd}${endsNextDay ? ' (le lendemain)' : ''}` : a.timeStart;
+  } else if(a.timeEnd){
+    timeStr = `jusqu'à ${a.timeEnd}`;
+  }
 
   let gapLine = '';
   const legsForGap = getWalkLegs(a);
@@ -1725,16 +1838,21 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate){
     gapLine = `<div class="activity-gap"><div>${fromLabel} :</div>${legsLines}</div>`;
   }
 
-  let addressBlock = '';
-  if(a.address){
-    const q = encodeURIComponent(a.address);
-    addressBlock = `
-      <div class="activity-address">📍 ${escapeHtml(a.address)}</div>
-      <div class="link-row">
+  const navLinks = (addr)=>{
+    const q = encodeURIComponent(addr);
+    return `<div class="link-row">
         <a class="link-btn waze" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>
         <a class="link-btn maps" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">🗺️ Maps</a>
         <a class="link-btn osmand" href="geo:0,0?q=${q}" target="_blank" rel="noopener">🧭 OsmAnd</a>
       </div>`;
+  };
+  let addressBlock = '';
+  const bothAddr = !!(a.address && a.meetingAddress);
+  if(a.address){
+    addressBlock += `<div class="activity-address">📍 ${bothAddr ? '<b>Site :</b> ' : ''}${escapeHtml(a.address)}</div>` + navLinks(a.address);
+  }
+  if(a.meetingAddress){
+    addressBlock += `<div class="activity-address">🤝 <b>Rendez-vous :</b> ${escapeHtml(a.meetingAddress)}</div>` + navLinks(a.meetingAddress);
   }
 
   let parkingBlock = '';
@@ -1835,16 +1953,18 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate){
       <div class="activity-icon">${displayIcon}</div>
       <div style="flex:1;">
         <div class="activity-title">${displayTitle} ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
-        ${isLocked ? '' : `<div class="activity-cat">${cat.label}${a.countInTotals === false ? ' <span class="option-badge">🔀 Option (non comptée)</span>' : ''}</div>`}
+        ${isLocked ? '' : `<div class="activity-cat">${cat.label}${(!grouped && a.countInTotals === false) ? ' <span class="option-badge">🔀 Option (non comptée)</span>' : ''}</div>`}
       </div>
       <div class="activity-actions">
         ${surpriseToggleBtn}
-        <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
+        ${grouped ? '' : `<button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
         <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
-        <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>
+        <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>`}
+        <button class="icon-btn" title="Ajouter une autre option au même moment" onclick="addOption('${dayId}','${a.id}')">🔀</button>
         <button class="icon-btn" title="Modifier" onclick="openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div>
     </div>
+    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</button>` : ''}
     ${box1 ? `<div class="activity-box">${box1}</div>` : ''}
     ${imageBlock}
     ${boxHoraires ? `<div class="activity-box">${boxHoraires}</div>` : ''}
@@ -2099,6 +2219,23 @@ function getWalkLegs(a){
   return [];
 }
 
+function updateEndNextDay(){
+  const st = document.getElementById('fTimeStart').value, en = document.getElementById('fTimeEnd').value;
+  if(st && en && en < st) document.getElementById('fEndNextDay').checked = true;
+}
+function autoGrow(el){
+  if(!el || !el.style) return;
+  el.style.height = 'auto';
+  const max = Math.round((window.innerHeight || 800) * 0.7);
+  el.style.height = Math.min(el.scrollHeight + 4, max) + 'px';
+}
+function autoGrowAll(){
+  ['fInfo','fNotes','fParkingAddresses'].forEach(id=>{ autoGrow(document.getElementById(id)); });
+}
+document.addEventListener('input', function(e){
+  if(e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
+});
+
 function handleImageFile(file){
   if(!file) return;
   const reader = new FileReader();
@@ -2167,11 +2304,13 @@ function openNewActivityModal(dayId){
   document.getElementById('cashbackPreviewLine').textContent = '';
   document.getElementById('actModalTitle').textContent = 'Nouvelle activité';
   document.getElementById('actDeleteBtn').style.display = 'none';
-  ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fPrice','fPriceType',
+  document.getElementById('actUngroupBtn').style.display = 'none';
+  ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType',
    'fPaymentMethod','fPaymentStatus','fPaymentOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
    'fTicket','fWebsite','fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fAlert').checked = false;
+  document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
   document.getElementById('fSurprise').checked = false;
   document.getElementById('fSurprisePassword').value = '';
@@ -2182,10 +2321,12 @@ function openNewActivityModal(dayId){
   renderIconSelect();
   renderWalkLegs();
   const d = state.days.find(x=>x.id===dayId);
-  const isFirst = !d || d.activities.length === 0;
-  setWalkFromLabel(isFirst, isFirst ? '' : prevActivityLabel(d.activities[d.activities.length-1], d.date));
+  const blocksN = d ? getBlocks(d.activities) : [];
+  const isFirst = blocksN.length === 0;
+  setWalkFromLabel(isFirst, isFirst ? '' : blockLabel(blocksN[blocksN.length-1], d.date));
   document.getElementById('actOverlay').classList.add('active');
   document.querySelector('#actOverlay .modal').scrollTop = 0;
+  autoGrowAll();
 }
 function setWalkFromLabel(isFirst, prevTitle){
   document.getElementById('lblWalkFrom').textContent = isFirst ? '🏠 Depuis le dodo' : `Depuis ${prevTitle || "l'activité précédente"}`;
@@ -2205,6 +2346,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fDuration').value = a.duration||'';
   document.getElementById('fTitle').value = a.title||'';
   document.getElementById('fAddress').value = a.address||'';
+  document.getElementById('fMeetingAddress').value = a.meetingAddress||'';
   document.getElementById('fPrice').value = a.price||'';
   document.getElementById('fPriceType').value = a.priceType||'';
   document.getElementById('fPaymentMethod').value = a.paymentMethod||'';
@@ -2226,6 +2368,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fInfo').value = a.info||'';
   document.getElementById('fNotes').value = a.notes||'';
   document.getElementById('fAlert').checked = !!a.alert;
+  document.getElementById('fEndNextDay').checked = !!a.endNextDay || !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
   document.getElementById('fSurprise').checked = !!a.surprise;
   document.getElementById('fSurprisePassword').value = a.surprisePassword||'';
@@ -2239,10 +2382,13 @@ function openEditActivityModal(dayId, activityId){
   renderCatPicker();
   renderIconSelect();
   renderWalkLegs();
-  const idx = d.activities.findIndex(x=>x.id===activityId);
-  setWalkFromLabel(idx === 0, idx > 0 ? prevActivityLabel(d.activities[idx-1], d.date) : '');
+  const blocksE = getBlocks(d.activities);
+  const bIdx = blocksE.findIndex(b=>b.some(x=>x.id===activityId));
+  setWalkFromLabel(bIdx === 0, bIdx > 0 ? blockLabel(blocksE[bIdx-1], d.date) : '');
+  document.getElementById('actUngroupBtn').style.display = (bIdx >= 0 && blocksE[bIdx].length > 1) ? 'block' : 'none';
   document.getElementById('actOverlay').classList.add('active');
   document.querySelector('#actOverlay .modal').scrollTop = 0;
+  autoGrowAll();
 }
 function closeActModal(){
   document.getElementById('actOverlay').classList.remove('active');
@@ -2255,12 +2401,14 @@ function saveActivity(){
     icon: pickedIcon,
     timeStart: document.getElementById('fTimeStart').value,
     timeEnd: document.getElementById('fTimeEnd').value,
+    endNextDay: document.getElementById('fEndNextDay').checked || !!(document.getElementById('fTimeStart').value && document.getElementById('fTimeEnd').value && document.getElementById('fTimeEnd').value < document.getElementById('fTimeStart').value),
     duration: document.getElementById('fDuration').value.trim(),
     walkLegs: pickedWalkLegs.filter(l=>l.text && l.text.trim()).map(l=>({transport:l.transport, text:l.text.trim()})),
     walk: (pickedWalkLegs[0] && pickedWalkLegs[0].text ? pickedWalkLegs[0].text.trim() : ''),
     walkTransport: (pickedWalkLegs[0] ? pickedWalkLegs[0].transport : 'voiture'),
     title: document.getElementById('fTitle').value.trim(),
     address: document.getElementById('fAddress').value.trim(),
+    meetingAddress: document.getElementById('fMeetingAddress').value.trim(),
     price: document.getElementById('fPrice').value.trim(),
     priceType: document.getElementById('fPriceType').value,
     paymentMethod: document.getElementById('fPaymentMethod').value,
@@ -2290,12 +2438,18 @@ function saveActivity(){
       addresses: document.getElementById('fParkingAddresses').value.trim(),
     },
   };
+  let saved;
   if(editingActivity.activityId){
     const a = d.activities.find(x=>x.id===editingActivity.activityId);
     Object.assign(a, payload);
+    saved = a;
   } else {
     payload.id = uid();
     d.activities.push(payload);
+    saved = payload;
+  }
+  if(saved.optionGroup && saved.countInTotals !== false){
+    d.activities.forEach(x=>{ if(x !== saved && x.optionGroup === saved.optionGroup) x.countInTotals = false; });
   }
   saveState();
   closeActModal();
@@ -2303,7 +2457,12 @@ function saveActivity(){
 }
 function deleteActivity(){
   const d = state.days.find(x=>x.id===editingActivity.dayId);
+  const gone = d.activities.find(x=>x.id===editingActivity.activityId);
   d.activities = d.activities.filter(x=>x.id!==editingActivity.activityId);
+  if(gone && gone.optionGroup){
+    const rest = d.activities.filter(x=>x.optionGroup === gone.optionGroup);
+    if(rest.length === 1){ rest[0].optionGroup = ''; rest[0].countInTotals = true; }
+  }
   saveState();
   closeActModal();
   render();
@@ -2313,20 +2472,85 @@ function duplicateActivity(dayId, activityId){
   const idx = d.activities.findIndex(x=>x.id===activityId);
   if(idx===-1) return;
   const copy = Object.assign({}, d.activities[idx], {id:uid(), title:(d.activities[idx].title||'Sans titre')+' (copie)'});
+  if(copy.optionGroup) copy.countInTotals = false;
   d.activities.splice(idx+1, 0, copy);
   saveState();
   render();
 }
 function moveActivity(dayId, activityId, dir){
   const d = state.days.find(x=>x.id===dayId);
-  const idx = d.activities.findIndex(x=>x.id===activityId);
-  const newIdx = idx + dir;
-  if(idx===-1 || newIdx<0 || newIdx>=d.activities.length) return;
-  const tmp = d.activities[idx];
-  d.activities[idx] = d.activities[newIdx];
-  d.activities[newIdx] = tmp;
+  const blocks = getBlocks(d.activities);
+  const bi = blocks.findIndex(b=>b.some(x=>x.id===activityId));
+  const ni = bi + dir;
+  if(bi === -1 || ni < 0 || ni >= blocks.length) return;
+  const tmp = blocks[bi]; blocks[bi] = blocks[ni]; blocks[ni] = tmp;
+  d.activities = [].concat.apply([], blocks);
   saveState();
   render();
+}
+
+/* ---- Options : plusieurs activités possibles au même moment (affichées côte à côte) ---- */
+function getBlocks(acts){
+  const blocks = [];
+  (acts || []).forEach(a=>{
+    const last = blocks[blocks.length-1];
+    if(a.optionGroup && last && last[0].optionGroup === a.optionGroup) last.push(a);
+    else blocks.push([a]);
+  });
+  return blocks;
+}
+function blockLabel(block, dayDate){
+  if(block.length === 1) return prevActivityLabel(block[0], dayDate);
+  const chosen = block.filter(a=>a.countInTotals !== false);
+  return (chosen.length ? chosen : block).map(a=>prevActivityLabel(a, dayDate)).filter(Boolean).join(' ou ');
+}
+function addOption(dayId, activityId){
+  const d = state.days.find(x=>x.id===dayId);
+  if(!d) return;
+  const idx = d.activities.findIndex(x=>x.id===activityId);
+  if(idx === -1) return;
+  const a = d.activities[idx];
+  if(!a.optionGroup) a.optionGroup = uid();
+  let last = idx;
+  while(last+1 < d.activities.length && d.activities[last+1].optionGroup === a.optionGroup) last++;
+  const na = {
+    id: uid(), optionGroup: a.optionGroup, countInTotals: false,
+    category: a.category || 'visite', icon: a.icon || '',
+    timeStart: a.timeStart || '', timeEnd: a.timeEnd || '', endNextDay: !!a.endNextDay,
+    walkLegs: getWalkLegs(a).map(l=>({transport:l.transport, text:l.text})),
+    title: '', address: '', parking: {type:'', price:'', addresses:''}
+  };
+  d.activities.splice(last+1, 0, na);
+  saveState();
+  render();
+  openEditActivityModal(dayId, na.id);
+}
+function selectOption(dayId, activityId){
+  const d = state.days.find(x=>x.id===dayId);
+  if(!d) return;
+  const a = d.activities.find(x=>x.id===activityId);
+  if(!a || !a.optionGroup) return;
+  const wasOn = a.countInTotals !== false;
+  d.activities.forEach(x=>{ if(x.optionGroup === a.optionGroup) x.countInTotals = false; });
+  if(!wasOn) a.countInTotals = true;
+  saveState();
+  render();
+}
+function ungroupActivity(){
+  if(!editingActivity) return;
+  const d = state.days.find(x=>x.id===editingActivity.dayId);
+  const a = d && d.activities.find(x=>x.id===editingActivity.activityId);
+  if(!a) return;
+  const g = a.optionGroup;
+  a.optionGroup = '';
+  document.getElementById('fCountInTotals').checked = true;
+  d.activities = d.activities.filter(x=>x !== a);
+  let lastIdx = -1;
+  d.activities.forEach((x,i)=>{ if(x.optionGroup === g) lastIdx = i; });
+  d.activities.splice(lastIdx+1, 0, a);
+  const rest = d.activities.filter(x=>x.optionGroup === g);
+  if(rest.length === 1){ rest[0].optionGroup = ''; rest[0].countInTotals = true; }
+  saveActivity();
 }
 
 loadState();
