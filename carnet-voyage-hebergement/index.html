@@ -662,6 +662,7 @@
             </select>
           </div>
         </div>
+        <textarea id="fPriceInfo" style="margin-top:8px;min-height:56px;" placeholder="Infos sur le tarif (ex. visite en anglais, gratuit - de 12 ans, supplément audioguide...)"></textarea>
         <div class="field-row" style="margin-top:8px;">
           <div class="field" style="flex:0 0 105px;">
             <select id="fPaymentMethod">
@@ -1886,6 +1887,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     priceLine = `<div class="activity-quickmeta"><span>${priceStr}</span></div>`;
   }
 
+  const priceInfoBlock = (!isLocked && a.priceInfo) ? `<div class="activity-annulation">ℹ️ ${escapeHtml(a.priceInfo).replace(/\n/g, '<br>')}</div>` : '';
+
   let paymentBlock = '';
   let hikeBlock = '';
   let cancellationBlock = '';
@@ -1944,7 +1947,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   const box1 = [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join('');
   const boxHoraires = quickMeta;
-  const boxTarif = [priceLine, paymentBlock, cancellationBlock].filter(Boolean).join('');
+  const boxTarif = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
   const box3 = attentionBlock;
 
   el.innerHTML = `
@@ -2230,7 +2233,7 @@ function autoGrow(el){
   el.style.height = Math.min(el.scrollHeight + 4, max) + 'px';
 }
 function autoGrowAll(){
-  ['fInfo','fNotes','fParkingAddresses'].forEach(id=>{ autoGrow(document.getElementById(id)); });
+  ['fInfo','fNotes','fParkingAddresses','fPriceInfo'].forEach(id=>{ autoGrow(document.getElementById(id)); });
 }
 document.addEventListener('input', function(e){
   if(e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
@@ -2305,7 +2308,7 @@ function openNewActivityModal(dayId){
   document.getElementById('actModalTitle').textContent = 'Nouvelle activité';
   document.getElementById('actDeleteBtn').style.display = 'none';
   document.getElementById('actUngroupBtn').style.display = 'none';
-  ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType',
+  ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType','fPriceInfo',
    'fPaymentMethod','fPaymentStatus','fPaymentOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
    'fTicket','fWebsite','fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
@@ -2349,6 +2352,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fMeetingAddress').value = a.meetingAddress||'';
   document.getElementById('fPrice').value = a.price||'';
   document.getElementById('fPriceType').value = a.priceType||'';
+  document.getElementById('fPriceInfo').value = a.priceInfo||'';
   document.getElementById('fPaymentMethod').value = a.paymentMethod||'';
   document.getElementById('fPaymentStatus').value = a.paymentStatus||'';
   document.getElementById('fPaymentOther').value = a.paymentOther||'';
@@ -2411,6 +2415,7 @@ function saveActivity(){
     meetingAddress: document.getElementById('fMeetingAddress').value.trim(),
     price: document.getElementById('fPrice').value.trim(),
     priceType: document.getElementById('fPriceType').value,
+    priceInfo: document.getElementById('fPriceInfo').value.trim(),
     paymentMethod: document.getElementById('fPaymentMethod').value,
     paymentStatus: document.getElementById('fPaymentStatus').value,
     paymentOther: document.getElementById('fPaymentOther').value.trim(),
