@@ -471,6 +471,31 @@
   .day-nav > span{flex:1;}
   .day-nav-btn{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
   .day-nav-up{flex:1.2;color:var(--ink-soft);}
+  .act-summary{margin-top:10px;}
+  .secs{margin-top:8px;border-top:1px solid color-mix(in srgb, var(--cat-color,var(--ink-soft)) 30%, var(--line));}
+  .sec{border-bottom:1px solid color-mix(in srgb, var(--cat-color,var(--ink-soft)) 18%, var(--line));}
+  .sec-head{width:100%;display:flex;align-items:center;gap:8px;padding:9px 2px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);text-align:left;}
+  .sec-ico{flex:0 0 22px;text-align:center;font-size:15px;}
+  .sec-label{flex:0 0 auto;}
+  .sec-preview{flex:1;min-width:0;font-weight:400;font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sec-chev{flex:0 0 auto;margin-left:auto;font-size:18px;line-height:1;color:var(--cat-color,var(--ink-soft));transition:transform .2s;}
+  .sec.open .sec-chev{transform:rotate(90deg);}
+  .sec.open .sec-preview{display:none;}
+  .sec-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease;}
+  .sec.open .sec-body{grid-template-rows:1fr;}
+  .sec-inner{overflow:hidden;min-height:0;}
+  .sec:not(.open) .sec-inner{visibility:hidden;}
+  .sec.open .sec-inner{padding-bottom:10px;}
+  .sec-inner > *:first-child{margin-top:2px;}
+  .sec-warn .sec-head{color:#8A3A2B;}
+  .sec-toolbar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px;}
+  .sec-toolbar button{padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .activity.compact .sec-label{font-size:12px;}
+  .activity.compact .sec-preview{display:none;}
+  .sec-headrow{display:flex;align-items:center;gap:6px;}
+  .sec-headrow .sec-head{flex:1;min-width:0;}
+  .sec-speak{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--cat-color,var(--ink-soft)) 45%, var(--line));background:color-mix(in srgb,var(--cat-color,var(--ink-soft)) 12%, white);font-size:16px;line-height:1;cursor:pointer;padding:0;}
+  .sec-speak.on{background:var(--cat-color,var(--ink));color:#fff;}
 </style>
 </head>
 <body>
@@ -1623,6 +1648,8 @@ function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
     + '</div>';
 }
 function render(){
+  if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
+  lastActiveView = activeDayId;
   setIfNotFocused('tripName', state.tripName);
   setIfNotFocused('tripPlace', state.tripPlace);
   setIfNotFocused('tripStart', state.startDate || '');
@@ -1698,6 +1725,7 @@ function render(){
       ${renderDayStatsBar(d, dc)}
       ${d.departure ? `<div class="day-departure" style="background:color-mix(in srgb, ${dc} 30%, white);color:var(--ink);">🕖 Départ vers ${escapeHtml(d.departure)}</div>` : ''}
       ${d.morningAddress ? renderMorningAddress(d.morningAddress, (d.activities[0]||{}).meetingAddress || (d.activities[0]||{}).address) : ''}
+      <div class="sec-toolbar"><button type="button" onclick="setAllSecs('${d.id}', true)">⤢ Tout déplier</button><button type="button" onclick="setAllSecs('${d.id}', false)">⤡ Tout replier</button></div>
       <div id="acts-${d.id}"></div>
       ${renderDayEveningBlock(d, dc)}
     `;
@@ -1809,6 +1837,113 @@ function prevActivityLabel(prev, dayDate){
   if(!prev) return '';
   const locked = !!prev.surprise && !unlockedSurprises.has(prev.id) && !isAutoUnlocked(dayDate, prev.timeStart);
   return locked ? 'la surprise' : prev.title;
+}
+
+/* ---- Lecture à voix haute (synthèse vocale du navigateur) ---- */
+let speakingKey = null;
+let speakToken = 0;
+let lastActiveView = undefined;
+function ttsSupported(){
+  return typeof window !== 'undefined' && ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+function splitForSpeech(text){
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if(!clean) return [];
+  const sentences = clean.match(/[^.!?…;:]+[.!?…;:]*\s*/g) || [clean];
+  const chunks = [];
+  let cur = '';
+  sentences.forEach(sn=>{
+    if(cur && (cur + sn).length > 220){ chunks.push(cur.trim()); cur = sn; } else { cur += sn; }
+  });
+  if(cur.trim()) chunks.push(cur.trim());
+  const out = [];
+  chunks.forEach(c=>{
+    let rest = c;
+    while(rest.length > 260){
+      let cut = rest.lastIndexOf(',', 240);
+      if(cut < 80) cut = rest.lastIndexOf(' ', 240);
+      if(cut < 1) cut = 240;
+      out.push(rest.slice(0, cut + 1).trim());
+      rest = rest.slice(cut + 1);
+    }
+    if(rest.trim()) out.push(rest.trim());
+  });
+  return out;
+}
+function findActivityById(id){
+  for(const d of state.days){
+    const a = (d.activities || []).find(x=>x.id === id);
+    if(a) return a;
+  }
+  return null;
+}
+function updateSpeakButtons(){
+  document.querySelectorAll('.sec-speak').forEach(b=>{
+    const on = b.getAttribute('data-act') === speakingKey;
+    b.textContent = on ? '⏹' : '🔊';
+    b.classList.toggle('on', on);
+    b.setAttribute('title', on ? 'Arrêter la lecture' : 'Écouter ce texte');
+  });
+}
+function stopSpeaking(){
+  speakToken++;
+  if(ttsSupported()){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  speakingKey = null;
+  updateSpeakButtons();
+}
+function toggleSpeak(actId){
+  if(!ttsSupported()){ alert("La lecture à voix haute n'est pas disponible sur ce navigateur."); return; }
+  if(speakingKey === actId){ stopSpeaking(); return; }
+  stopSpeaking();
+  const a = findActivityById(actId);
+  const chunks = splitForSpeech(a && a.notes);
+  if(!chunks.length) return;
+  const token = ++speakToken;
+  speakingKey = actId;
+  let voice = null;
+  try{
+    const vs = window.speechSynthesis.getVoices() || [];
+    voice = vs.find(v=>/^fr[-_]FR/i.test(v.lang)) || vs.find(v=>/^fr/i.test(v.lang)) || null;
+  }catch(e){}
+  const finish = ()=>{ if(token === speakToken){ speakingKey = null; updateSpeakButtons(); } };
+  chunks.forEach((c, i)=>{
+    const u = new SpeechSynthesisUtterance(c);
+    u.lang = 'fr-FR';
+    u.rate = 0.95;
+    if(voice) u.voice = voice;
+    if(i === chunks.length - 1) u.onend = finish;
+    u.onerror = (ev)=>{ if(ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return; finish(); };
+    window.speechSynthesis.speak(u);
+  });
+  updateSpeakButtons();
+}
+
+/* ---- Rubriques repliables : état (propre à chaque appareil, non synchronisé) ---- */
+const SEC_KEYS = ['attention','lieu','tarif','liens','info','culture','photo'];
+let openSections = {};
+try{ openSections = JSON.parse(localStorage.getItem('trip-open-sections') || '{}') || {}; }catch(e){ openSections = {}; }
+function isSecOpen(actId, key){
+  const k = actId + ':' + key;
+  if(Object.prototype.hasOwnProperty.call(openSections, k)) return !!openSections[k];
+  return key === 'attention'; // l'attention est dépliée par défaut, le reste replié
+}
+function saveOpenSections(){
+  try{ localStorage.setItem('trip-open-sections', JSON.stringify(openSections)); }catch(e){}
+}
+function toggleSec(btn, actId, key){
+  const sec = btn.closest('.sec');
+  const open = !sec.classList.contains('open');
+  sec.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  openSections[actId + ':' + key] = open;
+  saveOpenSections();
+}
+function setAllSecs(dayId, open){
+  const d = state.days.find(x=>x.id===dayId);
+  if(!d) return;
+  d.activities.forEach(a=>{ SEC_KEYS.forEach(k=>{ openSections[a.id + ':' + k] = open; }); });
+  saveOpenSections();
+  render();
 }
 
 function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped){
@@ -1945,10 +2080,37 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         : `<button class="icon-btn" title="Recacher la surprise" onclick="lockSurprise('${a.id}')">🔒</button>`)
     : '';
 
-  const box1 = [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join('');
-  const boxHoraires = quickMeta;
-  const boxTarif = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
-  const box3 = attentionBlock;
+  // Résumé toujours visible : horaires, durée, prix
+  const sumParts = [];
+  if(timeStr) sumParts.push(`🕐 ${timeStr}`);
+  if(!isLocked && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
+  if(!isLocked && a.price){
+    sumParts.push(`💶 ${escapeHtml(a.price)}${(a.priceType && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`);
+  }
+  const summaryHtml = sumParts.length ? `<div class="activity-quickmeta act-summary">${sumParts.map(x=>`<span>${x}</span>`).join('')}</div>` : '';
+
+  // Rubriques repliables (touche sur le titre de la rubrique pour la déplier)
+  const trunc = (t, n)=>{ const f = String(t || '').replace(/\s+/g, ' ').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
+  const secsHtml = [];
+  const addSec = (key, ico, label, body, preview, cls, actionHtml)=>{
+    if(!body) return;
+    const open = isSecOpen(a.id, key);
+    secsHtml.push(`<div class="sec${open ? ' open' : ''}${cls ? ' ' + cls : ''}" data-key="${key}">
+      <div class="sec-headrow"><button type="button" class="sec-head" aria-expanded="${open}" onclick="toggleSec(this,'${a.id}','${key}')"><span class="sec-ico">${ico}</span><span class="sec-label">${label}</span><span class="sec-preview">${escapeHtml(preview || '')}</span><span class="sec-chev">›</span></button>${actionHtml || ''}</div>
+      <div class="sec-body"><div class="sec-inner">${body}</div></div>
+    </div>`);
+  };
+  addSec('attention', '⚠️', 'Attention', attentionBlock, trunc(a.attention, 40), 'sec-warn');
+  addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
+    trunc(a.meetingAddress || a.address || (legsForGap[0] && legsForGap[0].text) || '', 34));
+  const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
+  addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join(''), payPreview || trunc(a.cancellation, 30));
+  const linkNames = [a.ticket ? 'Billet' : '', a.website ? 'Web' : '', a.phone ? 'Tél' : '', a.siteName || ''].filter(Boolean).join(' · ');
+  addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
+  addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${escapeHtml(a.info)}</div>` : '', trunc(a.info, 46));
+  addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${escapeHtml(a.notes)}</div>` : '', trunc(a.notes, 46), '',
+    (!isLocked && a.notes && ttsSupported()) ? `<button type="button" class="sec-speak${speakingKey === a.id ? ' on' : ''}" data-act="${a.id}" title="${speakingKey === a.id ? 'Arrêter la lecture' : 'Écouter ce texte'}" onclick="toggleSpeak('${a.id}')">${speakingKey === a.id ? '⏹' : '🔊'}</button>` : '');
+  addSec('photo', '🖼️', 'Photo', imageBlock, '1 photo');
 
   el.innerHTML = `
     <div class="activity-top">
@@ -1968,16 +2130,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       </div>
     </div>
     ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</button>` : ''}
-    ${box1 ? `<div class="activity-box">${box1}</div>` : ''}
-    ${imageBlock}
-    ${boxHoraires ? `<div class="activity-box">${boxHoraires}</div>` : ''}
-    ${boxTarif ? `<div class="activity-box">${boxTarif}</div>` : ''}
-    ${box3 ? `<div class="activity-box">${box3}</div>` : ''}
-    ${hikeBlock}
-    ${linksBlock}
-    ${siteNameBlock}
-    ${infoBlock}
-    ${notesBlock}
+    ${summaryHtml}
+    ${secsHtml.length ? `<div class="secs">${secsHtml.join('')}</div>` : ''}
   `;
   return el;
 }
