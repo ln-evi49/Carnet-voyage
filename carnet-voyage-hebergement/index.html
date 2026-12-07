@@ -496,6 +496,9 @@
   .sec-headrow .sec-head{flex:1;min-width:0;}
   .sec-speak{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--cat-color,var(--ink-soft)) 45%, var(--line));background:color-mix(in srgb,var(--cat-color,var(--ink-soft)) 12%, white);font-size:16px;line-height:1;cursor:pointer;padding:0;}
   .sec-speak.on{background:var(--cat-color,var(--ink));color:#fff;}
+  .cover-alert-main{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .cover-alert-todo{margin-top:4px;font-size:12.5px;font-weight:600;text-align:justify;}
+  .alert-done{flex:0 0 auto;padding:4px 8px;border-radius:8px;border:1.5px solid #E2B1A8;background:#fff;color:#8A3A2B;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -740,9 +743,13 @@
       </div>
 
       <label class="checkbox-line">
-        <input type="checkbox" id="fAlert" />
+        <input type="checkbox" id="fAlert" onchange="toggleAlertText()" />
         <span>🚨 Il reste quelque chose à faire / prévoir pour cette activité</span>
       </label>
+      <div class="field" id="alertTextField" style="display:none;margin-top:8px;">
+        <label>Ce qu'il reste à faire</label>
+        <textarea id="fAlertText" style="min-height:56px;" placeholder="Ex. réserver le créneau, acheter les billets, appeler pour confirmer..."></textarea>
+      </div>
     </div>
 
     <div class="field">
@@ -1072,7 +1079,11 @@ function computeTripSummary(){
     footDur += t.footDur; footDist += t.footDist;
     (d.activities||[]).forEach(a=>{
       if(a.alert){
-        alerts.push({ title: a.title || 'Sans titre', dayLabel: d.date ? formatDate(d.date) : (d.title || 'Jour') });
+        const hidden = isLockedSurprise(a, d.date);
+        alerts.push({ dayId: d.id, actId: a.id,
+          title: hidden ? '🎁 Surprise' : (a.title || 'Sans titre'),
+          todo: hidden ? '' : (a.alertText || ''),
+          dayLabel: d.date ? formatDate(d.date) : (d.title || 'Jour') });
       }
       if(a.countInTotals === false) return;
       const pr = parsePriceRange(a.price);
@@ -1130,7 +1141,7 @@ function renderCoverPageContent(){
   if(s.alerts.length===0){
     html += `<div class="cover-empty">Aucune alerte pour l'instant.</div>`;
   } else {
-    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item">🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</div>`).join('') + `</div>`;
+    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span><button type="button" class="alert-done" title="Marquer comme fait" onclick="markAlertDone('${a.dayId}','${a.actId}')">✔ Fait</button></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${escapeHtml(a.todo).replace(/\n/g, '<br>')}</div>` : ''}</div>`).join('') + `</div>`;
   }
 
   return html;
@@ -2100,7 +2111,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="sec-body"><div class="sec-inner">${body}</div></div>
     </div>`);
   };
-  addSec('attention', '⚠️', 'Attention', attentionBlock, trunc(a.attention, 40), 'sec-warn');
+  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention">🚨 À faire : ${a.alertText ? escapeHtml(a.alertText).replace(/\n/g, '<br>') : 'quelque chose reste à prévoir'}</div>` : '';
+  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
     trunc(a.meetingAddress || a.address || (legsForGap[0] && legsForGap[0].text) || '', 34));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
@@ -2376,6 +2388,22 @@ function getWalkLegs(a){
   return [];
 }
 
+function toggleAlertText(){
+  const on = document.getElementById('fAlert').checked;
+  document.getElementById('alertTextField').style.display = on ? 'block' : 'none';
+  if(on) autoGrow(document.getElementById('fAlertText'));
+}
+function isLockedSurprise(a, dayDate){
+  return !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
+}
+function markAlertDone(dayId, actId){
+  const d = state.days.find(x=>x.id===dayId);
+  const a = d && d.activities.find(x=>x.id===actId);
+  if(!a) return;
+  a.alert = false;
+  saveState();
+  render();
+}
 function updateEndNextDay(){
   const st = document.getElementById('fTimeStart').value, en = document.getElementById('fTimeEnd').value;
   if(st && en && en < st) document.getElementById('fEndNextDay').checked = true;
@@ -2387,7 +2415,7 @@ function autoGrow(el){
   el.style.height = Math.min(el.scrollHeight + 4, max) + 'px';
 }
 function autoGrowAll(){
-  ['fInfo','fNotes','fParkingAddresses','fPriceInfo'].forEach(id=>{ autoGrow(document.getElementById(id)); });
+  ['fInfo','fNotes','fParkingAddresses','fPriceInfo','fAlertText'].forEach(id=>{ autoGrow(document.getElementById(id)); });
 }
 document.addEventListener('input', function(e){
   if(e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
@@ -2467,6 +2495,8 @@ function openNewActivityModal(dayId){
    'fTicket','fWebsite','fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fAlert').checked = false;
+  document.getElementById('fAlertText').value = '';
+  toggleAlertText();
   document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
   document.getElementById('fSurprise').checked = false;
@@ -2526,6 +2556,8 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fInfo').value = a.info||'';
   document.getElementById('fNotes').value = a.notes||'';
   document.getElementById('fAlert').checked = !!a.alert;
+  document.getElementById('fAlertText').value = a.alertText || '';
+  toggleAlertText();
   document.getElementById('fEndNextDay').checked = !!a.endNextDay || !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
   document.getElementById('fSurprise').checked = !!a.surprise;
@@ -2587,6 +2619,7 @@ function saveActivity(){
     info: document.getElementById('fInfo').value.trim(),
     notes: document.getElementById('fNotes').value.trim(),
     alert: document.getElementById('fAlert').checked,
+    alertText: document.getElementById('fAlertText').value.trim(),
     countInTotals: document.getElementById('fCountInTotals').checked,
     surprise: document.getElementById('fSurprise').checked,
     surprisePassword: document.getElementById('fSurprisePassword').value,
