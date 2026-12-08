@@ -1004,10 +1004,6 @@ const ICON_SVGS = {
 const ICON_MODE = 'emoji'; // 'emoji' = icônes en couleur ; 'svg' = dessins à la couleur du jour
 const EXTRA_EMOJI = {calendar:'🗓️', thermometer:'🌡️'};
 function renderIconSvg(iconId, extraClass){
-  if(iconId === 'cascade' || iconId === 'temple'){
-    const custom = ICON_SVGS[iconId];
-    return `<svg class="icon-svg${extraClass?' '+extraClass:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${custom}</svg>`;
-  }
   if(ICON_MODE === 'emoji'){
     if(EXTRA_EMOJI[iconId]) return EXTRA_EMOJI[iconId];
     const found = ICONS.find(i=>i.id===iconId);
@@ -2535,7 +2531,7 @@ document.addEventListener('change', function(e){
 });
 
 function menuIconMarkup(icon){
-  return (icon.id==='cascade' || icon.id==='temple') ? renderIconSvg(icon.id,'icon-menu-svg') : icon.symbol;
+  return icon.symbol;
 }
 
 function renderIconSelect(){
