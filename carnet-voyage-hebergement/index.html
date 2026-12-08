@@ -897,6 +897,7 @@ const ICONS = [
   {id:'navette',     symbol:'🚋', label:'Navette'},
   {id:'bus',         symbol:'🚌', label:'Bus'},
   {id:'taxi',        symbol:'🚕', label:'Taxi / VTC'},
+  {id:'chauffeur',   symbol:'🚘', label:'Chauffeur privé'},
   {id:'voiture',     symbol:'🚗', label:'Voiture'},
   {id:'velo',        symbol:'🚲', label:'Vélo'},
   {id:'bateau',      symbol:'⛴️', label:'Bateau / Ferry'},
@@ -985,7 +986,7 @@ function renderIconSvg(iconId, extraClass){
   if(!svg) return iconById(iconId).symbol;
   return `<svg class="icon-svg${extraClass?' '+extraClass:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
 }
-const TRANSPORT_ICON_IDS = ['marche','metro','tram','navette','bus','taxi','voiture','velo','bateau','train','avion','autre'];
+const TRANSPORT_ICON_IDS = ['marche','metro','tram','navette','bus','taxi','chauffeur','voiture','velo','bateau','train','avion','autre'];
 const TRANSPORT_ICONS = TRANSPORT_ICON_IDS.map(id=>iconById(id));
 const DEFAULT_ICON_FOR_CAT = {transport:'navette', visite:'visite', repas:'repas', hebergement:'hebergement', autre:'etape'};
 const PRICE_TYPE_LABELS = {personne:'Par personne', '2':'Pour tous les 2', '3':'Pour tous les 3', enfant:'Tarif enfant', adulte:'Tarif adulte', famille:'Tarif famille'};
