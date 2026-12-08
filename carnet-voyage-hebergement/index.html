@@ -502,7 +502,6 @@
   .sec-speak.on{background:var(--cat-color,var(--ink));color:#fff;}
   .cover-alert-main{display:flex;justify-content:space-between;align-items:center;gap:8px;}
   .cover-alert-todo{margin-top:4px;font-size:12.5px;font-weight:600;text-align:justify;}
-  .alert-done{flex:0 0 auto;padding:4px 8px;border-radius:8px;border:1.5px solid #E2B1A8;background:#fff;color:#8A3A2B;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -1178,7 +1177,7 @@ function renderCoverPageContent(){
   if(s.alerts.length===0){
     html += `<div class="cover-empty">Aucune alerte pour l'instant.</div>`;
   } else {
-    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span><button type="button" class="alert-done" title="Marquer comme fait" onclick="markAlertDone('${a.dayId}','${a.actId}')">✔ Fait</button></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${escapeHtml(a.todo).replace(/\n/g, '<br>')}</div>` : ''}</div>`).join('') + `</div>`;
+    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item" role="button" tabindex="0" onclick="goToAlert('${a.dayId}','${a.actId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToAlert('${a.dayId}','${a.actId}')}"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${escapeHtml(a.todo).replace(/\\n/g, '<br>')}</div>` : ''}</div>`).join('') + `</div>`;
   }
 
   return html;
@@ -1688,6 +1687,15 @@ function goDay(id){
   render();
   if(window.scrollTo) window.scrollTo(0, 0);
 }
+function goToAlert(dayId, actId){
+  if(!state.days.some(d=>d.id===dayId && (d.activities||[]).some(a=>a.id===actId))) return;
+  activeDayId = dayId;
+  render();
+  requestAnimationFrame(()=>{
+    const target = document.getElementById('activity-' + actId);
+    if(target) target.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+}
 function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
   return '<div class="day-nav">'
     + (prevId ? `<button class="day-nav-btn" onclick="goDay('${prevId}')">◀ ${prevLabel}</button>` : '<span></span>')
@@ -1991,6 +1999,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
   el.className = 'activity' + (grouped ? ' compact' + (a.countInTotals === false ? ' not-chosen' : ' is-chosen') : '');
+  el.id = 'activity-' + a.id;
   el.style.setProperty('--cat-color', dayColor || cat.color);
   el.style.setProperty('--cat-tag-color', cat.color);
 
@@ -2475,14 +2484,6 @@ function toggleAlertText(){
 }
 function isLockedSurprise(a, dayDate){
   return !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
-}
-function markAlertDone(dayId, actId){
-  const d = state.days.find(x=>x.id===dayId);
-  const a = d && d.activities.find(x=>x.id===actId);
-  if(!a) return;
-  a.alert = false;
-  saveState();
-  render();
 }
 function updateEndNextDay(){
   const st = document.getElementById('fTimeStart').value, en = document.getElementById('fTimeEnd').value;
