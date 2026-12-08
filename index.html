@@ -405,6 +405,10 @@
     font-size:13px;color:var(--ink);font-weight:600;cursor:pointer;
   }
   .checkbox-line input{width:auto;}
+  .amenities-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin-top:8px;}
+  .amenity-option{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);cursor:pointer;}
+  .amenity-option input{width:auto;flex:0 0 auto;}
+  .amenities-other{margin-top:10px;}
   .walk-leg-row{position:relative;align-items:center;}
   .walk-leg-plus{
     position:absolute;left:-2px;top:-14px;font-size:14px;font-weight:800;
@@ -756,6 +760,37 @@
         <option value="direct">📞 Réservation directe</option>
         <option value="autre">Autre</option>
       </select>
+    </div>
+    <div class="field" id="amenitiesField" style="display:none;">
+      <label>🏡 Équipements et services du logement</label>
+      <label style="font-weight:600;">Nombre de chambres</label>
+      <select id="fBedroomCount">
+        <option value="">— Non précisé —</option>
+        <option value="1">1 chambre</option>
+        <option value="2">2 chambres</option>
+        <option value="3+">3 chambres ou plus</option>
+        <option value="studio">Studio</option>
+      </select>
+      <div class="amenities-grid">
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Wi-Fi"> Wi-Fi</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Piscine"> Piscine</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Petit-déjeuner"> Petit-déjeuner</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Climatisation"> Climatisation</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Chauffage"> Chauffage</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Cuisine équipée"> Cuisine équipée</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Lave-linge"> Lave-linge</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Télévision"> Télévision</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Terrasse"> Terrasse</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Balcon"> Balcon</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Jardin"> Jardin</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Parking"> Parking</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Ménage inclus"> Ménage inclus</label>
+        <label class="amenity-option"><input type="checkbox" class="fAmenity" value="Draps et serviettes"> Draps et serviettes</label>
+      </div>
+      <label class="amenity-option" style="margin-top:10px;"><input type="checkbox" id="fAmenityOtherToggle" onchange="toggleAmenityOther()"> Autre</label>
+      <div class="amenities-other" id="amenityOtherField" style="display:none;">
+        <input id="fAmenityOther" placeholder="Préciser un autre équipement ou service" />
+      </div>
     </div>
 
     <div class="field-row">
@@ -1928,6 +1963,14 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     }
     const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', direct:'📞 Réservation directe', autre:'Autre'};
     if(a.bookingPlatform && BOOKING_PLATFORM_LABELS[a.bookingPlatform]) siteNameBlock += `<div class="activity-annulation">${BOOKING_PLATFORM_LABELS[a.bookingPlatform]}</div>`;
+    if(a.bedroomCount || (Array.isArray(a.amenities) && a.amenities.length) || a.amenityOther){
+      const bedroomLabels = {'1':'1 chambre','2':'2 chambres','3+':'3 chambres ou plus','studio':'Studio'};
+      const details = [];
+      if(a.bedroomCount) details.push(bedroomLabels[a.bedroomCount] || a.bedroomCount);
+      if(Array.isArray(a.amenities)) details.push(...a.amenities);
+      if(a.amenityOther) details.push(a.amenityOther);
+      siteNameBlock += `<div class="activity-annulation">🏡 ${details.map(x=>escapeHtml(x)).join(' · ')}</div>`;
+    }
     if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(a.siteName)}</div>`;
     infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${escapeHtml(a.info)}</div>` : '';
     notesBlock = a.notes ? `<div class="activity-block-label">Un peu de culture...</div><div class="activity-notes activity-notes-alt">${escapeHtml(a.notes)}</div>` : '';
@@ -2157,7 +2200,20 @@ function renderCatPicker(){
   toggleBookingPlatformField();
 }
 function toggleBookingPlatformField(){
-  document.getElementById('bookingPlatformField').style.display = (pickedCat === 'hebergement') ? 'block' : 'none';
+  const isLodging = pickedCat === 'hebergement';
+  document.getElementById('bookingPlatformField').style.display = isLodging ? 'block' : 'none';
+  document.getElementById('amenitiesField').style.display = isLodging ? 'block' : 'none';
+}
+function toggleAmenityOther(){
+  document.getElementById('amenityOtherField').style.display =
+    document.getElementById('fAmenityOtherToggle').checked ? 'block' : 'none';
+}
+function getPickedAmenities(){
+  return Array.from(document.querySelectorAll('.fAmenity:checked')).map(el=>el.value);
+}
+function setPickedAmenities(values){
+  const selected = Array.isArray(values) ? values : [];
+  document.querySelectorAll('.fAmenity').forEach(el=>{ el.checked = selected.includes(el.value); });
 }
 
 function renderIconSelect(){
@@ -2308,7 +2364,10 @@ function openNewActivityModal(dayId){
   ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType',
    'fPaymentMethod','fPaymentStatus','fPaymentOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
    'fTicket','fWebsite','fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
-   'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
+   'fParkingType','fParkingPrice','fParkingAddresses','fBedroomCount','fAmenityOther'].forEach(id=>document.getElementById(id).value='');
+  setPickedAmenities([]);
+  document.getElementById('fAmenityOtherToggle').checked = false;
+  toggleAmenityOther();
   document.getElementById('fAlert').checked = false;
   document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
@@ -2363,6 +2422,11 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fSiteName').value = a.siteName||'';
   document.getElementById('fPhone').value = a.phone||'';
   document.getElementById('fBookingPlatform').value = a.bookingPlatform||'';
+  document.getElementById('fBedroomCount').value = a.bedroomCount||'';
+  setPickedAmenities(a.amenities);
+  document.getElementById('fAmenityOther').value = a.amenityOther||'';
+  document.getElementById('fAmenityOtherToggle').checked = !!a.amenityOther;
+  toggleAmenityOther();
   document.getElementById('fCancellation').value = a.cancellation||'';
   document.getElementById('fAttention').value = a.attention||'';
   document.getElementById('fInfo').value = a.info||'';
@@ -2423,6 +2487,9 @@ function saveActivity(){
     siteName: document.getElementById('fSiteName').value.trim(),
     phone: document.getElementById('fPhone').value.trim(),
     bookingPlatform: document.getElementById('fBookingPlatform').value,
+    bedroomCount: document.getElementById('fBedroomCount').value,
+    amenities: getPickedAmenities(),
+    amenityOther: document.getElementById('fAmenityOtherToggle').checked ? document.getElementById('fAmenityOther').value.trim() : '',
     cancellation: document.getElementById('fCancellation').value.trim(),
     attention: document.getElementById('fAttention').value.trim(),
     info: document.getElementById('fInfo').value.trim(),
