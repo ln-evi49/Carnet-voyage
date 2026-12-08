@@ -629,7 +629,8 @@
       </div>
 
       <div class="field">
-        <label id="lblWalkFrom">Depuis l'activité précédente</label>
+        <label id="lblWalkFrom">Origine du trajet</label>
+        <input id="fWalkFromCustomLabel" placeholder="Depuis l'activité précédente (modifiable)" />
         <div id="walkLegsContainer"></div>
         <button type="button" class="btn ghost" style="margin-top:6px;padding:6px 12px;font-size:13px;width:auto;" onclick="addWalkLeg()">+ Ajouter un moyen de transport</button>
       </div>
@@ -2024,7 +2025,10 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let gapLine = '';
   const legsForGap = getWalkLegs(a);
   if(legsForGap.length){
-    const fromLabel = idx === 0 ? `<span class="gap-icon">${renderIconSvg('hebergement')}</span>Depuis le dodo` : `Depuis ${escapeHtml(prevTitle || "l'activité précédente")}`;
+    const customFrom = (a.walkFromCustomLabel || '').trim();
+    const fromLabel = customFrom
+      ? escapeHtml(customFrom)
+      : (idx === 0 ? `<span class="gap-icon">${renderIconSvg('hebergement')}</span>Depuis le dodo` : `Depuis ${escapeHtml(prevTitle || "l'activité précédente")}`);
     const legsLines = legsForGap.map(leg=>{
       const legIcon = `<span class="gap-icon">${renderIconSvg(leg.transport || 'marche')}</span>`;
       return `<div>${legIcon}<b>${escapeHtml(leg.text)}</b></div>`;
@@ -2679,8 +2683,10 @@ function openNewActivityModal(dayId){
   syncRichEditorsFromSources();
   autoGrowAll();
 }
-function setWalkFromLabel(isFirst, prevTitle){
-  document.getElementById('lblWalkFrom').textContent = isFirst ? '🏠 Depuis le dodo' : `Depuis ${prevTitle || "l'activité précédente"}`;
+function setWalkFromLabel(isFirst, prevTitle, customLabel=''){
+  document.getElementById('lblWalkFrom').textContent = 'Origine du trajet';
+  const input = document.getElementById('fWalkFromCustomLabel');
+  if(input) input.value = customLabel || (isFirst ? 'Depuis le dodo' : `Depuis ${prevTitle || "l'activité précédente"}`);
 }
 function openEditActivityModal(dayId, activityId){
   editingActivity = {dayId, activityId};
@@ -2739,7 +2745,7 @@ function openEditActivityModal(dayId, activityId){
   renderWalkLegs();
   const blocksE = getBlocks(d.activities);
   const bIdx = blocksE.findIndex(b=>b.some(x=>x.id===activityId));
-  setWalkFromLabel(bIdx === 0, bIdx > 0 ? blockLabel(blocksE[bIdx-1], d.date) : '');
+  setWalkFromLabel(bIdx === 0, bIdx > 0 ? blockLabel(blocksE[bIdx-1], d.date) : '', a.walkFromCustomLabel || '');
   document.getElementById('actUngroupBtn').style.display = (bIdx >= 0 && blocksE[bIdx].length > 1) ? 'block' : 'none';
   document.getElementById('actOverlay').classList.add('active');
   document.querySelector('#actOverlay .modal').scrollTop = 0;
@@ -2761,6 +2767,15 @@ function saveActivity(){
     endNextDay: document.getElementById('fEndNextDay').checked || !!(document.getElementById('fTimeStart').value && document.getElementById('fTimeEnd').value && document.getElementById('fTimeEnd').value < document.getElementById('fTimeStart').value),
     duration: document.getElementById('fDuration').value.trim(),
     walkLegs: pickedWalkLegs.filter(l=>l.text && l.text.trim()).map(l=>({transport:l.transport, text:l.text.trim()})),
+    walkFromCustomLabel: (() => {
+      const dBlocks = getBlocks(d.activities);
+      const currentIndex = editingActivity.activityId ? dBlocks.findIndex(b=>b.some(x=>x.id===editingActivity.activityId)) : dBlocks.length;
+      const isFirst = currentIndex <= 0;
+      const previousTitle = !isFirst && dBlocks[currentIndex-1] ? blockLabel(dBlocks[currentIndex-1], d.date) : '';
+      const defaultLabel = isFirst ? 'Depuis le dodo' : `Depuis ${previousTitle || "l'activité précédente"}`;
+      const entered = document.getElementById('fWalkFromCustomLabel').value.trim();
+      return entered && entered !== defaultLabel ? entered : '';
+    })(),
     walk: (pickedWalkLegs[0] && pickedWalkLegs[0].text ? pickedWalkLegs[0].text.trim() : ''),
     walkTransport: (pickedWalkLegs[0] ? pickedWalkLegs[0].transport : 'voiture'),
     title: document.getElementById('fTitle').value.trim(),
