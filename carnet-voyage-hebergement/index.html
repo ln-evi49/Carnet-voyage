@@ -376,6 +376,7 @@
   .rich-toolbar .rich-day{border-bottom:3px solid var(--day-highlight,#D6247A);}
   .rich-content{width:100%;min-height:56px;padding:10px 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper-raised);font-size:14.5px;color:var(--ink);font-family:inherit;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;}
   .rich-content:empty:before{content:attr(data-placeholder);color:#89949A;pointer-events:none;}
+  #fInfo + .rich-editor .rich-content,#fNotes + .rich-editor .rich-content{min-height:150px;line-height:1.45;}
   /* ---- Modal ---- */
   .overlay{
     display:none;position:fixed;inset:0;background:rgba(23,48,61,.45);
@@ -1185,7 +1186,7 @@ function renderCoverPageContent(){
   if(s.alerts.length===0){
     html += `<div class="cover-empty">Aucune alerte pour l'instant.</div>`;
   } else {
-    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item" role="button" tabindex="0" onclick="goToAlert('${a.dayId}','${a.actId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToAlert('${a.dayId}','${a.actId}')}"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${escapeHtml(a.todo).replace(/\\n/g, '<br>')}</div>` : ''}</div>`).join('') + `</div>`;
+    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item" role="button" tabindex="0" onclick="goToAlert('${a.dayId}','${a.actId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToAlert('${a.dayId}','${a.actId}')}"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${renderRichText(a.todo)}</div>` : ''}</div>`).join('') + `</div>`;
   }
 
   return html;
