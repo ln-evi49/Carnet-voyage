@@ -394,6 +394,10 @@
   }
   .field textarea{resize:vertical;min-height:56px;}
   #fInfo,#fNotes{min-height:150px;line-height:1.45;}
+  .link-edit-row{display:flex;gap:7px;align-items:center;margin:0 0 8px;}
+  .link-edit-row input{min-width:0;flex:1;}
+  .link-edit-row .link-label-input{max-width:34%;}
+  .link-edit-remove{border:0;background:transparent;color:var(--ink-soft);font-size:20px;padding:4px 8px;cursor:pointer;}
   .field-row{display:flex;gap:10px;}
   .field-row .field{flex:1;}
   .compact-row{flex-wrap:wrap;}
@@ -767,14 +771,15 @@
     </div>
 
     <div class="field">
-      <label>Lien billet ou carte</label>
-      <input id="fTicket" placeholder="https://..." />
+      <label>🎫 Liens des billets (un lien par personne)</label>
+      <div id="fTicketRows"></div>
+      <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
       <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
     </div>
-
     <div class="field">
-      <label>Web</label>
-      <input id="fWebsite" placeholder="https://..." />
+      <label>🌐 Adresses web</label>
+      <div id="fWebsiteRows"></div>
+      <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
     </div>
 
     <div class="field" id="bookingPlatformField" style="display:none;">
@@ -2100,11 +2105,13 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     hikeBlock = a.hike ? `<div class="activity-annulation">🥾 Randonnée : <b>${escapeHtml(a.hike)}</b></div>` : '';
     cancellationBlock = a.cancellation ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
     attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${escapeHtml(a.attention)}</div>` : '';
-    if(a.ticket || a.website || a.siteName || a.phone){
-      linksBlock = `<div class="link-row">
-        ${a.ticket ? `<a class="link-btn ticket" href="${escapeAttr(a.ticket)}" target="_blank" rel="noopener">🎫 Voir mon billet</a>` : ''}
-        ${a.website ? `<a class="link-btn website" href="${escapeAttr(a.website)}" target="_blank" rel="noopener">@ Web</a>` : ''}
-        ${a.phone ? `<a class="link-btn website" href="tel:${escapeAttr(a.phone.replace(/\s/g,''))}">📞 ${escapeHtml(a.phone)}</a>` : ''}
+    const ticketLinks=(a.ticketLinks&&a.ticketLinks.length)?a.ticketLinks:(a.ticket?[{name:'',url:a.ticket}]:[]);
+    const websiteLinks=(a.websiteLinks&&a.websiteLinks.length)?a.websiteLinks:(a.website?[{name:'',url:a.website}]:[]);
+    if(ticketLinks.length||websiteLinks.length||a.siteName||a.phone){
+      linksBlock=`<div class="link-row">
+        ${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}
+        ${websiteLinks.map(x=>x.url?`<a class="link-btn website" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🌐 ${x.name?escapeHtml(x.name):'Web'}</a>`:'').join('')}
+        ${a.phone?`<a class="link-btn website" href="tel:${escapeAttr(a.phone.replace(/\s/g,''))}">📞 ${escapeHtml(a.phone)}</a>`:''}
       </div>`;
     }
     const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', direct:'📞 Réservation directe', autre:'Autre'};
@@ -2156,7 +2163,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     trunc(a.meetingAddress || a.address || (legsForGap[0] && legsForGap[0].text) || '', 34));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
   addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join(''), payPreview || trunc(a.cancellation, 30));
-  const linkNames = [a.ticket ? 'Billet' : '', a.website ? 'Web' : '', a.phone ? 'Tél' : '', a.siteName || ''].filter(Boolean).join(' · ');
+  const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
   addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
   addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${escapeHtml(a.info)}</div>` : '', trunc(a.info, 46));
   addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${escapeHtml(a.notes)}</div>` : '', trunc(a.notes, 46), '',
@@ -2255,6 +2262,29 @@ function escapeHtml(str){
 }
 function escapeAttr(str){
   return (str||'').replace(/"/g,'&quot;');
+}
+function renderLinkEditor(type, items){
+  const c=document.getElementById(type==='ticket'?'fTicketRows':'fWebsiteRows');
+  c.innerHTML='';
+  (items||[]).filter(x=>x&&(x.url||x.name)).forEach(x=>appendLinkEditorRow(type,x.name||'',x.url||''));
+}
+function appendLinkEditorRow(type,name,url){
+  const c=document.getElementById(type==='ticket'?'fTicketRows':'fWebsiteRows');
+  const row=document.createElement('div'); row.className='link-edit-row';
+  const label=type==='ticket'?'Prénom':'Nom du lien';
+  row.innerHTML=`<input class="link-label-input" type="text" aria-label="${label}" placeholder="${label}" value="${escapeAttr(name)}">
+    <input class="link-url-input" type="url" aria-label="Adresse du lien" placeholder="https://..." value="${escapeAttr(url)}">
+    <button type="button" class="link-edit-remove" aria-label="Supprimer ce lien" onclick="this.parentElement.remove()">×</button>`;
+  c.appendChild(row);
+}
+function addLinkEditorRow(type){
+  appendLinkEditorRow(type,'','');
+  const c=document.getElementById(type==='ticket'?'fTicketRows':'fWebsiteRows');
+  c.lastElementChild.querySelector('.link-label-input').focus();
+}
+function getLinkEditorEntries(type){
+  const c=document.getElementById(type==='ticket'?'fTicketRows':'fWebsiteRows');
+  return Array.from(c.querySelectorAll('.link-edit-row')).map(row=>({name:row.querySelector('.link-label-input').value.trim(),url:row.querySelector('.link-url-input').value.trim()})).filter(x=>x.url);
 }
 
 /* ---- Trip name / place ---- */
@@ -2549,9 +2579,11 @@ function openNewActivityModal(dayId){
   document.getElementById('actDeleteBtn').style.display = 'none';
   document.getElementById('actUngroupBtn').style.display = 'none';
   setAccommodationFields(null);
+  renderLinkEditor('ticket',[]);
+  renderLinkEditor('website',[]);
   ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType','fPriceInfo',
    'fPaymentMethod','fPaymentStatus','fPaymentOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
-   'fTicket','fWebsite','fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
+   'fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fAlert').checked = false;
   document.getElementById('fAlertText').value = '';
@@ -2605,8 +2637,8 @@ function openEditActivityModal(dayId, activityId){
   pickedCashbackManual = !a.cashbackPercent;
   updateCashbackPreview();
   document.getElementById('fHike').value = a.hike||'';
-  document.getElementById('fTicket').value = a.ticket||'';
-  document.getElementById('fWebsite').value = a.website||'';
+  renderLinkEditor('ticket',a.ticketLinks||(a.ticket?[{name:'',url:a.ticket}]:[]));
+  renderLinkEditor('website',a.websiteLinks||(a.website?[{name:'',url:a.website}]:[]));
   document.getElementById('fSiteName').value = a.siteName||'';
   document.getElementById('fPhone').value = a.phone||'';
   document.getElementById('fBookingPlatform').value = a.bookingPlatform||'';
@@ -2669,8 +2701,10 @@ function saveActivity(){
     cashbackPercent: document.getElementById('fCashbackPercent').value.trim(),
     cashbackAmount: document.getElementById('fCashbackAmount').value.trim(),
     hike: document.getElementById('fHike').value.trim(),
-    ticket: document.getElementById('fTicket').value.trim(),
-    website: document.getElementById('fWebsite').value.trim(),
+    ticketLinks:getLinkEditorEntries('ticket'),
+    websiteLinks:getLinkEditorEntries('website'),
+    ticket:(getLinkEditorEntries('ticket')[0]||{}).url||'',
+    website:(getLinkEditorEntries('website')[0]||{}).url||'',
     siteName: document.getElementById('fSiteName').value.trim(),
     phone: document.getElementById('fPhone').value.trim(),
     bookingPlatform: document.getElementById('fBookingPlatform').value,
