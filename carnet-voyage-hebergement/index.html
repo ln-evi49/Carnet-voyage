@@ -791,6 +791,38 @@
       </select>
     </div>
 
+    <div class="modal-box" id="accommodationFields" style="display:none;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🏡 Équipements et services du logement</div>
+      <div class="field"><label>Nombre de chambres</label>
+        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="Studio"> Studio</label>
+        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="1 chambre"> 1 chambre</label>
+        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="2 chambres"> 2 chambres</label>
+        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="3 chambres ou plus"> 3 chambres ou plus</label>
+      </div>
+      <div class="field"><label>Équipements et services disponibles</label>
+        <div id="fAccommodationAmenities">
+          <label class="checkbox-line"><input type="checkbox" value="Wi-Fi"> Connexion Wi-Fi</label>
+          <label class="checkbox-line"><input type="checkbox" value="Piscine"> Piscine</label>
+          <label class="checkbox-line"><input type="checkbox" value="Petit-déjeuner"> Petit-déjeuner</label>
+          <label class="checkbox-line"><input type="checkbox" value="Climatisation"> Climatisation</label>
+          <label class="checkbox-line"><input type="checkbox" value="Chauffage"> Chauffage</label>
+          <label class="checkbox-line"><input type="checkbox" value="Cuisine équipée"> Cuisine équipée</label>
+          <label class="checkbox-line"><input type="checkbox" value="Lave-linge"> Lave-linge</label>
+          <label class="checkbox-line"><input type="checkbox" value="Télévision"> Télévision</label>
+          <label class="checkbox-line"><input type="checkbox" value="Terrasse"> Terrasse</label>
+          <label class="checkbox-line"><input type="checkbox" value="Balcon"> Balcon</label>
+          <label class="checkbox-line"><input type="checkbox" value="Jardin"> Jardin</label>
+          <label class="checkbox-line"><input type="checkbox" value="Parking"> Parking</label>
+          <label class="checkbox-line"><input type="checkbox" value="Draps et serviettes"> Draps et serviettes</label>
+          <label class="checkbox-line"><input type="checkbox" value="Ménage"> Ménage</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="checkbox-line"><input type="checkbox" id="fAccommodationOtherCheck"> Autre</label>
+        <input id="fAccommodationOther" placeholder="Préciser un autre équipement ou service" style="margin-top:7px;display:none;">
+      </div>
+    </div>
+
     <div class="field-row">
       <div class="field">
         <label>Nom du site/lieu</label>
@@ -2079,6 +2111,13 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(a.bookingPlatform && BOOKING_PLATFORM_LABELS[a.bookingPlatform]) siteNameBlock += `<div class="activity-annulation">${BOOKING_PLATFORM_LABELS[a.bookingPlatform]}</div>`;
     if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(a.siteName)}</div>`;
     infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${escapeHtml(a.info)}</div>` : '';
+    if(a.category === 'hebergement'){
+      const items = [];
+      if(a.accommodationRooms) items.push(escapeHtml(a.accommodationRooms));
+      if(Array.isArray(a.accommodationAmenities)) items.push(...a.accommodationAmenities.map(escapeHtml));
+      if(a.accommodationOther) items.push('Autre : ' + escapeHtml(a.accommodationOther));
+      if(items.length) infoBlock += `<div class="activity-block-label">🏡 Équipements et services du logement</div><div class="activity-notes">${items.map(item=>'• '+item).join('<br>')}</div>`;
+    }
     notesBlock = a.notes ? `<div class="activity-block-label">Un peu de culture...</div><div class="activity-notes activity-notes-alt">${escapeHtml(a.notes)}</div>` : '';
     imageBlock = a.image ? `<img src="${a.image}" class="activity-image" />` : '';
   }
@@ -2327,7 +2366,26 @@ function renderCatPicker(){
 }
 function toggleBookingPlatformField(){
   document.getElementById('bookingPlatformField').style.display = (pickedCat === 'hebergement') ? 'block' : 'none';
+  const box = document.getElementById('accommodationFields');
+  if(box) box.style.display = pickedCat === 'hebergement' ? 'block' : 'none';
 }
+function setAccommodationFields(a){
+  const rooms = a && a.accommodationRooms ? a.accommodationRooms : '';
+  document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
+  const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities : [];
+  document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
+  const other = (a && a.accommodationOther) || '';
+  document.getElementById('fAccommodationOther').value = other;
+  document.getElementById('fAccommodationOtherCheck').checked = !!other;
+  document.getElementById('fAccommodationOther').style.display = other ? 'block' : 'none';
+}
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'fAccommodationOtherCheck'){
+    const field = document.getElementById('fAccommodationOther');
+    field.style.display = e.target.checked ? 'block' : 'none';
+    if(!e.target.checked) field.value = '';
+  }
+});
 
 function renderIconSelect(){
   const sel = document.getElementById('fIcon');
@@ -2490,6 +2548,7 @@ function openNewActivityModal(dayId){
   document.getElementById('actModalTitle').textContent = 'Nouvelle activité';
   document.getElementById('actDeleteBtn').style.display = 'none';
   document.getElementById('actUngroupBtn').style.display = 'none';
+  setAccommodationFields(null);
   ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType','fPriceInfo',
    'fPaymentMethod','fPaymentStatus','fPaymentOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
    'fTicket','fWebsite','fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
@@ -2551,6 +2610,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fSiteName').value = a.siteName||'';
   document.getElementById('fPhone').value = a.phone||'';
   document.getElementById('fBookingPlatform').value = a.bookingPlatform||'';
+  setAccommodationFields(a);
   document.getElementById('fCancellation').value = a.cancellation||'';
   document.getElementById('fAttention').value = a.attention||'';
   document.getElementById('fInfo').value = a.info||'';
@@ -2614,6 +2674,9 @@ function saveActivity(){
     siteName: document.getElementById('fSiteName').value.trim(),
     phone: document.getElementById('fPhone').value.trim(),
     bookingPlatform: document.getElementById('fBookingPlatform').value,
+    accommodationRooms: pickedCat === 'hebergement' ? ((document.querySelector('input[name="accommodationRooms"]:checked') || {}).value || '') : '',
+    accommodationAmenities: pickedCat === 'hebergement' ? Array.from(document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]:checked')).map(input=>input.value) : [],
+    accommodationOther: pickedCat === 'hebergement' && document.getElementById('fAccommodationOtherCheck').checked ? document.getElementById('fAccommodationOther').value.trim() : '',
     cancellation: document.getElementById('fCancellation').value.trim(),
     attention: document.getElementById('fAttention').value.trim(),
     info: document.getElementById('fInfo').value.trim(),
