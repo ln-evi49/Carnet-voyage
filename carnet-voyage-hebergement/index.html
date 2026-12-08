@@ -368,6 +368,14 @@
     margin-top:4px;
   }
 
+  .rich-editor{margin-top:6px;}
+  .rich-toolbar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;}
+  .rich-toolbar button{border:1px solid var(--line);background:var(--paper-raised);color:var(--ink);border-radius:7px;padding:6px 9px;font:600 12px var(--body-font);cursor:pointer;}
+  .rich-toolbar .rich-yellow{background:#FFF200;}
+  .rich-toolbar .rich-red{background:#F5B6B6;}
+  .rich-toolbar .rich-day{border-bottom:3px solid var(--day-highlight,#D6247A);}
+  .rich-content{width:100%;min-height:56px;padding:10px 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper-raised);font-size:14.5px;color:var(--ink);font-family:inherit;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .rich-content:empty:before{content:attr(data-placeholder);color:#89949A;pointer-events:none;}
   /* ---- Modal ---- */
   .overlay{
     display:none;position:fixed;inset:0;background:rgba(23,48,61,.45);
@@ -2070,7 +2078,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     priceLine = `<div class="activity-quickmeta"><span>${priceStr}</span></div>`;
   }
 
-  const priceInfoBlock = (!isLocked && a.priceInfo) ? `<div class="activity-annulation">ℹ️ ${escapeHtml(a.priceInfo).replace(/\n/g, '<br>')}</div>` : '';
+  const priceInfoBlock = (!isLocked && a.priceInfo) ? `<div class="activity-annulation">ℹ️ ${renderRichText(a.priceInfo)}</div>` : '';
 
   let paymentBlock = '';
   let hikeBlock = '';
@@ -2107,7 +2115,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     }
     hikeBlock = a.hike ? `<div class="activity-annulation">🥾 Randonnée : <b>${escapeHtml(a.hike)}</b></div>` : '';
     cancellationBlock = a.cancellation ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
-    attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${escapeHtml(a.attention)}</div>` : '';
+    attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
     if(ticketLinks.length||websiteLinks.length||a.siteName||a.phone){
       linksBlock=`<div class="link-row">
         ${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}
@@ -2118,7 +2126,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', direct:'📞 Réservation directe', autre:'Autre'};
     if(a.bookingPlatform && BOOKING_PLATFORM_LABELS[a.bookingPlatform]) siteNameBlock += `<div class="activity-annulation">${BOOKING_PLATFORM_LABELS[a.bookingPlatform]}</div>`;
     if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(a.siteName)}</div>`;
-    infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${escapeHtml(a.info)}</div>` : '';
+    infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${renderRichText(a.info)}</div>` : '';
     if(a.category === 'hebergement'){
       const items = [];
       if(a.accommodationRooms) items.push(escapeHtml(a.accommodationRooms));
@@ -2126,7 +2134,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       if(a.accommodationOther) items.push('Autre : ' + escapeHtml(a.accommodationOther));
       if(items.length) infoBlock += `<div class="activity-block-label">🏡 Équipements et services du logement</div><div class="activity-notes">${items.map(item=>'• '+item).join('<br>')}</div>`;
     }
-    notesBlock = a.notes ? `<div class="activity-block-label">Un peu de culture...</div><div class="activity-notes activity-notes-alt">${escapeHtml(a.notes)}</div>` : '';
+    notesBlock = a.notes ? `<div class="activity-block-label">Un peu de culture...</div><div class="activity-notes activity-notes-alt">${renderRichText(a.notes)}</div>` : '';
     imageBlock = a.image ? `<img src="${a.image}" class="activity-image" />` : '';
   }
 
@@ -2258,6 +2266,75 @@ function syncTripDatesFromDays(){
   if(dated.length){ state.startDate = dated[0]; state.endDate = dated[dated.length-1]; }
 }
 
+function richSanitize(html){
+  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+  const allowed=new Set(['B','STRONG','I','EM','U','BR','DIV','P','SPAN','MARK']);
+  function clean(node){
+    if(node.nodeType===Node.TEXT_NODE) return escapeHtml(node.nodeValue).replace(/\n/g,'<br>');
+    if(node.nodeType!==Node.ELEMENT_NODE) return '';
+    const tag=node.tagName;
+    if(!allowed.has(tag)) return Array.from(node.childNodes).map(clean).join('');
+    let attrs='';
+    if(tag==='SPAN'||tag==='MARK'){
+      const bg=node.style&&node.style.backgroundColor||'';
+      if(bg&&(/^#[0-9a-f]{3,8}$/i.test(bg)||/^rgb\(/i.test(bg))) attrs=' style="background-color:'+escapeAttr(bg)+'"';
+    }
+    const name=tag.toLowerCase();
+    if(tag==='BR') return '<br>';
+    return '<'+name+attrs+'>'+Array.from(node.childNodes).map(clean).join('')+'</'+name+'>';
+  }
+  return Array.from(doc.body.childNodes).map(clean).join('');
+}
+function renderRichText(value){
+  const str=String(value||'');
+  return str.startsWith('RICH:')?richSanitize(str.slice(5)):escapeHtml(str).replace(/\n/g,'<br>');
+}
+function initRichEditors(){
+  document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses)').forEach(source=>{
+    if(source.dataset.richReady) return;
+    source.dataset.richReady='1';
+    const wrap=document.createElement('div'); wrap.className='rich-editor';
+    const toolbar=document.createElement('div'); toolbar.className='rich-toolbar';
+    const editor=document.createElement('div'); editor.className='rich-content'; editor.contentEditable='true';
+    editor.dataset.placeholder=source.getAttribute('placeholder')||'';
+    const actions=[['B','Gras','bold'],['U','Souligné','underline'],['Jaune','Surligner en jaune','yellow'],['Rouge','Surligner en rouge','red'],['Jour','Couleur du jour','day']];
+    actions.forEach(([label,title,cmd])=>{
+      const b=document.createElement('button'); b.type='button'; b.title=title; b.textContent=label;
+      if(cmd==='bold') b.innerHTML='<strong>B</strong>';
+      if(cmd==='underline') b.innerHTML='<u>U</u>';
+      if(cmd==='yellow') b.className='rich-yellow';
+      if(cmd==='red') b.className='rich-red';
+      if(cmd==='day') b.className='rich-day';
+      b.addEventListener('mousedown',e=>e.preventDefault());
+      b.addEventListener('click',()=>{
+        editor.focus();
+        if(cmd==='bold'||cmd==='underline') document.execCommand(cmd,false,null);
+        else document.execCommand('hiliteColor',false,cmd==='yellow'?'#FFF200':cmd==='red'?'#F5B6B6':getRichDayColor());
+        syncRichSource(source,editor);
+      });
+      toolbar.appendChild(b);
+    });
+    source.parentNode.insertBefore(wrap,source.nextSibling); wrap.append(toolbar,editor);
+    source.style.display='none'; source._richEditor=editor;
+    editor.addEventListener('input',()=>syncRichSource(source,editor));
+  });
+}
+function getRichDayColor(){
+  const d=editingActivity&&state.days.find(x=>x.id===editingActivity.dayId);
+  return d&&d.color||'#D6247A';
+}
+function syncRichSource(source,editor){source.value='RICH:'+richSanitize(editor.innerHTML);}
+function syncRichEditorsFromSources(){
+  document.querySelectorAll('#actOverlay textarea[data-rich-ready="1"]').forEach(source=>{
+    const ed=source._richEditor;if(!ed)return;
+    const value=source.value||'';
+    ed.innerHTML=value.startsWith('RICH:')?richSanitize(value.slice(5)):escapeHtml(value).replace(/\n/g,'<br>');
+    ed.closest('.rich-editor').style.setProperty('--day-highlight',getRichDayColor());
+  });
+}
+function syncRichEditorsToSources(){
+  document.querySelectorAll('#actOverlay textarea[data-rich-ready="1"]').forEach(source=>{if(source._richEditor)syncRichSource(source,source._richEditor);});
+}
 function escapeHtml(str){
   return (str||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
@@ -2597,6 +2674,7 @@ function openNewActivityModal(dayId){
   setWalkFromLabel(isFirst, isFirst ? '' : blockLabel(blocksN[blocksN.length-1], d.date));
   document.getElementById('actOverlay').classList.add('active');
   document.querySelector('#actOverlay .modal').scrollTop = 0;
+  syncRichEditorsFromSources();
   autoGrowAll();
 }
 function setWalkFromLabel(isFirst, prevTitle){
@@ -2663,6 +2741,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('actUngroupBtn').style.display = (bIdx >= 0 && blocksE[bIdx].length > 1) ? 'block' : 'none';
   document.getElementById('actOverlay').classList.add('active');
   document.querySelector('#actOverlay .modal').scrollTop = 0;
+  syncRichEditorsFromSources();
   autoGrowAll();
 }
 function closeActModal(){
@@ -2670,6 +2749,7 @@ function closeActModal(){
   editingActivity = null;
 }
 function saveActivity(){
+  syncRichEditorsToSources();
   const d = state.days.find(x=>x.id===editingActivity.dayId);
   const payload = {
     category: pickedCat,
@@ -2835,6 +2915,7 @@ function ungroupActivity(){
   saveActivity();
 }
 
+initRichEditors();
 loadState();
 updateSyncUi();
 setInterval(render, 60000);
