@@ -2262,7 +2262,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const summaryHtml = sumParts.length ? `<div class="activity-quickmeta act-summary">${sumParts.map(x=>`<span>${x}</span>`).join('')}</div>` : '';
 
   // Rubriques repliables (touche sur le titre de la rubrique pour la déplier)
-  const trunc = (t, n)=>{ const f = String(t || '').replace(/\s+/g, ' ').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
+  const trunc = (t, n)=>{ let raw=String(t || ''); if(raw.startsWith('RICH:')){const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');raw=doc.body.textContent||'';} const f=raw.replace(/\s+/g, ' ').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
   const secsHtml = [];
   const addSec = (key, ico, label, body, preview, cls, actionHtml)=>{
     if(!body) return;
@@ -2280,8 +2280,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join(''), payPreview || trunc(a.cancellation, 30));
   const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
   addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
-  addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${escapeHtml(a.info)}</div>` : '', trunc(a.info, 46));
-  addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${escapeHtml(a.notes)}</div>` : '', trunc(a.notes, 46), '',
+  addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${renderRichText(a.info)}</div>` : '', trunc(a.info, 46));
+  addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${renderRichText(a.notes)}</div>` : '', trunc(a.notes, 46), '',
     (!isLocked && a.notes && ttsSupported()) ? `<button type="button" class="sec-speak${speakingKey === a.id ? ' on' : ''}" data-act="${a.id}" title="${speakingKey === a.id ? 'Arrêter la lecture' : 'Écouter ce texte'}" onclick="toggleSpeak('${a.id}')">${speakingKey === a.id ? '⏹' : '🔊'}</button>` : '');
   addSec('photo', '🖼️', 'Photo', imageBlock, '1 photo');
 
