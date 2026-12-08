@@ -2082,6 +2082,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let notesBlock = '';
   let imageBlock = '';
   let gapLineFinal = gapLine;
+  // Liens déclarés hors du bloc conditionnel : ils sont aussi utilisés dans le récapitulatif de la fiche.
+  let ticketLinks = (a.ticketLinks&&a.ticketLinks.length)?a.ticketLinks:(a.ticket?[{name:'',url:a.ticket}]:[]);
+  let websiteLinks = (a.websiteLinks&&a.websiteLinks.length)?a.websiteLinks:(a.website?[{name:'',url:a.website}]:[]);
 
   if(!isLocked){
     const paymentParts = [];
@@ -2105,8 +2108,6 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     hikeBlock = a.hike ? `<div class="activity-annulation">🥾 Randonnée : <b>${escapeHtml(a.hike)}</b></div>` : '';
     cancellationBlock = a.cancellation ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
     attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${escapeHtml(a.attention)}</div>` : '';
-    const ticketLinks=(a.ticketLinks&&a.ticketLinks.length)?a.ticketLinks:(a.ticket?[{name:'',url:a.ticket}]:[]);
-    const websiteLinks=(a.websiteLinks&&a.websiteLinks.length)?a.websiteLinks:(a.website?[{name:'',url:a.website}]:[]);
     if(ticketLinks.length||websiteLinks.length||a.siteName||a.phone){
       linksBlock=`<div class="link-row">
         ${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}
