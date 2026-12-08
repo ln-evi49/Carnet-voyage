@@ -432,6 +432,26 @@
     color:#0364B8;text-decoration:none;
   }
   .onedrive-link:hover{text-decoration:underline;}
+
+  .icon-native-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
+  .icon-menu{position:relative;width:100%;z-index:20;}
+  .icon-menu-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper-raised);color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+  .icon-menu-panel{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;max-height: min(58vh,420px);overflow:visible;background:var(--paper-raised);border:1.5px solid var(--line);border-radius:11px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;}
+  .icon-menu.open .icon-menu-panel{display:block;}
+  .icon-menu-groups{max-height:min(56vh,400px);overflow-y:auto;}
+  .icon-menu-group{position:relative;}
+  .icon-menu-group-btn,.icon-menu-item{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+  .icon-menu-group-btn{justify-content:space-between;font-weight:700;}
+  .icon-menu-group-btn:hover,.icon-menu-item:hover,.icon-menu-group.active>.icon-menu-group-btn{background:rgba(127,127,127,.13);}
+  .icon-menu-sub{display:none;padding:3px 4px 5px 13px;}
+  .icon-menu-group:hover>.icon-menu-sub,.icon-menu-group:focus-within>.icon-menu-sub,.icon-menu-group.active>.icon-menu-sub{display:block;}
+  .icon-menu-item.selected{background:rgba(127,127,127,.18);font-weight:700;}
+  .icon-menu-item-symbol{width:25px;text-align:center;font-size:19px;flex:none;}
+  .icon-menu-arrow{opacity:.65;}
+  @media(min-width:700px){
+    .icon-menu-sub{position:absolute;left:calc(100% - 4px);top:0;min-width:220px;max-height:350px;overflow-y:auto;background:var(--paper-raised);border:1.5px solid var(--line);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:5px;z-index:3;}
+  }
+
   .cat-picker{display:flex;gap:8px;flex-wrap:wrap;}
   .cat-choice{
     padding:7px 13px;border-radius:20px;border:1.5px solid var(--line);
@@ -625,7 +645,7 @@
 
       <div class="field">
         <label>Icône à afficher</label>
-        <select id="fIcon"></select>
+        <select id="fIcon" class="icon-native-select" aria-hidden="true" tabindex="-1"></select><div id="iconMenu" class="icon-menu"></div>
       </div>
 
       <div class="field">
@@ -928,6 +948,7 @@ const ICONS = [
   {id:'surprise',    symbol:'🎁', label:'Surprise'},
   {id:'randonnee',   symbol:'🥾', label:'Randonnée'},
   {id:'chateau',     symbol:'🏰', label:'Château'},
+  {id:'info',        symbol:'ℹ️', label:'Information'},
   {id:'etape',       symbol:'📍', label:'Étape'},
   {id:'autre',       symbol:'⭐', label:'Autre'},
 ];
@@ -2507,15 +2528,92 @@ document.addEventListener('change', function(e){
 
 function renderIconSelect(){
   const sel = document.getElementById('fIcon');
+  const menu = document.getElementById('iconMenu');
+  if(!sel || !menu) return;
+  const groups = [
+    {label:'Transport', ids:['avion','depart','arrivee','train','metro','tram','navette','bus','taxi','chauffeur','voiture','velo','bateau','marche','douane']},
+    {label:'Hébergement & bagages', ids:['hebergement','cle','valise']},
+    {label:'Repas & pauses', ids:['repas','cafe']},
+    {label:'Visites & loisirs', ids:['visite','monument','eglise','plage','parc','vue','volcan','cheval','massage','randonnee','chateau','fete','surprise']},
+    {label:'Services & pratique', ids:['parking','billet','shopping','change','sante']},
+    {label:'Informations & divers', ids:['info','etape','autre']}
+  ];
   sel.innerHTML = '';
-  ICONS.forEach(i=>{
+  ICONS.forEach(icon=>{
     const opt = document.createElement('option');
-    opt.value = i.id;
-    opt.textContent = i.symbol + '  ' + i.label;
+    opt.value = icon.id;
+    opt.textContent = icon.symbol + ' ' + icon.label;
     sel.appendChild(opt);
   });
+  if(!ICONS.some(icon=>icon.id===pickedIcon)) pickedIcon = 'etape';
   sel.value = pickedIcon;
-  sel.onchange = ()=>{ pickedIcon = sel.value; };
+  menu.innerHTML = '';
+  menu.classList.remove('open');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'icon-menu-toggle';
+  toggle.setAttribute('aria-expanded','false');
+  const current = iconById(pickedIcon);
+  toggle.innerHTML = '<span><span class="icon-menu-item-symbol">'+current.symbol+'</span> '+current.label+'</span><span aria-hidden="true">⌄</span>';
+  const panel = document.createElement('div');
+  panel.className = 'icon-menu-panel';
+  const list = document.createElement('div');
+  list.className = 'icon-menu-groups';
+  groups.forEach(group=>{
+    const wrapper = document.createElement('div');
+    wrapper.className = 'icon-menu-group';
+    const heading = document.createElement('button');
+    heading.type = 'button';
+    heading.className = 'icon-menu-group-btn';
+    heading.innerHTML = '<span>'+group.label+'</span><span class="icon-menu-arrow">›</span>';
+    heading.setAttribute('aria-expanded','false');
+    const sub = document.createElement('div');
+    sub.className = 'icon-menu-sub';
+    group.ids.map(id=>ICONS.find(icon=>icon.id===id)).filter(Boolean).forEach(icon=>{
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'icon-menu-item'+(pickedIcon===icon.id?' selected':'');
+      item.innerHTML = '<span class="icon-menu-item-symbol">'+icon.symbol+'</span><span>'+icon.label+'</span>';
+      item.onclick = ()=>{
+        pickedIcon = icon.id;
+        sel.value = icon.id;
+        toggle.innerHTML = '<span><span class="icon-menu-item-symbol">'+icon.symbol+'</span> '+icon.label+'</span><span aria-hidden="true">⌄</span>';
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded','false');
+        menu.querySelectorAll('.icon-menu-item').forEach(button=>button.classList.remove('selected'));
+        item.classList.add('selected');
+        menu.querySelectorAll('.icon-menu-group').forEach(g=>g.classList.remove('active'));
+      };
+      sub.appendChild(item);
+    });
+    heading.onclick = ()=>{
+      const opening = !wrapper.classList.contains('active');
+      list.querySelectorAll('.icon-menu-group').forEach(g=>{g.classList.remove('active');g.querySelector('.icon-menu-group-btn').setAttribute('aria-expanded','false');});
+      if(opening){wrapper.classList.add('active');heading.setAttribute('aria-expanded','true');}
+    };
+    wrapper.appendChild(heading);
+    wrapper.appendChild(sub);
+    list.appendChild(wrapper);
+  });
+  panel.appendChild(list);
+  toggle.onclick = ()=>{
+    const opening = !menu.classList.contains('open');
+    menu.classList.toggle('open',opening);
+    toggle.setAttribute('aria-expanded',String(opening));
+  };
+  menu.appendChild(toggle);
+  menu.appendChild(panel);
+  if(!menu.dataset.outsideHandler){
+    document.addEventListener('click',event=>{
+      const currentMenu=document.getElementById('iconMenu');
+      if(currentMenu && !currentMenu.contains(event.target)){
+        currentMenu.classList.remove('open');
+        const button=currentMenu.querySelector('.icon-menu-toggle');
+        if(button) button.setAttribute('aria-expanded','false');
+      }
+    });
+    menu.dataset.outsideHandler='1';
+  }
 }
 
 function renderWalkLegs(){
