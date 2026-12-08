@@ -1773,7 +1773,6 @@ function render(){
       ${renderDayStatsBar(d, dc)}
       ${d.departure ? `<div class="day-departure" style="background:color-mix(in srgb, ${dc} 30%, white);color:var(--ink);">🕖 Départ vers ${escapeHtml(d.departure)}</div>` : ''}
       ${d.morningAddress ? renderMorningAddress(d.morningAddress, (d.activities[0]||{}).meetingAddress || (d.activities[0]||{}).address) : ''}
-      <div class="sec-toolbar"><button type="button" onclick="setAllSecs('${d.id}', true)">⤢ Tout déplier</button><button type="button" onclick="setAllSecs('${d.id}', false)">⤡ Tout replier</button></div>
       <div id="acts-${d.id}"></div>
       ${renderDayEveningBlock(d, dc)}
     `;
@@ -1967,16 +1966,16 @@ function toggleSpeak(actId){
 }
 
 /* ---- Rubriques repliables : état (propre à chaque appareil, non synchronisé) ---- */
-const SEC_KEYS = ['attention','lieu','tarif','liens','info','culture','photo'];
 let openSections = {};
-try{ openSections = JSON.parse(localStorage.getItem('trip-open-sections') || '{}') || {}; }catch(e){ openSections = {}; }
+// Nouvelle clé : les anciennes ouvertures enregistrées par les boutons globaux sont ignorées.
+try{ openSections = JSON.parse(localStorage.getItem('trip-open-sections-v2') || '{}') || {}; }catch(e){ openSections = {}; }
 function isSecOpen(actId, key){
   const k = actId + ':' + key;
   if(Object.prototype.hasOwnProperty.call(openSections, k)) return !!openSections[k];
-  return key === 'attention'; // l'attention est dépliée par défaut, le reste replié
+  return false; // toutes les rubriques sont repliées par défaut
 }
 function saveOpenSections(){
-  try{ localStorage.setItem('trip-open-sections', JSON.stringify(openSections)); }catch(e){}
+  try{ localStorage.setItem('trip-open-sections-v2', JSON.stringify(openSections)); }catch(e){}
 }
 function toggleSec(btn, actId, key){
   const sec = btn.closest('.sec');
@@ -1986,14 +1985,6 @@ function toggleSec(btn, actId, key){
   openSections[actId + ':' + key] = open;
   saveOpenSections();
 }
-function setAllSecs(dayId, open){
-  const d = state.days.find(x=>x.id===dayId);
-  if(!d) return;
-  d.activities.forEach(a=>{ SEC_KEYS.forEach(k=>{ openSections[a.id + ':' + k] = open; }); });
-  saveOpenSections();
-  render();
-}
-
 function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped){
   const cat = catById(a.category);
   const icon = iconById(a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
