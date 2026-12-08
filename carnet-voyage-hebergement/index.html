@@ -885,6 +885,7 @@ const CATS = [
   {id:'repas', label:'Repas', color:'#D9603F'},
   {id:'hebergement', label:'Hébergement', color:'#8C5BA6'},
   {id:'autre', label:'Autre', color:'#8A7B5C'},
+  {id:'info', label:'Info', color:'#64748B'},
 ];
 const catById = id => CATS.find(c=>c.id===id) || CATS[4];
 
@@ -989,7 +990,7 @@ function renderIconSvg(iconId, extraClass){
 }
 const TRANSPORT_ICON_IDS = ['marche','metro','tram','navette','bus','taxi','chauffeur','voiture','velo','bateau','train','avion','autre'];
 const TRANSPORT_ICONS = TRANSPORT_ICON_IDS.map(id=>iconById(id));
-const DEFAULT_ICON_FOR_CAT = {transport:'navette', visite:'visite', repas:'repas', hebergement:'hebergement', autre:'etape'};
+const DEFAULT_ICON_FOR_CAT = {transport:'navette', visite:'visite', repas:'repas', hebergement:'hebergement', autre:'etape', info:'info'};
 const PRICE_TYPE_LABELS = {personne:'Par personne', '2':'Pour tous les 2', '3':'Pour tous les 3', enfant:'Tarif enfant', adulte:'Tarif adulte', famille:'Tarif famille'};
 const PAYMENT_METHOD_LABELS = {cb:'💳 CB', cash:'💵 Cash', autre:'Autre'};
 const PAYMENT_STATUS_LABELS = {paye:'✅ Déjà payé', surplace:'🕓 À payer sur place', autre:'Autre'};
@@ -1805,10 +1806,13 @@ function render(){
       actContainer.appendChild(empty);
     } else {
       const blocks = getBlocks(d.activities);
+      let activityNumber = 0;
       blocks.forEach((block, bi)=>{
         const prevLabel = bi > 0 ? blockLabel(blocks[bi-1], d.date) : '';
+        const isInfoBlock = block.every(a=>a.category === 'info');
+        if(!isInfoBlock) activityNumber++;
         if(block.length === 1){
-          actContainer.appendChild(renderActivity(d.id,dc,block[0],bi,blocks.length,prevLabel,d.date,false));
+          actContainer.appendChild(renderActivity(d.id,dc,block[0],bi,blocks.length,prevLabel,d.date,false,activityNumber));
         } else {
           const wrap = document.createElement('div');
           wrap.className = 'option-block';
@@ -1820,7 +1824,7 @@ function render(){
           wrap.appendChild(head);
           const row = document.createElement('div');
           row.className = 'option-row';
-          block.forEach(a=>row.appendChild(renderActivity(d.id,dc,a,bi,blocks.length,prevLabel,d.date,true)));
+          block.forEach(a=>row.appendChild(renderActivity(d.id,dc,a,bi,blocks.length,prevLabel,d.date,true,activityNumber)));
           wrap.appendChild(row);
           actContainer.appendChild(wrap);
         }
@@ -2004,7 +2008,7 @@ function toggleSec(btn, actId, key){
   openSections[actId + ':' + key] = open;
   saveOpenSections();
 }
-function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped){
+function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
   const cat = catById(a.category);
   const icon = iconById(a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
@@ -2187,7 +2191,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   el.innerHTML = `
     <div class="activity-top">
-      <div class="activity-number">${idx+1}</div>
+      ${a.category === 'info' ? '' : `<div class="activity-number">${displayNumber || idx+1}</div>`}
       <div class="activity-icon">${displayIcon}</div>
       <div style="flex:1;">
         <div class="activity-title">${displayTitle} ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
