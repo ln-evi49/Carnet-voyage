@@ -2272,7 +2272,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="sec-body"><div class="sec-inner">${body}</div></div>
     </div>`);
   };
-  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention">🚨 À faire : ${a.alertText ? escapeHtml(a.alertText).replace(/\n/g, '<br>') : 'quelque chose reste à prévoir'}</div>` : '';
+  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
     trunc(a.meetingAddress || a.address || (legsForGap[0] && legsForGap[0].text) || '', 34));
