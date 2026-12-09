@@ -833,6 +833,7 @@
         <option value="abritel">🔑 Abritel / Vrbo</option>
         <option value="expedia">✈️ Expedia</option>
         <option value="hotels">🏨 Hotels.com</option>
+        <option value="agoda">🌏 Agoda</option>
         <option value="direct">📞 Réservation directe</option>
         <option value="autre">Autre</option>
       </select>
@@ -2259,7 +2260,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         ${a.phone?`<a class="link-btn website" href="tel:${escapeAttr(a.phone.replace(/\s/g,''))}">📞 ${escapeHtml(a.phone)}</a>`:''}
       </div>`;
     }
-    const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', direct:'📞 Réservation directe', autre:'Autre'};
+    const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', agoda:'🌏 Agoda', direct:'📞 Réservation directe', autre:'Autre'};
     if(a.bookingPlatform && BOOKING_PLATFORM_LABELS[a.bookingPlatform]) siteNameBlock += `<div class="activity-annulation">${BOOKING_PLATFORM_LABELS[a.bookingPlatform]}</div>`;
     if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(a.siteName)}</div>`;
     infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${renderRichText(a.info)}</div>` : '';
