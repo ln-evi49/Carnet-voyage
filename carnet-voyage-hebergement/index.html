@@ -2189,8 +2189,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   let priceLine = '';
   if(!isLocked && (a.price || a.lastEntryTime)){
+    let priceStr = a.price ? `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}` : '';
     if(a.price){
-    let priceStr = `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}`;
+    priceStr = `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}`;
     if((a.priceCurrency||'EUR')!=='EUR' && Number(a.priceRate)>0){
       const pr=parseActivityPrice(a);
       const euro=pr.min===pr.max ? formatEuros(pr.min) : 'de '+formatEuros(pr.min)+' à '+formatEuros(pr.max);
