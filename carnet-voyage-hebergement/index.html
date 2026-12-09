@@ -186,7 +186,8 @@
     padding:12px 14px;background:var(--paper-raised);
   }
   .day-evening-title{font-size:13.5px;font-weight:700;margin-bottom:4px;}
-  .weward-shortcut{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:7px;width:25px;height:25px;border-radius:50%;background:#35A853;color:#fff;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 1px 3px #0002;}
+  .weward-shortcut{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:7px;width:27px;height:27px;border-radius:8px;overflow:hidden;background:#FF732B;box-shadow:0 1px 3px #0002;}
+  .weward-shortcut img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
   .day-evening-time{font-size:15px;color:var(--ink);}
   .day-evening-info{font-size:12.5px;color:var(--ink-soft);margin-top:4px;text-align:justify;}
   .day-title{
@@ -615,6 +616,10 @@
     <div class="field">
       <label>🛏️ Adresse de départ ce matin (nuit précédente)</label>
       <input id="fDayMorningAddress" placeholder="Ex. adresse de l'hôtel où vous avez dormi" />
+    </div>
+    <div class="field">
+      <label>🐼 Nombre de pas de la journée (WeWard)</label>
+      <input id="fDaySteps" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 12500" />
     </div>
     <div class="field" style="font-size:12px;color:var(--ink-soft);">
       ℹ️ Les trajets en voiture, à pied et la durée des activités sont calculés automatiquement à partir de vos activités.
@@ -1243,6 +1248,8 @@ function renderCoverPageContent(){
     <div class="day-stat">${ic('repas')}Alimentation : <b>${formatBudget(s.budget.repas)}</b></div>
   </div>
   <div class="cover-total">💰 ${s.cashbacks.length ? 'Total avant cashback' : 'Total estimé'} : ${totalMin===totalMax ? formatEuros(totalMin) : `de ${formatEuros(totalMin)} à ${formatEuros(totalMax)}`}</div>`;
+  const totalSteps = state.days.reduce((sum, day)=>sum + (Number(day.steps)||0), 0);
+  html += `<div class="cover-section-title">🐼 Pas effectués pendant le voyage</div><div class="cover-total">${totalSteps.toLocaleString('fr-FR')} pas au total</div>`;
 
   if(s.cashbacks.length){
     const netMin = Math.max(0, totalMin - s.cashbackTotal.min), netMax = Math.max(0, totalMax - s.cashbackTotal.max);
@@ -1988,7 +1995,7 @@ function renderMorningAddress(addr, firstActivityAddress){
 
 function renderDayEveningBlock(d, dc){
   return `<div class="day-evening" style="border-color:${dc};background:color-mix(in srgb, ${dc} 16%, white);">
-    <div class="day-evening-title" style="color:${dc};">🏠 ☛ Demain départ vers : <a class="weward-shortcut" href="intent://#Intent;scheme=https;package=com.weward;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.weward;end" target="_blank" rel="noopener" aria-label="Ouvrir WeWard" title="Ouvrir WeWard">W</a></div>
+    <div class="day-evening-title" style="color:${dc};">🏠 ☛ Demain départ vers : <a class="weward-shortcut" href="intent://#Intent;package=com.weward;end" aria-label="Ouvrir WeWard" title="Ouvrir WeWard"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard" /></a></div>
     <div class="day-evening-time">${d.nextDeparture ? `<b>${escapeHtml(d.nextDeparture)}</b>` : '<span style="opacity:.5;">Non renseigné</span>'}</div>
     ${d.nextInfo ? `<div class="day-evening-info">${escapeHtml(d.nextInfo)}</div>` : ''}
   </div>`;
@@ -2012,6 +2019,7 @@ function renderDayStatsBar(d, dc){
     stats.push(`${ic('marche')}À pied : <b>${[formatMinutes(totals.footDur),formatMeters(totals.footDist)].filter(Boolean).join(' - ')}</b>`);
   }
   if(d.weather) stats.push(`${ic('thermometer')}<b>${escapeHtml(d.weather)}</b>`);
+  if(Number(d.steps)>0) stats.push(`🐼 Pas : <b>${Number(d.steps).toLocaleString('fr-FR')}</b>`);
   if(stats.length===0) return '';
   return `<div class="day-stats-box" style="color:${dc||'inherit'};">
     <div class="day-stats-title">📋 Récap' du jour</div>
@@ -2552,6 +2560,7 @@ function openNewDayModal(){
   document.getElementById('fDayWeather').value = '';
   document.getElementById('fDayAttention').value = '';
   document.getElementById('fDayMorningAddress').value = '';
+   document.getElementById('fDaySteps').value = '';
   document.getElementById('fDayNextDeparture').value = '';
   document.getElementById('fDayNextInfo').value = '';
   renderDayColorPicker();
@@ -2568,6 +2577,7 @@ function openEditDayModal(dayId){
   document.getElementById('fDayWeather').value = d.weather || '';
   document.getElementById('fDayAttention').value = d.attention || '';
   document.getElementById('fDayMorningAddress').value = d.morningAddress || '';
+   document.getElementById('fDaySteps').value = d.steps ?? '';
   document.getElementById('fDayNextDeparture').value = d.nextDeparture || '';
   document.getElementById('fDayNextInfo').value = d.nextInfo || '';
   renderDayColorPicker();
@@ -2583,6 +2593,8 @@ function saveDay(){
   const weather = document.getElementById('fDayWeather').value.trim();
   const attention = document.getElementById('fDayAttention').value.trim();
   const morningAddress = document.getElementById('fDayMorningAddress').value.trim();
+   const stepsRaw = document.getElementById('fDaySteps').value.trim();
+   const steps = stepsRaw === '' ? 0 : Math.max(0, Math.floor(Number(stepsRaw)||0));
   const nextDeparture = document.getElementById('fDayNextDeparture').value;
   const nextInfo = document.getElementById('fDayNextInfo').value.trim();
   let savedDayId;
@@ -2590,10 +2602,10 @@ function saveDay(){
     const d = state.days.find(x=>x.id===editingDay);
     d.title = title; d.date = date; d.color = pickedDayColor;
     d.departure = departure; d.weather = weather; d.attention = attention;
-    d.morningAddress = morningAddress; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
+    d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
     savedDayId = d.id;
   } else {
-    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, attention, morningAddress, nextDeparture, nextInfo, activities:[]};
+    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
     state.days.push(nd);
     activeDayId = nd.id;
     savedDayId = nd.id;
