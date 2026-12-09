@@ -539,10 +539,6 @@
 
   <div class="trip-header">
     <input class="trip-name" id="tripName" placeholder="Nom du voyage" />
-    <div class="trip-sub">
-      <span>📍</span>
-      <input id="tripPlace" placeholder="Destination" />
-    </div>
     <div class="trip-sub trip-dates">
       <span>📅</span>
       <span>Du</span>
@@ -1614,7 +1610,7 @@ function getSyncPayload(){
 function syncBlocked(){
   const modal = document.querySelector('#actOverlay.active, #dayOverlay.active');
   const ae = document.activeElement;
-  return !!modal || !!(ae && (ae.id === 'tripName' || ae.id === 'tripPlace' || ae.id === 'tripStart' || ae.id === 'tripEnd'));
+  return !!modal || !!(ae && (ae.id === 'tripName' || ae.id === 'tripStart' || ae.id === 'tripEnd'));
 }
 function applyRemoteState(json){
   deferredRemote = json;
@@ -1821,7 +1817,6 @@ function render(){
   if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
   lastActiveView = activeDayId;
   setIfNotFocused('tripName', state.tripName);
-  setIfNotFocused('tripPlace', state.tripPlace);
   setIfNotFocused('tripTravelers', String(state.travelers || 3));
   setIfNotFocused('tripStart', state.startDate || '');
   setIfNotFocused('tripEnd', state.endDate || '');
@@ -2518,9 +2513,6 @@ function getLinkEditorEntries(type){
 /* ---- Trip name / place ---- */
 document.getElementById('tripName').addEventListener('input', e=>{
   state.tripName = e.target.value; saveState();
-});
-document.getElementById('tripPlace').addEventListener('input', e=>{
-  state.tripPlace = e.target.value; saveState();
 });
 
 /* ---- Day modal ---- */
