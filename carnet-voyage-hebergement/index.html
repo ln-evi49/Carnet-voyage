@@ -115,35 +115,25 @@
   }
 
   /* ---- Day tabs ---- */
-  .day-tabs{
-    display:grid;grid-template-columns:repeat(auto-fill, minmax(78px, 1fr));
-    gap:8px;padding:2px 2px 14px;
-  }
-  .day-tab{
-    min-width:0;
-    padding:9px 6px;
-    border-radius:16px;
-    border:1.5px solid var(--line);
-    background:var(--paper-raised);
-    color:var(--ink-soft);
-    font-size:13.5px;font-weight:600;
-    white-space:normal;word-break:break-word;text-align:center;
-    cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;
-  }
-  .day-tab .num{font-size:11px;font-weight:700;letter-spacing:.03em;opacity:.75;}
-  .day-tab.active{
-    background:var(--ink);border-color:var(--ink);color:#fff;
-  }
-  .day-tab.active .num{opacity:.85;}
-  .add-day-btn{
-    flex:0 0 auto;
-    padding:9px 16px;
-    border-radius:20px;
-    border:1.5px dashed var(--ink-soft);
-    background:transparent;color:var(--ink-soft);
-    font-size:13.5px;font-weight:600;cursor:pointer;
-  }
+  .day-tabs{display:flex;flex-direction:column;gap:8px;padding:2px 0 14px;}
+  .day-nav-top{display:flex;gap:8px;align-items:center;}
+  .day-nav-cover,.add-day-btn{padding:8px 12px;border-radius:10px;border:1.5px solid var(--ink-soft);background:var(--paper-raised);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .add-day-btn{border-style:dashed;color:var(--ink-soft);}
+  .day-nav-region{border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);overflow:hidden;}
+  .day-nav-region>summary,.day-nav-week>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;font-weight:700;}
+  .day-nav-region>summary::-webkit-details-marker,.day-nav-week>summary::-webkit-details-marker{display:none;}
+  .day-nav-region>summary:after,.day-nav-week>summary:after{content:'⌄';margin-left:auto;color:var(--ink-soft);font-size:16px;}
+  .day-nav-region[open]>summary:after,.day-nav-week[open]>summary:after{content:'⌃';}
+  .day-nav-region-count{margin-left:auto;color:var(--ink-soft);font-size:11px;font-weight:500;}
+  .day-nav-weeks{padding:0 8px 8px;}
+  .day-nav-week{border-top:1px dashed var(--line);}
+  .day-nav-week>summary{padding:8px 5px;color:var(--ink-soft);font-size:11px;letter-spacing:.02em;}
+  .day-nav-week-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 8px;}
+  .day-nav-day{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;}
+  .day-nav-day.active{color:#fff;border-color:var(--day-color);background:var(--day-color);}
+  .day-nav-day-meta{font-size:10px;font-weight:700;opacity:.8;}
+  .day-nav-day-title{font-size:12px;line-height:1.2;font-weight:600;overflow-wrap:anywhere;}
+  @media(max-width:380px){.day-nav-week-days{grid-template-columns:1fr;}}
 
   /* ---- Day panel ---- */
   .day-panel{display:none;}
@@ -1855,44 +1845,53 @@ function render(){
 
   const tabs = document.getElementById('dayTabs');
   tabs.innerHTML = '';
-
-  const coverBtn = document.createElement('div');
-  coverBtn.className = 'day-tab' + (activeDayId==='__cover__' ? ' active' : '');
-  if(activeDayId==='__cover__'){
-    coverBtn.style.background = 'var(--ink)';
-    coverBtn.style.borderColor = 'var(--ink)';
-  } else {
-    coverBtn.style.borderColor = 'var(--ink)';
-    coverBtn.style.color = 'var(--ink)';
+  const topNav = document.createElement('div'); topNav.className = 'day-nav-top';
+  const coverBtn = document.createElement('button'); coverBtn.className = 'day-nav-cover';
+  coverBtn.textContent = activeDayId === '__cover__' ? '📋 Récapitulatif · sélectionné' : '📋 Récapitulatif';
+  coverBtn.onclick = ()=>{ activeDayId = '__cover__'; render(); }; topNav.appendChild(coverBtn);
+  const addDayBtn = document.createElement('button'); addDayBtn.className = 'add-day-btn';
+  addDayBtn.textContent = '+ Jour'; addDayBtn.onclick = openNewDayModal; topNav.appendChild(addDayBtn); tabs.appendChild(topNav);
+  const regionDefs = [{id:'java',label:'Île de Java',icon:'🌋'},{id:'ubud',label:'Ubud',icon:'🌿'},{id:'penida',label:'Nusa Penida',icon:'🏝️'},{id:'gili',label:'Îles Gili',icon:'🐢'},{id:'bali',label:'Bali',icon:'🌺'},{id:'other',label:'Autres étapes',icon:'📍'}];
+  function getDayRegion(day){
+    const text = [day.title,day.morningAddress,...(day.activities||[]).flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').toLowerCase();
+    if(/\b(gili|trawangan|meno island|gili air)\b/.test(text)) return 'gili';
+    if(/\b(nusa penida|penida|kelingking|broken beach|diamond beach|angel.?s billabong|atuh)\b/.test(text)) return 'penida';
+    if(/\b(ubud|tegallalang|tegalalang|goa gajah|tirta empul|campuhan|monkey forest|sukawati)\b/.test(text)) return 'ubud';
+    if(/\b(java|yogyakarta|jogja|borobudur|merapi|mérapi|bromo|ijen|banyuwangi|licin|malang|probolinggo|surabaya|prambanan|goa pindul)\b/.test(text)) return 'java';
+    if(/\b(bali|uluwatu|canggu|seminyak|kuta|sanur|denpasar|amed|sidemen|lovina|munduk|bedugul|nusa dua|jimbaran)\b/.test(text)) return 'bali';
+    return 'other';
   }
-  coverBtn.innerHTML = `<span class="num" style="${activeDayId==='__cover__'?'':'color:var(--ink);'}">📋</span><span>Récap'</span>`;
-  coverBtn.onclick = ()=>{ activeDayId = '__cover__'; render(); };
-  tabs.appendChild(coverBtn);
-
-  state.days.forEach((d,i)=>{
-    const dc = d.color || nextDayColor(i);
-    const btn = document.createElement('div');
-    btn.className = 'day-tab' + (d.id===activeDayId?' active':'');
-    if(d.id===activeDayId){
-      btn.style.background = dc;
-      btn.style.borderColor = dc;
-    } else {
-      btn.style.borderColor = dc;
-      btn.style.color = dc;
-    }
-    const showTitle = !/^jour\s*\d+$/i.test((d.title||'').trim());
-    btn.innerHTML = `<span class="num" style="${d.id===activeDayId?'':'color:'+dc+';'}">JOUR ${i+1}</span>`
-      + (d.date ? `<span class="tab-date">${shortDate(d.date)}</span>` : '')
-      + (showTitle ? `<span>${escapeHtml(d.title||'Sans titre')}</span>` : '');
-    btn.onclick = ()=>{ activeDayId = d.id; render(); };
-    tabs.appendChild(btn);
+  const groupedDays = new Map(regionDefs.map(r=>[r.id,[]]));
+  state.days.forEach((day,index)=>{ const region=getDayRegion(day); const week=Math.floor(index/7)+1; groupedDays.get(region).push({day,index,week}); });
+  regionDefs.forEach(region=>{
+    const entries=groupedDays.get(region.id); if(!entries.length) return;
+    const regionEl=document.createElement('details'); regionEl.className='day-nav-region';
+    if(entries.some(entry=>entry.day.id===activeDayId)) regionEl.open=true;
+    const summary=document.createElement('summary');
+    summary.innerHTML='<span>'+region.icon+'</span><span>'+region.label+'</span><span class="day-nav-region-count">'+entries.length+' jour'+(entries.length>1?'s':'')+'</span>';
+    regionEl.appendChild(summary);
+    const weeksEl=document.createElement('div'); weeksEl.className='day-nav-weeks';
+    const weeks=[...new Set(entries.map(entry=>entry.week))];
+    weeks.forEach(week=>{
+      const weekEntries=entries.filter(entry=>entry.week===week);
+      const weekEl=document.createElement('details'); weekEl.className='day-nav-week';
+      if(weekEntries.some(entry=>entry.day.id===activeDayId)) weekEl.open=true;
+      const weekSummary=document.createElement('summary');
+      const firstNo=(week-1)*7+1, lastNo=Math.min(week*7,state.days.length);
+      weekSummary.textContent='Semaine '+week+' · J'+firstNo+' à J'+lastNo; weekEl.appendChild(weekSummary);
+      const daysEl=document.createElement('div'); daysEl.className='day-nav-week-days';
+      weekEntries.forEach(({day,index})=>{
+        const dc=day.color||nextDayColor(index); const btn=document.createElement('button'); btn.type='button';
+        btn.className='day-nav-day'+(day.id===activeDayId?' active':''); btn.style.setProperty('--day-color',dc);
+        if(day.id!==activeDayId) btn.style.borderColor=dc;
+        const dateText=day.date?shortDate(day.date):'Date à définir';
+        btn.innerHTML='<span class="day-nav-day-meta">JOUR '+(index+1)+' · '+escapeHtml(dateText)+'</span><span class="day-nav-day-title">'+escapeHtml(day.title||'Sans titre')+'</span>';
+        btn.onclick=()=>{activeDayId=day.id;render();}; daysEl.appendChild(btn);
+      });
+      weekEl.appendChild(daysEl); weeksEl.appendChild(weekEl);
+    });
+    regionEl.appendChild(weeksEl); tabs.appendChild(regionEl);
   });
-  const addDayBtn = document.createElement('button');
-  addDayBtn.className = 'add-day-btn';
-  addDayBtn.textContent = '+ Jour';
-  addDayBtn.onclick = openNewDayModal;
-  tabs.appendChild(addDayBtn);
-
   const panels = document.getElementById('dayPanels');
   panels.innerHTML = '';
 
