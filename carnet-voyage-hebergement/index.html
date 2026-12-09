@@ -733,15 +733,16 @@
         <div id="priceConversionPreview" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
         <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field-row"><div class="field"><label>🅿️ Parking (€)</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /></div><div class="field"><label>🧭 Guide (€)</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /></div><div class="field"><label>Montant (€)</label><input id="fFeeOther" inputmode="decimal" placeholder="0" /></div></div></div></div>
         <textarea id="fPriceInfo" style="margin-top:8px;min-height:56px;" placeholder="Infos sur le tarif (ex. visite en anglais, gratuit - de 12 ans, supplément audioguide...)"></textarea>
-        <div class="field-row" style="margin-top:8px;">
-          <div class="field" style="flex:0 0 105px;">
-            <select id="fPaymentMethod">
-              <option value="">— Moyen —</option>
-              <option value="cb">💳 CB</option>
-              <option value="cash">💵 Cash</option>
-              <option value="autre">Autre</option>
-            </select>
+        <div class="field" style="margin-top:8px;">
+          <label>Carte / banque utilisée (plusieurs choix possibles)</label>
+          <div class="field-row" style="flex-wrap:wrap;gap:12px;">
+            <label class="checkbox-line"><input type="checkbox" id="fCardFortuneo" /><span>Fortuneo</span></label>
+            <label class="checkbox-line"><input type="checkbox" id="fCardBourso" /><span>Bourso</span></label>
+            <label class="checkbox-line"><input type="checkbox" id="fCardOther" /><span>Autre</span></label>
           </div>
+          <input id="fPaymentCardOther" placeholder="Préciser l'autre carte / banque" style="margin-top:6px;" />
+        </div>
+        <div class="field-row" style="margin-top:8px;">
           <div class="field" style="flex:0 0 125px;">
             <select id="fPaymentStatus">
               <option value="">— Statut —</option>
@@ -2215,6 +2216,10 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   if(!isLocked){
     const paymentParts = [];
+    const paymentCards=Array.isArray(a.paymentCards)?a.paymentCards:[];
+    if(paymentCards.includes('fortuneo')) paymentParts.push('Fortuneo');
+    if(paymentCards.includes('bourso')) paymentParts.push('Bourso');
+    if(paymentCards.includes('autre') && a.paymentCardOther) paymentParts.push(a.paymentCardOther);
     if(a.paymentMethod){
       paymentParts.push(a.paymentMethod === 'autre' && a.paymentOther ? a.paymentOther : (PAYMENT_METHOD_LABELS[a.paymentMethod] || a.paymentMethod));
     }
@@ -2867,9 +2872,10 @@ function openNewActivityModal(dayId){
   renderLinkEditor('ticket',[]);
   renderLinkEditor('website',[]);
   ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType','fPriceInfo',
-   'fPaymentMethod','fPaymentStatus','fPaymentOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
+   'fPaymentStatus','fPaymentOther','fPaymentCardOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
    'fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
+  ['fCardFortuneo','fCardBourso','fCardOther'].forEach(id=>document.getElementById(id).checked=false);
   document.getElementById('fPriceCurrency').value='EUR';
   document.getElementById('fPriceTotal').checked=true;
   ['fPriceParticipants','fFeeParking','fFeeGuide','fFeeOtherLabel','fFeeOther'].forEach(id=>document.getElementById(id).value=''); togglePriceTotalFields();
@@ -2929,7 +2935,11 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fFeeOtherLabel').value = a.feeOtherLabel||''; document.getElementById('fFeeOther').value = a.feeOther||'';
   togglePriceTotalFields();
   document.getElementById('fPriceInfo').value = a.priceInfo||'';
-  document.getElementById('fPaymentMethod').value = a.paymentMethod||'';
+  const savedPaymentCards=Array.isArray(a.paymentCards)?a.paymentCards:[];
+  document.getElementById('fCardFortuneo').checked=savedPaymentCards.includes('fortuneo');
+  document.getElementById('fCardBourso').checked=savedPaymentCards.includes('bourso');
+  document.getElementById('fCardOther').checked=savedPaymentCards.includes('autre');
+  document.getElementById('fPaymentCardOther').value=a.paymentCardOther||'';
   document.getElementById('fPaymentStatus').value = a.paymentStatus||'';
   document.getElementById('fPaymentOther').value = a.paymentOther||'';
   document.getElementById('fCashbackSite').value = a.cashbackSite||'';
@@ -3021,7 +3031,9 @@ function saveActivity(){
     feeOtherLabel: document.getElementById('fFeeOtherLabel').value.trim(), feeOther: document.getElementById('fFeeOther').value.trim(),
     priceType: document.getElementById('fPriceType').value,
     priceInfo: document.getElementById('fPriceInfo').value.trim(),
-    paymentMethod: document.getElementById('fPaymentMethod').value,
+    paymentCards: ['fortuneo','bourso','autre'].filter(v=>document.getElementById(v==='fortuneo'?'fCardFortuneo':v==='bourso'?'fCardBourso':'fCardOther').checked),
+    paymentCardOther: document.getElementById('fPaymentCardOther').value.trim(),
+    paymentMethod: '',
     paymentStatus: document.getElementById('fPaymentStatus').value,
     paymentOther: document.getElementById('fPaymentOther').value.trim(),
     cashbackSite: document.getElementById('fCashbackSite').value.trim(),
