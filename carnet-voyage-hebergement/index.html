@@ -2188,6 +2188,12 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       priceStr += ` (≈ ${euro}, taux du ${escapeHtml(a.priceRateDate||'dernier relevé')})`;
     }
     if(a.priceType && PRICE_TYPE_LABELS[a.priceType]) priceStr += ` (${PRICE_TYPE_LABELS[a.priceType]})`;
+    if(a.priceTotal !== false && (a.priceType === 'personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
+      const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
+      priceStr += ` · Total estimé : ${formatBudget(parseActivityPrice(a))}`;
+      if(a.priceType === 'personne') priceStr += ` pour ${n} participant${n>1?'s':''}`;
+      if(a.feeOtherLabel && a.feeOther) priceStr += ` · ${escapeHtml(a.feeOtherLabel)} inclus`;
+    }
     priceLine = `<div class="activity-quickmeta"><span>${priceStr}</span></div>`;
   }
 
