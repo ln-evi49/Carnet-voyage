@@ -183,6 +183,7 @@
     padding:4px;font-size:16px;line-height:1;
   }
   .icon-btn.trash{color:var(--danger);}
+  .icon-btn.option-add{background:#fce4ec;color:#ad4168;border-radius:7px;font-size:12px;font-weight:800;min-width:25px;height:23px;padding:3px 5px;}
 
   /* ---- Activity cards ---- */
   .activity{
@@ -2298,7 +2299,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         ${grouped ? '' : `<button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
         <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
         <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>`}
-        <button class="icon-btn" title="Ajouter une autre option au même moment" onclick="addOption('${dayId}','${a.id}')">🔀</button>
+        <button class="icon-btn option-add" title="Ajouter une autre option au même moment" aria-label="Ajouter une autre option au même moment" onclick="addOption('${dayId}','${a.id}')">+1</button>
         <button class="icon-btn" title="Modifier" onclick="openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div>
     </div>
