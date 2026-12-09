@@ -188,6 +188,7 @@
   .day-evening-title{font-size:13.5px;font-weight:700;margin-bottom:4px;}
   .weward-shortcut{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:7px;width:27px;height:27px;border-radius:8px;overflow:hidden;background:#FF732B;box-shadow:0 1px 3px #0002;}
   .weward-shortcut img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
+  .clock-shortcut{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:8px;width:27px;height:27px;border-radius:50%;background:#fff;color:#344054;text-decoration:none;font-size:17px;box-shadow:0 1px 3px #0002;border:1px solid #d5d9e0;}
   .day-evening-time{font-size:15px;color:var(--ink);}
   .day-evening-info{font-size:12.5px;color:var(--ink-soft);margin-top:4px;text-align:justify;}
   .day-title{
@@ -1996,7 +1997,7 @@ function renderMorningAddress(addr, firstActivityAddress){
 function renderDayEveningBlock(d, dc){
   return `<div class="day-evening" style="border-color:${dc};background:color-mix(in srgb, ${dc} 16%, white);">
     <div class="day-evening-title" style="color:${dc};">🏠 ☛ Demain départ vers : <a class="weward-shortcut" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard" title="Ouvrir WeWard"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard" /></a></div>
-    <div class="day-evening-time">${d.nextDeparture ? `<b>${escapeHtml(d.nextDeparture)}</b>` : '<span style="opacity:.5;">Non renseigné</span>'}</div>
+    <div class="day-evening-time">${d.nextDeparture ? `<b>${escapeHtml(d.nextDeparture)}</b> <a class="clock-shortcut" href="intent://#Intent;action=android.intent.action.SHOW_ALARMS;package=com.sec.android.app.clockpackage;end" aria-label="Ouvrir le réveil du téléphone" title="Ouvrir le réveil du téléphone">⏰</a>` : '<span style="opacity:.5;">Non renseigné</span>'}</div>
     ${d.nextInfo ? `<div class="day-evening-info">${escapeHtml(d.nextInfo)}</div>` : ''}
   </div>`;
 }
