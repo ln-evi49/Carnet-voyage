@@ -662,6 +662,8 @@
       <div class="field">
         <label>📍 Adresse du site</label>
         <input id="fAddress" placeholder="Ex. R. de Santa Cruz, Lisbonne" />
+        <label style="margin-top:8px;">Horaires d’ouverture du site</label>
+        <input id="fOpeningHours" placeholder="Ex. 9h–17h, fermé le lundi" />
       </div>
       <div class="field">
         <label>🤝 Adresse du point de rendez-vous</label>
@@ -732,6 +734,7 @@
         </div>
         <div id="priceConversionPreview" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
         <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field-row"><div class="field"><label>🅿️ Parking (€)</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /></div><div class="field"><label>🧭 Guide (€)</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /></div><div class="field"><label>Montant (€)</label><input id="fFeeOther" inputmode="decimal" placeholder="0" /></div></div></div></div>
+        <div class="field" style="margin-top:8px;"><label>Heure de dernière entrée / dernière visite</label><input id="fLastEntryTime" placeholder="Ex. dernière entrée à 16h30" /></div>
         <textarea id="fPriceInfo" style="margin-top:8px;min-height:56px;" placeholder="Infos sur le tarif (ex. visite en anglais, gratuit - de 12 ans, supplément audioguide...)"></textarea>
         <div class="field" style="margin-top:8px;">
           <label>Carte / banque utilisée (plusieurs choix possibles)</label>
@@ -2150,7 +2153,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let addressBlock = '';
   const bothAddr = !!(a.address && a.meetingAddress);
   if(a.address){
-    addressBlock += `<div class="activity-address">📍 ${bothAddr ? '<b>Site :</b> ' : ''}${escapeHtml(a.address)}</div>` + navLinks(a.address);
+    addressBlock += `<div class="activity-address">📍 ${bothAddr ? '<b>Site :</b> ' : ''}${escapeHtml(a.address)}</div>`;
+    if(a.openingHours) addressBlock += `<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(a.openingHours)}</div>`;
+    addressBlock += navLinks(a.address);
+  } else if(a.openingHours){
+    addressBlock += `<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(a.openingHours)}</div>`;
   }
   if(a.meetingAddress){
     addressBlock += `<div class="activity-address">🤝 <b>Rendez-vous :</b> ${escapeHtml(a.meetingAddress)}</div>` + navLinks(a.meetingAddress);
@@ -2181,7 +2188,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let quickMeta = timeParts.length ? `<div class="activity-quickmeta">${timeParts.map(p=>`<span>${p}</span>`).join('')}</div>` : '';
 
   let priceLine = '';
-  if(!isLocked && a.price){
+  if(!isLocked && (a.price || a.lastEntryTime)){
+    if(a.price){
     let priceStr = `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}`;
     if((a.priceCurrency||'EUR')!=='EUR' && Number(a.priceRate)>0){
       const pr=parseActivityPrice(a);
@@ -2195,7 +2203,10 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       if(a.priceType === 'personne') priceStr += ` pour ${n} participant${n>1?'s':''}`;
       if(a.feeOtherLabel && a.feeOther) priceStr += ` · ${escapeHtml(a.feeOtherLabel)} inclus`;
     }
-    priceLine = `<div class="activity-quickmeta"><span>${priceStr}</span></div>`;
+    }
+    let displayedPrice = a.price ? priceStr : '';
+    if(a.lastEntryTime) displayedPrice += (displayedPrice ? ' · ' : '') + 'Dernière entrée / visite : ' + escapeHtml(a.lastEntryTime);
+    priceLine = `<div class="activity-quickmeta"><span>${displayedPrice}</span></div>`;
   }
 
   const priceInfoBlock = (!isLocked && a.priceInfo) ? `<div class="activity-annulation">ℹ️ ${renderRichText(a.priceInfo)}</div>` : '';
@@ -2871,7 +2882,7 @@ function openNewActivityModal(dayId){
   setAccommodationFields(null);
   renderLinkEditor('ticket',[]);
   renderLinkEditor('website',[]);
-  ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fMeetingAddress','fPrice','fPriceType','fPriceInfo',
+  ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fOpeningHours','fMeetingAddress','fPrice','fPriceType','fLastEntryTime','fPriceInfo',
    'fPaymentStatus','fPaymentOther','fPaymentCardOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
    'fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
@@ -2923,6 +2934,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fDuration').value = a.duration||'';
   document.getElementById('fTitle').value = a.title||'';
   document.getElementById('fAddress').value = a.address||'';
+  document.getElementById('fOpeningHours').value = a.openingHours||'';
   document.getElementById('fMeetingAddress').value = a.meetingAddress||'';
   document.getElementById('fPrice').value = a.price||'';
   document.getElementById('fPriceCurrency').value = a.priceCurrency||'EUR';
@@ -2934,6 +2946,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fFeeParking').value = a.feeParking||''; document.getElementById('fFeeGuide').value = a.feeGuide||'';
   document.getElementById('fFeeOtherLabel').value = a.feeOtherLabel||''; document.getElementById('fFeeOther').value = a.feeOther||'';
   togglePriceTotalFields();
+  document.getElementById('fLastEntryTime').value = a.lastEntryTime||'';
   document.getElementById('fPriceInfo').value = a.priceInfo||'';
   const savedPaymentCards=Array.isArray(a.paymentCards)?a.paymentCards:[];
   document.getElementById('fCardFortuneo').checked=savedPaymentCards.includes('fortuneo');
@@ -3018,6 +3031,7 @@ function saveActivity(){
     walkTransport: (pickedWalkLegs[0] ? pickedWalkLegs[0].transport : 'voiture'),
     title: document.getElementById('fTitle').value.trim(),
     address: document.getElementById('fAddress').value.trim(),
+    openingHours: document.getElementById('fOpeningHours').value.trim(),
     meetingAddress: document.getElementById('fMeetingAddress').value.trim(),
     price: document.getElementById('fPrice').value.trim(),
     priceCurrency: currency,
@@ -3030,6 +3044,7 @@ function saveActivity(){
     feeParking: document.getElementById('fFeeParking').value.trim(), feeGuide: document.getElementById('fFeeGuide').value.trim(),
     feeOtherLabel: document.getElementById('fFeeOtherLabel').value.trim(), feeOther: document.getElementById('fFeeOther').value.trim(),
     priceType: document.getElementById('fPriceType').value,
+    lastEntryTime: document.getElementById('fLastEntryTime').value.trim(),
     priceInfo: document.getElementById('fPriceInfo').value.trim(),
     paymentCards: ['fortuneo','bourso','autre'].filter(v=>document.getElementById(v==='fortuneo'?'fCardFortuneo':v==='bourso'?'fCardBourso':'fCardOther').checked),
     paymentCardOther: document.getElementById('fPaymentCardOther').value.trim(),
