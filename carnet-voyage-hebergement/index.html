@@ -2271,8 +2271,19 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(!isLocked && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
   if(!isLocked && a.price){
     const pr=parseActivityPrice(a);
-    const euro=(a.priceCurrency||'EUR')==='EUR' ? '' : (pr.min===pr.max ? ' (≈ '+formatEuros(pr.min)+')' : ' (≈ de '+formatEuros(pr.min)+' à '+formatEuros(pr.max)+')');
-    sumParts.push(`💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}${euro}${(a.priceType && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`);
+    const euro=(a.priceCurrency||'EUR)==='EUR' ? '' : (pr.min===pr.max ? ' (≈ '+formatEuros(pr.min)+')' : ' (≈ de '+formatEuros(pr.min)+' à '+formatEuros(pr.max)+')');
+    let priceSummary=`💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}${euro}${(a.priceType && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`;
+    if(a.priceTotal !== false && (a.priceType === 'personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
+      const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
+      priceSummary += ` · Total estimé : ${formatBudget(pr)}`;
+      if(a.priceType === 'personne') priceSummary += ` pour ${n} participant${n>1?'s':''}`;
+      const extras=[];
+      if(Number(a.feeParking)) extras.push('parking');
+      if(Number(a.feeGuide)) extras.push('guide');
+      if(a.feeOtherLabel && Number(a.feeOther)) extras.push(escapeHtml(a.feeOtherLabel));
+      if(extras.length) priceSummary += ' (dont '+extras.join(', ')+')';
+    }
+    sumParts.push(priceSummary);
   }
   const summaryHtml = sumParts.length ? `<div class="activity-quickmeta act-summary">${sumParts.map(x=>`<span>${x}</span>`).join('')}</div>` : '';
 
