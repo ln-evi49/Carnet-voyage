@@ -532,6 +532,7 @@
   .sec{border-bottom:1px solid color-mix(in srgb, var(--cat-color,var(--ink-soft)) 18%, var(--line));}
   .sec-head{width:100%;display:flex;align-items:center;gap:8px;padding:9px 2px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);text-align:left;}
   .sec-ico{flex:0 0 22px;text-align:center;font-size:15px;}
+  .sec-ico-info{flex:0 0 22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cat-color,var(--ink-soft));color:#fff;font-size:14px;font-weight:700;}
   .sec-label{flex:0 0 auto;}
   .sec-preview{flex:1;min-width:0;font-weight:400;font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sec-chev{flex:0 0 auto;margin-left:auto;font-size:18px;line-height:1;color:var(--cat-color,var(--ink-soft));transition:transform .2s;}
@@ -2328,8 +2329,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const addSec = (key, ico, label, body, preview, cls, actionHtml)=>{
     if(!body) return;
     const open = isSecOpen(a.id, key);
+    const sectionIcon = key === 'info' ? '<span class="sec-ico sec-ico-info">i</span>' : `<span class="sec-ico">${ico}</span>`;
     secsHtml.push(`<div class="sec${open ? ' open' : ''}${cls ? ' ' + cls : ''}" data-key="${key}">
-      <div class="sec-headrow"><button type="button" class="sec-head" aria-expanded="${open}" onclick="toggleSec(this,'${a.id}','${key}')"><span class="sec-ico">${ico}</span><span class="sec-label">${label}</span><span class="sec-preview">${escapeHtml(preview || '')}</span><span class="sec-chev">›</span></button>${actionHtml || ''}</div>
+      <div class="sec-headrow"><button type="button" class="sec-head" aria-expanded="${open}" onclick="toggleSec(this,'${a.id}','${key}')">${sectionIcon}<span class="sec-label">${label}</span><span class="sec-preview">${escapeHtml(preview || '')}</span><span class="sec-chev">›</span></button>${actionHtml || ''}</div>
       <div class="sec-body"><div class="sec-inner">${body}</div></div>
     </div>`);
   };
