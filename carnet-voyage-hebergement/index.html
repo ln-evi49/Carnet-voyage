@@ -1065,6 +1065,7 @@ const DAY_COLORS = [
   {id:'j11', label:'Violet',       color:'#7A4FA3'},
 ];
 function nextDayColor(index){ return DAY_COLORS[index % DAY_COLORS.length].color; }
+function savedDayColor(day,index=0){ const color=day&&day.color; return color&&color.toUpperCase()==='#DFB400'?'#FFE500':(color||nextDayColor(index)); }
 
 function parseDurationMinutes(str){
   if(!str) return 0;
@@ -1882,7 +1883,7 @@ function render(){
       weekSummary.textContent='Semaine '+week+' · J'+firstNo+' à J'+lastNo; weekEl.appendChild(weekSummary);
       const daysEl=document.createElement('div'); daysEl.className='day-nav-week-days';
       weekEntries.forEach(({day,index})=>{
-        const dc=day.color||nextDayColor(index); const btn=document.createElement('button'); btn.type='button';
+        const dc=savedDayColor(day,index); const btn=document.createElement('button'); btn.type='button';
         btn.className='day-nav-day'+(day.id===activeDayId?' active':''); btn.style.setProperty('--day-color',dc);
         if(day.id!==activeDayId) btn.style.borderColor=dc;
         const dateText=day.date?shortDate(day.date):'Date à définir';
@@ -1902,7 +1903,7 @@ function render(){
   panels.appendChild(coverPanel);
 
   state.days.forEach((d,i)=>{
-    const dc = d.color || nextDayColor(i);
+    const dc = savedDayColor(d,i);
     const panel = document.createElement('div');
     panel.className = 'day-panel' + (d.id===activeDayId?' active':'');
 
@@ -2500,7 +2501,7 @@ function initRichEditors(){
 }
 function getRichDayColor(){
   const d=editingActivity&&state.days.find(x=>x.id===editingActivity.dayId);
-  return d&&d.color||'#D6247A';
+  return d?savedDayColor(d,state.days.indexOf(d)):'#D6247A';
 }
 function syncRichSource(source,editor){source.value='RICH:'+richSanitize(editor.innerHTML);}
 function syncRichEditorsFromSources(){
@@ -2570,7 +2571,7 @@ function openNewDayModal(){
 function openEditDayModal(dayId){
   editingDay = dayId;
   const d = state.days.find(x=>x.id===dayId);
-  pickedDayColor = d.color || DAY_COLORS[0].color;
+  pickedDayColor = savedDayColor(d,state.days.indexOf(d));
   document.getElementById('dayModalTitle').textContent = 'Modifier le jour';
   document.getElementById('fDayTitle').value = d.title;
   document.getElementById('fDayDate').value = d.date || '';
