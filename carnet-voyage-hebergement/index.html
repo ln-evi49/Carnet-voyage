@@ -572,8 +572,9 @@
   .sec.open .sec-inner{padding-bottom:10px;}
   .sec-inner > *:first-child{margin-top:2px;}
   .sec-warn .sec-head{color:#8A3A2B;}
-  .sec-toolbar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px;}
-  .sec-toolbar button{padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .sec-toolbar{display:flex;justify-content:flex-end;margin:0 0 7px;}
+  .sec-toolbar button{display:flex;align-items:center;justify-content:center;width:32px;height:30px;padding:4px;border-radius:9px;border:1.5px solid color-mix(in srgb,var(--cat-color,var(--ink-soft)) 38%,var(--line));background:color-mix(in srgb,var(--cat-color,var(--ink-soft)) 10%,white);color:var(--cat-color,var(--ink-soft));cursor:pointer;}
+  .sec-toolbar button svg{width:19px;height:19px;display:block;}
   .activity.compact .sec-label{font-size:12px;}
   .activity.compact .sec-preview{display:none;}
   .sec-headrow{display:flex;align-items:center;gap:6px;}
@@ -2233,6 +2234,12 @@ function toggleSec(btn, actId, key){
   openSections[actId + ':' + key] = open;
   saveOpenSections();
 }
+function activitySectionsIcon(open){
+  const path = open
+    ? 'M9 3H3v6 M3 3l6 6 M15 3h6v6 M21 3l-6 6 M3 15v6h6 M3 21l6-6 M21 15v6h-6 M21 21l-6-6'
+    : 'M9 3v6H3 M3 3l6 6 M15 3v6h6 M21 3l-6 6 M3 15h6v6 M3 21l6-6 M21 15h-6v6 M21 21l-6-6';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+}
 function toggleActivitySections(btn, actId){
   const activity = btn.closest('.activity');
   if(!activity) return;
@@ -2245,7 +2252,9 @@ function toggleActivitySections(btn, actId){
     if(head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
     if(key) openSections[actId + ':' + key] = open;
   });
-  btn.textContent = open ? 'Tout replier' : 'Tout déplier';
+  btn.innerHTML = activitySectionsIcon(open);
+  btn.title = open ? 'Tout replier' : 'Tout déplier';
+  btn.setAttribute('aria-label', btn.title);
   saveOpenSections();
 }
 
@@ -2527,7 +2536,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     </div>
     ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</button>` : ''}
     ${summaryHtml}
-    ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" onclick="toggleActivitySections(this,'${a.id}')">${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}</button></div><div class="secs">${secsHtml.join('')}</div>` : ''}
+    ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div><div class="secs">${secsHtml.join('')}</div>` : ''}
   `;
   return el;
 }
