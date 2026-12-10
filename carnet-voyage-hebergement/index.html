@@ -2451,7 +2451,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     String(a.cashbackPercent || '').trim() ||
     String(a.cashbackAmount || '').trim()
   );
-  if(hasTariffData) addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock].filter(Boolean).join(''), payPreview);
+  const tariffBody = [priceLine, priceInfoBlock, paymentBlock].filter(Boolean).join('');
+  if(tariffBody.trim()) addSec('tarif', '💶', 'Tarif &amp; paiement', tariffBody, payPreview);
   addSec('annulation', '🔁', 'Annulation', cancellationBlock, trunc(a.cancellation, 30));
   const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
   addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
