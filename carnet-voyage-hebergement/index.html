@@ -2233,6 +2233,18 @@ function toggleSec(btn, actId, key){
   openSections[actId + ':' + key] = open;
   saveOpenSections();
 }
+function setActivitySections(btn, actId, open){
+  const activity = btn.closest('.activity');
+  if(!activity) return;
+  activity.querySelectorAll('.sec').forEach(sec=>{
+    const key = sec.dataset.key;
+    sec.classList.toggle('open', open);
+    const head = sec.querySelector('.sec-head');
+    if(head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(key) openSections[actId + ':' + key] = open;
+  });
+  saveOpenSections();
+}
 function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
   const cat = catById(a.category);
   const icon = iconById(a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
@@ -2511,7 +2523,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     </div>
     ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</button>` : ''}
     ${summaryHtml}
-    ${secsHtml.length ? `<div class="secs">${secsHtml.join('')}</div>` : ''}
+    ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" onclick="setActivitySections(this,'${a.id}',true)">Tout déplier</button><button type="button" onclick="setActivitySections(this,'${a.id}',false)">Tout replier</button></div><div class="secs">${secsHtml.join('')}</div>` : ''}
   `;
   return el;
 }
