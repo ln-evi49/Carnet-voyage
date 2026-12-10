@@ -625,6 +625,15 @@
       <label>Date</label>
       <input id="fDayDate" type="date" />
     </div>
+    <div class="field" id="dayPositionField" style="display:none;">
+      <label>📍 Nouvelle position dans le voyage</label>
+      <select id="fDayPosition"></select>
+      <div style="font-size:11px;color:var(--ink-soft);margin-top:5px;">Les dates et les couleurs seront recalculées selon le nouvel ordre.</div>
+    </div>
+    <div class="field">
+      <label>🗺️ Zone géographique</label>
+      <select id="fDayRegion"></select>
+    </div>
     <div class="field-row">
       <div class="field">
         <label>Départ souhaité</label>
@@ -2709,8 +2718,30 @@ document.getElementById('tripName').addEventListener('input', e=>{
 });
 
 /* ---- Day modal ---- */
+function populateDayPlacement(day, index){
+  const positionField=document.getElementById('dayPositionField');
+  const position=document.getElementById('fDayPosition');
+  const region=document.getElementById('fDayRegion');
+  position.innerHTML='';
+  state.days.forEach((item,i)=>{
+    const option=document.createElement('option');
+    option.value=String(i);
+    option.textContent='Position '+(i+1)+' · '+(item.title||'Jour '+(i+1));
+    position.appendChild(option);
+  });
+  position.value=String(index);
+  positionField.style.display=day?'block':'none';
+  region.innerHTML='';
+  REGION_DEFS.forEach(item=>{
+    const option=document.createElement('option');
+    option.value=item.id; option.textContent=item.label;
+    region.appendChild(option);
+  });
+  region.value=day?getDayRegion(day):(activeRegionId||'other');
+}
 function openNewDayModal(){
   editingDay = null;
+  populateDayPlacement(null, state.days.length);
   pickedDayColor = nextDayColor(state.days.length);
   document.getElementById('dayModalTitle').textContent = 'Nouveau jour';
   document.getElementById('fDayTitle').value = 'Jour ' + (state.days.length+1);
@@ -2730,6 +2761,7 @@ function openEditDayModal(dayId){
   editingDay = dayId;
   const d = state.days.find(x=>x.id===dayId);
   pickedDayColor = savedDayColor(d,state.days.indexOf(d));
+  populateDayPlacement(d,state.days.indexOf(d));
   document.getElementById('dayModalTitle').textContent = 'Modifier le jour';
   document.getElementById('fDayTitle').value = d.title;
   document.getElementById('fDayDate').value = d.date || '';
@@ -2758,15 +2790,31 @@ function saveDay(){
   const nextDeparture = document.getElementById('fDayNextDeparture').value;
   const nextInfo = document.getElementById('fDayNextInfo').value.trim();
   let savedDayId;
+  let reordered = false;
   if(editingDay){
     const d = state.days.find(x=>x.id===editingDay);
+    const oldIndex=state.days.indexOf(d);
+    const newIndex=Math.max(0,Math.min(state.days.length-1,Number(document.getElementById('fDayPosition').value)||0));
     d.title = title; d.date = date; d.color = pickedDayColor;
     d.departure = departure; d.weather = weather; d.attention = attention;
     d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
+    d.region = document.getElementById('fDayRegion').value || 'other';
+    if(newIndex!==oldIndex){
+      state.days.splice(oldIndex,1);
+      state.days.splice(newIndex,0,d);
+      reordered = true;
+      const baseDate=state.startDate || (state.days[0]&&state.days[0].date) || date;
+      if(baseDate){
+        state.startDate=baseDate;
+        state.days.forEach((item,i)=>{ item.date=addDaysISO(baseDate,i); });
+        state.endDate=addDaysISO(baseDate,state.days.length-1);
+      }
+      state.days.forEach((item,i)=>{ item.color=nextDayColor(i); });
+    }
     savedDayId = d.id;
   } else {
     const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
-    if((currentView==='region' || currentView==='day') && activeRegionId) nd.region=activeRegionId;
+    nd.region=document.getElementById('fDayRegion').value || ((currentView==='region' || currentView==='day') && activeRegionId ? activeRegionId : 'other');
     state.days.push(nd);
     activeDayId = nd.id;
     currentView='day';
@@ -2780,7 +2828,11 @@ function saveDay(){
     }
   }
   if(editingDay){ currentView='day'; activeRegionId=getDayRegion(state.days.find(x=>x.id===savedDayId)); }
-  syncTripDatesFromDays();
+  if(reordered){
+    const baseDate=state.startDate || (state.days[0]&&state.days[0].date);
+    if(baseDate){ state.startDate=baseDate; state.days.forEach((item,i)=>{ item.date=addDaysISO(baseDate,i); }); state.endDate=addDaysISO(baseDate,state.days.length-1); }
+    state.days.forEach((item,i)=>{ item.color=nextDayColor(i); });
+  } else syncTripDatesFromDays();
   saveState();
   closeDayModal();
   render();
