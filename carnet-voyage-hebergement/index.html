@@ -1829,7 +1829,7 @@ function newTrip(){
     days: [{ id: uid(), title: "Jour 1", date: "", color: nextDayColor(0), activities: [] }]
   };
   saveState();
-  activeDayId = '__cover__';
+  activeDayId = '__cover__'; currentView='home'; activeRegionId='';
   render();
   alert("Nouveau voyage créé. Pour retrouver l'ancien, utilisez « ⬆️ Restaurer une copie » avec le fichier téléchargé.");
 }
@@ -1872,6 +1872,7 @@ function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
 }
 const REGION_DEFS=[{id:'java',label:'Île de Java',icon:'🌋'},{id:'ubud',label:'Ubud',icon:'🌿'},{id:'penida',label:'Nusa Penida',icon:'🏝️'},{id:'gili',label:'Îles Gili',icon:'🐢'},{id:'bali',label:'Bali',icon:'🌺'},{id:'other',label:'Autres étapes',icon:'📍'}];
 function getDayRegion(day){
+ if(day.region && REGION_DEFS.some(r=>r.id===day.region)) return day.region;
  const text=[day.title,day.morningAddress,...(day.activities||[]).flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').toLowerCase();
  if(/\b(gili|trawangan|meno island|gili air)\b/.test(text))return 'gili';
  if(/\b(nusa penida|penida|kelingking|broken beach|diamond beach|angel.?s billabong|atuh)\b/.test(text))return 'penida';
@@ -1881,7 +1882,7 @@ function getDayRegion(day){
  return 'other';
 }
 function updateAppChromeColor(){
-  const selected=activeDayId && activeDayId!=='__cover__' ? state.days.find(d=>d.id===activeDayId) : null;
+  const selected=currentView==='day' && activeDayId && activeDayId!=='__cover__' ? state.days.find(d=>d.id===activeDayId) : null;
   const color=selected?savedDayColor(selected,state.days.indexOf(selected)):'#D6D6D6';
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content',color);
@@ -2459,7 +2460,7 @@ function applyTripDates(){
     state.days.push({ id: uid(), title: 'Jour ' + (i+1), date: '', color: nextDayColor(i), activities: [] });
   }
   state.days.forEach((d, i) => { d.date = addDaysISO(start, i); });
-  if(activeDayId !== '__cover__' && !state.days.find(d => d.id === activeDayId)) activeDayId = '__cover__';
+  if(activeDayId !== '__cover__' && !state.days.find(d => d.id === activeDayId)){ activeDayId='__cover__'; currentView='home'; }
   saveState();
   render();
 }
@@ -2641,8 +2642,11 @@ function saveDay(){
     savedDayId = d.id;
   } else {
     const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
+    if(currentView==='region' && activeRegionId) nd.region=activeRegionId;
     state.days.push(nd);
     activeDayId = nd.id;
+    currentView='day';
+    activeRegionId=getDayRegion(nd);
     savedDayId = nd.id;
   }
   if(nextDeparture){
@@ -2651,6 +2655,7 @@ function saveDay(){
       state.days[idx+1].departure = nextDeparture;
     }
   }
+  if(editingDay){ currentView='day'; activeRegionId=getDayRegion(state.days.find(x=>x.id===savedDayId)); }
   syncTripDatesFromDays();
   saveState();
   closeDayModal();
@@ -2660,7 +2665,7 @@ function deleteDay(dayId){
   if(state.days.length<=1){ alert('Il doit rester au moins un jour.'); return; }
   if(!confirm('Supprimer ce jour et toutes ses activités ?')) return;
   state.days = state.days.filter(d=>d.id!==dayId);
-  if(activeDayId===dayId){activeDayId=state.days[0].id;currentView='day';}
+  if(activeDayId===dayId){activeDayId=state.days[0].id;currentView='day';activeRegionId=getDayRegion(state.days[0]);}
   syncTripDatesFromDays();
   saveState();
   render();
