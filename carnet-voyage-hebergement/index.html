@@ -136,13 +136,13 @@
   .day-nav-day-meta{font-size:10px;font-weight:700;opacity:.8;}
   .day-nav-day-title{font-size:12px;line-height:1.2;font-weight:600;overflow-wrap:anywhere;}
   @media(max-width:380px){.day-nav-week-days{grid-template-columns:1fr;}}
-  .region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
-  .region-card{border:1.5px solid var(--line);border-radius:13px;background:var(--paper-raised);padding:14px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);min-height:94px;}
+  .region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;}
+  .region-card{aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:2px solid #000;border-radius:12px;background:var(--paper-raised);padding:12px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink);}
   .region-card strong{display:block;font-size:15px;margin-bottom:5px;}
   .region-card span{font-size:12px;color:var(--ink-soft);}
-  .alert-summary-card{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:76px;}
-  .alert-summary-icon{font-size:27px;line-height:1;}
-  .alert-summary-count{margin-left:auto;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;background:var(--paper);border:1px solid var(--line);}
+  .alert-summary-card{grid-column:auto;min-height:0;}
+  .alert-summary-icon{font-size:31px;line-height:1;}
+  .alert-summary-count{margin-top:2px;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;background:var(--paper);border:1px solid #000;}
   .alerts-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
   .alerts-page-title{font-size:21px;font-weight:700;margin-bottom:12px;}
   .region-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
@@ -152,7 +152,6 @@
   .region-day-button{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1.5px solid var(--day-color);border-radius:10px;background:color-mix(in srgb,var(--day-color) 12%,white);color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;}
   .region-day-button strong{display:block;font-size:13px;}
   .region-day-button small{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px;}
-  @media(max-width:380px){.region-grid{grid-template-columns:1fr;}}
 
   /* ---- Day panel ---- */
   .day-panel{display:none;}
