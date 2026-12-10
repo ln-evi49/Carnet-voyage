@@ -2103,7 +2103,7 @@ function renderDayStatsBar(d, dc){
   const expenseMin = Object.values(expenses).reduce((sum,b)=>sum+b.min,0);
   const expenseMax = Object.values(expenses).reduce((sum,b)=>sum+b.max,0);
   if(expenseMin>0 || expenseMax>0){
-    stats.push(`${ic('visite')}Dépenses : <b>${formatBudget({min:expenseMin,max:expenseMax})}</b>`);
+    stats.push(`💲 Dépenses : <b>${formatBudget({min:expenseMin,max:expenseMax})}</b>`);
     [['hebergement','Hébergements','hebergement'],['activites','Activités','visite'],['transport','Transport','voiture'],['repas','Repas','repas']].forEach(([key,label,icon])=>{
       if(expenses[key].min>0 || expenses[key].max>0){
         const perNight = key==='hebergement' && expenses.hebergement.nights>0
