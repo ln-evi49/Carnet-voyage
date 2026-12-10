@@ -140,6 +140,11 @@
   .region-card{border:1.5px solid var(--line);border-radius:13px;background:var(--paper-raised);padding:14px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);min-height:94px;}
   .region-card strong{display:block;font-size:15px;margin-bottom:5px;}
   .region-card span{font-size:12px;color:var(--ink-soft);}
+  .alert-summary-card{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:76px;}
+  .alert-summary-icon{font-size:27px;line-height:1;}
+  .alert-summary-count{margin-left:auto;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;background:var(--paper);border:1px solid var(--line);}
+  .alerts-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
+  .alerts-page-title{font-size:21px;font-weight:700;margin-bottom:12px;}
   .region-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
   .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;}
   .region-info-field{width:100%;min-height:92px;margin:6px 0 10px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);font:14px/1.45 var(--body-font);color:var(--ink);resize:vertical;}
@@ -1271,12 +1276,9 @@ function renderCoverPageContent(){
       + `<div class="cover-total cover-total-net">✅ Total après cashback : ${netMin===netMax ? formatEuros(netMin) : `de ${formatEuros(netMin)} à ${formatEuros(netMax)}`}</div>`;
   }
 
-  html += `<div class="cover-section-title">🚨 Alertes en attente</div>`;
-  if(s.alerts.length===0){
-    html += `<div class="cover-empty">Aucune alerte pour l'instant.</div>`;
-  } else {
-    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}" role="button" tabindex="0" onclick="goToAlert('${a.dayId}','${a.actId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToAlert('${a.dayId}','${a.actId}')}"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${renderRichText(a.todo)}</div>` : ''}</div>`).join('') + `</div>`;
-  }
+  const urgentCount=s.alerts.filter(a=>a.alertColor==='red').length;
+  const orangeCount=s.alerts.filter(a=>a.alertColor==='orange').length;
+  html += `<div class="cover-section-title">🚨 Alertes</div><div class="cover-total">${s.alerts.length ? `${s.alerts.length} élément${s.alerts.length>1?'s':''} en attente` : 'Aucune alerte en attente'}${urgentCount?` · ${urgentCount} urgente${urgentCount>1?'s':''}`:''}${orangeCount?` · ${orangeCount} orange${orangeCount>1?'s':''}`:''}</div>`;
 
   return html;
 }
@@ -1840,6 +1842,7 @@ function setIfNotFocused(id, value){
 }
 function goHome(){ currentView='home'; activeDayId='__cover__'; render(); if(window.scrollTo) window.scrollTo(0,0); }
 function goRegion(id){ activeRegionId=id; currentView='region'; render(); if(window.scrollTo) window.scrollTo(0,0); }
+function goAlerts(){ currentView='alerts'; render(); if(window.scrollTo) window.scrollTo(0,0); }
 function goDay(id){
   if(id==='__cover__'){ goHome(); return; }
   activeDayId=id; currentView='day';
@@ -1900,7 +1903,7 @@ function render(){
   const tabs=document.getElementById('dayTabs'); tabs.innerHTML='';
   const topNav=document.createElement('div');topNav.className='day-nav-top';
   const homeBtn=document.createElement('button');homeBtn.className='day-nav-cover';homeBtn.textContent=currentView==='home'?'🏠 Accueil · sélectionné':'🏠 Accueil';homeBtn.onclick=goHome;topNav.appendChild(homeBtn);
-  if(currentView==='region'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← Retour';b.onclick=goHome;topNav.appendChild(b);}
+  if(currentView==='region'||currentView==='alerts'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← Accueil';b.onclick=goHome;topNav.appendChild(b);}
   else if(currentView==='day'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← '+(REGION_DEFS.find(x=>x.id===activeRegionId)||{label:'Zone'}).label;b.onclick=()=>goRegion(activeRegionId);topNav.appendChild(b);}
   const addDayBtn=document.createElement('button');addDayBtn.className='add-day-btn';addDayBtn.textContent='+ Jour';addDayBtn.onclick=openNewDayModal;topNav.appendChild(addDayBtn);tabs.appendChild(topNav);
   const groupedDays=new Map(REGION_DEFS.map(r=>[r.id,[]]));
@@ -1912,7 +1915,13 @@ function render(){
   coverPanel.className='day-panel cover-page'+(currentView==='home'?' active':'');
   coverPanel.innerHTML=renderCoverPageContent();
   const regionGrid=document.createElement('div');regionGrid.className='region-grid';
+  const alertSummary=computeTripSummary();
+  const alertCard=document.createElement('button');alertCard.type='button';alertCard.className='region-card alert-summary-card';
+  const redAlerts=alertSummary.alerts.filter(a=>a.alertColor==='red').length;
+  alertCard.innerHTML='<span class="alert-summary-icon">🔔</span><span><strong>Alertes</strong><span>'+(alertSummary.alerts.length?alertSummary.alerts.length+' élément'+(alertSummary.alerts.length>1?'s':'')+' à traiter':'Tout est à jour')+'</span></span><span class="alert-summary-count">'+(redAlerts?'🔴 '+redAlerts:' '+alertSummary.alerts.length)+'</span>';
+  alertCard.onclick=goAlerts;regionGrid.appendChild(alertCard);
   REGION_DEFS.filter(x=>x.id!=='other'||(groupedDays.get('other')||[]).length>0).forEach(region=>{
+
     const entries=groupedDays.get(region.id)||[],card=document.createElement('button');card.type='button';card.className='region-card';
     card.innerHTML='<strong>'+region.icon+' '+region.label+'</strong><span>'+entries.length+' jour'+(entries.length>1?'s':'')+' · Voir la région →</span>';
     card.onclick=()=>goRegion(region.id);regionGrid.appendChild(card);
@@ -1935,6 +1944,19 @@ function render(){
       b.innerHTML='<span style="font-size:20px;font-weight:700;color:'+dc+'">J'+(index+1)+'</span><span><strong>'+escapeHtml(day.title||'Sans titre')+'</strong><small>'+(day.date?escapeHtml(shortDate(day.date)):'Date à définir')+'</small></span><span style="margin-left:auto">→</span>';
       b.onclick=()=>goDay(day.id);list.appendChild(b);});
     regionPanel.appendChild(list);panels.appendChild(regionPanel);
+  }
+  if(currentView==='alerts'){
+    const alertPanel=document.createElement('div');alertPanel.className='day-panel alerts-page active';
+    const summary=computeTripSummary();
+    alertPanel.innerHTML='<div class="alerts-page-title">🔔 Alertes du voyage</div>'+'<div class="cover-total">'+summary.alerts.length+' élément'+(summary.alerts.length>1?'s':'')+' en attente</div>';
+    if(!summary.alerts.length){
+      const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Bravo ! Aucune alerte en attente.';alertPanel.appendChild(empty);
+    }else{
+      const items=document.createElement('div');items.className='cover-alerts';
+      items.innerHTML=summary.alerts.map(a=>'<div class="cover-alert-item attention-'+(['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red')+'" role="button" tabindex="0" onclick="goToAlert(\''+a.dayId+'\',\''+a.actId+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goToAlert(\''+a.dayId+'\',\''+a.actId+'\')}"><div class="cover-alert-main"><span>🚨 <b>'+escapeHtml(a.title)+'</b> — '+escapeHtml(a.dayLabel)+'</span></div>'+(a.todo?'<div class="cover-alert-todo">À faire : '+renderRichText(a.todo)+'</div>':'')+'</div>').join('');
+      alertPanel.appendChild(items);
+    }
+    panels.appendChild(alertPanel);
   }
   state.days.forEach((d,i)=>{
     const dc = savedDayColor(d,i);
