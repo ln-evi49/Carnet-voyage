@@ -895,6 +895,7 @@
 
     <div class="modal-box" id="accommodationFields" style="display:none;">
       <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🏡 Équipements et services du logement</div>
+      <div class="field"><label>Nombre de nuits réservées</label><input id="fAccommodationNights" type="number" min="1" step="1" placeholder="1" /></div>
       <div class="field"><label>Nombre de chambres</label>
         <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="Studio"> Studio</label>
         <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="1 chambre"> 1 chambre</label>
@@ -2084,20 +2085,26 @@ function renderDayStatsBar(d, dc){
   if(totals.footDur>0 || totals.footDist>0){
     stats.push(`${ic('marche')}À pied : <b>${[formatMinutes(totals.footDur),formatMeters(totals.footDist)].filter(Boolean).join(' - ')}</b>`);
   }
-  const expenses = {hebergement:{min:0,max:0},transport:{min:0,max:0},repas:{min:0,max:0},activites:{min:0,max:0}};
+  const expenses = {hebergement:{min:0,max:0,nights:0},transport:{min:0,max:0},repas:{min:0,max:0},activites:{min:0,max:0}};
   (d.activities||[]).forEach(a=>{
     if(a.countInTotals === false) return;
     const price = parseActivityPrice(a);
     const bucket = a.category==='hebergement' ? 'hebergement' : a.category==='transport' ? 'transport' : a.category==='repas' ? 'repas' : 'activites';
     expenses[bucket].min += price.min;
     expenses[bucket].max += price.max;
+    if(bucket==='hebergement' && (price.min>0 || price.max>0)) expenses.hebergement.nights += Math.max(1,Math.floor(Number(a.accommodationNights)||1));
   });
   const expenseMin = Object.values(expenses).reduce((sum,b)=>sum+b.min,0);
   const expenseMax = Object.values(expenses).reduce((sum,b)=>sum+b.max,0);
   if(expenseMin>0 || expenseMax>0){
     stats.push(`${ic('visite')}Dépenses : <b>${formatBudget({min:expenseMin,max:expenseMax})}</b>`);
     [['hebergement','Hébergements','hebergement'],['activites','Activités','visite'],['transport','Transport','voiture'],['repas','Repas','repas']].forEach(([key,label,icon])=>{
-      if(expenses[key].min>0 || expenses[key].max>0) stats.push(`${ic(icon)}${label} : <b>${formatBudget(expenses[key])}</b>`);
+      if(expenses[key].min>0 || expenses[key].max>0){
+        const perNight = key==='hebergement' && expenses.hebergement.nights>0
+          ? ` <span>(${formatBudget({min:expenses.hebergement.min/expenses.hebergement.nights,max:expenses.hebergement.max/expenses.hebergement.nights})} / nuit · ${expenses.hebergement.nights} nuit${expenses.hebergement.nights>1?'s':''})</span>`
+          : '';
+        stats.push(`${ic(icon)}${label} : <b>${formatBudget(expenses[key])}${perNight}</b>`);
+      }
     });
   }
   if(d.weather) stats.push(`${ic('thermometer')}<b>${escapeHtml(d.weather)}</b>`);
@@ -2744,6 +2751,7 @@ function toggleBookingPlatformField(){
 }
 function setAccommodationFields(a){
   const rooms = a && a.accommodationRooms ? a.accommodationRooms : '';
+  document.getElementById('fAccommodationNights').value = a && Number(a.accommodationNights)>0 ? Number(a.accommodationNights) : 1;
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
   const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities : [];
   document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
@@ -3183,6 +3191,7 @@ function saveActivity(){
     phone: document.getElementById('fPhone').value.trim(),
     bookingPlatform: document.getElementById('fBookingPlatform').value,
     accommodationRooms: pickedCat === 'hebergement' ? ((document.querySelector('input[name="accommodationRooms"]:checked') || {}).value || '') : '',
+    accommodationNights: pickedCat === 'hebergement' ? Math.max(1,Math.floor(Number(document.getElementById('fAccommodationNights').value)||1)) : 0,
     accommodationAmenities: pickedCat === 'hebergement' ? Array.from(document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]:checked')).map(input=>input.value) : [],
     accommodationOther: pickedCat === 'hebergement' && document.getElementById('fAccommodationOtherCheck').checked ? document.getElementById('fAccommodationOther').value.trim() : '',
     cancellation: document.getElementById('fCancellation').value.trim(),
