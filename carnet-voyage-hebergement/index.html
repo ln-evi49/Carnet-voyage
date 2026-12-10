@@ -2084,6 +2084,22 @@ function renderDayStatsBar(d, dc){
   if(totals.footDur>0 || totals.footDist>0){
     stats.push(`${ic('marche')}À pied : <b>${[formatMinutes(totals.footDur),formatMeters(totals.footDist)].filter(Boolean).join(' - ')}</b>`);
   }
+  const expenses = {hebergement:{min:0,max:0},transport:{min:0,max:0},repas:{min:0,max:0},activites:{min:0,max:0}};
+  (d.activities||[]).forEach(a=>{
+    if(a.countInTotals === false) return;
+    const price = parseActivityPrice(a);
+    const bucket = a.category==='hebergement' ? 'hebergement' : a.category==='transport' ? 'transport' : a.category==='repas' ? 'repas' : 'activites';
+    expenses[bucket].min += price.min;
+    expenses[bucket].max += price.max;
+  });
+  const expenseMin = Object.values(expenses).reduce((sum,b)=>sum+b.min,0);
+  const expenseMax = Object.values(expenses).reduce((sum,b)=>sum+b.max,0);
+  if(expenseMin>0 || expenseMax>0){
+    stats.push(`${ic('visite')}Dépenses : <b>${formatBudget({min:expenseMin,max:expenseMax})}</b></div>`);
+    [['hebergement','Hébergements','hebergement'],['activites','Activités','visite'],['transport','Transport','voiture'],['repas','Repas','repas']].forEach(([key,label,icon])=>{
+      if(expenses[key].min>0 || expenses[key].max>0) stats.push(`${ic(icon)}${label} : <b>${formatBudget(expenses[key])}</b>`);
+    });
+  }
   if(d.weather) stats.push(`${ic('thermometer')}<b>${escapeHtml(d.weather)}</b>`);
   if(Number(d.steps)>0) stats.push(`🐼 Pas : <b>${Number(d.steps).toLocaleString('fr-FR')}</b>`);
   if(stats.length===0) return '';
