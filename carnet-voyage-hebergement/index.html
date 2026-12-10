@@ -1277,10 +1277,6 @@ function renderCoverPageContent(){
       + s.cashbacks.map(c=>'<div class="cover-cashback-item"><span>'+escapeHtml(c.title)+(c.site ? ' · ' + escapeHtml(c.site) : '')+(c.percent ? ' · ' + escapeHtml(String(c.percent)) + ' %' : '')+'<small>'+escapeHtml(c.dayLabel)+'</small></span><b>− '+formatBudget(c)+'</b></div>').join('')
       + '</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − '+formatBudget(s.cashbackTotal)+'</div><div class="cover-total cover-total-net">✅ Total après cashback : '+netLabel+'</div></div></details>';
   }
-  const urgentCount=s.alerts.filter(a=>a.alertColor==='red').length;
-  const orangeCount=s.alerts.filter(a=>a.alertColor==='orange').length;
-  const alertLabel=s.alerts.length ? s.alerts.length+' en attente'+(urgentCount?' · '+urgentCount+' urgente'+(urgentCount>1?'s':''):'') : 'Aucune en attente';
-  html += '<details class="cover-accordion"><summary>🚨 Alertes <span class="cover-summary-value">'+alertLabel+'</span></summary><div class="cover-accordion-content"><div class="cover-total">'+(s.alerts.length ? s.alerts.length+' élément'+(s.alerts.length>1?'s':'')+' en attente' : 'Aucune alerte en attente')+(urgentCount?' · '+urgentCount+' urgente'+(urgentCount>1?'s':''):'')+(orangeCount?' · '+orangeCount+' orange'+(orangeCount>1?'s':''):'')+'</div></div></details>';
   return html;
 }
 
