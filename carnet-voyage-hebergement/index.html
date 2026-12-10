@@ -2477,6 +2477,16 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('annulation', '🔁', 'Annulation', cancellationBlock, trunc(a.cancellation, 30));
   const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
   addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
+  if(a.category === 'hebergement'){
+    const accommodationItems = [];
+    if(a.accommodationRooms) accommodationItems.push(escapeHtml(a.accommodationRooms));
+    if(Array.isArray(a.accommodationAmenities)) accommodationItems.push(...a.accommodationAmenities.map(escapeHtml));
+    if(a.accommodationOther) accommodationItems.push('Autre : ' + escapeHtml(a.accommodationOther));
+    if(accommodationItems.length){
+      const accommodationBody = accommodationItems.map(item=>'• '+item).join('<br>');
+      addSec('logement', '🏡', 'Équipements et services du logement', `<div class="activity-notes">${accommodationBody}</div>`, trunc(accommodationItems.join(' · '), 46));
+    }
+  }
   addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${renderRichText(a.info)}</div>` : '', trunc(a.info, 46));
   addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${renderRichText(a.notes)}</div>` : '', trunc(a.notes, 46), '',
     (!isLocked && a.notes && ttsSupported()) ? `<button type="button" class="sec-speak${speakingKey === a.id ? ' on' : ''}" data-act="${a.id}" title="${speakingKey === a.id ? 'Arrêter la lecture' : 'Écouter ce texte'}" onclick="toggleSpeak('${a.id}')">${speakingKey === a.id ? '⏹' : '🔊'}</button>` : '');
