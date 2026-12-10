@@ -325,7 +325,7 @@
     display:flex;align-items:center;justify-content:center;
   }
   .activity-icon.info-icon{background:transparent;color:var(--cat-color,var(--ink-soft));}
-  .info-day-symbol{width:22px;height:22px;border:2px solid currentColor;border-radius:50%;background:#FFDF55;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;line-height:1;}
+  .info-day-symbol{width:26px;height:26px;border:0;border-radius:50%;background:#087F8C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;line-height:1;}
   .icon-svg{width:20px;height:20px;display:block;}
   .gap-icon{color:var(--cat-color,var(--ink-soft));display:inline-flex;vertical-align:-3px;margin-right:2px;}
   .stat-icon{display:inline-flex;vertical-align:-4px;margin-right:4px;font-size:15px;line-height:1;}
@@ -395,6 +395,10 @@
     display:flex;gap:16px;margin-top:10px;font-size:13.5px;color:var(--ink-soft);flex-wrap:wrap;
   }
   .activity-meta b{color:var(--ink);}
+  .info-free-text{margin:8px 0 2px;padding:12px 14px;min-height:54px;border-radius:10px;background:color-mix(in srgb, var(--cat-color,#64748B) 12%, white);color:var(--ink);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .info-free-placeholder{color:var(--muted);font-style:italic;}
+  .modal.info-mode > .modal-box:not(:first-of-type),.modal.info-mode > .field:not(#infoTextField),.modal.info-mode > .field-row{display:none!important;}
+  .modal.info-mode > .modal-box:first-of-type > :nth-child(2),.modal.info-mode > .modal-box:first-of-type > :nth-child(3),.modal.info-mode > .modal-box:first-of-type > :nth-child(4),.modal.info-mode > .modal-box:first-of-type > :nth-child(6),.modal.info-mode > .modal-box:first-of-type > :nth-child(7){display:none!important;}
   .activity-notes{
     margin-top:10px;font-size:13.5px;color:var(--ink);
     background:color-mix(in srgb, var(--cat-color,#999) 14%, white);border-radius:9px;padding:8px 10px;
@@ -937,9 +941,9 @@
       </div>
     </div>
 
-    <div class="field">
-      <label>Informations</label>
-      <textarea id="fInfo" placeholder="Ex. Réserver 30 min avant, apporter passeport..."></textarea>
+    <div class="field" id="infoTextField">
+      <label>Texte libre</label>
+      <textarea id="fInfo" placeholder="Écrire ici..."></textarea>
     </div>
 
     <div class="field">
@@ -2400,6 +2404,22 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         : `<button class="icon-btn" title="Recacher la surprise" onclick="lockSurprise('${a.id}')">🔒</button>`)
     : '';
 
+  if(a.category === 'info' && !isLocked){
+    el.innerHTML = `
+      <div class="activity-top">
+        <div class="activity-icon info-icon">${displayIcon}</div>
+        <div style="flex:1;"><div class="activity-title">${displayTitle}</div></div>
+        <div class="activity-actions">
+          <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
+          <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
+          <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>
+          <button class="icon-btn" title="Modifier" onclick="openEditActivityModal('${dayId}','${a.id}')">✎</button>
+        </div>
+      </div>
+      <div class="info-free-text">${a.info ? renderRichText(a.info) : '<span class="info-free-placeholder">Écrire ici…</span>'}</div>`;
+    return el;
+  }
+
   // Résumé toujours visible : horaires, durée, prix
   const sumParts = [];
   if(timeStr) sumParts.push(`🕐 ${timeStr}`);
@@ -2758,6 +2778,11 @@ function renderCatPicker(){
     wrap.appendChild(b);
   });
   toggleBookingPlatformField();
+  updateInfoActivityMode();
+}
+function updateInfoActivityMode(){
+  const modal=document.querySelector('#actOverlay .modal');
+  if(modal) modal.classList.toggle('info-mode', pickedCat==='info');
 }
 function toggleBookingPlatformField(){
   document.getElementById('bookingPlatformField').style.display = (pickedCat === 'hebergement') ? 'block' : 'none';
