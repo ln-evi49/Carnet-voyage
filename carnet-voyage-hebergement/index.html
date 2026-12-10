@@ -104,10 +104,11 @@
   }
   .cover-empty{font-size:13px;color:var(--ink-soft);}
   .cover-alerts{display:flex;flex-direction:column;gap:6px;}
-  .cover-alert-item{
-    font-size:13px;background:#FBEAEA;border:1px solid #F0C6C0;color:#8A3A2B;
-    border-radius:8px;padding:6px 9px;
-  }
+  .cover-alert-item{font-size:13px;border-radius:8px;padding:6px 9px;}
+  .attention-green{background:#E5F4E8;border:1px solid #A8D5B2;color:#245B32;}
+  .attention-yellow{background:#FFF8CC;border:1px solid #E8D66B;color:#665500;}
+  .attention-orange{background:#FFE8D2;border:1px solid #F0B77F;color:#87420D;}
+  .attention-red{background:#FBEAEA;border:1px solid #F0C6C0;color:#8A3A2B;}
   .backup-btn{
     font-size:12px;font-weight:600;padding:7px 11px;border-radius:8px;
     border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);
@@ -232,11 +233,7 @@
   .activity-annulation{
     font-size:13px;color:var(--ink-soft);margin-top:8px;text-align:justify;
   }
-  .activity-attention{
-    margin-top:9px;background:#FBEAEA;border:1px solid #F0C6C0;
-    color:#8A3A2B;border-radius:9px;padding:8px 10px;
-    font-size:13.5px;font-weight:600;text-align:justify;
-  }
+  .activity-attention{margin-top:9px;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:600;text-align:justify;}
   .activity-block-label{
     font-size:11px;font-weight:700;color:var(--ink-soft);
     letter-spacing:.03em;margin-top:11px;margin-bottom:3px;
@@ -812,6 +809,15 @@
       <div class="field" id="alertTextField" style="display:none;margin-top:8px;">
         <label>Ce qu'il reste à faire</label>
         <textarea id="fAlertText" style="min-height:56px;" placeholder="Ex. réserver le créneau, acheter les billets, appeler pour confirmer..."></textarea>
+        <div class="field" style="margin-top:8px;">
+          <label for="fAlertColor">Couleur selon l'urgence</label>
+          <select id="fAlertColor">
+            <option value="green">🟢 Vert — faible urgence</option>
+            <option value="yellow">🟡 Jaune — à prévoir</option>
+            <option value="orange">🟠 Orange — assez urgent</option>
+            <option value="red">🔴 Rouge — urgent</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -1196,6 +1202,7 @@ function computeTripSummary(){
         alerts.push({ dayId: d.id, actId: a.id,
           title: hidden ? '🎁 Surprise' : (a.title || 'Sans titre'),
           todo: hidden ? '' : (a.alertText || ''),
+          alertColor: a.alertColor || 'red',
           dayLabel: d.date ? formatDate(d.date) : (d.title || 'Jour') });
       }
       if(a.countInTotals === false) return;
@@ -1256,7 +1263,7 @@ function renderCoverPageContent(){
   if(s.alerts.length===0){
     html += `<div class="cover-empty">Aucune alerte pour l'instant.</div>`;
   } else {
-    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item" role="button" tabindex="0" onclick="goToAlert('${a.dayId}','${a.actId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToAlert('${a.dayId}','${a.actId}')}"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${renderRichText(a.todo)}</div>` : ''}</div>`).join('') + `</div>`;
+    html += `<div class="cover-alerts">` + s.alerts.map(a=>`<div class="cover-alert-item attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}" role="button" tabindex="0" onclick="goToAlert('${a.dayId}','${a.actId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToAlert('${a.dayId}','${a.actId}')}"><div class="cover-alert-main"><span>🚨 <b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.dayLabel)}</span></div>${a.todo ? `<div class="cover-alert-todo">À faire : ${renderRichText(a.todo)}</div>` : ''}</div>`).join('') + `</div>`;
   }
 
   return html;
@@ -2354,7 +2361,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="sec-body"><div class="sec-inner">${body}</div></div>
     </div>`);
   };
-  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
+  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
@@ -2831,6 +2838,7 @@ function toggleAlertText(){
   document.getElementById('alertTextField').style.display = on ? 'block' : 'none';
   if(on) autoGrow(document.getElementById('fAlertText'));
 }
+function alertColorClass(color){return ['green','yellow','orange','red'].includes(color)?color:'red';}
 function isLockedSurprise(a, dayDate){
   return !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
 }
@@ -2935,6 +2943,7 @@ function openNewActivityModal(dayId){
   document.getElementById('priceConversionPreview').textContent='Tarif en euros.';
   document.getElementById('fAlert').checked = false;
   document.getElementById('fAlertText').value = '';
+  document.getElementById('fAlertColor').value = 'red';
   toggleAlertText();
   document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
@@ -3015,6 +3024,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fNotes').value = a.notes||'';
   document.getElementById('fAlert').checked = !!a.alert;
   document.getElementById('fAlertText').value = a.alertText || '';
+  document.getElementById('fAlertColor').value = alertColorClass(a.alertColor);
   toggleAlertText();
   document.getElementById('fEndNextDay').checked = !!a.endNextDay || !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
@@ -3112,6 +3122,7 @@ function saveActivity(){
     notes: document.getElementById('fNotes').value.trim(),
     alert: document.getElementById('fAlert').checked,
     alertText: document.getElementById('fAlertText').value.trim(),
+    alertColor: document.getElementById('fAlertColor').value,
     countInTotals: document.getElementById('fCountInTotals').checked,
     surprise: document.getElementById('fSurprise').checked,
     surprisePassword: document.getElementById('fSurprisePassword').value,
