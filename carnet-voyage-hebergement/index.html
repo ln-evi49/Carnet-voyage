@@ -2803,13 +2803,6 @@ function saveDay(){
       state.days.splice(oldIndex,1);
       state.days.splice(newIndex,0,d);
       reordered = true;
-      const baseDate=state.startDate || (state.days[0]&&state.days[0].date) || date;
-      if(baseDate){
-        state.startDate=baseDate;
-        state.days.forEach((item,i)=>{ item.date=addDaysISO(baseDate,i); });
-        state.endDate=addDaysISO(baseDate,state.days.length-1);
-      }
-      state.days.forEach((item,i)=>{ item.color=nextDayColor(i); });
     }
     savedDayId = d.id;
   } else {
