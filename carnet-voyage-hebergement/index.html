@@ -2439,7 +2439,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
-  addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join(''), payPreview || trunc(a.cancellation, 30));
+  if(!isLocked && (a.price || priceInfoBlock || paymentBlock)) addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock].filter(Boolean).join(''), payPreview);
+  addSec('annulation', '🔁', 'Annulation', cancellationBlock, trunc(a.cancellation, 30));
   const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
   addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
   addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${renderRichText(a.info)}</div>` : '', trunc(a.info, 46));
