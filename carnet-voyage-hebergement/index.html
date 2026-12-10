@@ -136,6 +136,18 @@
   .day-nav-day-meta{font-size:10px;font-weight:700;opacity:.8;}
   .day-nav-day-title{font-size:12px;line-height:1.2;font-weight:600;overflow-wrap:anywhere;}
   @media(max-width:380px){.day-nav-week-days{grid-template-columns:1fr;}}
+  .region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .region-card{border:1.5px solid var(--line);border-radius:13px;background:var(--paper-raised);padding:14px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);min-height:94px;}
+  .region-card strong{display:block;font-size:15px;margin-bottom:5px;}
+  .region-card span{font-size:12px;color:var(--ink-soft);}
+  .region-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
+  .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;}
+  .region-info-field{width:100%;min-height:92px;margin:6px 0 10px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);font:14px/1.45 var(--body-font);color:var(--ink);resize:vertical;}
+  .region-day-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .region-day-button{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1.5px solid var(--day-color);border-radius:10px;background:color-mix(in srgb,var(--day-color) 12%,white);color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;}
+  .region-day-button strong{display:block;font-size:13px;}
+  .region-day-button small{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  @media(max-width:380px){.region-grid{grid-template-columns:1fr;}}
 
   /* ---- Day panel ---- */
   .day-panel{display:none;}
@@ -1501,6 +1513,8 @@ let state = {
   ]
 };
 let activeDayId = null;
+let currentView = 'home';
+let activeRegionId = '';
 let editingActivity = null; // {dayId, activityId} or {dayId} for new
 let unlockedSurprises = new Set();
 let editingDay = null; // dayId or null for new
@@ -1613,6 +1627,7 @@ function loadState(){
     saveState();
   }
   activeDayId = '__cover__';
+  currentView='home';
   render();
 }
 
@@ -1660,7 +1675,7 @@ function tryApplyRemote(){
   remote.days.forEach(d=>(d.activities||[]).forEach(a=>{ if(imgs[a.id] && !a.image) a.image = imgs[a.id]; }));
   state = remote;
   try{ localStorage.setItem('trip-data-v2', JSON.stringify(state)); }catch(e){}
-  if(activeDayId !== '__cover__' && !state.days.find(d=>d.id === activeDayId)) activeDayId = '__cover__';
+  if(activeDayId !== '__cover__' && !state.days.find(d=>d.id === activeDayId)){ activeDayId='__cover__'; currentView='home'; }
   render();
 }
 
@@ -1823,14 +1838,25 @@ function setIfNotFocused(id, value){
   const el = document.getElementById(id);
   if(el && document.activeElement !== el) el.value = value;
 }
+function goHome(){ currentView='home'; activeDayId='__cover__'; render(); if(window.scrollTo) window.scrollTo(0,0); }
+function goRegion(id){ activeRegionId=id; currentView='region'; render(); if(window.scrollTo) window.scrollTo(0,0); }
 function goDay(id){
-  activeDayId = id;
-  render();
-  if(window.scrollTo) window.scrollTo(0, 0);
+  if(id==='__cover__'){ goHome(); return; }
+  activeDayId=id; currentView='day';
+  const selected=state.days.find(d=>d.id===id); if(selected) activeRegionId=getDayRegion(selected);
+  render(); if(window.scrollTo) window.scrollTo(0,0);
+}
+function saveRegionInfo(){
+  if(!activeRegionId) return;
+  if(!state.regionInfo) state.regionInfo={};
+  state.regionInfo[activeRegionId]={description:document.getElementById('regionDescription').value,practical:document.getElementById('regionPractical').value};
+  saveState();
+  const btn=document.getElementById('saveRegionInfoBtn'); if(btn){btn.textContent='Enregistré ✓'; setTimeout(()=>{if(btn.isConnected)btn.textContent='Enregistrer les informations';},1400);}
 }
 function goToAlert(dayId, actId){
   if(!state.days.some(d=>d.id===dayId && (d.activities||[]).some(a=>a.id===actId))) return;
-  activeDayId = dayId;
+  activeDayId=dayId; currentView='day';
+  const selected=state.days.find(d=>d.id===dayId); if(selected) activeRegionId=getDayRegion(selected);
   render();
   requestAnimationFrame(()=>{
     const target = document.getElementById('activity-' + actId);
@@ -1843,6 +1869,16 @@ function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
     + (showUp ? '<button class="day-nav-btn day-nav-up" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">⬆ Tous les jours</button>' : '')
     + (nextId ? `<button class="day-nav-btn" onclick="goDay('${nextId}')">${nextLabel} ▶</button>` : '<span></span>')
     + '</div>';
+}
+const REGION_DEFS=[{id:'java',label:'Île de Java',icon:'🌋'},{id:'ubud',label:'Ubud',icon:'🌿'},{id:'penida',label:'Nusa Penida',icon:'🏝️'},{id:'gili',label:'Îles Gili',icon:'🐢'},{id:'bali',label:'Bali',icon:'🌺'},{id:'other',label:'Autres étapes',icon:'📍'}];
+function getDayRegion(day){
+ const text=[day.title,day.morningAddress,...(day.activities||[]).flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').toLowerCase();
+ if(/\b(gili|trawangan|meno island|gili air)\b/.test(text))return 'gili';
+ if(/\b(nusa penida|penida|kelingking|broken beach|diamond beach|angel.?s billabong|atuh)\b/.test(text))return 'penida';
+ if(/\b(ubud|tegallalang|tegalalang|goa gajah|tirta empul|campuhan|monkey forest|sukawati)\b/.test(text))return 'ubud';
+ if(/\b(java|yogyakarta|jogja|borobudur|merapi|mérapi|bromo|ijen|banyuwangi|licin|malang|probolinggo|surabaya|prambanan|goa pindul)\b/.test(text))return 'java';
+ if(/\b(bali|uluwatu|canggu|seminyak|kuta|sanur|denpasar|amed|sidemen|lovina|munduk|bedugul|nusa dua|jimbaran)\b/.test(text))return 'bali';
+ return 'other';
 }
 function updateAppChromeColor(){
   const selected=activeDayId && activeDayId!=='__cover__' ? state.days.find(d=>d.id===activeDayId) : null;
@@ -1860,67 +1896,49 @@ function render(){
   setIfNotFocused('tripStart', state.startDate || '');
   setIfNotFocused('tripEnd', state.endDate || '');
 
-  const tabs = document.getElementById('dayTabs');
-  tabs.innerHTML = '';
-  const topNav = document.createElement('div'); topNav.className = 'day-nav-top';
-  const coverBtn = document.createElement('button'); coverBtn.className = 'day-nav-cover';
-  coverBtn.textContent = activeDayId === '__cover__' ? '📋 Récapitulatif · sélectionné' : '📋 Récapitulatif';
-  coverBtn.onclick = ()=>{ activeDayId = '__cover__'; render(); }; topNav.appendChild(coverBtn);
-  const addDayBtn = document.createElement('button'); addDayBtn.className = 'add-day-btn';
-  addDayBtn.textContent = '+ Jour'; addDayBtn.onclick = openNewDayModal; topNav.appendChild(addDayBtn); tabs.appendChild(topNav);
-  const regionDefs = [{id:'java',label:'Île de Java',icon:'🌋'},{id:'ubud',label:'Ubud',icon:'🌿'},{id:'penida',label:'Nusa Penida',icon:'🏝️'},{id:'gili',label:'Îles Gili',icon:'🐢'},{id:'bali',label:'Bali',icon:'🌺'},{id:'other',label:'Autres étapes',icon:'📍'}];
-  function getDayRegion(day){
-    const text = [day.title,day.morningAddress,...(day.activities||[]).flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').toLowerCase();
-    if(/\b(gili|trawangan|meno island|gili air)\b/.test(text)) return 'gili';
-    if(/\b(nusa penida|penida|kelingking|broken beach|diamond beach|angel.?s billabong|atuh)\b/.test(text)) return 'penida';
-    if(/\b(ubud|tegallalang|tegalalang|goa gajah|tirta empul|campuhan|monkey forest|sukawati)\b/.test(text)) return 'ubud';
-    if(/\b(java|yogyakarta|jogja|borobudur|merapi|mérapi|bromo|ijen|banyuwangi|licin|malang|probolinggo|surabaya|prambanan|goa pindul)\b/.test(text)) return 'java';
-    if(/\b(bali|uluwatu|canggu|seminyak|kuta|sanur|denpasar|amed|sidemen|lovina|munduk|bedugul|nusa dua|jimbaran)\b/.test(text)) return 'bali';
-    return 'other';
-  }
-  const groupedDays = new Map(regionDefs.map(r=>[r.id,[]]));
-  state.days.forEach((day,index)=>{ const region=getDayRegion(day); const week=Math.floor(index/7)+1; groupedDays.get(region).push({day,index,week}); });
-  regionDefs.forEach(region=>{
-    const entries=groupedDays.get(region.id); if(!entries.length) return;
-    const regionEl=document.createElement('details'); regionEl.className='day-nav-region';
-    if(entries.some(entry=>entry.day.id===activeDayId)) regionEl.open=true;
-    const summary=document.createElement('summary');
-    summary.innerHTML='<span>'+region.icon+'</span><span>'+region.label+'</span><span class="day-nav-region-count">'+entries.length+' jour'+(entries.length>1?'s':'')+'</span>';
-    regionEl.appendChild(summary);
-    const weeksEl=document.createElement('div'); weeksEl.className='day-nav-weeks';
-    const weeks=[...new Set(entries.map(entry=>entry.week))];
-    weeks.forEach(week=>{
-      const weekEntries=entries.filter(entry=>entry.week===week);
-      const weekEl=document.createElement('details'); weekEl.className='day-nav-week';
-      if(weekEntries.some(entry=>entry.day.id===activeDayId)) weekEl.open=true;
-      const weekSummary=document.createElement('summary');
-      const firstNo=(week-1)*7+1, lastNo=Math.min(week*7,state.days.length);
-      weekSummary.textContent='Semaine '+week+' · J'+firstNo+' à J'+lastNo; weekEl.appendChild(weekSummary);
-      const daysEl=document.createElement('div'); daysEl.className='day-nav-week-days';
-      weekEntries.forEach(({day,index})=>{
-        const dc=savedDayColor(day,index); const btn=document.createElement('button'); btn.type='button';
-        btn.className='day-nav-day'+(day.id===activeDayId?' active':''); btn.style.setProperty('--day-color',dc);
-        if(day.id!==activeDayId) btn.style.borderColor=dc;
-        const dateText=day.date?shortDate(day.date):'Date à définir';
-        btn.innerHTML='<span class="day-nav-day-meta">JOUR '+(index+1)+' · '+escapeHtml(dateText)+'</span><span class="day-nav-day-title">'+escapeHtml(day.title||'Sans titre')+'</span>';
-        btn.onclick=()=>{activeDayId=day.id;render();}; daysEl.appendChild(btn);
-      });
-      weekEl.appendChild(daysEl); weeksEl.appendChild(weekEl);
-    });
-    regionEl.appendChild(weeksEl); tabs.appendChild(regionEl);
-  });
+  const tabs=document.getElementById('dayTabs'); tabs.innerHTML='';
+  const topNav=document.createElement('div');topNav.className='day-nav-top';
+  const homeBtn=document.createElement('button');homeBtn.className='day-nav-cover';homeBtn.textContent=currentView==='home'?'🏠 Accueil · sélectionné':'🏠 Accueil';homeBtn.onclick=goHome;topNav.appendChild(homeBtn);
+  if(currentView==='region'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← Retour';b.onclick=goHome;topNav.appendChild(b);}
+  else if(currentView==='day'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← '+(REGION_DEFS.find(x=>x.id===activeRegionId)||{label:'Zone'}).label;b.onclick=()=>goRegion(activeRegionId);topNav.appendChild(b);}
+  const addDayBtn=document.createElement('button');addDayBtn.className='add-day-btn';addDayBtn.textContent='+ Jour';addDayBtn.onclick=openNewDayModal;topNav.appendChild(addDayBtn);tabs.appendChild(topNav);
+  const groupedDays=new Map(REGION_DEFS.map(r=>[r.id,[]]));
+  state.days.forEach((day,index)=>groupedDays.get(getDayRegion(day)).push({day,index}));
   const panels = document.getElementById('dayPanels');
   panels.innerHTML = '';
 
   const coverPanel = document.createElement('div');
-  coverPanel.className = 'day-panel cover-page' + (activeDayId==='__cover__' ? ' active' : '');
-  coverPanel.innerHTML = renderCoverPageContent() + (state.days.length ? dayNavHtml('', '', state.days[0].id, 'Jour 1', false) : '');
-  panels.appendChild(coverPanel);
-
+  coverPanel.className='day-panel cover-page'+(currentView==='home'?' active':'');
+  coverPanel.innerHTML=renderCoverPageContent();
+  const regionGrid=document.createElement('div');regionGrid.className='region-grid';
+  REGION_DEFS.filter(x=>x.id!=='other').forEach(region=>{
+    const entries=groupedDays.get(region.id)||[],card=document.createElement('button');card.type='button';card.className='region-card';
+    card.innerHTML='<strong>'+region.icon+' '+region.label+'</strong><span>'+entries.length+' jour'+(entries.length>1?'s':'')+' · Voir la région →</span>';
+    card.onclick=()=>goRegion(region.id);regionGrid.appendChild(card);
+  });
+  coverPanel.appendChild(regionGrid);panels.appendChild(coverPanel);
+  const region=REGION_DEFS.find(x=>x.id===activeRegionId);
+  if(region){
+    const regionPanel=document.createElement('div');regionPanel.className='day-panel region-page'+(currentView==='region'?' active':'');
+    const info=(state.regionInfo&&state.regionInfo[region.id])||{};
+    regionPanel.innerHTML='<div class="region-page-title">'+region.icon+' '+region.label+'</div>'
+      +'<div class="cover-section-title">🌏 Présentation de la zone</div>'
+      +'<textarea id="regionDescription" class="region-info-field" placeholder="Ambiance, paysages, particularités, histoire…">'+escapeHtml(info.description||'')+'</textarea>'
+      +'<div class="cover-section-title">ℹ️ Informations pratiques</div>'
+      +'<textarea id="regionPractical" class="region-info-field" placeholder="Déplacements, climat, conseils, précautions, réservations…">'+escapeHtml(info.practical||'')+'</textarea>'
+      +'<button class="backup-btn" id="saveRegionInfoBtn" onclick="saveRegionInfo()">Enregistrer les informations</button>'
+      +'<div class="cover-section-title">🗓️ Les journées de cette zone</div>';
+    const list=document.createElement('div');list.className='region-day-list';const entries=groupedDays.get(region.id)||[];
+    if(!entries.length){const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Aucune journée rattachée à cette zone pour le moment.';list.appendChild(empty);}
+    entries.forEach(({day,index})=>{const dc=savedDayColor(day,index),b=document.createElement('button');b.type='button';b.className='region-day-button';b.style.setProperty('--day-color',dc);
+      b.innerHTML='<span style="font-size:20px;font-weight:700;color:'+dc+'">J'+(index+1)+'</span><span><strong>'+escapeHtml(day.title||'Sans titre')+'</strong><small>'+(day.date?escapeHtml(shortDate(day.date)):'Date à définir')+'</small></span><span style="margin-left:auto">→</span>';
+      b.onclick=()=>goDay(day.id);list.appendChild(b);});
+    regionPanel.appendChild(list);panels.appendChild(regionPanel);
+  }
   state.days.forEach((d,i)=>{
     const dc = savedDayColor(d,i);
     const panel = document.createElement('div');
-    panel.className = 'day-panel' + (d.id===activeDayId?' active':'');
+    panel.className = 'day-panel' + (currentView==='day' && d.id===activeDayId?' active':'');
 
     const dateLabel = d.date ? formatDate(d.date) : 'Aucune date';
 
@@ -2642,7 +2660,7 @@ function deleteDay(dayId){
   if(state.days.length<=1){ alert('Il doit rester au moins un jour.'); return; }
   if(!confirm('Supprimer ce jour et toutes ses activités ?')) return;
   state.days = state.days.filter(d=>d.id!==dayId);
-  if(activeDayId===dayId) activeDayId = state.days[0].id;
+  if(activeDayId===dayId){activeDayId=state.days[0].id;currentView='day';}
   syncTripDatesFromDays();
   saveState();
   render();
