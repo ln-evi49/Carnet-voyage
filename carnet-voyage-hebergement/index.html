@@ -2439,7 +2439,19 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
-  if(!isLocked && (a.price || priceInfoBlock || paymentBlock)) addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock].filter(Boolean).join(''), payPreview);
+  const hasTariffData = !isLocked && (
+    String(a.price || '').trim() ||
+    String(a.priceInfo || '').trim() ||
+    String(a.lastEntryTime || '').trim() ||
+    (Array.isArray(a.paymentCards) && a.paymentCards.some(x=>String(x||'').trim())) ||
+    String(a.paymentMethod || '').trim() ||
+    String(a.paymentStatus || '').trim() ||
+    String(a.paymentOther || '').trim() ||
+    String(a.cashbackSite || '').trim() ||
+    String(a.cashbackPercent || '').trim() ||
+    String(a.cashbackAmount || '').trim()
+  );
+  if(hasTariffData) addSec('tarif', '💶', 'Tarif &amp; paiement', [priceInfoBlock, paymentBlock].filter(Boolean).join(''), payPreview);
   addSec('annulation', '🔁', 'Annulation', cancellationBlock, trunc(a.cancellation, 30));
   const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
   addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
