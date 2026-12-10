@@ -1912,7 +1912,7 @@ function render(){
   coverPanel.className='day-panel cover-page'+(currentView==='home'?' active':'');
   coverPanel.innerHTML=renderCoverPageContent();
   const regionGrid=document.createElement('div');regionGrid.className='region-grid';
-  REGION_DEFS.filter(x=>x.id!=='other').forEach(region=>{
+  REGION_DEFS.filter(x=>x.id!=='other'||(groupedDays.get('other')||[]).length>0).forEach(region=>{
     const entries=groupedDays.get(region.id)||[],card=document.createElement('button');card.type='button';card.className='region-card';
     card.innerHTML='<strong>'+region.icon+' '+region.label+'</strong><span>'+entries.length+' jour'+(entries.length>1?'s':'')+' · Voir la région →</span>';
     card.onclick=()=>goRegion(region.id);regionGrid.appendChild(card);
@@ -2642,7 +2642,7 @@ function saveDay(){
     savedDayId = d.id;
   } else {
     const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
-    if(currentView==='region' && activeRegionId) nd.region=activeRegionId;
+    if((currentView==='region' || currentView==='day') && activeRegionId) nd.region=activeRegionId;
     state.days.push(nd);
     activeDayId = nd.id;
     currentView='day';
