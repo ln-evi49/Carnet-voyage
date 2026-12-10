@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Carnet de voyage</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#D6247A">
+<meta name="theme-color" content="#D6D6D6">
 <script src="firebase-config.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1837,7 +1837,15 @@ function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
     + (nextId ? `<button class="day-nav-btn" onclick="goDay('${nextId}')">${nextLabel} ▶</button>` : '<span></span>')
     + '</div>';
 }
+function updateAppChromeColor(){
+  const selected=activeDayId && activeDayId!=='__cover__' ? state.days.find(d=>d.id===activeDayId) : null;
+  const color=selected?savedDayColor(selected,state.days.indexOf(selected)):'#D6D6D6';
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content',color);
+}
+
 function render(){
+  updateAppChromeColor();
   if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
   lastActiveView = activeDayId;
   setIfNotFocused('tripName', state.tripName);
