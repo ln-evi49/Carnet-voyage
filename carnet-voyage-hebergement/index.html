@@ -3549,6 +3549,8 @@ function setWalkFromLabel(isFirst, prevTitle, customLabel=''){
 function openEditActivityModal(dayId, activityId){
   editingActivity = {dayId, activityId};
   const d = state.days.find(x=>x.id===dayId);
+  const modal = document.querySelector('#actOverlay .modal');
+  if(modal) modal.style.setProperty('--activity-day-color', savedDayColor(d,state.days.indexOf(d)));
   const a = d.activities.find(x=>x.id===activityId);
   pickedCat = a.category || 'visite';
   pickedIcon = a.icon || DEFAULT_ICON_FOR_CAT[pickedCat] || 'etape';
