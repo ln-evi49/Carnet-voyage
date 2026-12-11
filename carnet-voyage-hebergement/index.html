@@ -789,6 +789,19 @@
 
     <div class="modal-box">
       <div class="field">
+        <label>Nom du site/lieu</label>
+        <input id="fSiteName" placeholder="Ex. Office de tourisme" />
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input id="fPhone" type="tel" placeholder="Ex. +351 21 123 4567" />
+      </div>
+    <div class="field">
+      <label>🌐 Adresses web</label>
+      <div id="fWebsiteRows"></div>
+      <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
+    </div>
+      <div class="field">
         <label>🕒 Horaires d’ouverture du site</label>
         <input id="fOpeningHours" placeholder="Ex. 9h–17h, fermé le lundi" />
       </div>
@@ -891,11 +904,6 @@
     </div>
 
     <div class="field">
-      <label>🌐 Adresses web</label>
-      <div id="fWebsiteRows"></div>
-      <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
-    </div>
-    <div class="field">
       <label>🎫 Liens des billets (un lien par personne)</label>
       <div id="fTicketRows"></div>
       <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
@@ -981,17 +989,6 @@
       <div class="field">
         <label class="checkbox-line"><input type="checkbox" id="fAccommodationOtherCheck"> Autre</label>
         <input id="fAccommodationOther" placeholder="Préciser un autre équipement ou service" style="margin-top:7px;display:none;">
-      </div>
-    </div>
-
-    <div class="field-row">
-      <div class="field">
-        <label>Nom du site/lieu</label>
-        <input id="fSiteName" placeholder="Ex. Office de tourisme" />
-      </div>
-      <div class="field">
-        <label>N° de tél</label>
-        <input id="fPhone" type="tel" placeholder="Ex. +351 21 123 4567" />
       </div>
     </div>
 
