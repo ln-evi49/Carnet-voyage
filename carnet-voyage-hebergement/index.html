@@ -51,7 +51,7 @@
     content:"☁　☁　☁　☁　☁　☁　☁　☁　☁　☁";
     position:absolute;z-index:2;left:0;right:0;bottom:-13px;
     overflow:hidden;white-space:nowrap;text-align:center;
-    color:#639BC8;font-size:19px;line-height:1;
+    color:#287FBE;font-size:21px;line-height:1;text-shadow:0 1px 2px rgba(20,75,120,.28);
     pointer-events:none;
   }
   .trip-header::after{
@@ -123,8 +123,10 @@
 
   .cover-accordion{border-top:1px solid var(--line);margin-bottom:17px;}
   .cover-accordion:first-of-type{border-top:none;}
-  .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 2px;font-size:13px;font-weight:700;color:var(--ink);text-align:center;}
-  .cover-trip-stats{justify-content:center;text-align:center;}
+  .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 2px;font-size:16px;font-weight:700;color:var(--ink);text-align:center;}
+  .cover-trip-stats{justify-content:center;text-align:center;gap:9px 22px;}
+  .cover-trip-stats .day-stat{font-size:15px;}
+  .cover-trip-stats .day-stat b{font-size:16px;}
   .cover-accordion>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;}
   .cover-accordion>summary::-webkit-details-marker{display:none;}
   .cover-accordion>summary::marker{content:"";}
