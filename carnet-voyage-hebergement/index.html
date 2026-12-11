@@ -806,7 +806,7 @@
       </div>
     </details>
 
-    <details class="hike-editor-box modal-box">
+    <details class="hike-editor-box modal-box" data-category-section="randonnee">
         <summary class="hike-editor-summary">🥾 Randonnée</summary>
         <div class="hike-editor-content">
           <div class="field">
@@ -1068,7 +1068,7 @@
       </div>
     </details>
 
-    <details class="hike-editor-box modal-box">
+    <details class="hike-editor-box modal-box" data-category-section="culture">
       <summary class="hike-editor-summary">📚 Un peu de culture</summary>
       <div class="hike-editor-content">
         <div class="field">
@@ -2867,7 +2867,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   };
   addSec('lieu', '📍', 'Adresse', [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
-  addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
+  if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
@@ -2887,7 +2887,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     }
   }
   addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${renderRichText(a.info)}</div>` : '', trunc(a.info, 46));
-  addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${renderRichText(a.notes)}</div>` : '', trunc(a.notes, 46), '',
+  if(categoryHasSection(a.category, 'culture')) addSec('culture', '📚', 'Un peu de culture...', (!isLocked && a.notes) ? `<div class="activity-notes activity-notes-alt">${renderRichText(a.notes)}</div>` : '', trunc(a.notes, 46), '',
     (!isLocked && a.notes && ttsSupported()) ? `<button type="button" class="sec-speak${speakingKey === a.id ? ' on' : ''}" data-act="${a.id}" title="${speakingKey === a.id ? 'Arrêter la lecture' : 'Écouter ce texte'}" onclick="toggleSpeak('${a.id}')">${speakingKey === a.id ? '⏹' : '🔊'}</button>` : '');
   addSec('photo', '🖼️', 'Photo', imageBlock, '1 photo');
 
@@ -3238,11 +3238,32 @@ function renderCatPicker(){
 function updateInfoActivityMode(){
   const modal=document.querySelector('#actOverlay .modal');
   if(modal) modal.classList.toggle('info-mode', pickedCat==='info');
+  updateCategorySections();
+}
+function categoryHasSection(category, section){
+  const visible = {
+    hebergement: [],
+    transport: [],
+    visite: ['randonnee','culture'],
+    repas: ['culture'],
+    autre: ['randonnee','culture']
+  };
+  return (visible[category] || []).includes(section);
+}
+function updateCategorySections(){
+  const modal=document.querySelector('#actOverlay .modal');
+  if(!modal) return;
+  modal.querySelectorAll('[data-category-section]').forEach(box=>{
+    box.style.display=categoryHasSection(pickedCat,box.dataset.categorySection)?'':'none';
+  });
+  const lodging=pickedCat==='hebergement';
+  const booking=document.getElementById('bookingPlatformField');
+  const amenities=document.getElementById('accommodationFields');
+  if(booking) booking.style.display=lodging?'block':'none';
+  if(amenities) amenities.style.display=lodging?'block':'none';
 }
 function toggleBookingPlatformField(){
-  document.getElementById('bookingPlatformField').style.display = (pickedCat === 'hebergement') ? 'block' : 'none';
-  const box = document.getElementById('accommodationFields');
-  if(box) box.style.display = pickedCat === 'hebergement' ? 'block' : 'none';
+  updateCategorySections();
 }
 function setAccommodationFields(a){
   const rooms = a && a.accommodationRooms ? a.accommodationRooms : '';
