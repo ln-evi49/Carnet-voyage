@@ -1410,7 +1410,7 @@ function renderCoverPageContent(){
     const nbJours = state.days.length;
     html += '<div class="cover-dates">📅 '+(state.endDate && state.endDate !== state.startDate ? 'Du ' + formatDateLong(state.startDate) + ' au ' + formatDateLong(state.endDate) : formatDateLong(state.startDate))+' · '+nbJours+' jour'+(nbJours>1?'s':'')+'</div>';
   }
-  html += '<details class="cover-accordion"><summary>🚗 Trajets totaux du séjour</summary><div class="cover-accordion-content"><div class="day-stats">';
+  html += '<details class="cover-accordion" open><summary>🚗 Trajets totaux du séjour</summary><div class="cover-accordion-content"><div class="day-stats">';
   if(s.carDur>0 || s.carDist>0) html += '<div class="day-stat">'+ic('voiture')+'Voiture : <b>'+[formatMinutes(s.carDur),formatMeters(s.carDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.footDur>0 || s.footDist>0) html += '<div class="day-stat">'+ic('marche')+'À pied : <b>'+[formatMinutes(s.footDur),formatMeters(s.footDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.carDur<=0 && s.carDist<=0 && s.footDur<=0 && s.footDist<=0) html += '<div class="cover-empty">Rien à calculer pour l’instant.</div>';
