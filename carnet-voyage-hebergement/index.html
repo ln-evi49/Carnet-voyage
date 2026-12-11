@@ -1265,17 +1265,17 @@ const PAYMENT_METHOD_LABELS = {cb:'💳 CB', cash:'💵 Cash', autre:'Autre'};
 const PAYMENT_STATUS_LABELS = {paye:'✅ Déjà payé', surplace:'🕓 À payer sur place', autre:'Autre'};
 
 const DAY_COLORS = [
-  {id:'j2',  label:'Rose fuchsia', color:'#D6247A'},
-  {id:'j1',  label:'Bleu marine / canard',  color:'#256E80'},
-  {id:'j3',  label:'Bleu clair',   color:'#4B9FD9'},
-  {id:'j4',  label:'Jaune canari', color:'#FFE500'},
-  {id:'j5',  label:'Rouge',        color:'#C1352B'},
-  {id:'j6',  label:'Vert foncé',   color:'#215E3E'},
-  {id:'j7',  label:'Marron',       color:'#7A4B2E'},
-  {id:'j8',  label:'Vert clair',   color:'#7FAF4A'},
-  {id:'j9',  label:'Rose clair',   color:'#E38AB5'},
-  {id:'j10', label:'Orange',       color:'#E0792E'},
-  {id:'j11', label:'Violet',       color:'#7A4FA3'},
+  {id:'j2',  label:'Fuchsia doux', color:'#D778A3'},
+  {id:'j1',  label:'Bleu canard doux', color:'#568F9B'},
+  {id:'j3',  label:'Bleu pastel', color:'#B8C9F4'},
+  {id:'j4',  label:'Orange melon', color:'#F6BD60'},
+  {id:'j5',  label:'Pêche corail', color:'#F3A58A'},
+  {id:'j6',  label:'Vert tendre', color:'#C4E7B8'},
+  {id:'j7',  label:'Lavande', color:'#D8BDF0'},
+  {id:'j8',  label:'Turquoise', color:'#A7E4D4'},
+  {id:'j9',  label:'Rose pastel', color:'#F2B8D5'},
+  {id:'j10', label:'Bleu ciel', color:'#A9D8F0'},
+  {id:'j11', label:'Violet doux', color:'#9C7BB5'},
 ];
 function nextDayColor(index){ return DAY_COLORS[index % DAY_COLORS.length].color; }
 function savedDayColor(day,index=0){ const color=day&&day.color; return color&&color.toUpperCase()==='#DFB400'?'#FFE500':(color||nextDayColor(index)); }
@@ -1468,7 +1468,7 @@ let state = {
   tripName: "Week-end Giverny",
   tripPlace: "Chapelle-Longueville / Giverny / Vernon",
   travelers: 3,
-  paletteVersion: 2,
+  paletteVersion: 3,
   days: [
     {
       id: uid(), title: "Chapelle-Longueville", date: "", color: "#D6247A",
@@ -1804,9 +1804,9 @@ function loadState(){
   if(state.days.length === 0){
     state.days.push({id:uid(), title:'Jour 1', date:'', color:nextDayColor(0), activities:[]});
   }
-  if(state.paletteVersion !== 2){
+  if(state.paletteVersion !== 3){
     state.days.forEach((d,i)=>{ d.color = nextDayColor(i); });
-    state.paletteVersion = 2;
+    state.paletteVersion = 3;
     saveState();
   }
   activeDayId = '__cover__';
