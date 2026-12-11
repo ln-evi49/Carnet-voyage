@@ -121,7 +121,7 @@
   }
   .cover-day-count{grid-column:3;justify-self:end;font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap;}
 
-  .cover-accordion{border-top:1px solid var(--line);}
+  .cover-accordion{border-top:1px solid var(--line);margin-bottom:10px;}
   .cover-accordion:first-of-type{border-top:none;}
   .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 2px;font-size:13px;font-weight:700;color:var(--ink);text-align:center;}
   .cover-trip-stats{justify-content:center;text-align:center;}
@@ -1445,8 +1445,6 @@ function renderCoverPageContent(){
     +'<div class="day-stat">'+ic('voiture')+'Transport : <b>'+formatBudget(s.budget.transport)+'</b></div>'
     +'<div class="day-stat">'+ic('repas')+'Alimentation : <b>'+formatBudget(s.budget.repas)+'</b></div>'
     +'</div><div class="cover-total">💰 '+(s.cashbacks.length ? 'Total avant cashback' : 'Total estimé')+' : '+totalLabel+'</div></div></details>';
-  const totalSteps = state.days.reduce((sum, day)=>sum + (Number(day.steps)||0), 0);
-  html += '<details class="cover-accordion"><summary>🐼 Pas effectués <span class="cover-summary-value">'+totalSteps.toLocaleString('fr-FR')+' pas</span></summary><div class="cover-accordion-content"><div class="cover-total">'+totalSteps.toLocaleString('fr-FR')+' pas au total pendant le voyage</div></div></details>';
   if(s.cashbacks.length){
     const netMin = Math.max(0, totalMin - s.cashbackTotal.min), netMax = Math.max(0, totalMax - s.cashbackTotal.max);
     const netLabel = netMin===netMax ? formatEuros(netMin) : 'de '+formatEuros(netMin)+' à '+formatEuros(netMax);
@@ -1454,6 +1452,8 @@ function renderCoverPageContent(){
       + s.cashbacks.map(c=>'<div class="cover-cashback-item"><span>'+escapeHtml(c.title)+(c.site ? ' · ' + escapeHtml(c.site) : '')+(c.percent ? ' · ' + escapeHtml(String(c.percent)) + ' %' : '')+'<small>'+escapeHtml(c.dayLabel)+'</small></span><b>− '+formatBudget(c)+'</b></div>').join('')
       + '</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − '+formatBudget(s.cashbackTotal)+'</div><div class="cover-total cover-total-net">✅ Total après cashback : '+netLabel+'</div></div></details>';
   }
+  const totalSteps = state.days.reduce((sum, day)=>sum + (Number(day.steps)||0), 0);
+  html += '<details class="cover-accordion"><summary>🐼 Pas effectués <span class="cover-summary-value">'+totalSteps.toLocaleString('fr-FR')+' pas</span></summary><div class="cover-accordion-content"><div class="cover-total">'+totalSteps.toLocaleString('fr-FR')+' pas au total pendant le voyage</div></div></details>';
   return html;
 }
 
