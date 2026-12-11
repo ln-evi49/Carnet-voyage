@@ -2865,29 +2865,17 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="sec-body"><div class="sec-inner">${body}</div></div>
     </div>`);
   };
-  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
-  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   addSec('lieu', '📍', 'Adresse', [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
   addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
-  const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
-  const hasTariffData = !isLocked && (
-    String(a.price || '').trim() ||
-    String(a.priceInfo || '').trim() ||
-    String(a.lastEntryTime || '').trim() ||
-    (Array.isArray(a.paymentCards) && a.paymentCards.some(x=>String(x||'').trim())) ||
-    String(a.paymentMethod || '').trim() ||
-    String(a.paymentStatus || '').trim() ||
-    String(a.paymentOther || '').trim() ||
-    String(a.cashbackSite || '').trim() ||
-    String(a.cashbackPercent || '').trim() ||
-    String(a.cashbackAmount || '').trim()
-  );
-  const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
-  if(tariffBody.trim()) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
+  const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
+  const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
+  if(tariffBody.trim()) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
+  const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
+  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   if(a.category === 'hebergement'){
     const accommodationItems = [];
     if(a.accommodationRooms) accommodationItems.push(escapeHtml(a.accommodationRooms));
