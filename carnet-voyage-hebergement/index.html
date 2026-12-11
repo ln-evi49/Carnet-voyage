@@ -2274,25 +2274,62 @@ function openDayPhotoSearch(dayId){
   overlay.innerHTML=`<div class="day-photo-dialog" role="dialog" aria-modal="true" aria-label="Rechercher une photo">
     <div class="day-photo-dialog-head"><div class="day-photo-dialog-title">Rechercher une photo</div><button class="day-photo-close" type="button" aria-label="Fermer" onclick="closeDayPhotoSearch()">×</button></div>
     <div class="day-photo-search-row"><input id="dayPhotoSearchInput" type="search" placeholder="Ex. temple de Borobudur" value="${escapeAttr(day.title||'')}" onkeydown="if(event.key==='Enter')searchDayPhotos()"><button type="button" onclick="searchDayPhotos()">Rechercher</button></div>
-    <div id="dayPhotoSearchStatus" class="day-photo-status">La recherche s'ouvrira dans Google Images. Tu pourras parcourir les photos dans un nouvel onglet.</div>
+    <div id="dayPhotoSearchStatus" class="day-photo-status">Recherche des photos libres directement dans Wikimedia Commons.</div>
     <div id="dayPhotoSearchResults" class="day-photo-results"></div>
-    <div class="day-photo-status">Google Images s'ouvre dans un nouvel onglet. La sélection et l'ajout direct d'une image depuis Google ne sont pas disponibles dans cette fenêtre.</div>
+    <div class="day-photo-status">Les images et leurs crédits proviennent de Wikimedia Commons.</div>
   </div>`;
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayPhotoSearch();});
   document.body.appendChild(overlay);
 }
-function searchDayPhotos(){
+async function searchDayPhotos(){
   const input=document.getElementById('dayPhotoSearchInput');
+  const results=document.getElementById('dayPhotoSearchResults');
   const status=document.getElementById('dayPhotoSearchStatus');
-  if(!input||!status) return;
+  if(!input||!results||!status) return;
   const query=input.value.trim();
   if(!query){status.textContent='Saisis un lieu ou un monument à rechercher.';return;}
-  const googleUrl='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query);
-  const opened=window.open(googleUrl,'_blank');
-  if(opened){
-    status.textContent='Google Images est ouvert dans un nouvel onglet. Tu peux y rechercher et consulter les photos.';
-  }else{
-    status.textContent='Le navigateur a bloqué l’ouverture. Autorise les fenêtres pop-up pour ce carnet, puis réessaie.';
+  const token=++dayPhotoSearchToken;
+  results.innerHTML='';
+  status.textContent='Recherche des photos…';
+  try{
+    const params=new URLSearchParams({
+      action:'query',generator:'search',gsrnamespace:'6',gsrlimit:'18',
+      gsrsearch:query,prop:'imageinfo',iiprop:'url',iiurlwidth:'700',
+      format:'json',origin:'*'
+    });
+    const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
+    if(data.error) throw new Error(data.error.info||'Erreur Wikimedia');
+    const pages=Object.values((data.query&&data.query.pages)||{});
+    const photos=pages.map(page=>{
+      const info=(page.imageinfo||[])[0]||{};
+      return {
+        url:info.thumburl||info.url,
+        title:(page.title||'').replace(/^File:/,''),
+        sourceUrl:info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent((page.title||'').replace(/ /g,'_')))
+      };
+    }).filter(photo=>photo.url && /^https:\/\/(upload|thumb)\.wikimedia\.org\//i.test(photo.url));
+    if(!photos.length){
+      status.textContent='Aucun résultat reçu de Wikimedia Commons. Essaie un terme plus précis, par exemple « Borobudur Temple ».';
+      return;
+    }
+    status.textContent=photos.length+' photos trouvées · touche celle que tu souhaites ajouter.';
+    photos.forEach(photo=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='day-photo-result';
+      const img=document.createElement('img');
+      img.src=photo.url;img.alt=photo.title;img.loading='lazy';
+      const label=document.createElement('span');label.textContent=photo.title;
+      button.append(img,label);
+      button.addEventListener('click',()=>selectDayPhoto(dayPhotoSearchDayId,photo));
+      results.appendChild(button);
+    });
+  }catch(error){
+    if(token===dayPhotoSearchToken){
+      status.textContent='Impossible de joindre Wikimedia Commons ('+(error&&error.message?error.message:'erreur réseau')+'). Vérifie la connexion puis réessaie.';
+    }
   }
 }
 function selectDayPhoto(dayId,photo){
