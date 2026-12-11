@@ -44,8 +44,15 @@
   /* ---- Header / trip title ---- */
   .trip-header{
     padding:6px 4px 18px;
-    border-bottom:2px solid var(--ink);
+    border-bottom:none;
     margin-bottom:16px;position:relative;
+  }
+  .trip-header::before{
+    content:"☁　☁　☁　☁　☁　☁　☁　☁　☁　☁";
+    position:absolute;z-index:2;left:0;right:0;bottom:-13px;
+    overflow:hidden;white-space:nowrap;text-align:center;
+    color:#639BC8;font-size:19px;line-height:1;
+    pointer-events:none;
   }
   .trip-header::after{
     content:"✈";position:absolute;z-index:3;left:0;bottom:-11px;
