@@ -2293,16 +2293,24 @@ async function searchDayPhotos(){
   results.innerHTML='';
   status.textContent='Recherche en cours…';
   try{
-    const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';
-    const response=await fetch(api);
-    if(!response.ok) throw new Error('Réponse réseau indisponible');
-    const data=await response.json();
+    const searchUrl='https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srwhat=text&srlimit=12&srsearch='+encodeURIComponent(query)+'&format=json&origin=*';
+    const searchResponse=await fetch(searchUrl);
+    if(!searchResponse.ok) throw new Error('Réponse réseau indisponible');
+    const searchData=await searchResponse.json();
     if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
-    const pages=Object.values((data.query&&data.query.pages)||{}).map(page=>{
+    const matches=(searchData.query&&searchData.query.search)||[];
+    if(!matches.length){status.textContent='Aucune photo trouvée. Essaie un autre terme.';return;}
+    const pageIds=matches.map(item=>item.pageid).filter(Boolean).join('|');
+    const imageUrl='https://commons.wikimedia.org/w/api.php?action=query&pageids='+encodeURIComponent(pageIds)+'&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';
+    const imageResponse=await fetch(imageUrl);
+    if(!imageResponse.ok) throw new Error('Images indisponibles');
+    const imageData=await imageResponse.json();
+    if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
+    const pages=Object.values((imageData.query&&imageData.query.pages)||{}).map(page=>{
       const info=(page.imageinfo||[])[0]||{};
       return {url:info.thumburl||info.url,title:(page.title||'').replace(/^File:/,''),sourceUrl:info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent((page.title||'').replace(/ /g,'_')))};
     }).filter(photo=>photo.url && /^https:\/\/upload\.wikimedia\.org\//i.test(photo.url));
-    if(!pages.length){status.textContent='Aucune photo trouvée. Essaie un autre terme.';return;}
+    if(!pages.length){status.textContent='Aucune photo exploitable trouvée. Essaie « Borobudur Temple ».';return;}
     status.textContent=pages.length+' photos trouvées · touche celle que tu souhaites ajouter.';
     pages.forEach(photo=>{
       const button=document.createElement('button');
