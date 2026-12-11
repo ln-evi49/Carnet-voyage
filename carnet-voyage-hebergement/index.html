@@ -781,6 +781,10 @@
         </div>
         <textarea id="fParkingAddresses" placeholder="Une ou plusieurs adresses de parking (une par ligne)"></textarea>
       </div>
+      <div class="field">
+        <label>🥾 Randonnée (durée et distance à pied)</label>
+        <input id="fHike" placeholder="Ex. 2h30 - 8km" />
+      </div>
     </div>
 
     <div class="modal-box">
@@ -825,17 +829,17 @@
               <option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option>
             </select>
           </div>
-          <div class="field">
-            <select id="fPriceType">
-              <option value="">— Type de tarif —</option>
-              <option value="personne">Par personne</option>
-              <option value="2">Pour tous les 2</option>
-              <option value="3">Pour tous les 3</option>
-              <option value="enfant">Tarif enfant</option>
-              <option value="adulte">Tarif adulte</option>
-              <option value="famille">Tarif famille</option>
-            </select>
-          </div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <select id="fPriceType">
+            <option value="">— Type de tarif —</option>
+            <option value="personne">Par personne</option>
+            <option value="2">Pour tous les 2</option>
+            <option value="3">Pour tous les 3</option>
+            <option value="enfant">Tarif enfant</option>
+            <option value="adulte">Tarif adulte</option>
+            <option value="famille">Tarif famille</option>
+          </select>
         </div>
         <div id="priceConversionPreview" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
         <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field-row"><div class="field"><label>🅿️ Parking (€)</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /></div><div class="field"><label>🧭 Guide (€)</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /></div><div class="field"><label>Montant (€)</label><input id="fFeeOther" inputmode="decimal" placeholder="0" /></div></div></div></div>
@@ -886,6 +890,18 @@
       </div>
     </div>
 
+    <div class="field">
+      <label>🌐 Adresses web</label>
+      <div id="fWebsiteRows"></div>
+      <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
+    </div>
+    <div class="field">
+      <label>🎫 Liens des billets (un lien par personne)</label>
+      <div id="fTicketRows"></div>
+      <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
+      <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
+    </div>
+
     <div class="modal-box">
       <div class="field">
         <label>⚠️ Attention</label>
@@ -912,29 +928,12 @@
     </div>
 
     <div class="field">
-      <label>🥾 Randonnée (durée et distance à pied)</label>
-      <input id="fHike" placeholder="Ex. 2h30 - 8km" />
-    </div>
-
-    <div class="field">
       <label>Photo</label>
       <input id="fImageInput" type="file" accept="image/*" onchange="handleImageFile(this.files[0])" />
       <div id="fImagePreviewWrap" style="display:none;margin-top:8px;">
         <img id="fImagePreview" style="max-width:100%;border-radius:10px;" />
         <button type="button" class="btn ghost" style="margin-top:6px;" onclick="removePickedImage()">Retirer la photo</button>
       </div>
-    </div>
-
-    <div class="field">
-      <label>🎫 Liens des billets (un lien par personne)</label>
-      <div id="fTicketRows"></div>
-      <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
-      <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
-    </div>
-    <div class="field">
-      <label>🌐 Adresses web</label>
-      <div id="fWebsiteRows"></div>
-      <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
     </div>
 
     <div class="field" id="bookingPlatformField" style="display:none;">
