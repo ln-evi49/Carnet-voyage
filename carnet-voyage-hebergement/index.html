@@ -2104,7 +2104,7 @@ function downloadDayPdf(dayId, mode){
   const dayIndex=state.days.indexOf(day);
   const dayColor=savedDayColor(day,dayIndex);
   const region=REGION_DEFS.find(item=>item.id===getDayRegion(day));
-  const title=(day.title||'Jour '+(dayIndex+1)).replace(/[\\\\/:*?"<>|]+/g,'-').trim();
+  const title=(day.title||'Jour '+(dayIndex+1)).replace(/[\/:*?"<>|]+/g,'-').trim();
   const fileTitle=(personal?'Personnel - ':'Famille - ')+title;
   const printWindow=window.open('','_blank');
   if(!printWindow){alert('Le navigateur a bloqué la fenêtre PDF. Autorise les fenêtres pop-up pour ce carnet puis réessaie.');return;}
@@ -2124,12 +2124,15 @@ function downloadDayPdf(dayId, mode){
       node.querySelectorAll('.sec').forEach(sec=>sec.classList.add('open'));
       node.querySelectorAll('[onclick]').forEach(el=>el.removeAttribute('onclick'));
       if(!personal){
-        node.querySelectorAll('.activity-annulation').forEach(el=>{
-          if(/Paiement:|Cashback|Annulation:/.test(el.textContent)) el.remove();
-        });
+        node.querySelectorAll('.sec[data-key="tarif"] .activity-annulation,.sec[data-key="annulation"]').forEach(el=>el.remove());
         node.querySelectorAll('.sec[data-key="liens"] a.ticket').forEach(el=>el.remove());
         node.querySelectorAll('.sec[data-key="liens"]').forEach(sec=>{
           if(!sec.querySelector('a, .activity-annulation')) sec.remove();
+        });
+      } else {
+        node.querySelectorAll('.sec[data-key="liens"] a').forEach(link=>{
+          const url=link.getAttribute('href')||'';
+          if(url){const detail=document.createElement('small');detail.className='pdf-url';detail.textContent=url;link.appendChild(detail);}
         });
       }
       return node.outerHTML;
@@ -2144,7 +2147,6 @@ function downloadDayPdf(dayId, mode){
   const photoMarkup=(Array.isArray(day.photos)?day.photos:[]).map(photo=>
     '<figure class="pdf-photo"><img src="'+escapeAttr(photo.url||'')+'" alt="'+escapeAttr(photo.title||day.title||'Photo')+'"><figcaption>'+escapeHtml(photo.title||'Photo')+(photo.sourceUrl?' · '+escapeHtml(photo.sourceUrl):'')+'</figcaption></figure>'
   ).join('');
-  const activityImages=(day.activities||[]).filter(a=>a.image).length;
   const statsMarkup=renderDayStatsBar(day,dayColor);
   const morningMarkup=day.morningAddress?'<div class="pdf-meta">🛏️ Départ ce matin : '+escapeHtml(day.morningAddress)+'</div>':'';
   const departureMarkup=day.departure?'<div class="pdf-meta">🕖 Départ vers '+escapeHtml(day.departure)+'</div>':'';
@@ -2179,7 +2181,7 @@ function downloadDayPdf(dayId, mode){
     .activity .sec-preview,.activity .sec-chev{display:none!important;}
     .activity .sec-headrow{border-bottom:1px solid #e6e9eb;}
     .activity .sec-inner{padding:5px 0!important;}
-    .activity .link-btn{display:inline-block!important;color:#245a86!important;text-decoration:underline!important;overflow-wrap:anywhere;}
+    .activity .link-btn{display:inline-block!important;color:#245a86!important;text-decoration:underline!important;overflow-wrap:anywhere;}\n    .activity .pdf-url{display:block;font-size:8px;font-weight:400;text-decoration:none;color:#596b75;overflow-wrap:anywhere;}
     .activity .activity-image{max-height:220px;object-fit:contain;}
     .pdf-option{break-inside:avoid;}
     .pdf-option-title{font-size:12px;font-weight:bold;margin:8px 0;}
