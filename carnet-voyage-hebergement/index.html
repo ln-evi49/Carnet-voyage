@@ -78,7 +78,8 @@
     .trip-name{animation:none;background-position:0 0,50% 50%;}
   }
   @media(max-width:420px){
-    .trip-name{font-size:30px;padding:11px 10px;}\n    .trip-name-rainbow{font-size:30px;}
+    .trip-name{font-size:30px;padding:11px 10px;}
+    .trip-name-rainbow{font-size:30px;}
   }
   .trip-sub{
     display:flex;align-items:center;gap:8px;
@@ -2045,7 +2046,8 @@ function render(){
   updateAppChromeColor();
   if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
   lastActiveView = activeDayId;
-  setIfNotFocused('tripName', state.tripName);\n  syncTripNameRainbow();
+  setIfNotFocused('tripName', state.tripName);
+  syncTripNameRainbow();
   setIfNotFocused('tripTravelers', String(state.travelers || 3));
   setIfNotFocused('tripStart', state.startDate || '');
   setIfNotFocused('tripEnd', state.endDate || '');
