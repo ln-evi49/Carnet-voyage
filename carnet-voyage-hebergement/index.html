@@ -1436,7 +1436,7 @@ function renderCoverPageContent(){
   const totalMin = s.budget.hebergement.min + s.budget.transport.min + s.budget.repas.min + s.budget.activites.min;
   const totalMax = s.budget.hebergement.max + s.budget.transport.max + s.budget.repas.max + s.budget.activites.max;
   const ic = (id)=>'<span class="stat-icon">'+renderIconSvg(id)+'</span>';
-  const totalLabel = totalMin===totalMax ? formatEuros(totalMin) : 'de '+formatEuros(totalMin)+' à '+formatEuros(totalMax);
+  const totalLabel = totalMin===totalMax ? formatEuros(Math.ceil(totalMin)) : 'de '+formatEuros(Math.ceil(totalMin))+' à '+formatEuros(Math.ceil(totalMax));
   const nbJours = state.days.length;
   let html = '<div class="cover-heading-row"><div class="cover-title">📋 Récap du voyage</div><div class="cover-day-count">'+nbJours+' jour'+(nbJours>1?'s':'')+'</div></div>';
   if(state.startDate){
