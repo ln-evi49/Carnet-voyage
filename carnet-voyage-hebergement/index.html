@@ -126,7 +126,7 @@
 
   .cover-accordion{border-top:none;margin-bottom:7px;}
   .cover-accordion:first-of-type{border-top:none;}
-  .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 2px;font-size:14px;font-weight:700;color:var(--ink);text-align:center;}
+  .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 10px;font-size:14px;font-weight:700;color:var(--ink);text-align:center;background:#D8BDF0;border-radius:10px;margin-bottom:8px;}
   .cover-trip-stats{justify-content:center;text-align:center;gap:8px 18px;}
   .cover-trip-stats .day-stat{font-size:13px;}
   .cover-trip-stats .day-stat b{font-size:14px;}
@@ -135,7 +135,7 @@
   .cover-accordion>summary::marker{content:"";}
   .cover-summary-label{flex:1 1 0;min-width:0;font-size:14px;line-height:1.2;text-align:center;}
   .cover-summary-label-left{text-align:left;}
-  .cover-weward-icon{width:16px;height:16px;object-fit:cover;vertical-align:-3px;border-radius:4px;margin-right:3px;}
+  .cover-weward-icon{width:23px;height:23px;object-fit:cover;vertical-align:-5px;border-radius:5px;margin-right:4px;} .cover-summary-icon{font-size:21px;line-height:1;vertical-align:-2px;margin-right:3px;}
   .cover-accordion>summary:after{content:"⌄";position:absolute;right:2px;top:50%;transform:translateY(-50%);color:var(--ink-soft);font-size:16px;line-height:1;}
   .cover-accordion[open]>summary:after{content:"⌃";}
   .cover-summary-value{flex:0 1 auto;max-width:42%;padding-right:3px;color:var(--ink);font-size:14px;font-weight:700;line-height:1.2;text-align:right;white-space:normal;overflow-wrap:anywhere;}
@@ -1443,12 +1443,12 @@ function renderCoverPageContent(){
   if(state.startDate){
     html += '<div class="cover-dates">📅 '+(state.endDate && state.endDate !== state.startDate ? 'Du ' + formatDateLong(state.startDate) + ' au ' + formatDateLong(state.endDate) : formatDateLong(state.startDate))+'</div>';
   }
-  html += '<div class="cover-accordion cover-trip-total"><div class="cover-trip-total-title">🚗 Trajets totaux du séjour</div><div class="cover-accordion-content"><div class="day-stats cover-trip-stats">';
+  html += '<div class="cover-accordion cover-trip-total"><div class="cover-trip-total-title">Trajets totaux du séjour</div><div class="cover-accordion-content"><div class="day-stats cover-trip-stats">';
   if(s.carDur>0 || s.carDist>0) html += '<div class="day-stat">'+ic('voiture')+'Voiture : <b>'+[formatMinutes(s.carDur),formatMeters(s.carDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.footDur>0 || s.footDist>0) html += '<div class="day-stat">'+ic('marche')+'À pied : <b>'+[formatMinutes(s.footDur),formatMeters(s.footDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.carDur<=0 && s.carDist<=0 && s.footDur<=0 && s.footDist<=0) html += '<div class="cover-empty">Rien à calculer pour l’instant.</div>';
   html += '</div></div></div>';
-  html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left">💶 Budget estimé</span><span class="cover-summary-value">'+totalLabel+'</span></summary><div class="cover-accordion-content"><div class="day-stats">'
+  html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left"><span class="cover-summary-icon">💶</span> Budget estimé</span><span class="cover-summary-value">'+totalLabel+'</span></summary><div class="cover-accordion-content"><div class="day-stats">'
     +'<div class="day-stat">'+ic('hebergement')+'Hébergement : <b>'+formatBudget(s.budget.hebergement)+'</b></div>'
     +'<div class="day-stat">'+ic('visite')+'Activités : <b>'+formatBudget(s.budget.activites)+'</b></div>'
     +'<div class="day-stat">'+ic('voiture')+'Transport : <b>'+formatBudget(s.budget.transport)+'</b></div>'
@@ -1457,7 +1457,7 @@ function renderCoverPageContent(){
   if(s.cashbacks.length){
     const netMin = Math.max(0, totalMin - s.cashbackTotal.min), netMax = Math.max(0, totalMax - s.cashbackTotal.max);
     const netLabel = netMin===netMax ? formatEuros(netMin) : 'de '+formatEuros(netMin)+' à '+formatEuros(netMax);
-    html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left">💸 Cashback à déduire</span><span class="cover-summary-value">− '+formatBudget(s.cashbackTotal)+'</span></summary><div class="cover-accordion-content"><div class="cover-cashbacks">'
+    html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left"><span class="cover-summary-icon">💸</span> Cashback à déduire</span><span class="cover-summary-value">− '+formatBudget(s.cashbackTotal)+'</span></summary><div class="cover-accordion-content"><div class="cover-cashbacks">'
       + s.cashbacks.map(c=>'<div class="cover-cashback-item"><span>'+escapeHtml(c.title)+(c.site ? ' · ' + escapeHtml(c.site) : '')+(c.percent ? ' · ' + escapeHtml(String(c.percent)) + ' %' : '')+'<small>'+escapeHtml(c.dayLabel)+'</small></span><b>− '+formatBudget(c)+'</b></div>').join('')
       + '</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − '+formatBudget(s.cashbackTotal)+'</div><div class="cover-total cover-total-net">✅ Total après cashback : '+netLabel+'</div></div></details>';
   }
