@@ -171,7 +171,7 @@
   .day-nav-week{border-top:1px dashed var(--line);}
   .day-nav-week>summary{padding:8px 5px;color:var(--ink-soft);font-size:11px;letter-spacing:.02em;}
   .day-nav-week-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 8px;}
-  .day-nav-day{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px;border:1.5px solid var(--day-color);border-radius:9px;background:color-mix(in srgb,var(--day-color) 12%,var(--paper));color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;}
+  .day-nav-day{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px;border:1px solid #A69A91;border-radius:9px;background:color-mix(in srgb,var(--day-color) 19%,var(--paper));color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;}
   .day-nav-day.active{color:#fff;border-color:var(--day-color);background:var(--day-color);font-weight:700;}
   .day-nav-day.active .day-nav-day-meta,.day-nav-day.active .day-nav-day-title{color:#fff;}
   .day-nav-day-meta{font-size:10px;font-weight:700;opacity:.8;}
@@ -200,7 +200,7 @@
   .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;}
   .region-info-field{width:100%;min-height:92px;margin:6px 0 10px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);font:14px/1.45 var(--body-font);color:var(--ink);resize:vertical;}
   .region-day-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-  .region-day-button{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1.5px solid var(--day-color);border-radius:10px;background:color-mix(in srgb,var(--day-color) 12%,white);color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;}
+  .region-day-button{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1px solid #A69A91;border-radius:10px;background:color-mix(in srgb,var(--day-color) 19%,white);color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;}
   .region-day-button strong{display:block;font-size:13px;}
   .region-day-button small{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px;}
 
@@ -213,7 +213,7 @@
   .day-top-nav .day-nav{margin:0 0 8px;}
   .day-header-row{
     display:flex;flex-direction:column;align-items:stretch;gap:6px;
-    margin-bottom:10px;border-radius:14px;padding:12px 14px;position:relative;
+    margin-bottom:10px;border:1px solid #A69A91;border-radius:14px;padding:12px 14px;position:relative;
   }
   .day-date-big{
     align-self:flex-start;white-space:nowrap;
@@ -276,10 +276,10 @@
 
   /* ---- Activity cards ---- */
   .activity{
-    background:color-mix(in srgb, var(--cat-color,var(--ink-soft)) 7%, white);
+    background:color-mix(in srgb, var(--cat-color,var(--ink-soft)) 12%, white);
     border-radius:var(--radius);
-    border:1.5px solid var(--cat-color,var(--ink-soft));
-    border-left:6px solid var(--cat-color,var(--ink-soft));
+    border:1px solid #A69A91;
+    border-left:5px solid var(--cat-color,var(--ink-soft));
     padding:14px 15px;
     margin-bottom:12px;
     position:relative;
@@ -314,7 +314,7 @@
     font-size:11px;font-weight:700;color:var(--ink-soft);
     letter-spacing:.03em;margin-top:11px;margin-bottom:3px;
   }
-  .activity-notes-alt{background:color-mix(in srgb, var(--cat-color,#999) 22%, white);}
+  .activity-notes-alt{background:color-mix(in srgb, var(--cat-color,#999) 28%, white);border:1px solid #A69A91;border-radius:8px;}
   .parking-badge{
     display:inline-flex;align-items:center;justify-content:center;
     width:24px;height:24px;border-radius:6px;
@@ -365,7 +365,7 @@
   .activity-icon{
     font-size:19px;line-height:1;flex:0 0 auto;
     width:38px;height:38px;border-radius:50%;
-    background:color-mix(in srgb, var(--cat-color,var(--ink-soft)) 18%, white);
+    background:color-mix(in srgb, var(--cat-color,var(--ink-soft)) 24%, white);
     color:var(--cat-color,var(--ink-soft));
     display:flex;align-items:center;justify-content:center;
   }
@@ -396,9 +396,9 @@
   }
   .day-stat b{color:var(--ink);}
   .activity-box{
-    border:1.5px solid var(--cat-color,var(--ink-soft));border-radius:10px;
+    border:1px solid #A69A91;border-radius:10px;
     padding:9px 11px;margin-top:9px;
-    background:color-mix(in srgb, var(--cat-color,#999) 8%, white);
+    background:color-mix(in srgb, var(--cat-color,#999) 14%, white);
   }
   .activity-box > *:first-child{margin-top:0;}
 
@@ -2155,7 +2155,7 @@ function render(){
       <div class="day-top-nav">${dayNavHtml(
         i === 0 ? '__cover__' : state.days[i-1].id, i === 0 ? "Récap'" : 'Jour ' + i,
         i < state.days.length - 1 ? state.days[i+1].id : '', 'Jour ' + (i + 2), false)}</div>
-      <div class="day-header-row" style="background:color-mix(in srgb, ${dc} 16%, white);">
+      <div class="day-header-row" style="background:color-mix(in srgb, ${dc} 23%, white);">
         <div class="day-date-big" style="color:${dc};">${dateLabel}</div>
         <div class="day-title-wrap">
           <div class="day-title-big" style="color:${dc};">${escapeHtml(d.title||'Sans titre')}</div>
