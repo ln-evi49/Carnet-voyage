@@ -175,20 +175,16 @@
     display:flex;align-items:center;gap:10px;margin-bottom:4px;
   }
   .day-header-row{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-rows:auto 1fr;align-items:stretch;gap:8px 12px;
-    min-height:82px;margin-bottom:10px;border-radius:14px;
-    padding:12px 60px 12px 14px;position:relative;
+    display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:10px;border-radius:14px;padding:12px 60px 12px 14px;position:relative;
   }
   .day-date-big{
-    grid-column:1;grid-row:1;justify-self:start;align-self:start;
     font-family:var(--title-font);font-size:21px;font-weight:700;line-height:1.2;
     text-shadow:1.5px 1.5px 0 rgba(0,0,0,.25);flex:0 0 auto;
   }
   .day-title-wrap{
-    grid-column:2;grid-row:2;align-self:end;
     display:flex;align-items:center;gap:6px;justify-content:flex-end;text-align:right;
-    min-width:0;
+    min-width:0;margin-left:auto;
   }
   .day-title-big{
     font-family:var(--title-font);font-size:21px;font-weight:700;line-height:1.2;
