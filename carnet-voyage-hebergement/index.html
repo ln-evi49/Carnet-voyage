@@ -558,6 +558,7 @@
   .cover-cashback-item b{white-space:nowrap;}
   .cover-total-net{background:#EAF7EE;color:#1E6E4B;margin-top:6px;}
   .day-nav{display:flex;gap:8px;justify-content:space-between;align-items:stretch;margin-top:18px;}
+  .day-header-nav .day-nav{margin:0 0 2px;}
   .day-nav > span{flex:1;}
   .day-nav-btn{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
   .day-nav-up{flex:1.2;color:var(--ink-soft);}
@@ -2027,6 +2028,9 @@ function render(){
 
     panel.innerHTML = `
       <div class="day-header-row" style="background:color-mix(in srgb, ${dc} 16%, white);">
+        <div class="day-header-nav">${dayNavHtml(
+          i === 0 ? '__cover__' : state.days[i-1].id, i === 0 ? "Récap'" : 'Jour ' + i,
+          i < state.days.length - 1 ? state.days[i+1].id : '', 'Jour ' + (i + 2), false)}</div>
         <div class="day-date-big" style="color:${dc};">${dateLabel}</div>
         <div class="day-title-wrap">
           <div class="day-title-big" style="color:${dc};">${escapeHtml(d.title||'Sans titre')}</div>
