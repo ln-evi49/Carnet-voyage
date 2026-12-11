@@ -45,7 +45,20 @@
   .trip-header{
     padding:6px 4px 18px;
     border-bottom:2px solid var(--ink);
-    margin-bottom:16px;
+    margin-bottom:16px;position:relative;
+  }
+  .trip-header::after{
+    content:"✈";position:absolute;z-index:3;left:0;bottom:-11px;
+    color:#000;font-size:17px;line-height:1;
+    animation:headerPlaneFlight 12s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes headerPlaneFlight{
+    from{left:0;transform:translateX(0);}
+    to{left:100%;transform:translateX(-100%);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .trip-header::after{animation:none;left:50%;transform:translateX(-50%);}
   }
   .trip-name-wrap{position:relative;width:100%;}
   .trip-name{
