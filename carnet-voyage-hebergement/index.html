@@ -586,6 +586,33 @@
   .sec-speak.on{background:var(--cat-color,var(--ink));color:#fff;}
   .cover-alert-main{display:flex;justify-content:space-between;align-items:center;gap:8px;}
   .cover-alert-todo{margin-top:4px;font-size:12.5px;font-weight:600;text-align:justify;}
+  .day-photos{margin:0 0 14px;padding:11px 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--paper-raised);}
+  .day-photos-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .day-photos-title{font-size:14px;font-weight:800;color:var(--ink);}
+  .day-photos-add{border:1.5px dashed var(--ink-soft);border-radius:8px;background:var(--paper);color:var(--ink-soft);font:600 12px var(--body-font);padding:6px 9px;cursor:pointer;}
+  .day-photos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .day-photo-card{position:relative;min-width:0;}
+  .day-photo-open{display:block;width:100%;padding:0;border:0;border-radius:9px;overflow:hidden;background:var(--paper);cursor:zoom-in;}
+  .day-photo-open img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;}
+  .day-photo-credit{font-size:10px;color:var(--ink-soft);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .day-photo-remove{position:absolute;top:5px;right:5px;width:25px;height:25px;border:0;border-radius:50%;background:#fff;color:#8f2f25;font-size:16px;font-weight:800;box-shadow:0 1px 5px #0005;cursor:pointer;}
+  .day-photo-empty{font-size:12px;color:var(--ink-soft);padding:5px 0 1px;}
+  .day-photo-overlay{position:fixed;inset:0;z-index:10000;background:rgba(15,25,30,.72);display:flex;align-items:center;justify-content:center;padding:16px;}
+  .day-photo-dialog{width:min(100%,560px);max-height:88vh;overflow:auto;background:var(--paper);border-radius:15px;padding:15px;box-shadow:0 12px 40px #0005;}
+  .day-photo-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+  .day-photo-dialog-title{font-size:17px;font-weight:800;}
+  .day-photo-close{border:0;background:transparent;color:var(--ink-soft);font-size:25px;line-height:1;cursor:pointer;padding:2px 6px;}
+  .day-photo-search-row{display:flex;gap:7px;margin-bottom:10px;}
+  .day-photo-search-row input{min-width:0;flex:1;border:1.5px solid var(--line);border-radius:9px;padding:10px;font:14px var(--body-font);background:#fff;color:var(--ink);}
+  .day-photo-search-row button{border:0;border-radius:9px;background:var(--ink);color:#fff;padding:0 12px;font:700 13px var(--body-font);cursor:pointer;}
+  .day-photo-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .day-photo-result{min-width:0;text-align:left;border:1px solid var(--line);border-radius:10px;padding:5px;background:#fff;color:var(--ink);font:12px var(--body-font);cursor:pointer;}
+  .day-photo-result img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:6px;margin-bottom:5px;}
+  .day-photo-result span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .day-photo-status{font-size:12px;color:var(--ink-soft);padding:10px 2px;}
+  .day-photo-viewer{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+  .day-photo-viewer img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;}
+  .day-photo-viewer a{color:#fff;font-size:12px;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -2005,6 +2032,7 @@ function render(){
         </div>
       </div>
       ${d.attention ? `<div class="day-attention">⚠️ ${escapeHtml(d.attention)}</div>` : ''}
+      ${renderDayPhotos(d, dc)}
       ${renderDayStatsBar(d, dc)}
       ${d.departure ? `<div class="day-departure" style="background:color-mix(in srgb, ${dc} 30%, white);color:var(--ink);">🕖 Départ vers ${escapeHtml(d.departure)}</div>` : ''}
       ${d.morningAddress ? renderMorningAddress(d.morningAddress, (d.activities[0]||{}).meetingAddress || (d.activities[0]||{}).address) : ''}
@@ -2085,6 +2113,114 @@ function renderDayEveningBlock(d, dc){
     <div class="day-evening-time">${d.nextDeparture ? `<b>${escapeHtml(d.nextDeparture)}</b> <a class="clock-shortcut" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;component=com.sec.android.app.clockpackage/com.sec.android.app.clockpackage.ClockPackage;end" aria-label="Ouvrir le réveil du téléphone" title="Ouvrir le réveil du téléphone">⏰</a>` : '<span style="opacity:.5;">Non renseigné</span>'}</div>
     ${d.nextInfo ? `<div class="day-evening-info">${escapeHtml(d.nextInfo)}</div>` : ''}
   </div>`;
+}
+
+function renderDayPhotos(d, dc){
+  const photos = Array.isArray(d.photos) ? d.photos.slice(0,2) : [];
+  const addButton = photos.length < 2
+    ? `<button class="day-photos-add" type="button" onclick="openDayPhotoSearch('${d.id}')">＋ Ajouter une photo</button>`
+    : '';
+  const cards = photos.map((photo,index)=>`
+    <div class="day-photo-card">
+      <button class="day-photo-open" type="button" onclick="openDayPhotoViewer('${d.id}',${index})" aria-label="Agrandir ${escapeAttr(photo.title||'la photo')}">
+        <img src="${escapeAttr(photo.url||'')}" alt="${escapeAttr(photo.title||d.title||'Photo du jour')}" loading="lazy">
+      </button>
+      <button class="day-photo-remove" type="button" onclick="removeDayPhoto('${d.id}',${index})" aria-label="Supprimer cette photo">×</button>
+      <div class="day-photo-credit">${escapeHtml(photo.title||'Wikimedia Commons')}</div>
+    </div>`).join('');
+  return `<section class="day-photos" aria-label="Photos de la journée">
+    <div class="day-photos-head"><div class="day-photos-title">📷 En images</div>${addButton}</div>
+    ${photos.length ? `<div class="day-photos-grid">${cards}</div>` : '<div class="day-photo-empty">Ajoute une ou deux photos pour illustrer cette journée.</div>'}
+  </section>`;
+}
+let dayPhotoSearchDayId = null;
+let dayPhotoSearchToken = 0;
+function closeDayPhotoSearch(){
+  const overlay=document.getElementById('dayPhotoSearchOverlay');
+  if(overlay) overlay.remove();
+  dayPhotoSearchDayId=null;
+}
+function openDayPhotoSearch(dayId){
+  const day=state.days.find(d=>d.id===dayId);
+  if(!day) return;
+  if((day.photos||[]).length>=2){ alert('Cette journée contient déjà deux photos.'); return; }
+  closeDayPhotoSearch();
+  dayPhotoSearchDayId=dayId;
+  const overlay=document.createElement('div');
+  overlay.id='dayPhotoSearchOverlay';
+  overlay.className='day-photo-overlay';
+  overlay.innerHTML=`<div class="day-photo-dialog" role="dialog" aria-modal="true" aria-label="Rechercher une photo">
+    <div class="day-photo-dialog-head"><div class="day-photo-dialog-title">Rechercher une photo</div><button class="day-photo-close" type="button" aria-label="Fermer" onclick="closeDayPhotoSearch()">×</button></div>
+    <div class="day-photo-search-row"><input id="dayPhotoSearchInput" type="search" placeholder="Ex. temple de Borobudur" value="${escapeAttr(day.title||'')}" onkeydown="if(event.key==='Enter')searchDayPhotos()"><button type="button" onclick="searchDayPhotos()">Rechercher</button></div>
+    <div id="dayPhotoSearchStatus" class="day-photo-status">Recherche d'images libres sur Wikimedia Commons…</div>
+    <div id="dayPhotoSearchResults" class="day-photo-results"></div>
+    <div class="day-photo-status">Images issues de Wikimedia Commons. Le crédit et la page source sont conservés avec chaque photo.</div>
+  </div>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayPhotoSearch();});
+  document.body.appendChild(overlay);
+  searchDayPhotos();
+}
+async function searchDayPhotos(){
+  const input=document.getElementById('dayPhotoSearchInput');
+  const results=document.getElementById('dayPhotoSearchResults');
+  const status=document.getElementById('dayPhotoSearchStatus');
+  if(!input||!results||!status) return;
+  const query=input.value.trim();
+  if(!query){status.textContent='Saisis un lieu ou un monument à rechercher.';return;}
+  const token=++dayPhotoSearchToken;
+  results.innerHTML='';
+  status.textContent='Recherche en cours…';
+  try{
+    const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';
+    const response=await fetch(api);
+    if(!response.ok) throw new Error('Réponse réseau indisponible');
+    const data=await response.json();
+    if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
+    const pages=Object.values((data.query&&data.query.pages)||{}).map(page=>{
+      const info=(page.imageinfo||[])[0]||{};
+      return {url:info.thumburl||info.url,title:(page.title||'').replace(/^File:/,''),sourceUrl:info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent((page.title||'').replace(/ /g,'_')))};
+    }).filter(photo=>photo.url && /^https:\/\/upload\.wikimedia\.org\//i.test(photo.url));
+    if(!pages.length){status.textContent='Aucune photo trouvée. Essaie un autre terme.';return;}
+    status.textContent=pages.length+' photos trouvées · touche celle que tu souhaites ajouter.';
+    pages.forEach(photo=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='day-photo-result';
+      const img=document.createElement('img');img.src=photo.url;img.alt=photo.title;img.loading='lazy';
+      const label=document.createElement('span');label.textContent=photo.title;
+      button.append(img,label);
+      button.addEventListener('click',()=>selectDayPhoto(dayPhotoSearchDayId,photo));
+      results.appendChild(button);
+    });
+  }catch(error){
+    if(token===dayPhotoSearchToken) status.textContent='La recherche nécessite une connexion Internet. Réessaie lorsque le réseau sera disponible.';
+  }
+}
+function selectDayPhoto(dayId,photo){
+  const day=state.days.find(d=>d.id===dayId);
+  if(!day||!photo||!/^https:\/\/upload\.wikimedia\.org\//i.test(photo.url||'')) return;
+  day.photos=Array.isArray(day.photos)?day.photos:[];
+  if(day.photos.length>=2){alert('Maximum deux photos par journée.');return;}
+  day.photos.push({url:photo.url,title:photo.title||'Wikimedia Commons',sourceUrl:photo.sourceUrl||''});
+  saveState();
+  closeDayPhotoSearch();
+  render();
+}
+function removeDayPhoto(dayId,index){
+  const day=state.days.find(d=>d.id===dayId);
+  if(!day||!Array.isArray(day.photos)) return;
+  day.photos.splice(index,1);
+  saveState();
+  render();
+}
+function openDayPhotoViewer(dayId,index){
+  const day=state.days.find(d=>d.id===dayId);
+  const photo=day&&Array.isArray(day.photos)?day.photos[index]:null;
+  if(!photo) return;
+  const overlay=document.createElement('div');
+  overlay.className='day-photo-viewer';
+  overlay.innerHTML=`<button type="button" class="day-photo-close" style="position:absolute;top:12px;right:14px;color:#fff;" aria-label="Fermer" onclick="this.parentElement.remove()">×</button><img src="${escapeAttr(photo.url)}" alt="${escapeAttr(photo.title||day.title||'Photo')}">${photo.sourceUrl?`<a href="${escapeAttr(photo.sourceUrl)}" target="_blank" rel="noopener">Voir la source et les crédits · Wikimedia Commons</a>`:''}`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+  document.body.appendChild(overlay);
 }
 
 function renderDayStatsBar(d, dc){
