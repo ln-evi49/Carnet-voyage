@@ -488,6 +488,19 @@
     display:flex;align-items:center;gap:7px;
     margin:0 0 12px;font-size:15px;font-weight:800;color:#000;
   }
+  .hike-editor-box{padding:0 12px 2px;}
+  .hike-editor-summary{
+    list-style:none;display:flex;align-items:center;gap:8px;
+    min-height:42px;padding:8px 2px;font-size:14px;font-weight:800;
+    color:#000;cursor:pointer;
+  }
+  .hike-editor-summary::-webkit-details-marker{display:none;}
+  .hike-editor-summary::after{
+    content:"⌄";margin-left:auto;font-size:15px;line-height:1;
+    transition:transform .15s ease;
+  }
+  .hike-editor-box[open] .hike-editor-summary::after{transform:rotate(180deg);}
+  .hike-editor-content{padding:0 2px 10px;}
   .onedrive-link{
     display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;
     color:#0364B8;text-decoration:none;
@@ -786,10 +799,43 @@
         </div>
         <textarea id="fParkingAddresses" placeholder="Une ou plusieurs adresses de parking (une par ligne)"></textarea>
       </div>
-      <div class="field">
-        <label>🥾 Randonnée (durée et distance à pied)</label>
-        <input id="fHike" placeholder="Ex. 2h30 - 8km" />
-      </div>
+      <details class="hike-editor-box modal-box">
+        <summary class="hike-editor-summary">🥾 Randonnée</summary>
+        <div class="hike-editor-content">
+          <div class="field">
+            <label>Durée et distance à pied</label>
+            <input id="fHike" placeholder="Ex. 2h30 - 8km" />
+          </div>
+          <div class="field">
+            <label>📷 Lien de la photo de la randonnée</label>
+            <input id="fHikePhoto" type="url" placeholder="https://..." />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>↗️ Dénivelé positif (m)</label>
+              <input id="fHikeElevationGain" type="number" min="0" placeholder="Ex. 450" />
+            </div>
+            <div class="field">
+              <label>↘️ Dénivelé négatif (m)</label>
+              <input id="fHikeElevationLoss" type="number" min="0" placeholder="Ex. 450" />
+            </div>
+          </div>
+          <div class="field">
+            <label>⛰️ Niveau de difficulté</label>
+            <select id="fHikeDifficulty">
+              <option value="">— Non renseigné —</option>
+              <option value="Facile">Facile</option>
+              <option value="Modéré">Modéré</option>
+              <option value="Difficile">Difficile</option>
+              <option value="Très difficile">Très difficile</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>🌐 Lien du site Web de la randonnée</label>
+            <input id="fHikeWebsite" type="url" placeholder="https://..." />
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="modal-box">
@@ -2707,7 +2753,15 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       const pctTxt = a.cashbackPercent ? ` (${escapeHtml(String(a.cashbackPercent))}%)` : '';
       paymentBlock += `<div class="activity-annulation">💸 Cashback${pctTxt} : <b>${escapeHtml(a.cashbackSite||'')}${a.cashbackSite&&amount?' — ':''}${escapeHtml(amount||'')}</b></div>`;
     }
-    hikeBlock = a.hike ? `<div class="activity-annulation">🥾 Randonnée : <b>${escapeHtml(a.hike)}</b></div>` : '';
+    const hikeDetails = [
+      a.hike ? `<div>🥾 ${escapeHtml(a.hike)}</div>` : '',
+      a.hikeElevationGain ? `<div>↗️ Dénivelé positif : <b>${escapeHtml(String(a.hikeElevationGain))} m</b></div>` : '',
+      a.hikeElevationLoss ? `<div>↘️ Dénivelé négatif : <b>${escapeHtml(String(a.hikeElevationLoss))} m</b></div>` : '',
+      a.hikeDifficulty ? `<div>⛰️ Difficulté : <b>${escapeHtml(a.hikeDifficulty)}</b></div>` : '',
+      a.hikeWebsite && /^https?:\/\//i.test(a.hikeWebsite) ? `<div><a href="${escapeAttr(a.hikeWebsite)}" target="_blank" rel="noopener">🌐 Site Web de la randonnée</a></div>` : '',
+      a.hikePhoto && /^https?:\/\//i.test(a.hikePhoto) ? `<a href="${escapeAttr(a.hikePhoto)}" target="_blank" rel="noopener"><img class="activity-image" src="${escapeAttr(a.hikePhoto)}" alt="Photo de la randonnée" loading="lazy"></a>` : ''
+    ].filter(Boolean).join('');
+    hikeBlock = hikeDetails ? `<div class="activity-annulation hike-activity-details">${hikeDetails}</div>` : '';
     cancellationBlock = a.cancellation ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
     attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
     if(ticketLinks.length||websiteLinks.length||a.siteName||a.phone){
@@ -3431,7 +3485,7 @@ function openNewActivityModal(dayId){
   renderLinkEditor('ticket',[]);
   renderLinkEditor('website',[]);
   ['fTimeStart','fTimeEnd','fDuration','fTitle','fAddress','fOpeningHours','fMeetingAddress','fPrice','fPriceType','fLastEntryTime','fPriceInfo',
-   'fPaymentStatus','fPaymentOther','fPaymentCardOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike',
+   'fPaymentStatus','fPaymentOther','fPaymentCardOther','fCashbackSite','fCashbackPercent','fCashbackAmount','fHike','fHikePhoto','fHikeElevationGain','fHikeElevationLoss','fHikeWebsite',
    'fSiteName','fPhone','fBookingPlatform','fCancellation','fAttention','fInfo','fNotes',
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>document.getElementById(id).value='');
   ['fCardFortuneo','fCardBourso','fCardOther'].forEach(id=>document.getElementById(id).checked=false);
@@ -3511,6 +3565,11 @@ function openEditActivityModal(dayId, activityId){
   updatePriceConversion();
   updateCashbackPreview();
   document.getElementById('fHike').value = a.hike||'';
+  document.getElementById('fHikePhoto').value = a.hikePhoto||'';
+  document.getElementById('fHikeElevationGain').value = a.hikeElevationGain||'';
+  document.getElementById('fHikeElevationLoss').value = a.hikeElevationLoss||'';
+  document.getElementById('fHikeDifficulty').value = a.hikeDifficulty||'';
+  document.getElementById('fHikeWebsite').value = a.hikeWebsite||'';
   renderLinkEditor('ticket',a.ticketLinks||(a.ticket?[{name:'',url:a.ticket}]:[]));
   renderLinkEditor('website',a.websiteLinks||(a.website?[{name:'',url:a.website}]:[]));
   document.getElementById('fSiteName').value = a.siteName||'';
@@ -3605,6 +3664,11 @@ function saveActivity(){
     cashbackPercent: document.getElementById('fCashbackPercent').value.trim(),
     cashbackAmount: document.getElementById('fCashbackAmount').value.trim(),
     hike: document.getElementById('fHike').value.trim(),
+    hikePhoto: document.getElementById('fHikePhoto').value.trim(),
+    hikeElevationGain: document.getElementById('fHikeElevationGain').value.trim(),
+    hikeElevationLoss: document.getElementById('fHikeElevationLoss').value.trim(),
+    hikeDifficulty: document.getElementById('fHikeDifficulty').value,
+    hikeWebsite: document.getElementById('fHikeWebsite').value.trim(),
     ticketLinks:getLinkEditorEntries('ticket'),
     websiteLinks:getLinkEditorEntries('website'),
     ticket:(getLinkEditorEntries('ticket')[0]||{}).url||'',
