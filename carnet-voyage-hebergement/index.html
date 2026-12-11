@@ -116,7 +116,8 @@
 
   .cover-accordion{border-top:1px solid var(--line);}
   .cover-accordion:first-of-type{border-top:none;}
-  .cover-accordion>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 2px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;}
+  .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 2px;font-size:13px;font-weight:700;color:var(--ink);text-align:center;}
+  .cover-trip-stats{justify-content:center;text-align:center;}
   .cover-accordion>summary::-webkit-details-marker{display:none;}
   .cover-accordion>summary:after{content:"＋";margin-left:auto;color:var(--ink-soft);font-size:15px;}
   .cover-accordion[open]>summary:after{content:"−";}
@@ -1426,11 +1427,11 @@ function renderCoverPageContent(){
   if(state.startDate){
     html += '<div class="cover-dates">📅 '+(state.endDate && state.endDate !== state.startDate ? 'Du ' + formatDateLong(state.startDate) + ' au ' + formatDateLong(state.endDate) : formatDateLong(state.startDate))+'</div>';
   }
-  html += '<details class="cover-accordion" open><summary>🚗 Trajets totaux du séjour</summary><div class="cover-accordion-content"><div class="day-stats">';
+  html += '<div class="cover-accordion cover-trip-total"><div class="cover-trip-total-title">🚗 Trajets totaux du séjour</div><div class="cover-accordion-content"><div class="day-stats cover-trip-stats">';
   if(s.carDur>0 || s.carDist>0) html += '<div class="day-stat">'+ic('voiture')+'Voiture : <b>'+[formatMinutes(s.carDur),formatMeters(s.carDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.footDur>0 || s.footDist>0) html += '<div class="day-stat">'+ic('marche')+'À pied : <b>'+[formatMinutes(s.footDur),formatMeters(s.footDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.carDur<=0 && s.carDist<=0 && s.footDur<=0 && s.footDist<=0) html += '<div class="cover-empty">Rien à calculer pour l’instant.</div>';
-  html += '</div></div></details>';
+  html += '</div></div></div>';
   html += '<details class="cover-accordion"><summary>💶 Budget estimé <span class="cover-summary-value">'+totalLabel+'</span></summary><div class="cover-accordion-content"><div class="day-stats">'
     +'<div class="day-stat">'+ic('hebergement')+'Hébergement : <b>'+formatBudget(s.budget.hebergement)+'</b></div>'
     +'<div class="day-stat">'+ic('visite')+'Activités : <b>'+formatBudget(s.budget.activites)+'</b></div>'
