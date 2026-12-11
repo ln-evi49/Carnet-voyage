@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(CACHE).then((cache) =>
         cache.match(req).then((hit) => hit || fetch(req).then((res) => {
-          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+          if (res && (res.ok || res.type === 'opaque')) return cache.put(req, res.clone()).then(() => res);
           return res;
         }))
       )
