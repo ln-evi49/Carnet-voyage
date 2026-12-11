@@ -2298,8 +2298,16 @@ async function searchDayPhotos(){
     if(!searchResponse.ok) throw new Error('Réponse réseau indisponible');
     const searchData=await searchResponse.json();
     if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
-    const matches=(searchData.query&&searchData.query.search)||[];
-    if(!matches.length){status.textContent='Aucune photo trouvée. Essaie un autre terme.';return;}
+    let matches=(searchData.query&&searchData.query.search)||[];
+    if(!matches.length){
+      const fallbackUrl='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(query)+'&prop=info&format=json&origin=*';
+      const fallbackResponse=await fetch(fallbackUrl);
+      if(!fallbackResponse.ok) throw new Error('Recherche alternative indisponible');
+      const fallbackData=await fallbackResponse.json();
+      if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
+      matches=Object.values((fallbackData.query&&fallbackData.query.pages)||{});
+    }
+    if(!matches.length){status.textContent='Aucune photo trouvée sur Wikimedia Commons pour « '+query+' ». Essaie « Borobudur Temple ».';return;}
     const pageIds=matches.map(item=>item.pageid).filter(Boolean).join('|');
     const imageUrl='https://commons.wikimedia.org/w/api.php?action=query&pageids='+encodeURIComponent(pageIds)+'&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';
     const imageResponse=await fetch(imageUrl);
