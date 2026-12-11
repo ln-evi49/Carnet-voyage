@@ -481,17 +481,17 @@
     color:var(--ink-soft);
   }
   .modal-box{
-    border:2px solid #555;border-radius:12px;
+    border:2px solid var(--activity-day-color,#555);border-radius:12px;
     padding:14px 14px 4px;margin-bottom:16px;background:rgba(0,0,0,.025);
   }
   .modal-box-title{
     display:flex;align-items:center;gap:7px;
-    margin:0 0 12px;font-size:15px;font-weight:800;color:#000;
+    margin:0 0 12px;font-size:15px;font-weight:400;color:#000;
   }
   .hike-editor-box{padding:0 12px 2px;}
   .hike-editor-summary{
     list-style:none;display:flex;align-items:center;gap:8px;
-    min-height:42px;padding:8px 2px;font-size:14px;font-weight:800;
+    min-height:42px;padding:8px 2px;font-size:14px;font-weight:400;
     color:#000;cursor:pointer;
   }
   .hike-editor-summary::-webkit-details-marker{display:none;}
@@ -3475,6 +3475,8 @@ function toggleSurprisePasswordField(){
 }
 function unlockSurprise(dayId, activityId){
   const d = state.days.find(x=>x.id===dayId);
+  const modal = document.querySelector('#actOverlay .modal');
+  if(modal) modal.style.setProperty('--activity-day-color', savedDayColor(d,state.days.indexOf(d)));
   const a = d.activities.find(x=>x.id===activityId);
   const pwd = prompt('Mot de passe pour révéler la surprise :');
   if(pwd === null) return;
@@ -3529,6 +3531,8 @@ function openNewActivityModal(dayId){
   renderIconSelect();
   renderWalkLegs();
   const d = state.days.find(x=>x.id===dayId);
+  const modal = document.querySelector('#actOverlay .modal');
+  if(modal) modal.style.setProperty('--activity-day-color', savedDayColor(d,state.days.indexOf(d)));
   const blocksN = d ? getBlocks(d.activities) : [];
   const isFirst = blocksN.length === 0;
   setWalkFromLabel(isFirst, isFirst ? '' : blockLabel(blocksN[blocksN.length-1], d.date));
