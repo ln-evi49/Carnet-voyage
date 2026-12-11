@@ -181,6 +181,9 @@
   @media(max-width:380px){.day-nav-week-days{grid-template-columns:1fr;}}
   .region-menu{display:none;margin-top:18px;padding-top:14px;border-top:none;position:relative;}
   .region-menu::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background-image:linear-gradient(90deg,#F2B8D5,#D8BDF0,#B8C9F4,#A9D8F0,#A7E4D4,#C4E7B8,#F2B8D5);background-size:300% 100%;background-position:0% 50%;animation:tripRainbow 7s linear infinite;pointer-events:none;}
+  .region-menu::after{content:"🚶";position:absolute;top:2px;left:0;font-size:12px;line-height:12px;filter:grayscale(1) brightness(0);animation:recapWalker 14s linear infinite;pointer-events:none;z-index:1;}
+  @keyframes recapWalker{from{left:0;}to{left:calc(100% - 14px);}}
+  @media(prefers-reduced-motion:reduce){.region-menu::after{animation:none;left:50%;}}
   .region-menu.active{display:block;}
   .region-menu-title{font-size:15px;font-weight:700;margin-bottom:10px;}
   .region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:0;}
