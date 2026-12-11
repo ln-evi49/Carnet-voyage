@@ -481,7 +481,7 @@
     color:var(--ink-soft);
   }
   .modal-box{
-    border:2px solid #000;border-radius:12px;
+    border:2px solid #555;border-radius:12px;
     padding:14px 14px 4px;margin-bottom:16px;background:rgba(0,0,0,.025);
   }
   .modal-box-title{
@@ -1002,7 +1002,7 @@
       </div>
     </details>
 
-    <div class="field">
+    <div class="field" id="activityPhotoField" style="display:none;">
       <label>Photo</label>
       <input id="fImageInput" type="file" accept="image/*" onchange="handleImageFile(this.files[0])" />
       <div id="fImagePreviewWrap" style="display:none;margin-top:8px;">
