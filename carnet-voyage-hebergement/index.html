@@ -2198,7 +2198,7 @@ function downloadDayPdf(dayId, mode){
     +(statsMarkup?'<h2 class="pdf-section-title">📋 Récapitulatif</h2>'+statsMarkup:'')
     +'<h2 class="pdf-section-title">Programme de la journée</h2>'+(activityMarkup.join('')||'<p>Aucune activité renseignée.</p>')
     +eveningMarkup
-    +'<footer class="pdf-footer">'+(personal?'Document personnel · Contient des liens de réservation et des informations privées.':'Version famille · Sans liens de billets ni informations de paiement.')+'</footer></main></body></html>';
+    +'<footer class="pdf-footer">'+(personal?'Document personnel · Contient les informations privées et les liens de billets. Les fichiers hébergés sur OneDrive ne sont pas intégrés au PDF et nécessitent une connexion.':'Version famille · Sans liens de billets ni informations de paiement.')+'</footer></main></body></html>';
   printWindow.document.open();
   printWindow.document.write(documentHtml);
   printWindow.document.close();
