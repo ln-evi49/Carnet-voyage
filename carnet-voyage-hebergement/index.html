@@ -481,8 +481,12 @@
     color:var(--ink-soft);
   }
   .modal-box{
-    border:1.5px solid var(--line);border-radius:12px;
-    padding:14px 14px 4px;margin-bottom:16px;background:rgba(0,0,0,.015);
+    border:2px solid #000;border-radius:12px;
+    padding:14px 14px 4px;margin-bottom:16px;background:rgba(0,0,0,.025);
+  }
+  .modal-box-title{
+    display:flex;align-items:center;gap:7px;
+    margin:0 0 12px;font-size:15px;font-weight:800;color:#000;
   }
   .onedrive-link{
     display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;
@@ -755,6 +759,7 @@
     </div>
 
     <div class="modal-box">
+      <div class="modal-box-title">📍 Adresse</div>
       <div class="field">
         <label>📍 Adresse du site</label>
         <input id="fAddress" placeholder="Ex. R. de Santa Cruz, Lisbonne" />
@@ -788,6 +793,7 @@
     </div>
 
     <div class="modal-box">
+      <div class="modal-box-title">ℹ️ Site</div>
       <div class="field">
         <label>Nom du site/lieu</label>
         <input id="fSiteName" placeholder="Ex. Office de tourisme" />
@@ -830,7 +836,7 @@
     </div>
 
     <div class="modal-box">
-      <div style="font-weight:700;margin-bottom:10px;">💰 Tarifs & paiement</div>
+      <div class="modal-box-title">💰 Tarif</div>
       <div class="field">
         <label>Tarif</label>
         <div class="field-row">
@@ -903,11 +909,14 @@
       </div>
     </div>
 
-    <div class="field">
-      <label>🎫 Liens des billets (un lien par personne)</label>
-      <div id="fTicketRows"></div>
-      <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
-      <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
+    <div class="modal-box">
+      <div class="modal-box-title">🎫 Billets</div>
+      <div class="field">
+        <label>Liens des billets (un lien par personne)</label>
+        <div id="fTicketRows"></div>
+        <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
+        <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
+      </div>
     </div>
 
     <div class="modal-box">
