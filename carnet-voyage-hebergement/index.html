@@ -1039,7 +1039,8 @@
         <div id="fAccommodationAmenities">
           <label class="checkbox-line"><input type="checkbox" value="SDB partagée"> SDB partagée</label>
           <label class="checkbox-line"><input type="checkbox" value="SDB privative"> SDB privative</label>
-          <label class="checkbox-line"><input type="checkbox" value="Wi-Fi"> Connexion Wi-Fi</label>
+          <label class="checkbox-line"><input type="checkbox" value="Wi-Fi"> Wi-Fi</label>
+          <div class="field"><label>Accès Wi-Fi</label><select id="fAccommodationWifi"><option value="">— Préciser —</option><option value="Inclus">Inclus</option><option value="Non inclus">Non inclus</option><option value="Payant">Payant</option></select></div>
           <label class="checkbox-line"><input type="checkbox" value="Piscine"> Piscine</label>
           <label class="checkbox-line"><input type="checkbox" value="Petit-déjeuner"> Petit-déjeuner</label>
           <div class="field"><label>Petit-déjeuner</label><select id="fAccommodationBreakfast"><option value="">— Préciser —</option><option value="Inclus">Inclus</option><option value="Payant en supplément">Payant en supplément</option><option value="Non proposé">Non proposé</option></select></div>
@@ -2810,6 +2811,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       if(a.accommodationBeds) items.push('Lits : ' + escapeHtml(a.accommodationBeds).replace(/\n/g,'<br>'));
       if(Array.isArray(a.accommodationAmenities)) items.push(...a.accommodationAmenities.map(escapeHtml));
       if(a.accommodationBreakfast) items.push('Petit-déjeuner : ' + escapeHtml(a.accommodationBreakfast));
+      if(a.accommodationWifi) items.push('Wi-Fi : ' + escapeHtml(a.accommodationWifi));
       if(a.accommodationCleaning) items.push('Ménage : ' + escapeHtml(a.accommodationCleaning));
       if(a.accommodationParking) items.push('Stationnement : ' + escapeHtml(a.accommodationParking));
       if(a.accommodationCoffee) items.push('Machine à café : ' + escapeHtml(a.accommodationCoffee));
@@ -2896,6 +2898,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(a.accommodationBeds) accommodationItems.push('Lits : ' + escapeHtml(a.accommodationBeds).replace(/\n/g,'<br>'));
     if(Array.isArray(a.accommodationAmenities)) accommodationItems.push(...a.accommodationAmenities.map(escapeHtml));
     if(a.accommodationBreakfast) accommodationItems.push('Petit-déjeuner : ' + escapeHtml(a.accommodationBreakfast));
+    if(a.accommodationWifi) accommodationItems.push('Wi-Fi : ' + escapeHtml(a.accommodationWifi));
     if(a.accommodationCleaning) accommodationItems.push('Ménage : ' + escapeHtml(a.accommodationCleaning));
     if(a.accommodationParking) accommodationItems.push('Stationnement : ' + escapeHtml(a.accommodationParking));
     if(a.accommodationCoffee) accommodationItems.push('Machine à café : ' + escapeHtml(a.accommodationCoffee));
@@ -3290,6 +3293,7 @@ function setAccommodationFields(a){
   document.getElementById('fAccommodationNights').value = a && Number(a.accommodationNights)>0 ? Number(a.accommodationNights) : 1;
   document.getElementById('fAccommodationBeds').value = (a && a.accommodationBeds) || '';
   document.getElementById('fAccommodationBreakfast').value = (a && a.accommodationBreakfast) || '';
+  document.getElementById('fAccommodationWifi').value = (a && a.accommodationWifi) || '';
   document.getElementById('fAccommodationParking').value = (a && a.accommodationParking) || '';
   document.getElementById('fAccommodationCoffee').value = (a && a.accommodationCoffee) || '';
   document.getElementById('fAccommodationCleaning').value = (a && a.accommodationCleaning) || '';
@@ -3752,6 +3756,7 @@ function saveActivity(){
     accommodationNights: pickedCat === 'hebergement' ? Math.max(1,Math.floor(Number(document.getElementById('fAccommodationNights').value)||1)) : 0,
     accommodationBeds: pickedCat === 'hebergement' ? document.getElementById('fAccommodationBeds').value.trim() : '',
     accommodationBreakfast: pickedCat === 'hebergement' ? document.getElementById('fAccommodationBreakfast').value : '',
+    accommodationWifi: pickedCat === 'hebergement' ? document.getElementById('fAccommodationWifi').value : '',
     accommodationParking: pickedCat === 'hebergement' ? document.getElementById('fAccommodationParking').value : '',
     accommodationCoffee: pickedCat === 'hebergement' ? document.getElementById('fAccommodationCoffee').value.trim() : '',
     accommodationCleaning: pickedCat === 'hebergement' ? document.getElementById('fAccommodationCleaning').value : '',
