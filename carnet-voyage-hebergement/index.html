@@ -47,23 +47,29 @@
     border-bottom:2px solid var(--ink);
     margin-bottom:16px;
   }
+  .trip-name-wrap{position:relative;width:100%;}
   .trip-name{
-    box-sizing:border-box;width:100%;display:block;
+    box-sizing:border-box;width:100%;display:block;position:relative;z-index:1;
     font-family:Georgia,"Times New Roman",serif;
     font-size:36px;font-weight:700;line-height:1.15;
     color:transparent;-webkit-text-fill-color:transparent;
-    background-color:#000;
-    background-image:linear-gradient(#000,#000),linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#34c759,#00c7be,#0a84ff,#af52de,#ff3b30);
-    background-clip:padding-box,text;-webkit-background-clip:padding-box,text;
-    background-size:auto,300% 100%;background-position:0 0,0% 50%;
-    border:2px solid #000;border-radius:16px;
+    background:#000;border:2px solid #000;border-radius:16px;
     text-align:center;padding:13px 14px;
     outline:none;box-shadow:0 3px 8px rgba(0,0,0,.2);
-    caret-color:#fff;animation:tripRainbow 7s linear infinite;
+    caret-color:#fff;
   }
-  .trip-name::placeholder{
-    color:#ddd;-webkit-text-fill-color:#ddd;opacity:.85;
+  .trip-name::placeholder{color:transparent;-webkit-text-fill-color:transparent;}
+  .trip-name-rainbow{
+    position:absolute;z-index:2;left:14px;right:14px;top:50%;
+    transform:translateY(-50%);overflow:hidden;white-space:nowrap;
+    text-align:center;pointer-events:none;
+    font-family:Georgia,"Times New Roman",serif;font-size:36px;font-weight:700;line-height:1.15;
+    color:transparent;background-image:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#34c759,#00c7be,#0a84ff,#af52de,#ff3b30);
+    background-size:300% 100%;background-position:0% 50%;
+    -webkit-background-clip:text;background-clip:text;
+    animation:tripRainbow 7s linear infinite;
   }
+  .trip-name-rainbow.is-empty{color:#ddd;-webkit-text-fill-color:#ddd;background:none;animation:none;}
   @keyframes tripRainbow{
     0%{background-position:0 0,0% 50%;}
     100%{background-position:0 0,300% 50%;}
@@ -72,7 +78,7 @@
     .trip-name{animation:none;background-position:0 0,50% 50%;}
   }
   @media(max-width:420px){
-    .trip-name{font-size:30px;padding:11px 10px;}
+    .trip-name{font-size:30px;padding:11px 10px;}\n    .trip-name-rainbow{font-size:30px;}
   }
   .trip-sub{
     display:flex;align-items:center;gap:8px;
@@ -640,7 +646,7 @@
 <div class="app">
 
   <div class="trip-header">
-    <input class="trip-name" id="tripName" placeholder="Nom du voyage" />
+    <div class="trip-name-wrap"><span class="trip-name-rainbow" id="tripNameRainbow" aria-hidden="true">Nom du voyage</span><input class="trip-name" id="tripName" placeholder="Nom du voyage" /></div>
     <div class="trip-sub trip-dates">
       <span>📅</span>
       <span>Du</span>
@@ -2039,7 +2045,7 @@ function render(){
   updateAppChromeColor();
   if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
   lastActiveView = activeDayId;
-  setIfNotFocused('tripName', state.tripName);
+  setIfNotFocused('tripName', state.tripName);\n  syncTripNameRainbow();
   setIfNotFocused('tripTravelers', String(state.travelers || 3));
   setIfNotFocused('tripStart', state.startDate || '');
   setIfNotFocused('tripEnd', state.endDate || '');
@@ -3108,8 +3114,17 @@ function getLinkEditorEntries(type){
 }
 
 /* ---- Trip name / place ---- */
+function syncTripNameRainbow(){
+  const input=document.getElementById('tripName');
+  const label=document.getElementById('tripNameRainbow');
+  if(!input||!label) return;
+  const empty=!input.value;
+  label.textContent=empty?(input.placeholder||'Nom du voyage'):input.value;
+  label.classList.toggle('is-empty',empty);
+}
+
 document.getElementById('tripName').addEventListener('input', e=>{
-  state.tripName = e.target.value; saveState();
+  state.tripName = e.target.value; syncTripNameRainbow(); saveState();
 });
 
 /* ---- Day modal ---- */
