@@ -3031,7 +3031,7 @@ function initRichEditors(){
       b.addEventListener('click',()=>{
         editor.focus();
         if(cmd==='bold'||cmd==='underline') document.execCommand(cmd,false,null);
-        else document.execCommand('hiliteColor',false,cmd==='yellow'?'#FFF200':cmd==='red'?'#F5B6B6':getRichDayColor());
+        else document.execCommand('hiliteColor',false,cmd==='yellow'?'#FFF200':cmd==='red'?'#F5B6B6':getRichHighlightColor());
         syncRichSource(source,editor);
       });
       toolbar.appendChild(b);
@@ -3045,13 +3045,22 @@ function getRichDayColor(){
   const d=editingActivity&&state.days.find(x=>x.id===editingActivity.dayId);
   return d?savedDayColor(d,state.days.indexOf(d)):'#D6247A';
 }
+function getRichHighlightColor(){
+  const hex=getRichDayColor().replace('#','');
+  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
+  if(luminance>=0.58) return '#'+hex;
+  const mix=Math.min(0.72,0.58-luminance+0.38);
+  const lighten=v=>Math.round(v+(255-v)*mix).toString(16).padStart(2,'0');
+  return '#'+lighten(r)+lighten(g)+lighten(b);
+}
 function syncRichSource(source,editor){source.value='RICH:'+richSanitize(editor.innerHTML);}
 function syncRichEditorsFromSources(){
   document.querySelectorAll('#actOverlay textarea[data-rich-ready="1"]').forEach(source=>{
     const ed=source._richEditor;if(!ed)return;
     const value=source.value||'';
     ed.innerHTML=value.startsWith('RICH:')?richSanitize(value.slice(5)):escapeHtml(value).replace(/\n/g,'<br>');
-    ed.closest('.rich-editor').style.setProperty('--day-highlight',getRichDayColor());
+    ed.closest('.rich-editor').style.setProperty('--day-highlight',getRichHighlightColor());
   });
 }
 function syncRichEditorsToSources(){
