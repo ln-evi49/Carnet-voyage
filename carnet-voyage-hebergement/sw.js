@@ -1,5 +1,5 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v3';
+const CACHE = 'carnet-voyage-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
 
 self.addEventListener('install', (event) => {
@@ -18,6 +18,19 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Photos sélectionnées dans Wikimedia Commons : cache local pour consultation hors connexion
+  if (url.hostname === 'upload.wikimedia.org' && req.destination === 'image') {
+    event.respondWith(
+      caches.open(CACHE).then((cache) =>
+        cache.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+          return res;
+        }))
+      )
+    );
+    return;
+  }
 
   // Polices Google et bibliothèque Firebase : copie gardée après le 1er chargement
   const cdn = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0);
