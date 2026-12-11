@@ -2678,10 +2678,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const bothAddr = !!(a.address && a.meetingAddress);
   if(a.address){
     addressBlock += `<div class="activity-address">📍 ${bothAddr ? '<b>Site :</b> ' : ''}${escapeHtml(a.address)}</div>`;
-    if(a.openingHours) addressBlock += `<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(a.openingHours)}</div>`;
     addressBlock += navLinks(a.address);
-  } else if(a.openingHours){
-    addressBlock += `<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(a.openingHours)}</div>`;
   }
   if(a.meetingAddress){
     addressBlock += `<div class="activity-address">🤝 <b>Rendez-vous :</b> ${escapeHtml(a.meetingAddress)}</div>` + navLinks(a.meetingAddress);
@@ -2712,7 +2709,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let quickMeta = timeParts.length ? `<div class="activity-quickmeta">${timeParts.map(p=>`<span>${p}</span>`).join('')}</div>` : '';
 
   let priceLine = '';
-  if(!isLocked && (a.price || a.lastEntryTime)){
+  if(!isLocked && a.price){
     let priceStr = a.price ? `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}` : '';
     if(a.price){
     priceStr = `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}`;
@@ -2730,7 +2727,6 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     }
     }
     let displayedPrice = a.price ? priceStr : '';
-    if(a.lastEntryTime) displayedPrice += (displayedPrice ? ' · ' : '') + 'Dernière entrée / visite : ' + escapeHtml(a.lastEntryTime);
     priceLine = `<div class="activity-quickmeta"><span>${displayedPrice}</span></div>`;
   }
 
@@ -2741,6 +2737,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let cancellationBlock = '';
   let attentionBlock = '';
   let linksBlock = '';
+  let ticketBlock = '';
+  let siteBlock = '';
   let siteNameBlock = '';
   let infoBlock = '';
   let notesBlock = '';
@@ -2784,16 +2782,19 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     hikeBlock = hikeDetails ? `<div class="activity-annulation hike-activity-details">${hikeDetails}</div>` : '';
     cancellationBlock = a.cancellation ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
     attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
-    if(ticketLinks.length||websiteLinks.length||a.siteName||a.phone){
-      linksBlock=`<div class="link-row">
-        ${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}
-        ${websiteLinks.map(x=>x.url?`<a class="link-btn website" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🌐 ${x.name?escapeHtml(x.name):'Web'}</a>`:'').join('')}
-        ${a.phone?`<a class="link-btn website" href="tel:${escapeAttr(a.phone.replace(/\s/g,''))}">📞 ${escapeHtml(a.phone)}</a>`:''}
-      </div>`;
+    if(ticketLinks.length){
+      ticketBlock=`<div class="link-row">${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}</div>`;
     }
     const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', agoda:'🌏 Agoda', direct:'📞 Réservation directe', autre:'Autre'};
     if(a.bookingPlatform && BOOKING_PLATFORM_LABELS[a.bookingPlatform]) siteNameBlock += `<div class="activity-annulation">${BOOKING_PLATFORM_LABELS[a.bookingPlatform]}</div>`;
     if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(a.siteName)}</div>`;
+    const siteParts=[siteNameBlock,
+      a.phone?`<div class="activity-subline">📞 ${escapeHtml(a.phone)}</div>`: '',
+      a.openingHours?`<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(a.openingHours)}</div>`: '',
+      a.lastEntryTime?`<div class="activity-subline">⏳ Dernière entrée / dernière visite : ${escapeHtml(a.lastEntryTime)}</div>`: '',
+      websiteLinks.length?`<div class="link-row">${websiteLinks.map(x=>x.url?`<a class="link-btn website" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🌐 ${x.name?escapeHtml(x.name):'Web'}</a>`:'').join('')}</div>`: ''
+    ].filter(Boolean);
+    siteBlock=siteParts.join('');
     infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${renderRichText(a.info)}</div>` : '';
     if(a.category === 'hebergement'){
       const items = [];
@@ -2866,8 +2867,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   };
   const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
-  addSec('lieu', '📍', 'Lieu &amp; trajet', [gapLineFinal, addressBlock, parkingBlock, hikeBlock].filter(Boolean).join(''),
+  addSec('lieu', '📍', 'Adresse', [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
+  addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
   const hasTariffData = !isLocked && (
     String(a.price || '').trim() ||
@@ -2881,11 +2883,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     String(a.cashbackPercent || '').trim() ||
     String(a.cashbackAmount || '').trim()
   );
-  const tariffBody = [priceLine, priceInfoBlock, paymentBlock].filter(Boolean).join('');
-  if(tariffBody.trim()) addSec('tarif', '💶', 'Tarif &amp; paiement', tariffBody, payPreview);
-  addSec('annulation', '🔁', 'Annulation', cancellationBlock, trunc(a.cancellation, 30));
-  const linkNames=[ticketLinks.length?ticketLinks.length+' billet(s)':'',websiteLinks.length?websiteLinks.length+' lien(s) web':'',a.phone?'Tél':'',a.siteName||''].filter(Boolean).join(' · ');
-  addSec('liens', '🔗', 'Billets &amp; liens', [linksBlock, siteNameBlock].filter(Boolean).join(''), linkNames);
+  const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
+  if(tariffBody.trim()) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
+  const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
+  addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
+  addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
   if(a.category === 'hebergement'){
     const accommodationItems = [];
     if(a.accommodationRooms) accommodationItems.push(escapeHtml(a.accommodationRooms));
