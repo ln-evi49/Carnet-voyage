@@ -2334,7 +2334,7 @@ async function searchDayPhotos(){
 }
 function selectDayPhoto(dayId,photo){
   const day=state.days.find(d=>d.id===dayId);
-  if(!day||!photo||!/^https:\/\/upload\.wikimedia\.org\//i.test(photo.url||'')) return;
+  if(!day||!photo||!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(photo.url||'')) return;
   day.photos=Array.isArray(day.photos)?day.photos:[];
   if(day.photos.length>=2){alert('Maximum deux photos par journée.');return;}
   day.photos.push({url:photo.url,title:photo.title||'Wikimedia Commons',sourceUrl:photo.sourceUrl||''});
