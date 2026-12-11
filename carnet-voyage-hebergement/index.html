@@ -2274,48 +2274,25 @@ function openDayPhotoSearch(dayId){
   overlay.innerHTML=`<div class="day-photo-dialog" role="dialog" aria-modal="true" aria-label="Rechercher une photo">
     <div class="day-photo-dialog-head"><div class="day-photo-dialog-title">Rechercher une photo</div><button class="day-photo-close" type="button" aria-label="Fermer" onclick="closeDayPhotoSearch()">×</button></div>
     <div class="day-photo-search-row"><input id="dayPhotoSearchInput" type="search" placeholder="Ex. temple de Borobudur" value="${escapeAttr(day.title||'')}" onkeydown="if(event.key==='Enter')searchDayPhotos()"><button type="button" onclick="searchDayPhotos()">Rechercher</button></div>
-    <div id="dayPhotoSearchStatus" class="day-photo-status">Recherche d'images libres sur Wikimedia Commons…</div>
+    <div id="dayPhotoSearchStatus" class="day-photo-status">La recherche s'ouvrira dans Google Images. Tu pourras parcourir les photos dans un nouvel onglet.</div>
     <div id="dayPhotoSearchResults" class="day-photo-results"></div>
-    <div class="day-photo-status">Images issues de Wikimedia Commons. Le crédit et la page source sont conservés avec chaque photo.</div>
+    <div class="day-photo-status">Google Images s'ouvre dans un nouvel onglet. La sélection et l'ajout direct d'une image depuis Google ne sont pas disponibles dans cette fenêtre.</div>
   </div>`;
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayPhotoSearch();});
   document.body.appendChild(overlay);
-  searchDayPhotos();
 }
-async function searchDayPhotos(){
+function searchDayPhotos(){
   const input=document.getElementById('dayPhotoSearchInput');
-  const results=document.getElementById('dayPhotoSearchResults');
   const status=document.getElementById('dayPhotoSearchStatus');
-  if(!input||!results||!status) return;
+  if(!input||!status) return;
   const query=input.value.trim();
   if(!query){status.textContent='Saisis un lieu ou un monument à rechercher.';return;}
-  const token=++dayPhotoSearchToken;
-  results.innerHTML='';
-  status.textContent='Recherche en cours…';
-  try{
-    const apiUrl='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(query)+'&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';
-    const response=await fetch(apiUrl);
-    if(!response.ok) throw new Error('Réponse réseau indisponible');
-    const data=await response.json();
-    if(token!==dayPhotoSearchToken || !document.getElementById('dayPhotoSearchOverlay')) return;
-    if(data.error) throw new Error(data.error.info||'Erreur Wikimedia');
-    const pages=Object.values((data.query&&data.query.pages)||{}).map(page=>{
-      const info=(page.imageinfo||[])[0]||{};
-      return {url:info.thumburl||info.url,title:(page.title||'').replace(/^File:/,''),sourceUrl:info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent((page.title||'').replace(/ /g,'_')))};
-    }).filter(photo=>photo.url && /^https:\/\/upload\.wikimedia\.org\//i.test(photo.url));
-    if(!pages.length){status.textContent='Aucune photo exploitable trouvée sur Wikimedia Commons pour « '+query+' ». Essaie « Borobudur Temple ».';return;}
-    status.textContent=pages.length+' photos trouvées · touche celle que tu souhaites ajouter.';
-    pages.forEach(photo=>{
-      const button=document.createElement('button');
-      button.type='button';button.className='day-photo-result';
-      const img=document.createElement('img');img.src=photo.url;img.alt=photo.title;img.loading='lazy';
-      const label=document.createElement('span');label.textContent=photo.title;
-      button.append(img,label);
-      button.addEventListener('click',()=>selectDayPhoto(dayPhotoSearchDayId,photo));
-      results.appendChild(button);
-    });
-  }catch(error){
-    if(token===dayPhotoSearchToken) status.textContent='La recherche nécessite une connexion Internet. Réessaie lorsque le réseau sera disponible.';
+  const googleUrl='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query);
+  const opened=window.open(googleUrl,'_blank');
+  if(opened){
+    status.textContent='Google Images est ouvert dans un nouvel onglet. Tu peux y rechercher et consulter les photos.';
+  }else{
+    status.textContent='Le navigateur a bloqué l’ouverture. Autorise les fenêtres pop-up pour ce carnet, puis réessaie.';
   }
 }
 function selectDayPhoto(dayId,photo){
