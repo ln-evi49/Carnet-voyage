@@ -2883,7 +2883,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(a.accommodationOther) accommodationItems.push('Autre : ' + escapeHtml(a.accommodationOther));
     if(accommodationItems.length){
       const accommodationBody = accommodationItems.map(item=>'• '+item).join('<br>');
-      addSec('logement', '🏡', 'Équipements et services du logement', `<div class="activity-notes">${accommodationBody}</div>`, trunc(accommodationItems.join(' · '), 46));
+      addSec('logement', '🏡', 'Équipements', `<div class="activity-notes">${accommodationBody}</div>`, trunc(accommodationItems.join(' · '), 46));
     }
   }
   addSec('info', 'ℹ️', 'Informations', (!isLocked && a.info) ? `<div class="activity-notes">${renderRichText(a.info)}</div>` : '', trunc(a.info, 46));
