@@ -206,6 +206,7 @@
   .alerts-page-title{font-size:21px;font-weight:700;margin-bottom:12px;}
   .region-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
   .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;text-align:center;}
+  .region-section-card{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--paper-raised);}
   .region-info-field{width:100%;min-height:92px;margin:6px 0 10px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);font:14px/1.45 var(--body-font);color:var(--ink);resize:vertical;}
   .region-days-heading{margin-top:18px;}
   .region-day-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
@@ -2128,16 +2129,18 @@ function render(){
     const regionPanel=document.createElement('div');regionPanel.className='day-panel region-page'+(currentView==='region'?' active':'');
     const info=(state.regionInfo&&state.regionInfo[region.id])||{};
     regionPanel.innerHTML='<div class="region-page-title">'+region.icon+' '+region.label+'</div>'
-      +'<div class="cover-section-title">🌏 Présentation de la zone</div>'
+      +'<div class="region-section-card"><div class="cover-section-title">🌏 Présentation de la zone</div>'
       +'<textarea id="regionDescription" class="region-info-field" placeholder="Ambiance, paysages, particularités, histoire…">'+escapeHtml(info.description||'')+'</textarea>'
-      +'<button class="backup-btn" id="saveRegionInfoBtn" onclick="saveRegionInfo()">Enregistrer les informations</button>'
-      +'<div class="cover-section-title region-days-heading">🗓️ Les journées de cette zone</div>';
+      +'<button class="backup-btn" id="saveRegionInfoBtn" onclick="saveRegionInfo()">Enregistrer les informations</button></div>'
+      +'<div class="region-section-card"><div class="cover-section-title">🗓️ Les journées de cette zone</div></div>';
+    const sections=regionPanel.querySelectorAll('.region-section-card');
+    const daysSection=sections[1];
     const list=document.createElement('div');list.className='region-day-list';const entries=groupedDays.get(region.id)||[];
     if(!entries.length){const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Aucune journée rattachée à cette zone pour le moment.';list.appendChild(empty);}
     entries.forEach(({day,index})=>{const dc=savedDayColor(day,index),b=document.createElement('button');b.type='button';b.className='region-day-button';b.style.setProperty('--day-color',dc);
       b.innerHTML='<span style="font-size:20px;font-weight:700;color:'+dc+'">J'+(index+1)+'</span><span><strong>'+escapeHtml(day.title||'Sans titre')+'</strong><small>'+(day.date?escapeHtml(shortDate(day.date)):'Date à définir')+'</small></span><span style="margin-left:auto">→</span>';
       b.onclick=()=>goDay(day.id);list.appendChild(b);});
-    regionPanel.appendChild(list);panels.appendChild(regionPanel);
+    daysSection.appendChild(list);panels.appendChild(regionPanel);
   }
   if(currentView==='alerts'){
     const alertPanel=document.createElement('div');alertPanel.className='day-panel alerts-page active';
