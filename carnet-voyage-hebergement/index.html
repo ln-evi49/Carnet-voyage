@@ -2960,7 +2960,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="sec-body"><div class="sec-inner">${body}</div></div>
     </div>`);
   };
-  addSec('lieu', '📍', 'Adresse', [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
+  const hasActualAddress = !!(addressBlock || parkingBlock);
+  addSec('lieu', hasActualAddress ? '📍' : '🚗', hasActualAddress ? 'Adresse' : 'Trajet', [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
