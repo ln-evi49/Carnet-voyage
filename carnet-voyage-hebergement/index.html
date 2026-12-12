@@ -439,7 +439,15 @@
     font-size:16px;width:22px;flex:0 0 auto;text-align:center;
   }
 
-  .activity-actions{display:flex;gap:0px;flex:0 0 auto;}
+  .activity-controls-row{display:flex;align-items:center;gap:5px;margin-top:7px;min-width:0;}
+  .activity-actions{display:flex;align-items:center;justify-content:flex-start;gap:2px;flex:1 1 auto;min-width:0;}
+  .activity-actions .icon-btn{font-size:14px;padding:4px 6px;}
+  .activity-controls-row .sec-toolbar{display:flex;justify-content:flex-start;flex:0 0 auto;margin:0;}
+  .activity-controls-row .sec-toolbar button{width:29px;height:28px;}
+  .activity.compact .activity-controls-row{width:100%;order:5;flex-wrap:nowrap;}
+  .activity.compact .activity-actions{width:auto;justify-content:flex-start;order:initial;flex-wrap:nowrap;}
+  .activity.compact .activity-actions .icon-btn{padding:4px 5px;}
+  .activity.compact .activity-controls-row .sec-toolbar{margin:0;}
   .activity-actions .icon-btn{font-size:14px;padding:3px 5px;}
   .activity-address{
     font-size:14px;color:var(--ink-soft);margin-top:9px;
@@ -2901,13 +2909,13 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="activity-top">
         <div class="activity-icon info-icon">${displayIcon}</div>
         <div style="flex:1;"><div class="activity-title">${displayTitle}</div></div>
-        <div class="activity-actions">
-          <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
-          <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
-          <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>
-          <button class="icon-btn" title="Modifier" onclick="openEditActivityModal('${dayId}','${a.id}')">✎</button>
-        </div>
       </div>
+      <div class="activity-controls-row"><div class="activity-actions">
+        <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
+        <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
+        <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>
+        <button class="icon-btn" title="Modifier" onclick="openEditActivityModal('${dayId}','${a.id}')">✎</button>
+      </div></div>
       <div class="info-free-text">${a.info ? renderRichText(a.info) : '<span class="info-free-placeholder">Écrire ici…</span>'}</div>`;
     return el;
   }
@@ -2987,6 +2995,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         <div class="activity-title">${displayTitle} ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
         ${isLocked ? '' : `<div class="activity-cat">${cat.label}${(!grouped && a.countInTotals === false) ? ' <span class="option-badge">🔀 Option (non comptée)</span>' : ''}</div>`}
       </div>
+    </div>
+    <div class="activity-controls-row">
       <div class="activity-actions">
         ${surpriseToggleBtn}
         ${grouped ? '' : `<button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
@@ -2995,10 +3005,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         <button class="icon-btn option-add" title="Ajouter une autre option au même moment" aria-label="Ajouter une autre option au même moment" onclick="addOption('${dayId}','${a.id}')">+1</button>
         <button class="icon-btn" title="Modifier" onclick="openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div>
+      ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
     </div>
-    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</button>` : ''}
+    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}` : ''}
     ${summaryHtml}
-    ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div><div class="secs">${secsHtml.join('')}</div>` : ''}
+    ${secsHtml.length ? `<div class="secs">${secsHtml.join('')}</div>` : ''}
   `;
   return el;
 }
