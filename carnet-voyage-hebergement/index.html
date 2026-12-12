@@ -2357,13 +2357,7 @@ function downloadDayPdf(dayId, mode){
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
-  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'
-  /* Répartition régulière de toutes les icônes dans l'encadré des commandes */
-  .activity-controls-row{justify-content:space-evenly;gap:0;}
-  .activity-controls-row .activity-actions,
-  .activity-controls-row .sec-toolbar{display:contents!important;}
-  .activity-controls-row .icon-btn{flex:0 0 auto;}
-</style></head><body><main class="pdf-page">'
+  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'</style></head><body><main class="pdf-page">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
