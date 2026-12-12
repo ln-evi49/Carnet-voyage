@@ -2967,7 +2967,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
   const hasTariffData = [a.price,a.priceInfo,a.paymentOther,a.cashbackSite,a.cashbackPercent,a.cashbackAmount,a.cancellation,a.paymentStatus].some(v=>String(v ?? '').trim()) || (Array.isArray(a.paymentCards) && a.paymentCards.some(v=>['fortuneo','bourso'].includes(v) || (v==='autre' && String(a.paymentCardOther ?? '').trim())));
   const visibleTariffText = tariffBody.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
-  if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
+  const tariffDebugFields = ['price','priceInfo','paymentCards','paymentCardOther','paymentMethod','paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount','cancellation'];
+  const tariffDebug = '<div class="activity-annulation" style="border-top:1px dashed #999;margin-top:8px;padding-top:6px;font-size:12px;">Diagnostic temporaire : ' +
+    tariffDebugFields.filter(key=>Array.isArray(a[key]) ? a[key].length : String(a[key] ?? '').trim()).map(key=>escapeHtml(key)+'='+escapeHtml(JSON.stringify(a[key]))).join(' | ') +
+    '</div>';
+  if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody + tariffDebug, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
   const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
