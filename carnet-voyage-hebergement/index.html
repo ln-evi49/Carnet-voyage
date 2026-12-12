@@ -191,7 +191,7 @@
   @keyframes recapWalker{from{left:calc(100% - 13px);}to{left:0;}}
   @media(prefers-reduced-motion:reduce){.region-menu::after{animation:none;left:50%;}}
   .region-menu.active{display:block;}
-  .region-menu-title{font-size:15px;font-weight:700;margin-bottom:10px;}
+  .region-menu-title{position:relative;top:2px;font-size:15px;font-weight:700;margin-bottom:10px;}
   .region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:0;}
   .region-card{aspect-ratio:1/1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:0;overflow:hidden;border:2px solid #9C7BB5;border-radius:12px;background:var(--paper-raised);padding:10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink);isolation:isolate;}
   .region-card-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
