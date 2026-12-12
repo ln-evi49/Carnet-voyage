@@ -602,6 +602,7 @@
   .sync-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
   .sync-row .btn{flex:1 1 130px;}
   .trip-dates{width:max-content;max-width:100%;margin:6px auto 0;justify-content:center;flex-wrap:wrap;gap:6px;}
+  .trip-calendar-icon{filter:hue-rotate(205deg) saturate(.9);}
   .trip-travelers{gap:0;justify-content:center;}
   .trip-dates input[type="date"]{width:104px;max-width:104px;min-width:0;flex:0 0 104px;border:1.5px solid var(--line);border-radius:8px;padding:4px 2px;background:var(--paper-raised);color:var(--ink);font-size:12px;font-family:inherit;}
   .tab-date{font-size:10.5px;font-weight:600;opacity:.9;}
@@ -695,7 +696,7 @@
   <div class="trip-header">
     <div class="trip-name-wrap"><span class="trip-name-rainbow" id="tripNameRainbow" aria-hidden="true">Nom du voyage</span><input class="trip-name" id="tripName" placeholder="Nom du voyage" /></div>
     <div class="trip-sub trip-dates">
-      <span>📅</span>
+      <span class="trip-calendar-icon">📅</span>
       <span>Du</span>
       <input type="date" id="tripStart" onchange="onTripDatesChange()" />
       <span>au</span>
