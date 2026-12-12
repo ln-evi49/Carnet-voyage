@@ -125,6 +125,9 @@
   .cover-day-count{display:block;text-align:center;font-size:13.5px;font-weight:700;color:var(--ink-soft);margin:0 0 10px;white-space:nowrap;}
 
   .cover-accordion{border-top:none;margin-bottom:7px;}
+  .cover-page .cover-accordion{margin-bottom:2px;}
+  .cover-page .cover-accordion>summary{padding-top:4px;padding-bottom:4px;min-height:34px;}
+  .cover-total-net-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 2px;padding:5px 8px;min-height:34px;background:#EAF7EE;color:#1E6E4B;border-radius:9px;font-size:13px;font-weight:700;}
   .cover-accordion:first-of-type{border-top:none;}
   .cover-trip-total-title{display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 10px;font-size:14px;font-weight:700;color:var(--ink);text-align:center;background:#D8BDF0;border-radius:10px;margin-bottom:8px;}
   .cover-trip-stats{justify-content:center;text-align:center;gap:8px 18px;}
@@ -1473,7 +1476,7 @@ function renderCoverPageContent(){
     html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left"><span class="cover-summary-icon">💸</span> Cashback à déduire</span><span class="cover-summary-value">− '+formatBudget(s.cashbackTotal)+'</span></summary><div class="cover-accordion-content"><div class="cover-cashbacks">'
       + s.cashbacks.map(c=>'<div class="cover-cashback-item"><span>'+escapeHtml(c.title)+(c.site ? ' · ' + escapeHtml(c.site) : '')+(c.percent ? ' · ' + escapeHtml(String(c.percent)) + ' %' : '')+'<small>'+escapeHtml(c.dayLabel)+'</small></span><b>− '+formatBudget(c)+'</b></div>').join('')
       + '</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − '+formatBudget(s.cashbackTotal)+'</div></div></details>'
-      + '<div class="cover-total cover-total-net">✅ Total après cashback : '+netLabel+'</div>';
+      + '<div class="cover-total-net-row"><span>✅ Total après cashback</span><b>'+netLabel+'</b></div>';
   }
   const totalSteps = state.days.reduce((sum, day)=>sum + (Number(day.steps)||0), 0);
   html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left"><img class="cover-weward-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="" /> Pas effectués</span><span class="cover-summary-value">'+totalSteps.toLocaleString('fr-FR')+' pas</span></summary><div class="cover-accordion-content"><div class="cover-total">'+totalSteps.toLocaleString('fr-FR')+' pas au total pendant le voyage</div></div></details>';
