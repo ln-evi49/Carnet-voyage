@@ -2797,7 +2797,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let quickMeta = timeParts.length ? `<div class="activity-quickmeta">${timeParts.map(p=>`<span>${p}</span>`).join('')}</div>` : '';
 
   let priceLine = '';
-  if(!isLocked && a.price){
+  if(!isLocked && String(a.price ?? '').trim()){
     let priceStr = a.price ? `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}` : '';
     if(a.price){
     priceStr = `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}`;
@@ -2818,7 +2818,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     priceLine = `<div class="activity-quickmeta"><span>${displayedPrice}</span></div>`;
   }
 
-  const priceInfoBlock = (!isLocked && a.priceInfo) ? `<div class="activity-annulation">ℹ️ ${renderRichText(a.priceInfo)}</div>` : '';
+  const priceInfoBlock = (!isLocked && String(a.priceInfo ?? '').trim()) ? `<div class="activity-annulation">ℹ️ ${renderRichText(a.priceInfo)}</div>` : '';
 
   let paymentBlock = '';
   let hikeBlock = '';
@@ -2851,10 +2851,10 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(paymentParts.length){
       paymentBlock = `<div class="activity-annulation">Paiement : <b>${paymentParts.map(p=>escapeHtml(p)).join(' · ')}</b></div>`;
     }
-    if(a.paymentOther && a.paymentMethod !== 'autre' && a.paymentStatus !== 'autre'){
+    if(String(a.paymentOther ?? '').trim() && a.paymentMethod !== 'autre' && a.paymentStatus !== 'autre'){
       paymentBlock += `<div class="activity-annulation">ℹ️ ${escapeHtml(a.paymentOther)}</div>`;
     }
-    if(a.cashbackSite || a.cashbackPercent || a.cashbackAmount){
+    if([a.cashbackSite,a.cashbackPercent,a.cashbackAmount].some(v=>String(v ?? '').trim())){
       const amount = a.cashbackPercent ? (computeCashbackAmount(a.price, a.cashbackPercent) || a.cashbackAmount) : a.cashbackAmount;
       const pctTxt = a.cashbackPercent ? ` (${escapeHtml(String(a.cashbackPercent))}%)` : '';
       paymentBlock += `<div class="activity-annulation">💸 Cashback${pctTxt} : <b>${escapeHtml(a.cashbackSite||'')}${a.cashbackSite&&amount?' — ':''}${escapeHtml(amount||'')}</b></div>`;
@@ -2868,7 +2868,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       a.hikePhoto && /^https?:\/\//i.test(a.hikePhoto) ? `<a href="${escapeAttr(a.hikePhoto)}" target="_blank" rel="noopener"><img class="activity-image" src="${escapeAttr(a.hikePhoto)}" alt="Photo de la randonnée" loading="lazy"></a>` : ''
     ].filter(Boolean).join('');
     hikeBlock = hikeDetails ? `<div class="activity-annulation hike-activity-details">${hikeDetails}</div>` : '';
-    cancellationBlock = a.cancellation ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
+    cancellationBlock = String(a.cancellation ?? '').trim() ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
     attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
     if(ticketLinks.length){
       ticketBlock=`<div class="link-row">${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}</div>`;
@@ -2968,7 +2968,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
   const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
   const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
-  if(tariffBody.trim()) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
+  const hasTariffData = [a.price,a.priceInfo,a.paymentOther,a.cashbackSite,a.cashbackPercent,a.cashbackAmount,a.cancellation,a.paymentMethod,a.paymentStatus].some(v=>String(v ?? '').trim()) || (Array.isArray(a.paymentCards) && a.paymentCards.some(v=>['fortuneo','bourso'].includes(v) || (v==='autre' && String(a.paymentCardOther ?? '').trim())));
+  if(hasTariffData && tariffBody.trim()) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
   const todoBlock = (!isLocked && a.alert) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${a.alertText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
