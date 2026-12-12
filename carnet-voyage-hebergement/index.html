@@ -1930,6 +1930,9 @@ window.addEventListener('popstate',(event)=>{
     activeRegionId=target.regionId || '';
     render();
     if(window.scrollTo) window.scrollTo(0,0);
+  } else {
+    // À la racine du carnet, conserver une entrée interne pour éviter de quitter la PWA.
+    pushCarnetViewState();
   }
 });
 function syncCarnetModalBack(){
@@ -4031,6 +4034,8 @@ function ungroupActivity(){
 
 initRichEditors();
 loadState();
+// Entrée d'historique initiale : le bouton Retour reste dans le carnet dès l'écran d'accueil.
+pushCarnetViewState();
 updateSyncUi();
 setInterval(render, 60000);
 if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
