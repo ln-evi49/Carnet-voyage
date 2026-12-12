@@ -205,8 +205,9 @@
   .alerts-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
   .alerts-page-title{font-size:21px;font-weight:700;margin-bottom:12px;}
   .region-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
-  .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;}
+  .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;text-align:center;}
   .region-info-field{width:100%;min-height:92px;margin:6px 0 10px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);font:14px/1.45 var(--body-font);color:var(--ink);resize:vertical;}
+  .region-days-heading{margin-top:18px;}
   .region-day-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
   .region-day-button{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1px solid #A69A91;border-radius:10px;background:color-mix(in srgb,var(--day-color) 23%,white);color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;}
   .region-day-button strong{display:block;font-size:13px;}
@@ -2041,7 +2042,8 @@ function goDay(id){
 function saveRegionInfo(){
   if(!activeRegionId) return;
   if(!state.regionInfo) state.regionInfo={};
-  state.regionInfo[activeRegionId]={description:document.getElementById('regionDescription').value,practical:document.getElementById('regionPractical').value};
+  const previous=state.regionInfo[activeRegionId]||{};
+  state.regionInfo[activeRegionId]={description:document.getElementById('regionDescription').value,practical:previous.practical||''};
   saveState();
   const btn=document.getElementById('saveRegionInfoBtn'); if(btn){btn.textContent='Enregistré ✓'; setTimeout(()=>{if(btn.isConnected)btn.textContent='Enregistrer les informations';},1400);}
 }
@@ -2128,10 +2130,8 @@ function render(){
     regionPanel.innerHTML='<div class="region-page-title">'+region.icon+' '+region.label+'</div>'
       +'<div class="cover-section-title">🌏 Présentation de la zone</div>'
       +'<textarea id="regionDescription" class="region-info-field" placeholder="Ambiance, paysages, particularités, histoire…">'+escapeHtml(info.description||'')+'</textarea>'
-      +'<div class="cover-section-title">ℹ️ Informations pratiques</div>'
-      +'<textarea id="regionPractical" class="region-info-field" placeholder="Déplacements, climat, conseils, précautions, réservations…">'+escapeHtml(info.practical||'')+'</textarea>'
       +'<button class="backup-btn" id="saveRegionInfoBtn" onclick="saveRegionInfo()">Enregistrer les informations</button>'
-      +'<div class="cover-section-title">🗓️ Les journées de cette zone</div>';
+      +'<div class="cover-section-title region-days-heading">🗓️ Les journées de cette zone</div>';
     const list=document.createElement('div');list.className='region-day-list';const entries=groupedDays.get(region.id)||[];
     if(!entries.length){const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Aucune journée rattachée à cette zone pour le moment.';list.appendChild(empty);}
     entries.forEach(({day,index})=>{const dc=savedDayColor(day,index),b=document.createElement('button');b.type='button';b.className='region-day-button';b.style.setProperty('--day-color',dc);
