@@ -162,6 +162,7 @@
   .day-tabs{display:flex;flex-direction:column;gap:8px;padding:2px 0 14px;}
   .day-nav-top{display:flex;gap:8px;align-items:center;}
   .day-nav-cover,.add-day-btn{padding:8px 12px;border-radius:10px;border:1.5px solid var(--ink-soft);background:var(--paper-raised);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .day-nav-cover.home-nav-btn{display:flex;align-items:center;justify-content:center;text-align:center;}
   .add-day-btn{border-style:dashed;color:var(--ink-soft);}
   .day-nav-region{border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);overflow:hidden;}
   .day-nav-region>summary,.day-nav-week>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;font-weight:700;}
@@ -2098,7 +2099,7 @@ function render(){
 
   const tabs=document.getElementById('dayTabs'); tabs.innerHTML='';
   const topNav=document.createElement('div');topNav.className='day-nav-top';
-  const homeBtn=document.createElement('button');homeBtn.className='day-nav-cover';homeBtn.textContent=currentView==='home'?'🏠 Accueil · sélectionné':'🏠 Accueil';homeBtn.onclick=goHome;topNav.appendChild(homeBtn);
+  const homeBtn=document.createElement('button');homeBtn.className='day-nav-cover home-nav-btn';homeBtn.textContent=currentView==='home'?'🏠 Accueil · sélectionné':'🏠 Accueil';homeBtn.onclick=goHome;topNav.appendChild(homeBtn);
   if(currentView==='region'||currentView==='alerts'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← Accueil';b.onclick=goHome;topNav.appendChild(b);}
   else if(currentView==='day'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← '+(REGION_DEFS.find(x=>x.id===activeRegionId)||{label:'Zone'}).label;b.onclick=()=>goRegion(activeRegionId);topNav.appendChild(b);}
   const addDayBtn=document.createElement('button');addDayBtn.className='add-day-btn';addDayBtn.textContent='+ Jour';addDayBtn.onclick=openNewDayModal;topNav.appendChild(addDayBtn);tabs.appendChild(topNav);
