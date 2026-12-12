@@ -1904,17 +1904,33 @@ function tryApplyRemote(){
 }
 
 let handlingCarnetPopstate = false;
-function pushCarnetBackState(){
-  history.pushState({...(history.state||{}), carnetModal:true}, '');
+function carnetHistorySnapshot(){
+  return {carnetView:true, view:currentView, dayId:activeDayId, regionId:activeRegionId};
 }
-window.addEventListener('popstate',()=>{
+function pushCarnetBackState(){
+  history.pushState({...carnetHistorySnapshot(), carnetModal:true}, '');
+}
+function pushCarnetViewState(){
+  history.pushState(carnetHistorySnapshot(), '');
+}
+window.addEventListener('popstate',(event)=>{
   const active = ['actOverlay','dayOverlay','syncOverlay'].find(id=>document.getElementById(id)?.classList.contains('active'));
-  if(!active) return;
-  handlingCarnetPopstate = true;
-  if(active==='actOverlay') closeActModal();
-  else if(active==='dayOverlay') closeDayModal();
-  else closeSyncModal();
-  handlingCarnetPopstate = false;
+  if(active){
+    handlingCarnetPopstate = true;
+    if(active==='actOverlay') closeActModal();
+    else if(active==='dayOverlay') closeDayModal();
+    else closeSyncModal();
+    handlingCarnetPopstate = false;
+    return;
+  }
+  const target=event.state;
+  if(target?.carnetView){
+    currentView=target.view || 'home';
+    activeDayId=target.dayId || '__cover__';
+    activeRegionId=target.regionId || '';
+    render();
+    if(window.scrollTo) window.scrollTo(0,0);
+  }
 });
 function syncCarnetModalBack(){
   if(!handlingCarnetPopstate && history.state?.carnetModal) history.back();
@@ -2080,11 +2096,12 @@ function setIfNotFocused(id, value){
   const el = document.getElementById(id);
   if(el && document.activeElement !== el) el.value = value;
 }
-function goHome(){ currentView='home'; activeDayId='__cover__'; render(); if(window.scrollTo) window.scrollTo(0,0); }
-function goRegion(id){ activeRegionId=id; currentView='region'; render(); if(window.scrollTo) window.scrollTo(0,0); }
-function goAlerts(){ currentView='alerts'; render(); if(window.scrollTo) window.scrollTo(0,0); }
+function goHome(){ pushCarnetViewState(); currentView='home'; activeDayId='__cover__'; render(); if(window.scrollTo) window.scrollTo(0,0); }
+function goRegion(id){ pushCarnetViewState(); activeRegionId=id; currentView='region'; render(); if(window.scrollTo) window.scrollTo(0,0); }
+function goAlerts(){ pushCarnetViewState(); currentView='alerts'; render(); if(window.scrollTo) window.scrollTo(0,0); }
 function goDay(id){
   if(id==='__cover__'){ goHome(); return; }
+  pushCarnetViewState();
   activeDayId=id; currentView='day';
   const selected=state.days.find(d=>d.id===id); if(selected) activeRegionId=getDayRegion(selected);
   render(); if(window.scrollTo) window.scrollTo(0,0);
