@@ -83,7 +83,7 @@
   }
   .trip-name::placeholder{color:transparent;-webkit-text-fill-color:transparent;}
   .trip-name-rainbow{
-    position:absolute;z-index:2;left:14px;right:14px;top:50%;
+    position:absolute;z-index:2;left:14px;right:14px;top:calc(50% - 4px);
     transform:translateY(-50%);overflow:hidden;white-space:nowrap;
     text-align:center;pointer-events:none;
     font-family:"Baloo 2",var(--title-font);font-size:40px;font-weight:700;line-height:1.15;
@@ -603,6 +603,7 @@
   .sync-row .btn{flex:1 1 130px;}
   .trip-dates{width:max-content;max-width:100%;margin:6px auto 0;justify-content:center;flex-wrap:wrap;gap:6px;}
   .trip-calendar-icon{display:inline-flex;align-items:center;justify-content:center;}
+  .trip-calendar-icon svg,.trip-travelers-icon svg{filter:drop-shadow(0 1px 2px rgba(48,53,75,.28));}
   .trip-travelers{gap:0;justify-content:center;}
   .trip-dates input[type="date"]{width:104px;max-width:104px;min-width:0;flex:0 0 104px;border:1.5px solid var(--line);border-radius:8px;padding:4px 2px;background:var(--paper-raised);color:var(--ink);font-size:12px;font-family:inherit;}
   .tab-date{font-size:10.5px;font-weight:600;opacity:.9;}
@@ -702,7 +703,7 @@
       <span>au</span>
       <input type="date" id="tripEnd" onchange="onTripDatesChange()" />
     </div>
-    <div class="trip-sub trip-travelers" style="margin-top:10px;"><span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:block"><circle cx="9" cy="7.5" r="3.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2"/><circle cx="17" cy="8.5" r="2.5" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.1"/><path d="M2.8 19.5v-1.2a6.2 6.2 0 0 1 12.4 0v1.2Z" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.2 13.8a4.8 4.8 0 0 1 6 4.6v1.1h-4.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voyageurs :</span></span><input id="tripTravelers" type="number" min="1" step="1" value="3" style="width:32px;max-width:32px;flex:0 0 32px;padding-left:2px;padding-right:2px;text-align:center;" onchange="updateTripTravelers()" /><span>personnes</span></div>
+    <div class="trip-sub trip-travelers" style="margin-top:10px;"><span class="trip-travelers-icon" style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:block"><circle cx="9" cy="7.5" r="3.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2"/><circle cx="17" cy="8.5" r="2.5" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.1"/><path d="M2.8 19.5v-1.2a6.2 6.2 0 0 1 12.4 0v1.2Z" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.2 13.8a4.8 4.8 0 0 1 6 4.6v1.1h-4.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voyageurs :</span></span><input id="tripTravelers" type="number" min="1" step="1" value="3" style="width:32px;max-width:32px;flex:0 0 32px;padding-left:2px;padding-right:2px;text-align:center;" onchange="updateTripTravelers()" /><span>personnes</span></div>
     <div class="backup-row">
       <button class="backup-btn" onclick="exportData()">⬇️ Sauvegarder une copie</button>
       <button class="backup-btn" onclick="document.getElementById('importFileInput').click()">⬆️ Restaurer une copie</button>
