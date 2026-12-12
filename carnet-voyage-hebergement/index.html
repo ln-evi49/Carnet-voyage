@@ -1472,7 +1472,8 @@ function renderCoverPageContent(){
     const netLabel = netMin===netMax ? formatEuros(netMin) : 'de '+formatEuros(netMin)+' à '+formatEuros(netMax);
     html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left"><span class="cover-summary-icon">💸</span> Cashback à déduire</span><span class="cover-summary-value">− '+formatBudget(s.cashbackTotal)+'</span></summary><div class="cover-accordion-content"><div class="cover-cashbacks">'
       + s.cashbacks.map(c=>'<div class="cover-cashback-item"><span>'+escapeHtml(c.title)+(c.site ? ' · ' + escapeHtml(c.site) : '')+(c.percent ? ' · ' + escapeHtml(String(c.percent)) + ' %' : '')+'<small>'+escapeHtml(c.dayLabel)+'</small></span><b>− '+formatBudget(c)+'</b></div>').join('')
-      + '</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − '+formatBudget(s.cashbackTotal)+'</div><div class="cover-total cover-total-net">✅ Total après cashback : '+netLabel+'</div></div></details>';
+      + '</div><div class="cover-total" style="margin-top:8px;">💸 Total cashback : − '+formatBudget(s.cashbackTotal)+'</div></div></details>'
+      + '<div class="cover-total cover-total-net">✅ Total après cashback : '+netLabel+'</div>';
   }
   const totalSteps = state.days.reduce((sum, day)=>sum + (Number(day.steps)||0), 0);
   html += '<details class="cover-accordion"><summary><span class="cover-summary-label cover-summary-label-left"><img class="cover-weward-icon" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="" /> Pas effectués</span><span class="cover-summary-value">'+totalSteps.toLocaleString('fr-FR')+' pas</span></summary><div class="cover-accordion-content"><div class="cover-total">'+totalSteps.toLocaleString('fr-FR')+' pas au total pendant le voyage</div></div></details>';
