@@ -502,6 +502,11 @@
     border-radius:20px 20px 0 0;
     padding:20px 18px 26px;max-height:88vh;overflow-y:auto;
   }
+  .activity-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .activity-editor-header h3{margin:0;flex:1;min-width:0;}
+  .activity-editor-top-actions{display:flex;gap:6px;flex-shrink:0;}
+  .activity-editor-top-actions .btn{padding:7px 10px;font-size:12px;}
+  @media(max-width:420px){.activity-editor-header{align-items:flex-start;flex-wrap:wrap;}.activity-editor-top-actions{margin-left:auto;}}
   .modal h3{
     font-family:Georgia,serif;font-size:19px;margin:0 0 16px;color:var(--ink);
   }
@@ -790,7 +795,7 @@
 <!-- Modal Activité -->
 <div class="overlay" id="actOverlay">
   <div class="modal">
-    <h3 id="actModalTitle">Nouvelle activité</h3>
+    <div class="activity-editor-header"><h3 id="actModalTitle">Nouvelle activité</h3><div class="activity-editor-top-actions"><button type="button" class="btn ghost" onclick="closeActModal()">Annuler</button><button type="button" class="btn primary" onclick="saveActivity()">Enregistrer</button></div></div>
 
     <details class="hike-editor-box modal-box">
       <summary class="hike-editor-summary">✏️ Titre</summary>
