@@ -3712,6 +3712,7 @@ function setWalkFromLabel(isFirst, prevTitle, customLabel=''){
   if(input) input.value = customLabel || (isFirst ? 'Depuis le dodo' : `Depuis ${prevTitle || "l'activité précédente"}`);
 }
 function openEditActivityModal(dayId, activityId){
+  pushCarnetBackState();
   editingActivity = {dayId, activityId};
   const d = state.days.find(x=>x.id===dayId);
   const modal = document.querySelector('#actOverlay .modal');
