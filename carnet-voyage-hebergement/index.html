@@ -439,12 +439,12 @@
     font-size:16px;width:22px;flex:0 0 auto;text-align:center;
   }
 
-  .activity-controls-row{display:inline-flex;align-items:center;gap:5px;margin-top:7px;min-width:0;max-width:100%;padding:4px 6px;border:1px solid rgba(86,143,155,.38);border-radius:9px;background:#F4FAF9;}
+  .activity-controls-row{display:flex;align-items:center;justify-content:center;gap:5px;margin:7px auto 0;width:calc(100% - 12px);max-width:100%;min-width:0;padding:4px 6px;border:1px solid rgba(86,143,155,.38);border-radius:9px;background:#F4FAF9;}
   .activity-actions{display:flex;align-items:center;justify-content:flex-start;gap:2px;flex:1 1 auto;min-width:0;}
   .activity-actions .icon-btn{font-size:14px;padding:4px 6px;}
   .activity-controls-row .sec-toolbar{display:flex;justify-content:flex-start;flex:0 0 auto;margin:0;}
   .activity-controls-row .sec-toolbar button{width:29px;height:28px;}
-  .activity.compact .activity-controls-row{width:max-content;max-width:100%;order:5;flex-wrap:nowrap;}
+  .activity.compact .activity-controls-row{width:calc(100% - 12px);max-width:100%;margin-left:auto;margin-right:auto;order:5;flex-wrap:nowrap;}
   .activity.compact .activity-actions{width:auto;justify-content:flex-start;order:initial;flex-wrap:nowrap;}
   .activity.compact .activity-actions .icon-btn{padding:4px 5px;}
   .activity.compact .activity-controls-row .sec-toolbar{margin:0;}
