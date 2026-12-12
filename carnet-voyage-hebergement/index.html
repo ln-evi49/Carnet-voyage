@@ -1903,14 +1903,32 @@ function tryApplyRemote(){
   render();
 }
 
+let handlingCarnetPopstate = false;
+function pushCarnetBackState(){
+  history.pushState({...(history.state||{}), carnetModal:true}, '');
+}
+window.addEventListener('popstate',()=>{
+  const active = ['actOverlay','dayOverlay','syncOverlay'].find(id=>document.getElementById(id)?.classList.contains('active'));
+  if(!active) return;
+  handlingCarnetPopstate = true;
+  if(active==='actOverlay') closeActModal();
+  else if(active==='dayOverlay') closeDayModal();
+  else closeSyncModal();
+  handlingCarnetPopstate = false;
+});
+function syncCarnetModalBack(){
+  if(!handlingCarnetPopstate && history.state?.carnetModal) history.back();
+}
 function syncShareLink(code){
   return location.origin + location.pathname.replace(/index\.html$/, '') + '?code=' + code;
 }
 function openSyncModal(){
+  pushCarnetBackState();
   renderSyncModal();
   document.getElementById('syncOverlay').classList.add('active');
 }
 function closeSyncModal(){
+  syncCarnetModalBack();
   document.getElementById('syncOverlay').classList.remove('active');
 }
 function updateSyncUi(){
@@ -3230,6 +3248,7 @@ function populateDayPlacement(day, index){
   region.value=day?getDayRegion(day):(activeRegionId||'other');
 }
 function openNewDayModal(){
+  pushCarnetBackState();
   editingDay = null;
   populateDayPlacement(null, state.days.length);
   pickedDayColor = nextDayColor(state.days.length);
@@ -3248,6 +3267,7 @@ function openNewDayModal(){
   document.getElementById('dayOverlay').classList.add('active');
 }
 function openEditDayModal(dayId){
+  pushCarnetBackState();
   editingDay = dayId;
   const d = state.days.find(x=>x.id===dayId);
   pickedDayColor = savedDayColor(d,state.days.indexOf(d));
@@ -3266,6 +3286,7 @@ function openEditDayModal(dayId){
   document.getElementById('dayOverlay').classList.add('active');
 }
 function closeDayModal(){
+  syncCarnetModalBack();
   document.getElementById('dayOverlay').classList.remove('active');
 }
 function saveDay(){
@@ -3636,6 +3657,7 @@ function lockSurprise(activityId){
 }
 
 function openNewActivityModal(dayId){
+  pushCarnetBackState();
   editingActivity = {dayId, activityId:null};
   pickedCat = 'visite';
   pickedIcon = DEFAULT_ICON_FOR_CAT[pickedCat];
@@ -3777,6 +3799,7 @@ function openEditActivityModal(dayId, activityId){
   autoGrowAll();
 }
 function closeActModal(){
+  syncCarnetModalBack();
   document.getElementById('actOverlay').classList.remove('active');
   editingActivity = null;
 }
