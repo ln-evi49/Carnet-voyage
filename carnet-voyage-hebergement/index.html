@@ -2842,9 +2842,6 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(paymentCards.includes('fortuneo')) paymentParts.push('Fortuneo');
     if(paymentCards.includes('bourso')) paymentParts.push('Bourso');
     if(paymentCards.includes('autre') && a.paymentCardOther) paymentParts.push(a.paymentCardOther);
-    if(a.paymentMethod){
-      paymentParts.push(a.paymentMethod === 'autre' && a.paymentOther ? a.paymentOther : (PAYMENT_METHOD_LABELS[a.paymentMethod] || a.paymentMethod));
-    }
     if(a.paymentStatus){
       paymentParts.push(a.paymentStatus === 'autre' && a.paymentOther && !a.paymentMethod ? a.paymentOther : (PAYMENT_STATUS_LABELS[a.paymentStatus] || a.paymentStatus));
     }
@@ -2966,9 +2963,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
-  const payPreview = [a.paymentMethod ? (PAYMENT_METHOD_LABELS[a.paymentMethod] || '') : '', a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
+  const payPreview = [a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
   const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
-  const hasTariffData = [a.price,a.priceInfo,a.paymentOther,a.cashbackSite,a.cashbackPercent,a.cashbackAmount,a.cancellation,a.paymentMethod,a.paymentStatus].some(v=>String(v ?? '').trim()) || (Array.isArray(a.paymentCards) && a.paymentCards.some(v=>['fortuneo','bourso'].includes(v) || (v==='autre' && String(a.paymentCardOther ?? '').trim())));
+  const hasTariffData = [a.price,a.priceInfo,a.paymentOther,a.cashbackSite,a.cashbackPercent,a.cashbackAmount,a.cancellation,a.paymentStatus].some(v=>String(v ?? '').trim()) || (Array.isArray(a.paymentCards) && a.paymentCards.some(v=>['fortuneo','bourso'].includes(v) || (v==='autre' && String(a.paymentCardOther ?? '').trim())));
   const visibleTariffText = tariffBody.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
   if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
