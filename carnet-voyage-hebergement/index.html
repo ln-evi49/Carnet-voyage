@@ -449,6 +449,12 @@
   .activity.compact .activity-actions .icon-btn{padding:4px 5px;}
   .activity.compact .activity-controls-row .sec-toolbar{margin:0;}
   .activity-actions .icon-btn{font-size:14px;padding:3px 5px;}
+
+  /* Répartir chaque commande sur toute la largeur de l'encadré */
+  .activity-controls-row{justify-content:space-evenly;gap:0;}
+  .activity-controls-row .activity-actions,
+  .activity-controls-row .sec-toolbar{display:contents;}
+  .activity.compact .activity-controls-row .activity-actions{display:contents;}
   .activity-address{
     font-size:14px;color:var(--ink-soft);margin-top:9px;
     display:flex;align-items:center;gap:6px;
