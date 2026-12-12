@@ -122,7 +122,7 @@
     grid-column:2;font-family:"Baloo 2",var(--title-font);font-size:19px;font-weight:700;
     margin:0;text-align:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.2);white-space:nowrap;
   }
-  .cover-day-count{grid-column:3;justify-self:end;font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap;}
+  .cover-day-count{display:block;text-align:center;font-size:13.5px;font-weight:700;color:var(--ink-soft);margin:0 0 10px;white-space:nowrap;}
 
   .cover-accordion{border-top:none;margin-bottom:7px;}
   .cover-accordion:first-of-type{border-top:none;}
@@ -1451,10 +1451,8 @@ function renderCoverPageContent(){
   const ic = (id)=>'<span class="stat-icon">'+renderIconSvg(id)+'</span>';
   const totalLabel = totalMin===totalMax ? formatEuros(Math.ceil(totalMin)) : 'de '+formatEuros(Math.ceil(totalMin))+' à '+formatEuros(Math.ceil(totalMax));
   const nbJours = state.days.length;
-  let html = '<div class="cover-heading-row"><div class="cover-title">📋 Récap du voyage</div><div class="cover-day-count">'+nbJours+' jour'+(nbJours>1?'s':'')+'</div></div>';
-  if(state.startDate){
-    html += '<div class="cover-dates">📅 '+(state.endDate && state.endDate !== state.startDate ? 'Du ' + formatDateLong(state.startDate) + ' au ' + formatDateLong(state.endDate) : formatDateLong(state.startDate))+'</div>';
-  }
+  let html = '<div class="cover-heading-row"><div class="cover-title">📋 Récap du voyage</div></div>';
+  html += '<div class="cover-day-count">'+nbJours+' jour'+(nbJours>1?'s':'')+'</div>';
   html += '<div class="cover-accordion cover-trip-total"><div class="cover-trip-total-title">Trajets totaux du séjour</div><div class="cover-accordion-content"><div class="day-stats cover-trip-stats">';
   if(s.carDur>0 || s.carDist>0) html += '<div class="day-stat">'+ic('voiture')+'Voiture : <b>'+[formatMinutes(s.carDur),formatMeters(s.carDist)].filter(Boolean).join(' - ')+'</b></div>';
   if(s.footDur>0 || s.footDist>0) html += '<div class="day-stat">'+ic('marche')+'À pied : <b>'+[formatMinutes(s.footDur),formatMeters(s.footDist)].filter(Boolean).join(' - ')+'</b></div>';
