@@ -2096,7 +2096,10 @@ function goToAlert(dayId, actId){
   render();
   requestAnimationFrame(()=>{
     const target = document.getElementById('activity-' + actId);
-    if(target) target.scrollIntoView({behavior:'smooth', block:'center'});
+    if(target){
+      const top = target.getBoundingClientRect().top + window.scrollY - 8;
+      window.scrollTo({top, behavior:'smooth'});
+    }
   });
 }
 function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
