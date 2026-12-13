@@ -2094,13 +2094,12 @@ function goToAlert(dayId, actId){
   activeDayId=dayId; currentView='day';
   const selected=state.days.find(d=>d.id===dayId); if(selected) activeRegionId=getDayRegion(selected);
   render();
-  requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const target = document.getElementById('activity-' + actId);
-    if(target){
-      const top = target.getBoundingClientRect().top + window.scrollY - 8;
-      window.scrollTo({top, behavior:'smooth'});
+    if(target && target.isConnected){
+      target.scrollIntoView({behavior:'smooth', block:'start', inline:'nearest'});
     }
-  });
+  }));
 }
 function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
   return '<div class="day-nav">'
