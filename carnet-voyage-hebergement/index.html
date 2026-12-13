@@ -577,11 +577,15 @@
   .activity-editor-primary .editor-summary-label,.activity-editor-secondary .editor-summary-label{font-size:13px;line-height:1.1;white-space:nowrap;}
   .editor-info-emoji{color:var(--activity-day-color);font-family:Arial,sans-serif;font-weight:700;}
   .activity-editor-primary .hike-editor-summary::after,.activity-editor-secondary .hike-editor-summary::after{display:none;}
-  .activity-editor-primary .hike-editor-box{background:#f1e9fa;border:1px solid #d8bdf0;border-radius:13px;}
-  .activity-editor-primary .editor-address{background:#edf1fc;border-color:#b8c9f4;}
-  .activity-editor-primary .editor-tariff{background:#eaf6fb;border-color:#a9d8f0;}
-  .activity-editor-secondary .hike-editor-box{background:#fbf0f5;border:1px solid #f2b8d5;border-radius:12px;}
-  .activity-editor-secondary .hike-editor-box:nth-child(2n){background:#eff8f5;border-color:#a7e4d4;}
+  .activity-editor-primary .hike-editor-box{border:1px solid #D778A3;border-radius:13px;background:color-mix(in srgb,#D778A3 20%,white);}
+  .activity-editor-primary .editor-address{background:color-mix(in srgb,#568F9B 20%,white);border-color:#568F9B;}
+  .activity-editor-primary .editor-tariff{background:color-mix(in srgb,#B8C9F4 28%,white);border-color:#B8C9F4;}
+  .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);border:1px solid #F3A58A;border-radius:12px;background:color-mix(in srgb,#F3A58A 20%,white);}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+2){background:color-mix(in srgb,#D8BDF0 24%,white);border-color:#D8BDF0;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+3){background:color-mix(in srgb,#A7E4D4 24%,white);border-color:#A7E4D4;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+4){background:color-mix(in srgb,#F2B8D5 24%,white);border-color:#F2B8D5;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+5){background:color-mix(in srgb,#A9D8F0 24%,white);border-color:#A9D8F0;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n){background:color-mix(in srgb,#9C7BB5 20%,white);border-color:#9C7BB5;}
   .activity-editor-primary .hike-editor-box[open],.activity-editor-secondary .hike-editor-box[open]{border:1px solid var(--activity-day-color,#aaa);}
   .activity-editor-primary .hike-editor-box[open]{grid-column:1/-1;}
   .activity-editor-secondary .hike-editor-box[open]{flex:1 1 100%;}
