@@ -806,7 +806,7 @@
     </div>
     <div class="field">
       <label>Date</label>
-      <input id="fDayDate" type="date" />
+      <input id="fDayDate" type="date" onchange="requestDayWeather()" />
     </div>
     <div class="field" id="dayPositionField" style="display:none;">
       <label>📍 Nouvelle position dans le voyage</label>
@@ -815,7 +815,7 @@
     </div>
     <div class="field">
       <label>🗺️ Zone géographique</label>
-      <select id="fDayRegion"></select>
+      <select id="fDayRegion" onchange="requestDayWeather()"></select>
     </div>
     <div class="field-row">
       <div class="field">
@@ -824,7 +824,7 @@
       </div>
       <div class="field">
         <label>Météo</label>
-        <input id="fDayWeather" placeholder="Ex. 22 à 28°C" />
+        <input id="fDayWeather" placeholder="Calcul automatique selon la date et la zone" /><div id="dayWeatherHint" style="font-size:10px;color:var(--ink-soft);margin-top:4px;">Moyenne climatique estimée sur les 10 années précédentes.</div>
       </div>
     </div>
     <div class="field">
@@ -3389,6 +3389,65 @@ function populateDayPlacement(day, index){
   });
   region.value=day?getDayRegion(day):(activeRegionId||'other');
 }
+
+/* ---------- Météo : normales quotidiennes historiques ---------- */
+const WEATHER_POINTS={
+ java:{lat:-7.7956,lon:110.3695,label:'Yogyakarta'},
+ ubud:{lat:-8.5069,lon:115.2625,label:'Ubud'},
+ penida:{lat:-8.7270,lon:115.5444,label:'Nusa Penida'},
+ gili:{lat:-8.3500,lon:116.0580,label:'Îles Gili'},
+ bali:{lat:-8.6500,lon:115.2167,label:'Bali (Denpasar)'},
+ other:{lat:-7.7956,lon:110.3695,label:'Yogyakarta'}
+};
+function getWeatherPoint(day){
+ const t=[day.title,day.morningAddress,...(day.activities||[]).flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').toLowerCase();
+ if(/ijen|licin|banyuwangi/.test(t))return {lat:-8.058,lon:114.242,label:'Kawah Ijen'};
+ if(/bromo|probolinggo|cemoro|tengger/.test(t))return {lat:-7.9425,lon:112.953,label:'Bromo'};
+ if(/malang/.test(t))return {lat:-7.9666,lon:112.6326,label:'Malang'};
+ if(/yogyakarta|jogja|borobudur|merapi|prambanan|goa pindul/.test(t))return {lat:-7.7956,lon:110.3695,label:'Yogyakarta'};
+ return WEATHER_POINTS[getDayRegion(day)]||WEATHER_POINTS.other;
+}
+async function getWeatherClimatology(day){
+ if(!day.date)return null;
+ const p=getWeatherPoint(day),year=Number(day.date.slice(0,4)),md=day.date.slice(5),key='carnet-weather-climatology-v1-'+p.lat+'-'+p.lon+'-'+year;
+ let averages=null;try{averages=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
+ if(!averages){
+  const q=new URLSearchParams({latitude:String(p.lat),longitude:String(p.lon),start_date:(year-10)+'-01-01',end_date:(year-1)+'-12-31',daily:'temperature_2m_mean,temperature_2m_min,temperature_2m_max',timezone:'auto'});
+  const response=await fetch('https://archive-api.open-meteo.com/v1/archive?'+q.toString());
+  if(!response.ok)throw new Error('Données météo indisponibles');
+  const json=await response.json(),d=json.daily;if(!d||!Array.isArray(d.time))throw new Error('Réponse météo incomplète');
+  const buckets={};
+  d.time.forEach((date,i)=>{const k=date.slice(5);if(!buckets[k])buckets[k]={mean:[],min:[],max:[]};
+   [['mean','temperature_2m_mean'],['min','temperature_2m_min'],['max','temperature_2m_max']].forEach(([a,b])=>{const v=d[b]&&d[b][i];if(Number.isFinite(v))buckets[k][a].push(v);});
+  });
+  averages={};Object.keys(buckets).forEach(k=>{const b=buckets[k],avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;averages[k]={mean:avg(b.mean),min:avg(b.min),max:avg(b.max),years:b.mean.length};});
+  try{localStorage.setItem(key,JSON.stringify(averages));}catch(e){}
+ }
+ const v=averages[md];if(!v||v.mean===null||v.min===null||v.max===null)return null;
+ return {text:'Moy. '+Math.round(v.mean)+'°C · '+Math.round(v.min)+' à '+Math.round(v.max)+'°C',point:p,years:v.years};
+}
+let dayWeatherRequest=0;
+async function requestDayWeather(){
+ const date=document.getElementById('fDayDate'),field=document.getElementById('fDayWeather'),hint=document.getElementById('dayWeatherHint');
+ if(!date||!field||!date.value)return;
+ const token=++dayWeatherRequest;
+ const temp={date:date.value,region:document.getElementById('fDayRegion')?.value||'other',title:document.getElementById('fDayTitle')?.value||'',morningAddress:document.getElementById('fDayMorningAddress')?.value||'',activities:editingDay?(state.days.find(d=>d.id===editingDay)?.activities||[]):[]};
+ if(hint)hint.textContent='Calcul des températures moyennes…';
+ try{const result=await getWeatherClimatology(temp);if(token!==dayWeatherRequest)return;
+  if(result){field.value=result.text;if(hint)hint.textContent='Estimation climatique · '+result.point.label+' · moyenne des '+result.years+' années disponibles (Open-Meteo).';}
+  else if(hint)hint.textContent='Pas de données météo disponibles pour cette date.';
+ }catch(e){if(token===dayWeatherRequest&&hint)hint.textContent='Météo non disponible pour le moment ; réessaie plus tard.';}
+}
+async function refreshAllDayWeather(){
+ let changed=false;
+ for(const day of (state.days||[])){
+  if(!day.date||day.weather)continue;
+  try{const result=await getWeatherClimatology(day);if(result){day.weather=result.text;day.weatherAuto=true;changed=true;}}
+  catch(e){}
+ }
+ if(changed){saveState();render();}
+}
+
 function openNewDayModal(){
   pushCarnetBackState();
   editingDay = null;
@@ -3399,7 +3458,7 @@ function openNewDayModal(){
   const lastDay = state.days[state.days.length-1];
   document.getElementById('fDayDate').value = (lastDay && lastDay.date) ? addDaysISO(lastDay.date, 1) : '';
   document.getElementById('fDayDeparture').value = '';
-  document.getElementById('fDayWeather').value = '';
+  document.getElementById('fDayWeather').value = '';\n  const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent='Moyenne climatique estimée sur les 10 années précédentes.';
   document.getElementById('fDayAttention').value = '';
   document.getElementById('fDayMorningAddress').value = '';
    document.getElementById('fDaySteps').value = '';
@@ -3418,7 +3477,7 @@ function openEditDayModal(dayId){
   document.getElementById('fDayTitle').value = d.title;
   document.getElementById('fDayDate').value = d.date || '';
   document.getElementById('fDayDeparture').value = d.departure || '';
-  document.getElementById('fDayWeather').value = d.weather || '';
+  document.getElementById('fDayWeather').value = d.weather || '';\n  const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent=d.weather?'Météo enregistrée · recalcul automatique à partir de la date et de la zone.':'Moyenne climatique estimée sur les 10 années précédentes.';\n  if(d.date&&!d.weather)setTimeout(requestDayWeather,0);
   document.getElementById('fDayAttention').value = d.attention || '';
   document.getElementById('fDayMorningAddress').value = d.morningAddress || '';
    document.getElementById('fDaySteps').value = d.steps ?? '';
@@ -3449,7 +3508,7 @@ function saveDay(){
     const oldIndex=state.days.indexOf(d);
     const newIndex=Math.max(0,Math.min(state.days.length-1,Number(document.getElementById('fDayPosition').value)||0));
     d.title = title; d.date = date; d.color = pickedDayColor;
-    d.departure = departure; d.weather = weather; d.attention = attention;
+    d.departure = departure; d.weather = weather; d.weatherAuto = true; d.attention = attention;
     d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
     d.region = document.getElementById('fDayRegion').value || 'other';
     if(newIndex!==oldIndex){
@@ -3459,7 +3518,7 @@ function saveDay(){
     }
     savedDayId = d.id;
   } else {
-    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
+    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
     nd.region=document.getElementById('fDayRegion').value || ((currentView==='region' || currentView==='day') && activeRegionId ? activeRegionId : 'other');
     state.days.push(nd);
     activeDayId = nd.id;
