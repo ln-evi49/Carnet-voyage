@@ -3760,7 +3760,8 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fSurprise').checked = !!a.surprise;
   document.getElementById('fSurprisePassword').value = a.surprisePassword||'';
   toggleSurprisePasswordField();
-  document.getElementById('fImageInput').value = '';
+  const imageInput = document.getElementById('fImageInput');
+  if(imageInput) imageInput.value = '';
   renderImagePreview();
   const p = a.parking || {};
   document.getElementById('fParkingType').value = p.type||'';
