@@ -752,6 +752,15 @@
   .day-photo-viewer{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
   .day-photo-viewer img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;}
   .day-photo-viewer a{color:#fff;font-size:12px;margin-top:10px;}
+  .font-preview{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#F4F0FB;text-align:center;font-size:19px;}
+  #fontSettingsFields .field{margin:10px 0;}
+  #fontSettingsFields select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;}
+  #fontOverlay .modal{max-height:88vh;overflow-y:auto;}
+  .trip-name,.trip-name-rainbow{font-family:var(--font-trip)!important;}
+  .day-date-big,.day-title-big,.day-title{font-family:var(--font-day)!important;}
+  .activity-title{font-family:var(--font-activity)!important;}
+  .cover-title,.cover-section-title,.region-menu-title,.region-page-title,.day-evening-title,.activity-block-label{font-family:var(--font-section)!important;}
+  .info-free-text,.activity-notes,.activity-annulation,.day-morning,.day-evening-info,.activity-quickmeta,.activity-meta,.activity-parking,.activity-nextday-info{font-family:var(--font-paragraph)!important;}
 </style>
 </head>
 <body>
@@ -2486,17 +2495,7 @@ function downloadDayPdf(dayId, mode){
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
-  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'
-  .font-preview{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#F4F0FB;text-align:center;font-size:19px;}
-  #fontSettingsFields .field{margin:10px 0;}
-  #fontSettingsFields select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;}
-  #fontOverlay .modal{max-height:88vh;overflow-y:auto;}
-  .trip-name,.trip-name-rainbow{font-family:var(--font-trip)!important;}
-  .day-date-big,.day-title-big,.day-title{font-family:var(--font-day)!important;}
-  .activity-title{font-family:var(--font-activity)!important;}
-  .cover-title,.cover-section-title,.region-menu-title,.region-page-title,.day-evening-title,.activity-block-label{font-family:var(--font-section)!important;}
-  .info-free-text,.activity-notes,.activity-annulation,.day-morning,.day-evening-info,.activity-quickmeta,.activity-meta,.activity-parking,.activity-nextday-info{font-family:var(--font-paragraph)!important;}
-</style></head><body><main class="pdf-page">'
+  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'</style></head><body><main class="pdf-page">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
