@@ -4014,7 +4014,15 @@ document.addEventListener('toggle', event=>{
   editor.querySelectorAll('details.hike-editor-box[open]').forEach(section=>{
     if(section !== opened) section.open = false;
   });
-}, true);
+  // Attendre que l'ancienne rubrique soit refermée et que la mise en page soit recalculée.
+  requestAnimationFrame(()=>{
+    const modal = opened.closest('.modal');
+    if(!modal || !opened.isConnected || !opened.open) return;
+    const modalTop = modal.getBoundingClientRect().top;
+    const sectionTop = opened.getBoundingClientRect().top;
+    modal.scrollTo({top: modal.scrollTop + sectionTop - modalTop - 8, behavior:'smooth'});
+  });
+});
 
 initRichEditors();
 loadState();
