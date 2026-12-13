@@ -3458,7 +3458,8 @@ function openNewDayModal(){
   const lastDay = state.days[state.days.length-1];
   document.getElementById('fDayDate').value = (lastDay && lastDay.date) ? addDaysISO(lastDay.date, 1) : '';
   document.getElementById('fDayDeparture').value = '';
-  document.getElementById('fDayWeather').value = '';\n  const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent='Moyenne climatique estimée sur les 10 années précédentes.';
+  document.getElementById('fDayWeather').value = '';
+  const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent='Moyenne climatique estimée sur les 10 années précédentes.';
   document.getElementById('fDayAttention').value = '';
   document.getElementById('fDayMorningAddress').value = '';
    document.getElementById('fDaySteps').value = '';
@@ -3477,7 +3478,9 @@ function openEditDayModal(dayId){
   document.getElementById('fDayTitle').value = d.title;
   document.getElementById('fDayDate').value = d.date || '';
   document.getElementById('fDayDeparture').value = d.departure || '';
-  document.getElementById('fDayWeather').value = d.weather || '';\n  const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent=d.weather?'Météo enregistrée · recalcul automatique à partir de la date et de la zone.':'Moyenne climatique estimée sur les 10 années précédentes.';\n  if(d.date&&!d.weather)setTimeout(requestDayWeather,0);
+  document.getElementById('fDayWeather').value = d.weather || '';
+  const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent=d.weather?'Météo enregistrée · recalcul automatique à partir de la date et de la zone.':'Moyenne climatique estimée sur les 10 années précédentes.';
+  if(d.date&&!d.weather)setTimeout(requestDayWeather,0);
   document.getElementById('fDayAttention').value = d.attention || '';
   document.getElementById('fDayMorningAddress').value = d.morningAddress || '';
    document.getElementById('fDaySteps').value = d.steps ?? '';
