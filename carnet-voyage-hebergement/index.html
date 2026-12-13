@@ -4005,6 +4005,17 @@ function ungroupActivity(){
   saveActivity();
 }
 
+// Une seule rubrique de l'éditeur d'activité peut rester ouverte à la fois.
+document.addEventListener('toggle', event=>{
+  const opened = event.target;
+  if(!(opened instanceof HTMLDetailsElement) || !opened.open || !opened.classList.contains('hike-editor-box')) return;
+  const editor = opened.closest('.activity-editor-sections');
+  if(!editor) return;
+  editor.querySelectorAll('details.hike-editor-box[open]').forEach(section=>{
+    if(section !== opened) section.open = false;
+  });
+}, true);
+
 initRichEditors();
 loadState();
 // Entrée d'historique initiale : le bouton Retour reste dans le carnet dès l'écran d'accueil.
