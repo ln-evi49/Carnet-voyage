@@ -2159,8 +2159,15 @@ function render(){
   const regionGrid=document.createElement('div');regionGrid.className='region-grid';
   const alertSummary=computeTripSummary();
   const alertCard=document.createElement('button');alertCard.type='button';alertCard.className='region-card alert-summary-card';
-  const redAlerts=alertSummary.alerts.filter(a=>a.alertColor==='red').length;
-  alertCard.innerHTML='<span class="region-card-art" aria-hidden="true">🔔</span><strong>Alertes</strong><span class="region-card-meta">'+(alertSummary.alerts.length?'<span class="alert-summary-count">'+alertSummary.alerts.length+' à traiter</span>'+(redAlerts?' · 🔴 '+redAlerts:''):'Tout est à jour')+'</span>';
+  const alertCounts={red:0,orange:0,yellow:0,green:0};
+  alertSummary.alerts.forEach(a=>{
+    const color=['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red';
+    alertCounts[color]++;
+  });
+  const alertCountsHtml=[['red','🔴'],['orange','🟠'],['yellow','🟡'],['green','🟢']]
+    .filter(([color])=>alertCounts[color]>0)
+    .map(([color,emoji])=>'<span class="alert-summary-count">'+emoji+' '+alertCounts[color]+'</span>').join(' ');
+  alertCard.innerHTML='<span class="region-card-art" aria-hidden="true">🔔</span><strong>Alertes</strong><span class="region-card-meta">'+(alertSummary.alerts.length?'<span class="alert-summary-count">'+alertSummary.alerts.length+' au total</span>'+alertCountsHtml:'Tout est à jour')+'</span>';
   alertCard.onclick=goAlerts;regionGrid.appendChild(alertCard);
   REGION_DEFS.filter(x=>x.id!=='other'||(groupedDays.get('other')||[]).length>0).forEach(region=>{
 
