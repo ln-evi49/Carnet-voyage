@@ -1863,6 +1863,7 @@ function tryApplyRemote(){
 }
 
 let handlingCarnetPopstate = false;
+let preserveCarnetViewAfterModalBack = false;
 function carnetHistorySnapshot(){
   return {carnetView:true, view:currentView, dayId:activeDayId, regionId:activeRegionId};
 }
@@ -1880,6 +1881,11 @@ window.addEventListener('popstate',(event)=>{
     else if(active==='dayOverlay') closeDayModal();
     else closeSyncModal();
     handlingCarnetPopstate = false;
+    return;
+  }
+  if(preserveCarnetViewAfterModalBack){
+    preserveCarnetViewAfterModalBack = false;
+    history.replaceState(carnetHistorySnapshot(), '');
     return;
   }
   const target=event.state;
@@ -3910,6 +3916,8 @@ function saveActivity(){
   activeDayId = d.id;
   currentView = 'day';
   activeRegionId = getDayRegion(d);
+  // La fermeture retire l'entrée modale, mais son popstate ne doit pas restaurer l'ancienne vue.
+  preserveCarnetViewAfterModalBack = true;
   closeActModal();
   render();
 }
