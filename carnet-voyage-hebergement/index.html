@@ -378,9 +378,8 @@
   .activity-title{
     font-family:var(--title-font);
     font-size:16.5px;font-weight:700;color:var(--cat-color,var(--ink));
-    text-shadow:none;
+    text-shadow:1px 1px 0 rgba(0,0,0,.22);
   }
-  .activity-title-text{filter:saturate(1.7);}
   .activity-cat{
     display:inline-block;font-size:10.5px;font-weight:700;
     color:var(--cat-tag-color,var(--ink-soft));
@@ -2951,7 +2950,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     el.innerHTML = `
       <div class="activity-top">
         <div class="activity-icon info-icon">${displayIcon}</div>
-        <div style="flex:1;"><div class="activity-title"><span class="activity-title-text">${displayTitle}</span></div></div>
+        <div style="flex:1;"><div class="activity-title">${displayTitle}</div></div>
       </div>
       <div class="activity-controls-row"><div class="activity-actions">
         <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
@@ -3038,7 +3037,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       ${a.category === 'info' ? '' : `<div class="activity-number">${displayNumber || idx+1}</div>`}
       <div class="activity-icon${!isLocked && a.category === 'info' ? ' info-icon' : ''}">${displayIcon}</div>
       <div style="flex:1;">
-        <div class="activity-title"><span class="activity-title-text">${displayTitle}</span> ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
+        <div class="activity-title">${displayTitle} ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
         ${isLocked ? '' : `<div class="activity-cat">${cat.label}${(!grouped && a.countInTotals === false) ? ' <span class="option-badge">🔀 Option (non comptée)</span>' : ''}</div>`}
       </div>
     </div>
