@@ -1968,10 +1968,12 @@ function readFontSettings(){
 }
 let fontSettings=readFontSettings();
 function applyFontSettings(){
-  FONT_GROUPS.forEach(g=>document.querySelectorAll(g.selector).forEach(el=>{el.style.setProperty('font-family','"'+fontSettings[g.id]+'"','important');}));
+  const root=document.documentElement;
+  FONT_GROUPS.forEach(g=>root.style.setProperty('--font-'+g.id,'"' + fontSettings[g.id] + '"'));
   try{localStorage.setItem(FONT_STORAGE_KEY,JSON.stringify(fontSettings));}catch(e){}
   updateFontPreview();
 }
+FONT_GROUPS.forEach(g=>document.documentElement.style.setProperty('--font-'+g.id,'"' + fontSettings[g.id] + '"'));
 function renderFontSettings(){
   const host=document.getElementById('fontSettingsFields');
   host.innerHTML=FONT_GROUPS.map(g=>'<div class="field"><label>'+g.label+'</label><select data-font-group="'+g.id+'" onchange="changeFontSetting(this.dataset.fontGroup,this.value)">'+FONT_CHOICES.map(f=>'<option value="'+f+'" '+(fontSettings[g.id]===f?'selected':'')+'>'+f+'</option>').join('')+'</select></div>').join('');
@@ -2489,6 +2491,11 @@ function downloadDayPdf(dayId, mode){
   #fontSettingsFields .field{margin:10px 0;}
   #fontSettingsFields select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;}
   #fontOverlay .modal{max-height:88vh;overflow-y:auto;}
+  .trip-name,.trip-name-rainbow{font-family:var(--font-trip)!important;}
+  .day-date-big,.day-title-big,.day-title{font-family:var(--font-day)!important;}
+  .activity-title{font-family:var(--font-activity)!important;}
+  .cover-title,.cover-section-title,.region-menu-title,.region-page-title,.day-evening-title,.activity-block-label{font-family:var(--font-section)!important;}
+  .info-free-text,.activity-notes,.activity-annulation,.day-morning,.day-evening-info,.activity-quickmeta,.activity-meta,.activity-parking,.activity-nextday-info{font-family:var(--font-paragraph)!important;}
 </style></head><body><main class="pdf-page">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
