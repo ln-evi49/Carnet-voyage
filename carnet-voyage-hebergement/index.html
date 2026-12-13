@@ -773,6 +773,7 @@
       <input type="file" id="importFileInput" accept="application/json" style="display:none;" onchange="importData(this.files[0])" />
       <button class="backup-btn" onclick="newTrip()">🆕 Nouveau voyage</button>
       <button class="backup-btn" id="syncBtn" onclick="openSyncModal()">☁️ Synchro</button>
+      <button class="backup-btn" id="fontBtn" onclick="openFontModal()">🎨 Polices</button>
     </div>
   </div>
 
@@ -1139,6 +1140,27 @@
       <button class="btn ghost" id="actUngroupBtn" onclick="ungroupActivity()" style="display:none;">↩ Sortir du groupe d'options</button>
       <button class="btn ghost" onclick="closeActModal()">Annuler</button>
       <button class="btn primary" onclick="saveActivity()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Atelier des polices -->
+<div class="overlay" id="fontOverlay">
+  <div class="modal">
+    <h3>🎨 Atelier des polices</h3>
+    <p style="font-size:13px;color:var(--ink-soft);">Choisis une police indépendamment pour chaque type de texte. Les réglages restent propres à cet appareil.</p>
+    <div id="fontSettingsFields"></div>
+    <div class="font-preview" id="fontPreview">Aperçu de tes textes · Voyage en Indonésie</div>
+    <div class="field">
+      <label>Transférer les réglages vers un autre appareil</label>
+      <button class="btn ghost" type="button" onclick="exportFontSettings()">📤 Préparer le code d'export</button>
+      <textarea id="fontTransferCode" rows="3" placeholder="Colle ici le code reçu de l'autre appareil"></textarea>
+      <button class="btn ghost" type="button" onclick="importFontSettings()">📥 Importer ces réglages</button>
+      <div style="font-size:11px;color:var(--ink-soft);">L'import remplacera les réglages de police de cet appareil après confirmation.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="resetFontSettings()">Réinitialiser</button>
+      <button class="btn" onclick="closeFontModal()">Terminé</button>
     </div>
   </div>
 </div>
@@ -1888,12 +1910,13 @@ function pushCarnetViewState(){
   history.pushState(carnetHistorySnapshot(), '');
 }
 window.addEventListener('popstate',(event)=>{
-  const active = ['actOverlay','dayOverlay','syncOverlay'].find(id=>document.getElementById(id)?.classList.contains('active'));
+  const active = ['actOverlay','dayOverlay','syncOverlay','fontOverlay'].find(id=>document.getElementById(id)?.classList.contains('active'));
   if(active){
     handlingCarnetPopstate = true;
     if(active==='actOverlay') closeActModal();
     else if(active==='dayOverlay') closeDayModal();
-    else closeSyncModal();
+    else if(active==='syncOverlay') closeSyncModal();
+    else closeFontModal();
     handlingCarnetPopstate = false;
     return;
   }
@@ -1929,6 +1952,65 @@ function closeSyncModal(){
   syncCarnetModalBack();
   document.getElementById('syncOverlay').classList.remove('active');
 }
+
+const FONT_STORAGE_KEY='carnet-font-settings-v1';
+const FONT_GROUPS=[
+  {id:'trip',label:'Titre principal du voyage',selector:'.trip-name,.trip-name-rainbow',default:'Baloo 2'},
+  {id:'day',label:'Titres des journées',selector:'.day-date-big,.day-title-big,.day-title',default:'Winky Rough'},
+  {id:'activity',label:'Titres des activités',selector:'.activity-title',default:'Baloo 2'},
+  {id:'section',label:'Titres des sections',selector:'.cover-title,.cover-section-title,.region-menu-title,.region-page-title,.day-evening-title,.activity-block-label',default:'Winky Rough'},
+  {id:'paragraph',label:'Paragraphes et informations',selector:'.info-free-text,.activity-notes,.activity-annulation,.day-morning,.day-evening-info,.activity-quickmeta,.activity-meta,.activity-parking,.activity-nextday-info',default:'Winky Rough'}
+];
+const FONT_CHOICES=['Winky Rough','Fredoka','Baloo 2','Nunito','Georgia','Arial'];
+function defaultFontSettings(){return Object.fromEntries(FONT_GROUPS.map(g=>[g.id,g.default]));}
+function readFontSettings(){
+  try{const saved=JSON.parse(localStorage.getItem(FONT_STORAGE_KEY)||'{}');const base=defaultFontSettings();FONT_GROUPS.forEach(g=>{if(FONT_CHOICES.includes(saved[g.id]))base[g.id]=saved[g.id];});return base;}catch(e){return defaultFontSettings();}
+}
+let fontSettings=readFontSettings();
+function applyFontSettings(){
+  FONT_GROUPS.forEach(g=>document.querySelectorAll(g.selector).forEach(el=>{el.style.setProperty('font-family','"'+fontSettings[g.id]+'"','important');}));
+  try{localStorage.setItem(FONT_STORAGE_KEY,JSON.stringify(fontSettings));}catch(e){}
+  updateFontPreview();
+}
+function renderFontSettings(){
+  const host=document.getElementById('fontSettingsFields');
+  host.innerHTML=FONT_GROUPS.map(g=>'<div class="field"><label>'+g.label+'</label><select data-font-group="'+g.id+'" onchange="changeFontSetting(this.dataset.fontGroup,this.value)">'+FONT_CHOICES.map(f=>'<option value="'+f+'" '+(fontSettings[g.id]===f?'selected':'')+'>'+f+'</option>').join('')+'</select></div>').join('');
+  updateFontPreview();
+}
+function changeFontSetting(group,value){
+  if(!FONT_GROUPS.some(g=>g.id===group)||!FONT_CHOICES.includes(value))return;
+  fontSettings[group]=value;applyFontSettings();
+}
+function updateFontPreview(){
+  const el=document.getElementById('fontPreview');if(!el)return;
+  el.innerHTML='<div style="font-family:'+fontSettings.trip+';font-size:23px;font-weight:700;">Titre du voyage</div><div style="font-family:'+fontSettings.day+';font-size:19px;font-weight:700;margin-top:5px;">Jour 1 · Découverte</div><div style="font-family:'+fontSettings.activity+';font-size:17px;font-weight:700;margin-top:5px;">Visite et activités</div><div style="font-family:'+fontSettings.section+';font-size:16px;font-weight:700;margin-top:5px;">Informations pratiques</div><div style="font-family:'+fontSettings.paragraph+';font-size:14px;margin-top:5px;">Une journée pleine de découvertes.</div>';
+}
+function openFontModal(){
+  pushCarnetBackState();renderFontSettings();document.getElementById('fontOverlay').classList.add('active');
+}
+function closeFontModal(){
+  syncCarnetModalBack();document.getElementById('fontOverlay').classList.remove('active');
+}
+function resetFontSettings(){
+  if(!confirm('Réinitialiser les polices sur cet appareil ?'))return;
+  fontSettings=defaultFontSettings();renderFontSettings();applyFontSettings();
+}
+function exportFontSettings(){
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify({type:'carnet-font-settings',version:1,settings:fontSettings}))));
+  const field=document.getElementById('fontTransferCode');field.value=code;field.focus();field.select();
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code);}catch(e){}
+}
+function importFontSettings(){
+  const field=document.getElementById('fontTransferCode');
+  try{
+    const data=JSON.parse(decodeURIComponent(escape(atob(field.value.trim()))));
+    if(data.type!=='carnet-font-settings'||data.version!==1||!data.settings||!FONT_GROUPS.every(g=>FONT_CHOICES.includes(data.settings[g.id])))throw new Error('format');
+    if(!confirm('Remplacer les réglages de polices de cet appareil par ceux importés ?'))return;
+    fontSettings={};FONT_GROUPS.forEach(g=>fontSettings[g.id]=data.settings[g.id]);
+    renderFontSettings();applyFontSettings();alert('Réglages de polices importés.');
+  }catch(e){alert('Code invalide. Copie le code complet depuis l’autre appareil.');}
+}
+
 function updateSyncUi(){
   const s = window.__sync;
   const btn = document.getElementById('syncBtn');
@@ -2402,7 +2484,12 @@ function downloadDayPdf(dayId, mode){
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
-  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'</style></head><body><main class="pdf-page">'
+  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'
+  .font-preview{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#F4F0FB;text-align:center;font-size:19px;}
+  #fontSettingsFields .field{margin:10px 0;}
+  #fontSettingsFields select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;}
+  #fontOverlay .modal{max-height:88vh;overflow-y:auto;}
+</style></head><body><main class="pdf-page">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
