@@ -564,6 +564,21 @@
     display:flex;align-items:center;gap:7px;
     margin:0 0 12px;font-size:15px;font-weight:400;color:#000;
   }
+  .activity-editor-sections{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .activity-editor-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+  .activity-editor-secondary{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;}
+  .activity-editor-primary .hike-editor-box,.activity-editor-secondary .hike-editor-box{margin:0;min-width:0;box-sizing:border-box;}
+  .activity-editor-primary .hike-editor-box{padding:0 7px 2px;}
+  .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);padding:0 5px 2px;}
+  .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{min-height:62px;padding:8px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;font-size:12px;font-weight:650;line-height:1.15;}
+  .activity-editor-primary .hike-editor-summary{min-height:76px;font-size:14px;}
+  .activity-editor-primary .hike-editor-summary::after,.activity-editor-secondary .hike-editor-summary::after{display:none;}
+  .activity-editor-primary .hike-editor-box{background:#f1e9fa;border:1px solid #d8bdf0;border-radius:13px;}
+  .activity-editor-primary .editor-address{background:#edf1fc;border-color:#b8c9f4;}
+  .activity-editor-primary .editor-tariff{background:#eaf6fb;border-color:#a9d8f0;}
+  .activity-editor-secondary .hike-editor-box{background:#fbf0f5;border:1px solid #f2b8d5;border-radius:12px;}
+  .activity-editor-secondary .hike-editor-box:nth-child(2n){background:#eff8f5;border-color:#a7e4d4;}
+  .activity-editor-primary .hike-editor-box[open],.activity-editor-secondary .hike-editor-box[open]{background:var(--card,#fff);border:1px solid var(--activity-day-color,#aaa);}
   .hike-editor-box{padding:0 12px 2px;}
   .hike-editor-summary{
     list-style:none;display:flex;align-items:center;gap:8px;
@@ -811,358 +826,290 @@
   <div class="modal">
     <div class="activity-editor-header"><h3 id="actModalTitle">Nouvelle activité</h3><div class="activity-editor-top-actions"><button type="button" class="btn ghost" onclick="closeActModal()">Annuler</button><button type="button" class="btn primary" onclick="saveActivity()">Enregistrer</button></div></div>
 
-    <details class="hike-editor-box modal-box">
-      <summary class="hike-editor-summary">✏️ Titre</summary>
-      <div class="hike-editor-content">
-      <div class="field">
-        <label>Titre de l'activité</label>
-        <input id="fTitle" placeholder="Ex. Visite du Château São Jorge" />
-      </div>
-
-      <label class="checkbox-line">
-        <input type="checkbox" id="fCountInTotals" checked />
-        <span>🔀 Compter dans les totaux (décochez si c'est une option / un choix parmi plusieurs possibles à la même heure, non retenu pour l'instant)</span>
-      </label>
-
-      <label class="checkbox-line">
-        <input type="checkbox" id="fSurprise" onchange="toggleSurprisePasswordField()" />
-        <span>🎁 Effet surprise (titre et détails masqués tant qu'on n'entre pas le mot de passe)</span>
-      </label>
-      <div class="field" id="surprisePasswordField" style="display:none;">
-        <label>Mot de passe pour révéler</label>
-        <input id="fSurprisePassword" placeholder="Ex. 1234" />
-      </div>
-
-      <div class="field">
-        <label>Catégorie</label>
-        <div class="cat-picker" id="catPicker"></div>
-      </div>
-
-      <div class="field">
-        <label>Icône à afficher</label>
-        <select id="fIcon" class="icon-native-select" aria-hidden="true" tabindex="-1"></select><div id="iconMenu" class="icon-menu"></div>
-      </div>
-
-      <div class="field">
-        <label id="lblWalkFrom">Origine du trajet</label>
-        <input id="fWalkFromCustomLabel" placeholder="Depuis l'activité précédente (modifiable)" />
-        <div id="walkLegsContainer"></div>
-        <button type="button" class="btn ghost" style="margin-top:6px;padding:6px 12px;font-size:13px;width:auto;" onclick="addWalkLeg()">+ Ajouter un moyen de transport</button>
-      </div>
-      </div>
-    </details>
-
-    <details class="hike-editor-box modal-box">
-      <summary class="hike-editor-summary">📍 Adresse</summary>
-      <div class="hike-editor-content">
-<div class="field">
-        <label>📍 Adresse du site</label>
-        <input id="fAddress" placeholder="Ex. R. de Santa Cruz, Lisbonne" />
-      </div>
-      <div class="field">
-        <label>🤝 Adresse du point de rendez-vous</label>
-        <input id="fMeetingAddress" placeholder="Si différent du site (ex. devant l'office de tourisme)" />
-      </div>
-
-      <div class="field">
-        <label>🅿️ Parking</label>
-        <div class="field-row">
-          <div class="field" style="flex:0 0 120px;">
-            <select id="fParkingType">
-              <option value="">— Aucun —</option>
-              <option value="gratuit">Gratuit</option>
-              <option value="payant">Payant</option>
-              <option value="inconnu">?</option>
-            </select>
-          </div>
-          <div class="field">
-            <input id="fParkingPrice" placeholder="Tarif si payant" />
-          </div>
-        </div>
-        <textarea id="fParkingAddresses" placeholder="Une ou plusieurs adresses de parking (une par ligne)"></textarea>
-      </div>
-      </div>
-    </details>
-
-    <details class="hike-editor-box modal-box" data-category-section="randonnee">
-        <summary class="hike-editor-summary">🥾 Randonnée</summary>
-        <div class="hike-editor-content">
-          <div class="field">
-            <label>Durée et distance à pied</label>
-            <input id="fHike" placeholder="Ex. 2h30 - 8km" />
-          </div>
-          <input id="fHikePhoto" type="hidden" />
-          <div class="field-row">
-            <div class="field">
-              <label>↗️ Dénivelé positif (m)</label>
-              <input id="fHikeElevationGain" type="number" min="0" placeholder="Ex. 450" />
-            </div>
-            <div class="field">
-              <label>↘️ Dénivelé négatif (m)</label>
-              <input id="fHikeElevationLoss" type="number" min="0" placeholder="Ex. 450" />
-            </div>
-          </div>
-          <div class="field">
-            <label>⛰️ Niveau de difficulté</label>
-            <select id="fHikeDifficulty">
-              <option value="">— Non renseigné —</option>
-              <option value="Facile">Facile</option>
-              <option value="Modéré">Modéré</option>
-              <option value="Difficile">Difficile</option>
-              <option value="Très difficile">Très difficile</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>🌐 Lien du site Web de la randonnée</label>
-            <input id="fHikeWebsite" type="url" placeholder="https://..." />
-          </div>
-        </div>
-      </details>
-
-    <details class="hike-editor-box modal-box">
-      <summary class="hike-editor-summary">ℹ️ Site</summary>
-      <div class="hike-editor-content">
-<div class="field">
-        <label>Nom du site/lieu</label>
-        <input id="fSiteName" placeholder="Ex. Office de tourisme" />
-      </div>
-      <div class="field">
-        <label>Téléphone</label>
-        <input id="fPhone" type="tel" placeholder="Ex. +351 21 123 4567" />
-      </div>
-    <div class="field">
-      <label>🌐 Adresses web</label>
-      <div id="fWebsiteRows"></div>
-      <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
-    </div>
-      <div class="field">
-        <label>🕒 Horaires d’ouverture du site</label>
-        <input id="fOpeningHours" placeholder="Ex. 9h–17h, fermé le lundi" />
-      </div>
-      <div class="field">
-        <label>Dernière entrée / dernière visite</label>
-        <input id="fLastEntryTime" placeholder="Ex. dernière entrée à 16h30" />
-      </div>
-      <div class="field-row compact-row">
-        <div class="field compact-field">
-          <label>Début</label>
-          <input id="fTimeStart" type="time" oninput="updateEndNextDay()" onchange="updateEndNextDay()" />
-        </div>
-        <div class="field compact-field">
-          <label>Fin</label>
-          <input id="fTimeEnd" type="time" oninput="updateEndNextDay()" onchange="updateEndNextDay()" />
-        </div>
-        <div class="field compact-field">
-          <label>⏳ Durée</label>
-          <input id="fDuration" placeholder="1h35 ou de 14h à 16h" />
-        </div>
-      </div>
-      <label class="checkbox-line">
-        <input type="checkbox" id="fEndNextDay" />
-        <span>🌙 L'activité se termine le lendemain (coché automatiquement si la fin est avant le début)</span>
-      </label>
-      </div>
-    </details>
-
-    <details class="hike-editor-box modal-box">
-      <summary class="hike-editor-summary">💰 Tarif</summary>
-      <div class="hike-editor-content">
-<div class="field">
-        <label>Tarif</label>
-        <div class="field-row">
-          <div class="field compact-field" style="flex:1 1 75px;">
-            <input id="fPrice" placeholder="15" oninput="updatePriceConversion()" />
-          </div>
-          <div class="field compact-field" style="flex:0 0 90px;">
-            <select id="fPriceCurrency" onchange="updatePriceConversion()">
-              <option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option>
-            </select>
-          </div>
-        </div>
-        <div class="field" style="margin-top:8px;">
-          <select id="fPriceType">
-            <option value="">— Type de tarif —</option>
-            <option value="personne">Par personne</option>
-            <option value="2">Pour tous les 2</option>
-            <option value="3">Pour tous les 3</option>
-            <option value="enfant">Tarif enfant</option>
-            <option value="adulte">Tarif adulte</option>
-            <option value="famille">Tarif famille</option>
-          </select>
-        </div>
-        <div id="priceConversionPreview" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
-        <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field-row"><div class="field"><label>🅿️ Parking (€)</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /></div><div class="field"><label>🧭 Guide (€)</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /></div><div class="field"><label>Montant (€)</label><input id="fFeeOther" inputmode="decimal" placeholder="0" /></div></div></div></div>
-        <textarea id="fPriceInfo" style="margin-top:8px;min-height:56px;" placeholder="Infos sur le tarif (ex. visite en anglais, gratuit - de 12 ans, supplément audioguide...)"></textarea>
-        <div class="field" style="margin-top:8px;">
-          <label>Carte / banque utilisée (plusieurs choix possibles)</label>
-          <div class="field-row" style="flex-wrap:wrap;gap:12px;">
-            <label class="checkbox-line"><input type="checkbox" id="fCardFortuneo" /><span>Fortuneo</span></label>
-            <label class="checkbox-line"><input type="checkbox" id="fCardBourso" /><span>Bourso</span></label>
-            <label class="checkbox-line"><input type="checkbox" id="fCardOther" /><span>Autre</span></label>
-          </div>
-          <input id="fPaymentCardOther" placeholder="Préciser l'autre carte / banque" style="margin-top:6px;" />
-        </div>
-        <div class="field-row" style="margin-top:8px;">
-          <div class="field" style="flex:0 0 125px;">
-            <select id="fPaymentStatus">
-              <option value="">— Statut —</option>
-              <option value="paye">✅ Déjà payé</option>
-              <option value="surplace">🕓 À payer sur place</option>
-              <option value="autre">Autre</option>
-            </select>
-          </div>
-          <div class="field">
-            <input id="fPaymentOther" placeholder="Autres infos (précisions)" />
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Annulation</label>
-        <input id="fCancellation" placeholder="Ex. Non remboursable / Gratuit jusqu'à 24h avant" />
-      </div>
-
-      <div class="field">
-        <label>💸 Cashback</label>
-        <div class="field-row">
-          <div class="field">
-            <input id="fCashbackSite" placeholder="Site (ex. iGraal, Poulpeo...)" />
-          </div>
-          <div class="field compact-field" style="flex:0 0 70px;">
-            <input id="fCashbackPercent" placeholder="%" type="number" step="0.1" oninput="updateCashbackPreview()" />
-          </div>
-          <div class="field compact-field" style="flex:0 0 100px;">
-            <input id="fCashbackAmount" placeholder="Montant" oninput="pickedCashbackManual=true;" />
-          </div>
-        </div>
-        <div id="cashbackPreviewLine" style="font-size:12px;color:var(--ink-soft);margin-top:4px;"></div>
-      </div>
-      </div>
-    </details>
-
-    <details class="hike-editor-box modal-box">
-      <summary class="hike-editor-summary">🎫 Billets</summary>
-      <div class="hike-editor-content">
-<div class="field">
-        <label>Liens des billets (un lien par personne)</label>
-        <div id="fTicketRows"></div>
-        <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
-        <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
-      </div>
-      </div>
-    </details>
-
-    <details class="hike-editor-box modal-box">
-      <summary class="hike-editor-summary">⚠️ Attention</summary>
-      <div class="hike-editor-content">
-      <div class="field">
-        <label>Attention</label>
-        <input id="fAttention" placeholder="Ex. Vérifier les horaires avant de partir" />
-      </div>
-
-      <label class="checkbox-line">
-        <input type="checkbox" id="fAlert" onchange="toggleAlertText()" />
-        <span>🚨 Il reste quelque chose à faire / prévoir pour cette activité</span>
-      </label>
-      <div class="field" id="alertTextField" style="display:none;margin-top:8px;">
-        <label>Ce qu'il reste à faire</label>
-        <textarea id="fAlertText" style="min-height:56px;" placeholder="Ex. réserver le créneau, acheter les billets, appeler pour confirmer..."></textarea>
-        <div class="field" style="margin-top:8px;">
-          <label for="fAlertColor">Couleur selon l'urgence</label>
-          <select id="fAlertColor">
-            <option value="green">🟢 Vert — faible urgence</option>
-            <option value="yellow">🟡 Jaune — à prévoir</option>
-            <option value="orange">🟠 Orange — assez urgent</option>
-            <option value="red">🔴 Rouge — urgent</option>
-          </select>
-        </div>
-      </div>
-      </div>
-    </details>
-
-    <div class="field" id="activityPhotoField" style="display:none;">
-      <label>Photo</label>
-      <input id="fImageInput" type="file" accept="image/*" onchange="handleImageFile(this.files[0])" />
-      <div id="fImagePreviewWrap" style="display:none;margin-top:8px;">
-        <img id="fImagePreview" style="max-width:100%;border-radius:10px;" />
-        <button type="button" class="btn ghost" style="margin-top:6px;" onclick="removePickedImage()">Retirer la photo</button>
-      </div>
-    </div>
-
-    <div class="field" id="bookingPlatformField" style="display:none;">
-      <label>Plateforme de réservation</label>
-      <select id="fBookingPlatform">
-        <option value="">— Choisir —</option>
-        <option value="booking">🛎️ Booking.com</option>
-        <option value="airbnb">🏡 Airbnb</option>
-        <option value="abritel">🔑 Abritel / Vrbo</option>
-        <option value="expedia">✈️ Expedia</option>
-        <option value="hotels">🏨 Hotels.com</option>
-        <option value="agoda">🌏 Agoda</option>
-        <option value="direct">📞 Réservation directe</option>
-        <option value="autre">Autre</option>
-      </select>
-    </div>
-
-    <div class="modal-box" id="accommodationFields" style="display:none;">
-      <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🏡 Équipements et services du logement</div>
-      <div class="field"><label>Nombre de nuits réservées</label><input id="fAccommodationNights" type="number" min="1" step="1" placeholder="1" /></div>
-      <div class="field"><label>Nombre de chambres</label>
-        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="Studio"> Studio</label>
-        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="1 chambre"> 1 chambre</label>
-        <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="2 chambres"> 2 chambres</label>
-      </div>
-      <div class="field"><label>Nombre et taille des lits par chambre</label><textarea id="fAccommodationBeds" rows="2" placeholder="Ex. Chambre 1 : 1 lit double 160 cm ; chambre 2 : 2 lits simples 90 cm"></textarea></div>
-      <div class="field"><label>Équipements et services disponibles</label>
-        <div id="fAccommodationAmenities">
-          <label class="checkbox-line"><input type="checkbox" value="SDB partagée"> SDB partagée</label>
-          <label class="checkbox-line"><input type="checkbox" value="SDB privative"> SDB privative</label>
-          <label class="checkbox-line"><input type="checkbox" value="Wi-Fi"> Wi-Fi</label>
-          <div class="field"><label>Accès Wi-Fi</label><select id="fAccommodationWifi"><option value="">— Préciser —</option><option value="Inclus">Inclus</option><option value="Non inclus">Non inclus</option><option value="Payant">Payant</option></select></div>
-          <label class="checkbox-line"><input type="checkbox" value="Piscine"> Piscine</label>
-          <label class="checkbox-line"><input type="checkbox" value="Petit-déjeuner"> Petit-déjeuner</label>
-          <div class="field"><label>Petit-déjeuner</label><select id="fAccommodationBreakfast"><option value="">— Préciser —</option><option value="Inclus">Inclus</option><option value="Payant en supplément">Payant en supplément</option><option value="Non proposé">Non proposé</option></select></div>
-          <label class="checkbox-line"><input type="checkbox" value="Climatisation"> Climatisation</label>
-          <label class="checkbox-line"><input type="checkbox" value="Cuisine équipée"> Cuisine équipée</label>
-          <label class="checkbox-line"><input type="checkbox" value="Lave-linge"> Lave-linge</label>
-          <label class="checkbox-line"><input type="checkbox" value="Sèche-linge"> Sèche-linge</label>
-          <label class="checkbox-line"><input type="checkbox" value="Télévision"> Télévision</label>
-          <label class="checkbox-line"><input type="checkbox" value="Terrasse"> Terrasse</label>
-          <label class="checkbox-line"><input type="checkbox" value="Balcon"> Balcon</label>
-          <label class="checkbox-line"><input type="checkbox" value="Jardin"> Jardin</label>
-          <label class="checkbox-line"><input type="checkbox" value="Parking"> Parking</label>
-          <div class="field"><label>Stationnement</label><select id="fAccommodationParking"><option value="">— Préciser —</option><option value="Gratuit sur place">Gratuit sur place</option><option value="Payant sur place">Payant sur place</option><option value="Gratuit dans la rue">Gratuit dans la rue</option><option value="Payant dans la rue">Payant dans la rue</option></select></div>
-          <label class="checkbox-line"><input type="checkbox" value="Machine à café"> Machine à café</label>
-          <div class="field"><label>Modèle de machine à café</label><input id="fAccommodationCoffee" placeholder="Ex. Nespresso, filtre, Dolce Gusto…"></div>
-          <label class="checkbox-line"><input type="checkbox" value="Draps et serviettes"> Draps et serviettes</label>
-          <label class="checkbox-line"><input type="checkbox" value="Ménage"> Ménage</label>
-          <div class="field"><label>Ménage</label><select id="fAccommodationCleaning"><option value="">— Préciser —</option><option value="Compris">Compris</option><option value="À faire soi-même">À faire soi-même</option><option value="Payant en supplément">Payant en supplément</option></select></div>
-        </div>
-      </div>
-      <div class="field"><label>Autres équipements non catalogués</label><textarea id="fAccommodationExtra" rows="2" placeholder="Ajouter d'autres équipements ou précisions…"></textarea></div>
-      <div class="field">
-        <label class="checkbox-line"><input type="checkbox" id="fAccommodationOtherCheck"> Autre</label>
-        <input id="fAccommodationOther" placeholder="Préciser un autre équipement ou service" style="margin-top:7px;display:none;">
-      </div>
-    </div>
-
-    <details class="hike-editor-box modal-box" id="infoTextField">
-      <summary class="hike-editor-summary">ℹ️ Informations</summary>
-      <div class="hike-editor-content">
+    <div class="activity-editor-sections">
+      <div class="activity-editor-primary">
+        <details class="hike-editor-box modal-box editor-primary editor-title">
+              <summary class="hike-editor-summary">✏️ Titre</summary>
+              <div class="hike-editor-content">
+              <div class="field">
+                <label>Titre de l'activité</label>
+                <input id="fTitle" placeholder="Ex. Visite du Château São Jorge" />
+              </div>
+        
+              <label class="checkbox-line">
+                <input type="checkbox" id="fCountInTotals" checked />
+                <span>🔀 Compter dans les totaux (décochez si c'est une option / un choix parmi plusieurs possibles à la même heure, non retenu pour l'instant)</span>
+              </label>
+        
+              <label class="checkbox-line">
+                <input type="checkbox" id="fSurprise" onchange="toggleSurprisePasswordField()" />
+                <span>🎁 Effet surprise (titre et détails masqués tant qu'on n'entre pas le mot de passe)</span>
+              </label>
+              <div class="field" id="surprisePasswordField" style="display:none;">
+                <label>Mot de passe pour révéler</label>
+                <input id="fSurprisePassword" placeholder="Ex. 1234" />
+              </div>
+        
+              <div class="field">
+                <label>Catégorie</label>
+                <div class="cat-picker" id="catPicker"></div>
+              </div>
+        
+              <div class="field">
+                <label>Icône à afficher</label>
+                <select id="fIcon" class="icon-native-select" aria-hidden="true" tabindex="-1"></select><div id="iconMenu" class="icon-menu"></div>
+              </div>
+        
+              <div class="field">
+                <label id="lblWalkFrom">Origine du trajet</label>
+                <input id="fWalkFromCustomLabel" placeholder="Depuis l'activité précédente (modifiable)" />
+                <div id="walkLegsContainer"></div>
+                <button type="button" class="btn ghost" style="margin-top:6px;padding:6px 12px;font-size:13px;width:auto;" onclick="addWalkLeg()">+ Ajouter un moyen de transport</button>
+              </div>
+              </div>
+            </details>
+        <details class="hike-editor-box modal-box editor-primary editor-address">
+              <summary class="hike-editor-summary">📍 Adresse</summary>
+              <div class="hike-editor-content">
         <div class="field">
-          <textarea id="fInfo" placeholder="Écrire ici..."></textarea>
-        </div>
-      </div>
-    </details>
-
-    <details class="hike-editor-box modal-box" data-category-section="culture">
-      <summary class="hike-editor-summary">📚 Un peu de culture</summary>
-      <div class="hike-editor-content">
+                <label>📍 Adresse du site</label>
+                <input id="fAddress" placeholder="Ex. R. de Santa Cruz, Lisbonne" />
+              </div>
+              <div class="field">
+                <label>🤝 Adresse du point de rendez-vous</label>
+                <input id="fMeetingAddress" placeholder="Si différent du site (ex. devant l'office de tourisme)" />
+              </div>
+        
+              <div class="field">
+                <label>🅿️ Parking</label>
+                <div class="field-row">
+                  <div class="field" style="flex:0 0 120px;">
+                    <select id="fParkingType">
+                      <option value="">— Aucun —</option>
+                      <option value="gratuit">Gratuit</option>
+                      <option value="payant">Payant</option>
+                      <option value="inconnu">?</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <input id="fParkingPrice" placeholder="Tarif si payant" />
+                  </div>
+                </div>
+                <textarea id="fParkingAddresses" placeholder="Une ou plusieurs adresses de parking (une par ligne)"></textarea>
+              </div>
+              </div>
+            </details>
+        <details class="hike-editor-box modal-box editor-primary editor-tariff">
+              <summary class="hike-editor-summary">💰 Tarif</summary>
+              <div class="hike-editor-content">
         <div class="field">
-          <textarea id="fNotes" placeholder="Vos notes personnelles"></textarea>
-        </div>
+                <label>Tarif</label>
+                <div class="field-row">
+                  <div class="field compact-field" style="flex:1 1 75px;">
+                    <input id="fPrice" placeholder="15" oninput="updatePriceConversion()" />
+                  </div>
+                  <div class="field compact-field" style="flex:0 0 90px;">
+                    <select id="fPriceCurrency" onchange="updatePriceConversion()">
+                      <option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:8px;">
+                  <select id="fPriceType">
+                    <option value="">— Type de tarif —</option>
+                    <option value="personne">Par personne</option>
+                    <option value="2">Pour tous les 2</option>
+                    <option value="3">Pour tous les 3</option>
+                    <option value="enfant">Tarif enfant</option>
+                    <option value="adulte">Tarif adulte</option>
+                    <option value="famille">Tarif famille</option>
+                  </select>
+                </div>
+                <div id="priceConversionPreview" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
+                <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field-row"><div class="field"><label>🅿️ Parking (€)</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /></div><div class="field"><label>🧭 Guide (€)</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /></div><div class="field"><label>Montant (€)</label><input id="fFeeOther" inputmode="decimal" placeholder="0" /></div></div></div></div>
+                <textarea id="fPriceInfo" style="margin-top:8px;min-height:56px;" placeholder="Infos sur le tarif (ex. visite en anglais, gratuit - de 12 ans, supplément audioguide...)"></textarea>
+                <div class="field" style="margin-top:8px;">
+                  <label>Carte / banque utilisée (plusieurs choix possibles)</label>
+                  <div class="field-row" style="flex-wrap:wrap;gap:12px;">
+                    <label class="checkbox-line"><input type="checkbox" id="fCardFortuneo" /><span>Fortuneo</span></label>
+                    <label class="checkbox-line"><input type="checkbox" id="fCardBourso" /><span>Bourso</span></label>
+                    <label class="checkbox-line"><input type="checkbox" id="fCardOther" /><span>Autre</span></label>
+                  </div>
+                  <input id="fPaymentCardOther" placeholder="Préciser l'autre carte / banque" style="margin-top:6px;" />
+                </div>
+                <div class="field-row" style="margin-top:8px;">
+                  <div class="field" style="flex:0 0 125px;">
+                    <select id="fPaymentStatus">
+                      <option value="">— Statut —</option>
+                      <option value="paye">✅ Déjà payé</option>
+                      <option value="surplace">🕓 À payer sur place</option>
+                      <option value="autre">Autre</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <input id="fPaymentOther" placeholder="Autres infos (précisions)" />
+                  </div>
+                </div>
+              </div>
+        
+              <div class="field">
+                <label>Annulation</label>
+                <input id="fCancellation" placeholder="Ex. Non remboursable / Gratuit jusqu'à 24h avant" />
+              </div>
+        
+              <div class="field">
+                <label>💸 Cashback</label>
+                <div class="field-row">
+                  <div class="field">
+                    <input id="fCashbackSite" placeholder="Site (ex. iGraal, Poulpeo...)" />
+                  </div>
+                  <div class="field compact-field" style="flex:0 0 70px;">
+                    <input id="fCashbackPercent" placeholder="%" type="number" step="0.1" oninput="updateCashbackPreview()" />
+                  </div>
+                  <div class="field compact-field" style="flex:0 0 100px;">
+                    <input id="fCashbackAmount" placeholder="Montant" oninput="pickedCashbackManual=true;" />
+                  </div>
+                </div>
+                <div id="cashbackPreviewLine" style="font-size:12px;color:var(--ink-soft);margin-top:4px;"></div>
+              </div>
+              </div>
+            </details>
       </div>
-    </details>
+      <div class="activity-editor-secondary">
+        <details class="hike-editor-box modal-box editor-secondary">
+              <summary class="hike-editor-summary">ℹ️ Site</summary>
+              <div class="hike-editor-content">
+        <div class="field">
+                <label>Nom du site/lieu</label>
+                <input id="fSiteName" placeholder="Ex. Office de tourisme" />
+              </div>
+              <div class="field">
+                <label>Téléphone</label>
+                <input id="fPhone" type="tel" placeholder="Ex. +351 21 123 4567" />
+              </div>
+            <div class="field">
+              <label>🌐 Adresses web</label>
+              <div id="fWebsiteRows"></div>
+              <button type="button" class="btn ghost" onclick="addLinkEditorRow('website')">＋ Ajouter un lien web</button>
+            </div>
+              <div class="field">
+                <label>🕒 Horaires d’ouverture du site</label>
+                <input id="fOpeningHours" placeholder="Ex. 9h–17h, fermé le lundi" />
+              </div>
+              <div class="field">
+                <label>Dernière entrée / dernière visite</label>
+                <input id="fLastEntryTime" placeholder="Ex. dernière entrée à 16h30" />
+              </div>
+              <div class="field-row compact-row">
+                <div class="field compact-field">
+                  <label>Début</label>
+                  <input id="fTimeStart" type="time" oninput="updateEndNextDay()" onchange="updateEndNextDay()" />
+                </div>
+                <div class="field compact-field">
+                  <label>Fin</label>
+                  <input id="fTimeEnd" type="time" oninput="updateEndNextDay()" onchange="updateEndNextDay()" />
+                </div>
+                <div class="field compact-field">
+                  <label>⏳ Durée</label>
+                  <input id="fDuration" placeholder="1h35 ou de 14h à 16h" />
+                </div>
+              </div>
+              <label class="checkbox-line">
+                <input type="checkbox" id="fEndNextDay" />
+                <span>🌙 L'activité se termine le lendemain (coché automatiquement si la fin est avant le début)</span>
+              </label>
+              </div>
+            </details>
+        <details class="hike-editor-box modal-box editor-secondary">
+              <summary class="hike-editor-summary">🎫 Billets</summary>
+              <div class="hike-editor-content">
+        <div class="field">
+                <label>Liens des billets (un lien par personne)</label>
+                <div id="fTicketRows"></div>
+                <button type="button" class="btn ghost" onclick="addLinkEditorRow('ticket')">＋ Ajouter un billet</button>
+                <a href="https://onedrive.live.com" target="_blank" rel="noopener" class="onedrive-link">☁️ Ouvrir OneDrive pour récupérer un lien</a>
+              </div>
+              </div>
+            </details>
+        <details class="hike-editor-box modal-box editor-secondary">
+              <summary class="hike-editor-summary">⚠️ Attention</summary>
+              <div class="hike-editor-content">
+              <div class="field">
+                <label>Attention</label>
+                <input id="fAttention" placeholder="Ex. Vérifier les horaires avant de partir" />
+              </div>
+        
+              <label class="checkbox-line">
+                <input type="checkbox" id="fAlert" onchange="toggleAlertText()" />
+                <span>🚨 Il reste quelque chose à faire / prévoir pour cette activité</span>
+              </label>
+              <div class="field" id="alertTextField" style="display:none;margin-top:8px;">
+                <label>Ce qu'il reste à faire</label>
+                <textarea id="fAlertText" style="min-height:56px;" placeholder="Ex. réserver le créneau, acheter les billets, appeler pour confirmer..."></textarea>
+                <div class="field" style="margin-top:8px;">
+                  <label for="fAlertColor">Couleur selon l'urgence</label>
+                  <select id="fAlertColor">
+                    <option value="green">🟢 Vert — faible urgence</option>
+                    <option value="yellow">🟡 Jaune — à prévoir</option>
+                    <option value="orange">🟠 Orange — assez urgent</option>
+                    <option value="red">🔴 Rouge — urgent</option>
+                  </select>
+                </div>
+              </div>
+              </div>
+            </details>
+        <details class="hike-editor-box modal-box editor-secondary" id="infoTextField">
+              <summary class="hike-editor-summary">ℹ️ Informations</summary>
+              <div class="hike-editor-content">
+                <div class="field">
+                  <textarea id="fInfo" placeholder="Écrire ici..."></textarea>
+                </div>
+              </div>
+            </details>
+        <details class="hike-editor-box modal-box editor-secondary" data-category-section="randonnee">
+                <summary class="hike-editor-summary">🥾 Randonnée</summary>
+                <div class="hike-editor-content">
+                  <div class="field">
+                    <label>Durée et distance à pied</label>
+                    <input id="fHike" placeholder="Ex. 2h30 - 8km" />
+                  </div>
+                  <input id="fHikePhoto" type="hidden" />
+                  <div class="field-row">
+                    <div class="field">
+                      <label>↗️ Dénivelé positif (m)</label>
+                      <input id="fHikeElevationGain" type="number" min="0" placeholder="Ex. 450" />
+                    </div>
+                    <div class="field">
+                      <label>↘️ Dénivelé négatif (m)</label>
+                      <input id="fHikeElevationLoss" type="number" min="0" placeholder="Ex. 450" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>⛰️ Niveau de difficulté</label>
+                    <select id="fHikeDifficulty">
+                      <option value="">— Non renseigné —</option>
+                      <option value="Facile">Facile</option>
+                      <option value="Modéré">Modéré</option>
+                      <option value="Difficile">Difficile</option>
+                      <option value="Très difficile">Très difficile</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>🌐 Lien du site Web de la randonnée</label>
+                    <input id="fHikeWebsite" type="url" placeholder="https://..." />
+                  </div>
+                </div>
+              </details>
+        <details class="hike-editor-box modal-box editor-secondary" data-category-section="culture">
+              <summary class="hike-editor-summary">📚 Un peu de culture</summary>
+              <div class="hike-editor-content">
+                <div class="field">
+                  <textarea id="fNotes" placeholder="Vos notes personnelles"></textarea>
+                </div>
+              </div>
+            </details>
+      </div>
+    </div>
 
     <div class="modal-actions">
       <button class="btn delete" id="actDeleteBtn" onclick="deleteActivity()" style="display:none;">Supprimer</button>
