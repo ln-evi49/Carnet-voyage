@@ -1203,6 +1203,7 @@ const ICONS = [
   {id:'surprise',    symbol:'🎁', label:'Surprise'},
   {id:'randonnee',   symbol:'🥾', label:'Randonnée'},
   {id:'chateau',     symbol:'🏰', label:'Château'},
+  {id:'reveil',      symbol:'⏰', label:'Réveil'},
   {id:'info',        symbol:'ℹ️', label:'Information'},
   {id:'etape',       symbol:'📍', label:'Étape'},
   {id:'autre',       symbol:'⭐', label:'Autre'},
@@ -1494,7 +1495,8 @@ let state = {
           cashbackSite: "", cashbackAmount: "", hike: "",
           ticket: "", website: "https://www.lesenigmesdegiverny.com/", siteName: "Les Énigmes de Giverny", phone: "",
           bookingPlatform: "", cancellation: "Non remboursable", attention: "",
-          info: "Chez « Giverny Chocolat », un super chocolatier ! Vous pouvez y déguster de très bonnes glaces et vous installer sur leur terrasse le temps du jeu. À la fin, ramenez la mallette au même endroit. Une mallette à 8 compartiments fermés à clef vous est confiée : vous avez 1h30 pour fouiller, lire, découvrir ses mystères et vous balader sur les traces de Claude Monet !",
+          reveil: '<circle cx="12" cy="13" r="7.5"/><path d="M8 4 L5 2 M16 4 L19 2 M8 20 L6 22 M16 20 L18 22 M12 9 V13 L15 15"/>',
+  info: "Chez « Giverny Chocolat », un super chocolatier ! Vous pouvez y déguster de très bonnes glaces et vous installer sur leur terrasse le temps du jeu. À la fin, ramenez la mallette au même endroit. Une mallette à 8 compartiments fermés à clef vous est confiée : vous avez 1h30 pour fouiller, lire, découvrir ses mystères et vous balader sur les traces de Claude Monet !",
           notes: "", alert: false, image: "", surprise: false, surprisePassword: "",
           parking: {type:"", price:"", addresses:""}
         },
@@ -3463,7 +3465,7 @@ function renderIconSelect(){
     {label:'Repas & pauses', ids:['repas','cafe']},
     {label:'Visites & loisirs', ids:['visite','monument','temple','eglise','plage','cascade','parc','vue','volcan','cheval','massage','randonnee','chateau','fete','surprise']},
     {label:'Services & pratique', ids:['parking','billet','shopping','change','sante']},
-    {label:'Informations & divers', ids:['info','etape','autre']}
+    {label:'Informations & divers', ids:['info','reveil','etape','autre']}
   ];
   sel.innerHTML = '';
   ICONS.forEach(icon=>{
