@@ -1342,11 +1342,11 @@ function parsePriceRange(str){
   if(!str) return {min:0, max:0};
   if(/gratuit/i.test(str)) return {min:0, max:0};
   // Les espaces (y compris insécables) entre groupes de trois chiffres sont des séparateurs de milliers.
-  let s = String(str).replace(/(\d)[\\s\\u00a0\\u202f]+(?=\d{3}(?:\\D|$))/g,'$1');
+  let s = String(str).replace(/(\d)[\s\u00a0\u202f]+(?=\d{3}(?:\D|$))/g,'$1');
   let multiplier = 1;
-  const xMatch = s.match(/x\\s*(\\d+)/i);
+  const xMatch = s.match(/x\s*(\d+)/i);
   if(xMatch){ multiplier = parseInt(xMatch[1],10); s = s.replace(xMatch[0],''); }
-  const nums = [...s.matchAll(/(\\d+(?:[.,]\\d+)?)/g)].map(m=>parseFloat(m[1].replace(',','.')));
+  const nums = [...s.matchAll(/(\d+(?:[.,]\d+)?)/g)].map(m=>parseFloat(m[1].replace(',','.')));
   if(nums.length===0) return {min:0, max:0};
   if(nums.length===1) return {min:nums[0]*multiplier, max:nums[0]*multiplier};
   return {min:nums[0]*multiplier, max:nums[1]*multiplier};
