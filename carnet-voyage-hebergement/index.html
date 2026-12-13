@@ -3412,7 +3412,8 @@ async function getWeatherClimatology(day){
  const p=getWeatherPoint(day),year=Number(day.date.slice(0,4)),md=day.date.slice(5),key='carnet-weather-climatology-v1-'+p.lat+'-'+p.lon+'-'+year;
  let averages=null;try{averages=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
  if(!averages){
-  const availableUntil=new Date();availableUntil.setDate(availableUntil.getDate()-7);const endDate=availableUntil.toISOString().slice(0,10);\n  const q=new URLSearchParams({latitude:String(p.lat),longitude:String(p.lon),start_date:(year-10)+'-01-01',end_date:endDate,daily:'temperature_2m_mean,temperature_2m_min,temperature_2m_max',timezone:'auto'});
+  const availableUntil=new Date();availableUntil.setDate(availableUntil.getDate()-7);const endDate=availableUntil.toISOString().slice(0,10);
+  const q=new URLSearchParams({latitude:String(p.lat),longitude:String(p.lon),start_date:(year-10)+'-01-01',end_date:endDate,daily:'temperature_2m_mean,temperature_2m_min,temperature_2m_max',timezone:'auto'});
   const response=await fetch('https://archive-api.open-meteo.com/v1/archive?'+q.toString());
   if(!response.ok)throw new Error('Données météo indisponibles');
   const json=await response.json(),d=json.daily;if(!d||!Array.isArray(d.time))throw new Error('Réponse météo incomplète');
