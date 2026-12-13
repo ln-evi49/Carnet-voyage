@@ -2768,7 +2768,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
   const dayIndex = state.days.findIndex(day=>day.id===dayId);
-  const hasTitleRelief = [2,5,7].includes(dayIndex);
+  const hasTitleRelief = [2,5,7,9].includes(dayIndex);
   el.className = 'activity' + (hasTitleRelief ? ' title-relief-test' : '') + (grouped ? ' compact' + (a.countInTotals === false ? ' not-chosen' : ' is-chosen') : '');
   el.id = 'activity-' + a.id;
   el.style.setProperty('--cat-color', dayColor || cat.color);
