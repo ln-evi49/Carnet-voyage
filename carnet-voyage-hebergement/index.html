@@ -211,6 +211,8 @@
   .alert-summary-count{font-size:12px;font-weight:900;}
   .alerts-page{background:var(--paper-raised);border:1.5px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;}
   .alerts-page-title{font-size:21px;font-weight:700;margin-bottom:12px;}
+  .alerts-color-legend{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px;}
+  .alerts-color-legend span{display:inline-flex;align-items:center;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;}
   .region-page{background:color-mix(in srgb,#A7E4D4 18%,var(--paper-raised));border:2px solid #9C7BB5;border-radius:14px;padding:15px;margin-bottom:14px;}
   .region-page-title{font-size:21px;font-weight:700;margin-bottom:8px;text-align:center;}
   .region-page-title-java{position:relative;margin:2px 0 14px;padding:13px 10px 17px;border:1px solid color-mix(in srgb,#9C7BB5 45%,transparent);border-radius:13px;background:linear-gradient(115deg,color-mix(in srgb,#D8BDF0 42%,var(--paper-raised)),color-mix(in srgb,#A7E4D4 38%,var(--paper-raised)));box-shadow:0 3px 9px rgba(80,60,90,.08);font-family:"Fredoka",var(--title-font);font-size:26px;letter-spacing:.2px;text-shadow:1px 1px 0 rgba(255,255,255,.7);}
@@ -2184,7 +2186,7 @@ function render(){
   if(currentView==='alerts'){
     const alertPanel=document.createElement('div');alertPanel.className='day-panel alerts-page active';
     const summary=computeTripSummary();
-    alertPanel.innerHTML='<div class="alerts-page-title">🔔 Alertes du voyage</div>'+'<div class="cover-total">'+summary.alerts.length+' élément'+(summary.alerts.length>1?'s':'')+' en attente</div>';
+    alertPanel.innerHTML='<div class="alerts-page-title">🔔 Alertes du voyage</div>'+'<div class="cover-total">'+summary.alerts.length+' élément'+(summary.alerts.length>1?'s':'')+' en attente</div>'+'<div class="alerts-color-legend" aria-label="Signification des couleurs des alertes"><span class="attention-green">🟢 Faible urgence</span><span class="attention-yellow">🟡 À prévoir</span><span class="attention-orange">🟠 Assez urgent</span><span class="attention-red">🔴 Urgent</span></div>';
     if(!summary.alerts.length){
       const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Bravo ! Aucune alerte en attente.';alertPanel.appendChild(empty);
     }else{
