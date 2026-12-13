@@ -2845,7 +2845,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       const euro=min===max ? formatEuros(min) : 'de '+formatEuros(min)+' à '+formatEuros(max);
       priceStr += ` (≈ ${euro}${a.priceType==='personne'?' par personne':''}, taux du ${escapeHtml(a.priceRateDate||'dernier relevé')})`;
     }
-    if(a.priceType && PRICE_TYPE_LABELS[a.priceType]) priceStr += ` (${PRICE_TYPE_LABELS[a.priceType]})`;
+    if(a.priceType && a.priceType!=='personne' && PRICE_TYPE_LABELS[a.priceType]) priceStr += ` (${PRICE_TYPE_LABELS[a.priceType]})`;
     if(a.priceTotal !== false && (a.priceType === 'personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
       const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
       priceStr += ` · Total estimé : ${formatBudget(parseActivityPrice(a))}`;
@@ -2970,8 +2970,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(!isLocked && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
   if(!isLocked && a.price){
     const pr=parseActivityPrice(a);
-    const euro=(a.priceCurrency||'EUR')==='EUR' ? '' : (pr.min===pr.max ? ' (≈ '+formatEuros(pr.min)+')' : ' (≈ de '+formatEuros(pr.min)+' à '+formatEuros(pr.max)+')');
-    let priceSummary=`💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}${euro}${(a.priceType && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`;
+    const isPerPerson=a.priceType==='personne';
+    const euroMin=isPerPerson ? (Number(a.priceEURMin)||0) : pr.min;
+    const euroMax=isPerPerson ? (Number(a.priceEURMax)||euroMin) : pr.max;
+    const euro=(a.priceCurrency||'EUR')==='EUR' ? '' : (euroMin===euroMax ? ' (≈ '+formatEuros(euroMin)+(isPerPerson?' par personne':'')+')' : ' (≈ de '+formatEuros(euroMin)+' à '+formatEuros(euroMax)+(isPerPerson?' par personne':'')+')');
+    let priceSummary=`💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}${euro}${(a.priceType && !isPerPerson && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`;
     if(a.priceTotal !== false && (a.priceType === 'personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
       const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
       priceSummary += ` · Total estimé : ${formatBudget(pr)}`;
