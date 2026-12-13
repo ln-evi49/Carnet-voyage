@@ -1186,6 +1186,24 @@
 </div>
 
 <script>
+(function(){
+  function showCarnetError(message, source, line, column){
+    try{
+      let box=document.getElementById('carnet-runtime-error');
+      if(!box){
+        box=document.createElement('div');
+        box.id='carnet-runtime-error';
+        box.style.cssText='position:fixed;z-index:2147483647;left:8px;right:8px;top:8px;max-height:45vh;overflow:auto;background:#fff0f0;color:#7a1010;border:2px solid #c33;border-radius:10px;padding:12px;font:13px/1.4 Arial,sans-serif;white-space:pre-wrap;box-shadow:0 3px 18px #0004';
+        (document.body||document.documentElement).appendChild(box);
+      }
+      box.textContent='Diagnostic temporaire du carnet :\\n'+String(message||'Erreur inconnue').slice(0,700)+'\\n'+String(source||'')+(line?'\\nLigne '+line+(column?':'+column:''):'')+'\\n\\nNe touche pas à Synchro. Envoie-moi une capture de ce message.';
+    }catch(e){}
+  }
+  window.addEventListener('error',function(e){showCarnetError(e.message,e.filename,e.lineno,e.colno);});
+  window.addEventListener('unhandledrejection',function(e){showCarnetError(e.reason&&e.reason.message||e.reason,'Promesse non traitée');});
+})();
+</script>
+<script>
 const CATS = [
   {id:'transport', label:'Transport', color:'#3B6EA5'},
   {id:'visite', label:'Visite', color:'#2F8F7A'},
