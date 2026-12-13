@@ -2155,6 +2155,11 @@ function updateAppChromeColor(){
 
 function render(){
   updateAppChromeColor();
+  const compactHeader = currentView !== 'home';
+  ['.trip-dates','.trip-travelers','.backup-row'].forEach(selector=>{
+    const element=document.querySelector(selector);
+    if(element) element.style.display=compactHeader?'none':'';
+  });
   if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
   lastActiveView = activeDayId;
   setIfNotFocused('tripName', state.tripName);
