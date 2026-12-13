@@ -572,6 +572,10 @@
   .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);padding:0 5px 2px;}
   .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{min-height:62px;padding:8px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;font-size:12px;font-weight:650;line-height:1.15;}
   .activity-editor-primary .hike-editor-summary{min-height:62px;font-size:12px;}
+  .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{white-space:nowrap;}
+  .activity-editor-primary .editor-summary-emoji,.activity-editor-secondary .editor-summary-emoji{font-size:22px;line-height:1;display:block;}
+  .activity-editor-primary .editor-summary-label,.activity-editor-secondary .editor-summary-label{font-size:13px;line-height:1.1;white-space:nowrap;}
+  .editor-info-emoji{color:var(--activity-day-color);font-family:Arial,sans-serif;font-weight:700;}
   .activity-editor-primary .hike-editor-summary::after,.activity-editor-secondary .hike-editor-summary::after{display:none;}
   .activity-editor-primary .hike-editor-box{background:#f1e9fa;border:1px solid #d8bdf0;border-radius:13px;}
   .activity-editor-primary .editor-address{background:#edf1fc;border-color:#b8c9f4;}
@@ -831,7 +835,7 @@
     <div class="activity-editor-sections">
       <div class="activity-editor-primary">
         <details class="hike-editor-box modal-box editor-primary editor-title">
-              <summary class="hike-editor-summary">✏️ Titre</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">✏️</span><span class="editor-summary-label">Titre</span></summary>
               <div class="hike-editor-content">
               <div class="field">
                 <label>Titre de l'activité</label>
@@ -871,7 +875,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-primary editor-address">
-              <summary class="hike-editor-summary">📍 Adresse</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">📍</span><span class="editor-summary-label">Adresse</span></summary>
               <div class="hike-editor-content">
         <div class="field">
                 <label>📍 Adresse du site</label>
@@ -902,7 +906,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-primary editor-tariff">
-              <summary class="hike-editor-summary">💰 Tarif</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">💰</span><span class="editor-summary-label">Tarif</span></summary>
               <div class="hike-editor-content">
         <div class="field">
                 <label>Tarif</label>
@@ -979,7 +983,7 @@
       </div>
       <div class="activity-editor-secondary">
         <details class="hike-editor-box modal-box editor-secondary">
-              <summary class="hike-editor-summary">@ Site</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">🌐</span><span class="editor-summary-label">Site</span></summary>
               <div class="hike-editor-content">
         <div class="field">
                 <label>Nom du site/lieu</label>
@@ -1023,7 +1027,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-secondary">
-              <summary class="hike-editor-summary">🎫 Billets</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">🎫</span><span class="editor-summary-label">Billets</span></summary>
               <div class="hike-editor-content">
         <div class="field">
                 <label>Liens des billets (un lien par personne)</label>
@@ -1034,7 +1038,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-secondary">
-              <summary class="hike-editor-summary">⚠️ Attention</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">⚠️</span><span class="editor-summary-label">Attention</span></summary>
               <div class="hike-editor-content">
               <div class="field">
                 <label>Attention</label>
@@ -1061,7 +1065,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-secondary" id="infoTextField">
-              <summary class="hike-editor-summary">ℹ️ Informations</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji editor-info-emoji">ⓘ</span><span class="editor-summary-label">Infos</span></summary>
               <div class="hike-editor-content">
                 <div class="field">
                   <textarea id="fInfo" placeholder="Écrire ici..."></textarea>
@@ -1069,7 +1073,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-secondary" data-category-section="randonnee">
-                <summary class="hike-editor-summary">🥾 Randonnée</summary>
+                <summary class="hike-editor-summary"><span class="editor-summary-emoji">🥾</span><span class="editor-summary-label">Randonnée</span></summary>
                 <div class="hike-editor-content">
                   <div class="field">
                     <label>Durée et distance à pied</label>
@@ -1103,7 +1107,7 @@
                 </div>
               </details>
         <details class="hike-editor-box modal-box editor-secondary" data-category-section="culture">
-              <summary class="hike-editor-summary">📚 Un peu de culture</summary>
+              <summary class="hike-editor-summary"><span class="editor-summary-emoji">📚</span><span class="editor-summary-label">Culture</span></summary>
               <div class="hike-editor-content">
                 <div class="field">
                   <textarea id="fNotes" placeholder="Vos notes personnelles"></textarea>
