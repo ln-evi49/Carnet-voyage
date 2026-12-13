@@ -3376,21 +3376,25 @@ function toggleBookingPlatformField(){
 }
 function setAccommodationFields(a){
   const rooms = a && a.accommodationRooms ? a.accommodationRooms : '';
-  document.getElementById('fAccommodationNights').value = a && Number(a.accommodationNights)>0 ? Number(a.accommodationNights) : 1;
-  document.getElementById('fAccommodationBeds').value = (a && a.accommodationBeds) || '';
-  document.getElementById('fAccommodationBreakfast').value = (a && a.accommodationBreakfast) || '';
-  document.getElementById('fAccommodationWifi').value = (a && a.accommodationWifi) || '';
-  document.getElementById('fAccommodationParking').value = (a && a.accommodationParking) || '';
-  document.getElementById('fAccommodationCoffee').value = (a && a.accommodationCoffee) || '';
-  document.getElementById('fAccommodationCleaning').value = (a && a.accommodationCleaning) || '';
-  document.getElementById('fAccommodationExtra').value = (a && a.accommodationExtra) || '';
+  const values = {
+    fAccommodationNights: a && Number(a.accommodationNights)>0 ? Number(a.accommodationNights) : 1,
+    fAccommodationBeds: (a && a.accommodationBeds) || '',
+    fAccommodationBreakfast: (a && a.accommodationBreakfast) || '',
+    fAccommodationWifi: (a && a.accommodationWifi) || '',
+    fAccommodationParking: (a && a.accommodationParking) || '',
+    fAccommodationCoffee: (a && a.accommodationCoffee) || '',
+    fAccommodationCleaning: (a && a.accommodationCleaning) || '',
+    fAccommodationExtra: (a && a.accommodationExtra) || ''
+  };
+  Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value;});
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
   const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities : [];
   document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
   const other = (a && a.accommodationOther) || '';
-  document.getElementById('fAccommodationOther').value = other;
-  document.getElementById('fAccommodationOtherCheck').checked = !!other;
-  document.getElementById('fAccommodationOther').style.display = other ? 'block' : 'none';
+  const otherInput=document.getElementById('fAccommodationOther');
+  const otherCheck=document.getElementById('fAccommodationOtherCheck');
+  if(otherInput){otherInput.value=other;otherInput.style.display=other?'block':'none';}
+  if(otherCheck)otherCheck.checked=!!other;
 }
 document.addEventListener('change', function(e){
   if(e.target && e.target.id === 'fAccommodationOtherCheck'){
@@ -3590,12 +3594,14 @@ function handleImageFile(file){
 }
 function removePickedImage(){
   pickedImage = '';
-  document.getElementById('fImageInput').value = '';
+  const imageInput = document.getElementById('fImageInput');
+  if(imageInput) imageInput.value = '';
   renderImagePreview();
 }
 function renderImagePreview(){
   const wrap = document.getElementById('fImagePreviewWrap');
   const img = document.getElementById('fImagePreview');
+  if(!wrap || !img) return;
   if(pickedImage){
     img.src = pickedImage;
     wrap.style.display = 'block';
@@ -3738,7 +3744,8 @@ function openEditActivityModal(dayId, activityId){
   renderLinkEditor('website',a.websiteLinks||(a.website?[{name:'',url:a.website}]:[]));
   document.getElementById('fSiteName').value = a.siteName||'';
   document.getElementById('fPhone').value = a.phone||'';
-  document.getElementById('fBookingPlatform').value = a.bookingPlatform||'';
+  const bookingPlatformInput = document.getElementById('fBookingPlatform');
+  if(bookingPlatformInput) bookingPlatformInput.value = a.bookingPlatform||'';
   setAccommodationFields(a);
   document.getElementById('fCancellation').value = a.cancellation||'';
   document.getElementById('fAttention').value = a.attention||'';
@@ -3784,6 +3791,7 @@ function saveActivity(){
   }
   syncRichEditorsToSources();
   const d = state.days.find(x=>x.id===editingActivity.dayId);
+  const existingActivity = editingActivity.activityId ? d.activities.find(x=>x.id===editingActivity.activityId) : null;
   const payload = {
     category: pickedCat,
     icon: pickedIcon,
@@ -3840,18 +3848,18 @@ function saveActivity(){
     website:(getLinkEditorEntries('website')[0]||{}).url||'',
     siteName: document.getElementById('fSiteName').value.trim(),
     phone: document.getElementById('fPhone').value.trim(),
-    bookingPlatform: document.getElementById('fBookingPlatform').value,
-    accommodationRooms: pickedCat === 'hebergement' ? ((document.querySelector('input[name="accommodationRooms"]:checked') || {}).value || '') : '',
-    accommodationNights: pickedCat === 'hebergement' ? Math.max(1,Math.floor(Number(document.getElementById('fAccommodationNights').value)||1)) : 0,
-    accommodationBeds: pickedCat === 'hebergement' ? document.getElementById('fAccommodationBeds').value.trim() : '',
-    accommodationBreakfast: pickedCat === 'hebergement' ? document.getElementById('fAccommodationBreakfast').value : '',
-    accommodationWifi: pickedCat === 'hebergement' ? document.getElementById('fAccommodationWifi').value : '',
-    accommodationParking: pickedCat === 'hebergement' ? document.getElementById('fAccommodationParking').value : '',
-    accommodationCoffee: pickedCat === 'hebergement' ? document.getElementById('fAccommodationCoffee').value.trim() : '',
-    accommodationCleaning: pickedCat === 'hebergement' ? document.getElementById('fAccommodationCleaning').value : '',
-    accommodationExtra: pickedCat === 'hebergement' ? document.getElementById('fAccommodationExtra').value.trim() : '',
-    accommodationAmenities: pickedCat === 'hebergement' ? Array.from(document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]:checked')).map(input=>input.value) : [],
-    accommodationOther: pickedCat === 'hebergement' && document.getElementById('fAccommodationOtherCheck').checked ? document.getElementById('fAccommodationOther').value.trim() : '',
+    bookingPlatform: (document.getElementById('fBookingPlatform') || {}).value ?? (existingActivity && existingActivity.bookingPlatform) ?? '',
+    accommodationRooms: pickedCat === 'hebergement' ? ((document.querySelector('input[name="accommodationRooms"]:checked') || {}).value || (existingActivity && existingActivity.accommodationRooms) || '') : '',
+    accommodationNights: pickedCat === 'hebergement' ? Math.max(1,Math.floor(Number((document.getElementById('fAccommodationNights') || {}).value || (existingActivity && existingActivity.accommodationNights))||1)) : 0,
+    accommodationBeds: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationBeds') || {}).value ?? (existingActivity && existingActivity.accommodationBeds) ?? '') : '',
+    accommodationBreakfast: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationBreakfast') || {}).value ?? (existingActivity && existingActivity.accommodationBreakfast) ?? '') : '',
+    accommodationWifi: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationWifi') || {}).value ?? (existingActivity && existingActivity.accommodationWifi) ?? '') : '',
+    accommodationParking: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationParking') || {}).value ?? (existingActivity && existingActivity.accommodationParking) ?? '') : '',
+    accommodationCoffee: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationCoffee') || {}).value ?? (existingActivity && existingActivity.accommodationCoffee) ?? '') : '',
+    accommodationCleaning: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationCleaning') || {}).value ?? (existingActivity && existingActivity.accommodationCleaning) ?? '') : '',
+    accommodationExtra: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationExtra') || {}).value ?? (existingActivity && existingActivity.accommodationExtra) ?? '') : '',
+    accommodationAmenities: pickedCat === 'hebergement' ? (document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]:checked').length ? Array.from(document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]:checked')).map(input=>input.value) : ((existingActivity && existingActivity.accommodationAmenities) || [])) : [],
+    accommodationOther: pickedCat === 'hebergement' ? ((document.getElementById('fAccommodationOtherCheck') || {}).checked ? ((document.getElementById('fAccommodationOther') || {}).value || '') : ((existingActivity && existingActivity.accommodationOther) || '')) : '',
     cancellation: document.getElementById('fCancellation').value.trim(),
     attention: document.getElementById('fAttention').value.trim(),
     info: document.getElementById('fInfo').value.trim(),
