@@ -583,7 +583,7 @@
   .activity-editor-primary .editor-summary-emoji,.activity-editor-secondary .editor-summary-emoji{font-size:22px;line-height:1;display:block;}
   .activity-editor-primary .editor-summary-label,.activity-editor-secondary .editor-summary-label{font-size:13px;line-height:1.1;white-space:nowrap;}
   .activity-editor-secondary [data-category-section="culture"] .editor-summary-label{white-space:normal;max-width:72px;text-align:center;}
-  .editor-info-emoji{color:var(--activity-day-color);font-family:Arial,sans-serif;font-weight:700;}
+  .editor-info-icon{width:24px;height:24px;display:block;flex:none;color:var(--activity-day-color);}
   .activity-editor-primary .hike-editor-summary::after,.activity-editor-secondary .hike-editor-summary::after{display:none;}
   .activity-editor-primary .hike-editor-box{border:1px solid #D778A3;border-radius:13px;background:color-mix(in srgb,#D778A3 20%,white);}
   .activity-editor-primary .editor-address{background:color-mix(in srgb,#568F9B 20%,white);border-color:#568F9B;}
@@ -1079,7 +1079,7 @@
               </div>
             </details>
         <details class="hike-editor-box modal-box editor-secondary" id="infoTextField">
-              <summary class="hike-editor-summary"><span class="editor-summary-emoji editor-info-emoji">ⓘ</span><span class="editor-summary-label">Infos</span></summary>
+              <summary class="hike-editor-summary"><svg class="editor-info-icon" viewBox="0 0 24 24" role="img" aria-label="Information"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="7.2" r="1.25" fill="currentColor"/><path d="M12 10.5 V17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="editor-summary-label">Infos</span></summary>
               <div class="hike-editor-content">
                 <div class="field">
                   <textarea id="fInfo" placeholder="Écrire ici..."></textarea>
