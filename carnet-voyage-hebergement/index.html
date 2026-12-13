@@ -380,6 +380,9 @@
     font-size:16.5px;font-weight:700;color:var(--cat-color,var(--ink));
     text-shadow:1px 1px 0 rgba(0,0,0,.22);
   }
+  .activity.day3-shadow-test .activity-title{
+    text-shadow:1px 2px 2px rgba(0,0,0,.55);
+  }
   .activity-cat{
     display:inline-block;font-size:10.5px;font-weight:700;
     color:var(--cat-tag-color,var(--ink-soft));
@@ -2764,7 +2767,8 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const icon = iconById(a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
-  el.className = 'activity' + (grouped ? ' compact' + (a.countInTotals === false ? ' not-chosen' : ' is-chosen') : '');
+  const isDay3 = state.days.findIndex(day=>day.id===dayId) === 2;
+  el.className = 'activity' + (isDay3 ? ' day3-shadow-test' : '') + (grouped ? ' compact' + (a.countInTotals === false ? ' not-chosen' : ' is-chosen') : '');
   el.id = 'activity-' + a.id;
   el.style.setProperty('--cat-color', dayColor || cat.color);
   el.style.setProperty('--cat-tag-color', cat.color);
