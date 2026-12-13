@@ -3828,6 +3828,15 @@ function openEditActivityModal(dayId, activityId){
   autoGrowAll();
 }
 function closeActModal(){
+  // Annuler ou fermer l'éditeur ramène toujours à la journée sur laquelle on travaillait.
+  const dayId = editingActivity && editingActivity.dayId;
+  const day = dayId ? state.days.find(d=>d.id===dayId) : null;
+  if(day){
+    activeDayId = day.id;
+    currentView = 'day';
+    activeRegionId = getDayRegion(day);
+    if(!handlingCarnetPopstate && history.state?.carnetModal) preserveCarnetViewAfterModalBack = true;
+  }
   syncCarnetModalBack();
   document.getElementById('actOverlay').classList.remove('active');
   editingActivity = null;
