@@ -3703,6 +3703,7 @@ function setWalkFromLabel(isFirst, prevTitle, customLabel=''){
 }
 function openEditActivityModal(dayId, activityId){
   pushCarnetBackState();
+  document.querySelectorAll('#actOverlay .activity-editor-sections details.hike-editor-box[open]').forEach(section=>{ section.open = false; });
   editingActivity = {dayId, activityId};
   const d = state.days.find(x=>x.id===dayId);
   const modal = document.querySelector('#actOverlay .modal');
