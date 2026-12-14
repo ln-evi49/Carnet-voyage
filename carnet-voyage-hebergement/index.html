@@ -39,7 +39,7 @@
     -webkit-font-smoothing:antialiased;
     padding-bottom:90px;
   }
-   .app{max-width:640px;margin:0 auto;padding:6px 14px 0;}
+    .app{max-width:640px;margin:0 auto;padding:58px 14px 0;}
 
   /* ---- Header / trip title ---- */
   .trip-header{
@@ -2046,6 +2046,7 @@ function importFontSettings(){
 
 function updateSyncUi(){
   const s = window.__sync;
+  if(tripLibraryReady) persistTripLibrary();
   const btn = document.getElementById('syncBtn');
   if(btn){
     let label = '☁️ Synchro';
