@@ -2692,7 +2692,7 @@ function downloadDayPdf(dayId, mode){
       await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));
       page.style.display='block';
       if(status) status.textContent='Préparation de la capture…';
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await new Promise(resolve=>setTimeout(resolve,180));
       const pageRect=page.getBoundingClientRect();
       const anchors=Array.from(page.querySelectorAll('a[href]')).map(link=>{
         const href=link.href||'';
