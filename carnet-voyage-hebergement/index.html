@@ -1079,6 +1079,36 @@
               </div>
               </div>
             </details>
+        <details class="hike-editor-box modal-box editor-primary" data-category-section="hebergement" id="accommodationFields">
+          <summary class="hike-editor-summary"><span class="editor-summary-emoji">🏡</span><span class="editor-summary-label">Équipements</span></summary>
+          <div class="hike-editor-content">
+            <div class="field">
+              <label>🛏️ Nombre de chambres</label>
+              <div class="field-row" style="flex-wrap:wrap;">
+                <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="1 chambre"><span>1 chambre</span></label>
+                <label class="checkbox-line"><input type="radio" name="accommodationRooms" value="2 chambres"><span>2 chambres</span></label>
+              </div>
+            </div>
+            <div class="field"><label>Lits / couchages</label><input id="fAccommodationBeds" placeholder="Ex. 1 lit double + 1 lit simple"></div>
+            <div class="field"><label>Équipements</label><div id="fAccommodationAmenities" class="field-row" style="flex-wrap:wrap;gap:10px;">
+              <label class="checkbox-line"><input type="checkbox" value="Piscine"><span>Piscine</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Wi-Fi"><span>Wi-Fi</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Climatisation"><span>Climatisation</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Salle de bain privée"><span>Salle de bain privée</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Salle de bain partagée"><span>Salle de bain partagée</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Sèche-linge"><span>Sèche-linge</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Parking"><span>Parking</span></label>
+              <label class="checkbox-line"><input type="checkbox" value="Machine à café"><span>Machine à café</span></label>
+            </div></div>
+            <div class="field"><label>Petit-déjeuner</label><input id="fAccommodationBreakfast" placeholder="Ex. inclus, en supplément, non proposé"></div>
+            <div class="field"><label>Wi-Fi (précisions)</label><input id="fAccommodationWifi" placeholder="Ex. gratuit dans tout le logement"></div>
+            <div class="field"><label>Ménage</label><input id="fAccommodationCleaning" placeholder="Ex. inclus / à régler"></div>
+            <div class="field"><label>Stationnement (précisions)</label><input id="fAccommodationParking" placeholder="Ex. privé et gratuit"></div>
+            <div class="field"><label>Machine à café (précisions)</label><input id="fAccommodationCoffee" placeholder="Ex. cafetière filtre"></div>
+            <div class="field"><label>Autres équipements</label><textarea id="fAccommodationExtra" placeholder="Autres équipements ou services"></textarea></div>
+            <div class="field"><label class="checkbox-line"><input type="checkbox" id="fAccommodationOtherCheck"><span>Autre précision</span></label><input id="fAccommodationOther" placeholder="Préciser" style="display:none"></div>
+          </div>
+        </details>
       </div>
       <div class="activity-editor-secondary">
         <details class="hike-editor-box modal-box editor-secondary">
@@ -3948,7 +3978,7 @@ function updateInfoActivityMode(){
 }
 function categoryHasSection(category, section){
   const visible = {
-    hebergement: [],
+    hebergement: ['hebergement'],
     transport: [],
     visite: ['randonnee','culture'],
     repas: ['culture'],
