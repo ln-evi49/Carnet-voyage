@@ -2704,7 +2704,7 @@ function downloadDayPdf(dayId, mode){
       status.textContent='PDF téléphone créé avec les liens cliquables. Tu peux fermer cette fenêtre.';
     }catch(error){
       console.error('Erreur génération PDF téléphone',error);
-      status.textContent='La création du PDF a échoué. Ferme cette fenêtre et réessaie.';
+      status.textContent='Échec PDF : '+(error&&error.message?error.message:String(error))+' — ferme cette fenêtre et transmets-moi ce message.';
       alert('Impossible de créer le PDF téléphone avec liens cliquables. Aucun document n’a été enregistré. '+(error&&error.message?error.message:''));
     }
   };
