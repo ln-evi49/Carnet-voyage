@@ -2731,12 +2731,22 @@ function downloadDayPdf(dayId, mode){
       printWindow.pdfMake.createPdf({content:['Test PDF']}).getBuffer(()=>{
         probeFinished=true;
         clearTimeout(probeTimeout);
-        pdfStage='fabrication du PDF du carnet';
-        if(status) status.textContent='Test PDFMake réussi. Fabrication du PDF du carnet…';
-        let pdfFinished=false;
-        const pdfTimeout=setTimeout(()=>{
-          if(!pdfFinished && status) status.textContent='Le test minimal fonctionne, mais PDFMake bloque sur le contenu du carnet. Le problème vient d’un élément de la définition PDF.';
-        },30000);
+        pdfStage='test du contenu sans ressources images';
+        if(status) status.textContent='Test PDFMake réussi. Vérification du contenu sans images…';
+        const contentOnly={content:converted.content||converted,pageSize:{width:226.77,height:566.93},pageMargins:[14,15,14,15],defaultStyle:{font:'Roboto',fontSize:8,color:'#17303D',lineHeight:1.15}};
+        let contentProbeFinished=false;
+        const contentProbeTimeout=setTimeout(()=>{
+          if(!contentProbeFinished && status) status.textContent='Le contenu seul bloque déjà PDFMake : une structure ou mise en forme d’un élément du carnet est en cause.';
+        },15000);
+        printWindow.pdfMake.createPdf(contentOnly).getBuffer(()=>{
+          contentProbeFinished=true;
+          clearTimeout(contentProbeTimeout);
+          pdfStage='fabrication du PDF du carnet';
+          if(status) status.textContent='Contenu sans images accepté. Vérification du document complet…';
+          let pdfFinished=false;
+          const pdfTimeout=setTimeout(()=>{
+            if(!pdfFinished && status) status.textContent='Le contenu sans images passe, mais le document complet bloque : les ressources images ou les options globales du PDF sont en cause.';
+          },30000);
         printWindow.pdfMake.createPdf(docDefinition).getBuffer(buffer=>{
           pdfFinished=true;
           pdfStage='préparation du téléchargement';
@@ -2764,6 +2774,7 @@ function downloadDayPdf(dayId, mode){
           console.error('Erreur préparation du téléchargement PDF',error);
           if(status) status.textContent='Le PDF a été créé mais le lien de téléchargement n’a pas pu être préparé : '+(error&&error.message?error.message:String(error));
         }
+          });
         });
       });
     }catch(error){
