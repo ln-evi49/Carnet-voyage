@@ -1884,14 +1884,20 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 
 function loadState(){
   try{
-    const raw = localStorage.getItem('trip-data-v2');
-    if(raw){
-      const parsed = JSON.parse(raw);
-      state = Object.assign(state, parsed);
-    }
-  }catch(e){
-    // pas encore de donnée sauvegardée
+    const raw=localStorage.getItem('trip-data-v2');if(raw)state=Object.assign(state,JSON.parse(raw));
+  }catch(e){}
+  try{tripLibrary=JSON.parse(localStorage.getItem(TRIP_LIBRARY_KEY)||'[]');if(!Array.isArray(tripLibrary))tripLibrary=[];}catch(e){tripLibrary=[];}
+  activeTripId=localStorage.getItem(ACTIVE_TRIP_KEY)||'';
+  let activeEntry=tripLibrary.find(x=>x.id===activeTripId);
+  if(activeEntry&&activeEntry.state&&Array.isArray(activeEntry.state.days)){
+    state=activeEntry.state;
+    if(activeEntry.syncCode)localStorage.setItem('trip-sync-code',activeEntry.syncCode);else localStorage.removeItem('trip-sync-code');
+  }else{
+    activeTripId=uid();
+    activeEntry={id:activeTripId,name:state.tripName||'Voyage sans nom',state:JSON.parse(JSON.stringify(state)),syncCode:localStorage.getItem('trip-sync-code')||'',updatedAt:Date.now()};
+    tripLibrary.push(activeEntry);localStorage.setItem(ACTIVE_TRIP_KEY,activeTripId);
   }
+  tripLibraryReady=true;
   if(state.days.length === 0){
     state.days.push({id:uid(), title:'Jour 1', date:'', color:nextDayColor(0), activities:[]});
   }
@@ -1902,11 +1908,58 @@ function loadState(){
   }
   activeDayId = '__cover__';
   currentView='home';
+  persistTripLibrary();
   render();
 }
 
 let deferredRemote = null;
 let deferredTimer = null;
+let tripLibrary = [];
+let activeTripId = '';
+let tripLibraryReady = false;
+const TRIP_LIBRARY_KEY = 'carnet-trip-library-v1';
+const ACTIVE_TRIP_KEY = 'carnet-active-trip-v1';
+
+function persistTripLibrary(){
+  if(!tripLibraryReady || !activeTripId) return;
+  const entry=tripLibrary.find(x=>x.id===activeTripId);if(!entry)return;
+  entry.name=state.tripName||'Voyage sans nom';
+  entry.state=JSON.parse(JSON.stringify(state));
+  entry.syncCode=localStorage.getItem('trip-sync-code')||'';
+  entry.updatedAt=Date.now();
+  try{localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));}catch(e){console.error('Bibliothèque de voyages non enregistrée',e);}
+}
+function renderSideMenu(){
+  const trips=document.getElementById('sideMenuTrips'),current=document.getElementById('sideMenuCurrent'),regions=document.getElementById('sideMenuRegions');
+  if(!trips||!current||!regions)return;
+  trips.innerHTML='';
+  const create=document.createElement('button');create.className='side-menu-item';create.textContent='➕ Créer un nouveau voyage';create.onclick=()=>{toggleSideMenu(false);newTrip();};trips.appendChild(create);
+  tripLibrary.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(entry=>{
+    const b=document.createElement('button');b.className='side-menu-item'+(entry.id===activeTripId?' current':'');
+    const ico=document.createElement('span');ico.textContent=entry.id===activeTripId?'✈️':'🧳';
+    const name=document.createElement('span');name.textContent=entry.name||'Voyage sans nom';b.append(ico,name);
+    if(entry.id===activeTripId){const tag=document.createElement('span');tag.className='side-menu-count';tag.textContent='Ouvert';b.appendChild(tag);}
+    b.onclick=()=>switchTrip(entry.id);trips.appendChild(b);
+  });
+  current.innerHTML='';
+  const home=document.createElement('button');home.className='side-menu-item'+(currentView==='home'?' current':'');home.textContent='🏠 Accueil';home.onclick=()=>{toggleSideMenu(false);goHome();};current.appendChild(home);
+  const count=state.days.reduce((n,d)=>n+(d.activities||[]).filter(a=>a.alert).length,0);
+  const alert=document.createElement('button');alert.className='side-menu-item'+(currentView==='alerts'?' current':'');alert.textContent='🔔 Alertes'+(count?' ('+count+')':'');alert.onclick=()=>{toggleSideMenu(false);goAlerts();};current.appendChild(alert);
+  regions.innerHTML='';
+  REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.className='side-menu-item'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.textContent=r.icon+' '+r.label;b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
+}
+function toggleSideMenu(open){
+  const el=document.getElementById('sideMenuBackdrop');if(!el)return;
+  el.classList.toggle('open',!!open);document.body.classList.toggle('menu-open',!!open);
+  if(open)renderSideMenu();
+}
+function switchTrip(id){
+  if(id===activeTripId){toggleSideMenu(false);return;}
+  const target=tripLibrary.find(x=>x.id===id);if(!target||!target.state)return;
+  persistTripLibrary();localStorage.setItem(ACTIVE_TRIP_KEY,id);
+  if(target.syncCode)localStorage.setItem('trip-sync-code',target.syncCode);else localStorage.removeItem('trip-sync-code');
+  localStorage.removeItem('trip-sync-dirty');location.reload();
+}
 
 function saveState(){
   deferredRemote = null; // une modification locale l'emporte sur une mise à jour distante en attente
@@ -1915,6 +1968,7 @@ function saveState(){
   }catch(e){
     console.error('Erreur de sauvegarde', e);
   }
+  persistTripLibrary();
   try{
     if(localStorage.getItem('trip-sync-code')) localStorage.setItem('trip-sync-dirty', String(Date.now()));
   }catch(e){}
@@ -1949,6 +2003,7 @@ function tryApplyRemote(){
   remote.days.forEach(d=>(d.activities||[]).forEach(a=>{ if(imgs[a.id] && !a.image) a.image = imgs[a.id]; }));
   state = remote;
   try{ localStorage.setItem('trip-data-v2', JSON.stringify(state)); }catch(e){}
+  persistTripLibrary();
   if(activeDayId !== '__cover__' && !state.days.find(d=>d.id === activeDayId)){ activeDayId='__cover__'; currentView='home'; }
   render();
 }
@@ -2070,6 +2125,7 @@ function importFontSettings(){
 
 function updateSyncUi(){
   const s = window.__sync;
+  if(tripLibraryReady)persistTripLibrary();
   if(tripLibraryReady) persistTripLibrary();
   const btn = document.getElementById('syncBtn');
   if(btn){
@@ -2194,24 +2250,13 @@ function importData(file){
 }
 
 function newTrip(){
-  const wantsBackup = confirm(
-    "Créer un nouveau voyage va remplacer le voyage actuellement affiché (\"" + (state.tripName||'ce voyage') + "\").\n\n" +
-    "Cliquez sur OK pour d'abord télécharger une sauvegarde de ce voyage (recommandé), ou Annuler pour tout arrêter."
-  );
-  if(!wantsBackup) return;
-  exportData();
-  if(!confirm("Sauvegarde téléchargée. Continuer et créer un nouveau voyage vierge maintenant ?")) return;
-  if(window.__sync && window.__sync.code && window.__syncDisconnect) window.__syncDisconnect();
-  state = {
-    tripName: "Nouveau voyage",
-    tripPlace: "",
-    paletteVersion: 3,
-    days: [{ id: uid(), title: "Jour 1", date: "", color: nextDayColor(0), activities: [] }]
-  };
-  saveState();
-  activeDayId = '__cover__'; currentView='home'; activeRegionId='';
-  render();
-  alert("Nouveau voyage créé. Pour retrouver l'ancien, utilisez « ⬆️ Restaurer une copie » avec le fichier téléchargé.");
+  if(!confirm("Créer un nouveau voyage ? Le voyage actuel sera conservé dans « Mes voyages »."))return;
+  persistTripLibrary();
+  const fresh={tripName:"Nouveau voyage",tripPlace:"",travelers:3,paletteVersion:3,days:[{id:uid(),title:"Jour 1",date:"",color:nextDayColor(0),activities:[]}]};
+  const id=uid();tripLibrary.push({id,name:fresh.tripName,state:fresh,syncCode:"",updatedAt:Date.now()});
+  try{localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));localStorage.setItem(ACTIVE_TRIP_KEY,id);localStorage.removeItem('trip-sync-code');localStorage.removeItem('trip-sync-dirty');}
+  catch(e){alert("Impossible d'enregistrer ce nouveau voyage sur cet appareil.");return;}
+  location.reload();
 }
 
 function setIfNotFocused(id, value){
@@ -2276,6 +2321,7 @@ function updateAppChromeColor(){
 
 function render(){
   updateAppChromeColor();
+  renderSideMenu();
   const compactHeader = currentView !== 'home';
   ['.trip-dates','.trip-travelers','.backup-row'].forEach(selector=>{
     const element=document.querySelector(selector);
