@@ -2349,9 +2349,7 @@ function render(){
   const coverPanel = document.createElement('div');
   coverPanel.className='day-panel cover-page'+(currentView==='home'?' active':'');
   coverPanel.innerHTML=renderCoverPageContent();
-  const regionGrid=document.createElement('div');regionGrid.className='region-grid';
   const alertSummary=computeTripSummary();
-  const alertCard=document.createElement('button');alertCard.type='button';alertCard.className='region-card alert-summary-card';
   const alertCounts={red:0,orange:0,yellow:0,green:0};
   alertSummary.alerts.forEach(a=>{
     const color=['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red';
@@ -2360,18 +2358,10 @@ function render(){
   const alertCountsHtml=[['red','🔴'],['orange','🟠'],['yellow','🟡'],['green','🟢']]
     .filter(([color])=>alertCounts[color]>0)
     .map(([color,emoji])=>'<span class="alert-summary-count">'+emoji+' '+alertCounts[color]+'</span>').join(' ');
+  const alertCard=document.createElement('button');alertCard.type='button';alertCard.className='region-card alert-summary-card';
   alertCard.innerHTML='<span class="region-card-art" aria-hidden="true">🔔</span><strong>Alertes</strong><span class="region-card-meta">'+(alertSummary.alerts.length?'<span class="alert-summary-count">'+alertSummary.alerts.length+' au total</span>'+alertCountsHtml:'Tout est à jour')+'</span>';
-  alertCard.onclick=goAlerts;regionGrid.appendChild(alertCard);
-  REGION_DEFS.filter(x=>x.id!=='other'||(groupedDays.get('other')||[]).length>0).forEach(region=>{
-
-    const entries=groupedDays.get(region.id)||[],card=document.createElement('button');card.type='button';card.className='region-card';
-    card.innerHTML=(region.photo?'<img class="region-card-photo" src="'+region.photo+'" alt="" loading="lazy" title="Photo : '+region.photoCredit+'">':'<span class="region-card-art" aria-hidden="true">'+region.icon+'</span>')+'<strong>'+region.label+'</strong><span class="region-card-meta">'+entries.length+' jour'+(entries.length>1?'s':'')+'</span>';
-    card.onclick=()=>goRegion(region.id);regionGrid.appendChild(card);
-  });
+  alertCard.onclick=goAlerts;coverPanel.appendChild(alertCard);
   panels.appendChild(coverPanel);
-  const regionMenu=document.createElement("div");regionMenu.className='day-panel region-menu'+(currentView==="home"?" active":"");
-  regionMenu.innerHTML='<div class="region-scenery" aria-hidden="true"></div><div class="region-menu-title">Explorer le voyage</div>';
-  regionMenu.appendChild(regionGrid);panels.appendChild(regionMenu);
   const region=REGION_DEFS.find(x=>x.id===activeRegionId);
   if(region){
     const regionPanel=document.createElement('div');regionPanel.className='day-panel region-page'+(currentView==='region'?' active':'');
