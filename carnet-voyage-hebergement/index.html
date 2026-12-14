@@ -2691,7 +2691,7 @@ function downloadDayPdf(dayId, mode){
       const images=Array.from(page.querySelectorAll('img'));
       await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));
       page.style.display='block';
-      if(status) status.textContent='Mise en page du PDF téléphone…';
+      if(status) status.textContent='Préparation de la capture…';
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const pageRect=page.getBoundingClientRect();
       const anchors=Array.from(page.querySelectorAll('a[href]')).map(link=>{
@@ -2699,7 +2699,9 @@ function downloadDayPdf(dayId, mode){
         const rect=link.getBoundingClientRect();
         return {href, left:rect.left-pageRect.left, top:rect.top-pageRect.top, right:rect.right-pageRect.left, bottom:rect.bottom-pageRect.top};
       }).filter(link=>/^(https?:|mailto:|tel:)/i.test(link.href) && link.right>link.left && link.bottom>link.top);
-      const canvas=await printWindow.html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:302});
+      if(status) status.textContent='Capture du contenu (format allégé pour téléphone)…';
+      const canvas=await printWindow.html2canvas(page,{scale:1,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:302});
+      if(status) status.textContent='Assemblage du PDF et des liens…';
       const {jsPDF}=printWindow.jspdf;
       const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:[80,200],compress:true});
       const pageHeightPx=Math.round(canvas.width*2.5);
@@ -2718,7 +2720,7 @@ function downloadDayPdf(dayId, mode){
         ctx.fillStyle='#ffffff';
         ctx.fillRect(0,0,slice.width,slice.height);
         ctx.drawImage(canvas,0,yOffset,canvas.width,sliceHeight,0,0,canvas.width,sliceHeight);
-        const imageData=slice.toDataURL('image/jpeg',0.94);
+        const imageData=slice.toDataURL('image/jpeg',0.86);
         pdf.addImage(imageData,'JPEG',0,0,80,sliceHeight*mmPerPx,undefined,'FAST');
         anchors.forEach(link=>{
           const left=Math.max(0,link.left*scaleX);
