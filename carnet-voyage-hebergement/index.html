@@ -2669,7 +2669,7 @@ function downloadDayPdf(dayId, mode){
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
-  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script></head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
+  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://unpkg.com/html2canvas-pro@2.6.3/dist/html2canvas-pro.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script></head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
@@ -2687,30 +2687,62 @@ function downloadDayPdf(dayId, mode){
     const status=printWindow.document.getElementById('pdf-status');
     const page=printWindow.document.querySelector('.pdf-page');
     try{
-      if(typeof printWindow.html2pdf!=='function') throw new Error('Bibliothèque PDF indisponible');
+      if(typeof printWindow.html2canvas!=='function' || !printWindow.jspdf || !printWindow.jspdf.jsPDF) throw new Error('Les bibliothèques PDF ne sont pas accessibles');
       const images=Array.from(page.querySelectorAll('img'));
       await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));
       page.style.display='block';
-      const options={
-        margin:0,
-        filename:fileTitle+'.pdf',
-        image:{type:'jpeg',quality:0.94},
-        html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:302},
-        jsPDF:{unit:'mm',format:[80,200],orientation:'portrait',compress:true},
-        pagebreak:{mode:['css','legacy']},
-        enableLinks:true
-      };
-      await printWindow.html2pdf().set(options).from(page).save();
-      status.textContent='PDF téléphone créé avec les liens cliquables. Tu peux fermer cette fenêtre.';
+      if(status) status.textContent='Mise en page du PDF téléphone…';
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const pageRect=page.getBoundingClientRect();
+      const anchors=Array.from(page.querySelectorAll('a[href]')).map(link=>{
+        const href=link.href||'';
+        const rect=link.getBoundingClientRect();
+        return {href, left:rect.left-pageRect.left, top:rect.top-pageRect.top, right:rect.right-pageRect.left, bottom:rect.bottom-pageRect.top};
+      }).filter(link=>/^(https?:|mailto:|tel:)/i.test(link.href) && link.right>link.left && link.bottom>link.top);
+      const canvas=await printWindow.html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:302});
+      const {jsPDF}=printWindow.jspdf;
+      const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:[80,200],compress:true});
+      const pageHeightPx=Math.round(canvas.width*2.5);
+      const mmPerPx=80/canvas.width;
+      const scaleX=canvas.width/pageRect.width;
+      const scaleY=canvas.height/pageRect.height;
+      const pageCount=Math.ceil(canvas.height/pageHeightPx);
+      for(let pageIndex=0;pageIndex<pageCount;pageIndex++){
+        if(pageIndex>0) pdf.addPage([80,200],'portrait');
+        const yOffset=pageIndex*pageHeightPx;
+        const sliceHeight=Math.min(pageHeightPx,canvas.height-yOffset);
+        const slice=document.createElement('canvas');
+        slice.width=canvas.width;
+        slice.height=sliceHeight;
+        const ctx=slice.getContext('2d');
+        ctx.fillStyle='#ffffff';
+        ctx.fillRect(0,0,slice.width,slice.height);
+        ctx.drawImage(canvas,0,yOffset,canvas.width,sliceHeight,0,0,canvas.width,sliceHeight);
+        const imageData=slice.toDataURL('image/jpeg',0.94);
+        pdf.addImage(imageData,'JPEG',0,0,80,sliceHeight*mmPerPx,undefined,'FAST');
+        anchors.forEach(link=>{
+          const left=Math.max(0,link.left*scaleX);
+          const right=Math.min(canvas.width,link.right*scaleX);
+          const top=link.top*scaleY;
+          const bottom=link.bottom*scaleY;
+          const segmentTop=Math.max(top,yOffset);
+          const segmentBottom=Math.min(bottom,yOffset+sliceHeight);
+          if(right>left && segmentBottom>segmentTop){
+            pdf.link(left*mmPerPx,(segmentTop-yOffset)*mmPerPx,(right-left)*mmPerPx,(segmentBottom-segmentTop)*mmPerPx,{url:link.href});
+          }
+        });
+      }
+      pdf.save(fileTitle+'.pdf');
+      if(status) status.textContent='PDF téléphone créé avec les liens cliquables. Tu peux fermer cette fenêtre.';
     }catch(error){
       console.error('Erreur génération PDF téléphone',error);
-      status.textContent='Échec PDF : '+(error&&error.message?error.message:String(error))+' — ferme cette fenêtre et transmets-moi ce message.';
-      alert('Impossible de créer le PDF téléphone avec liens cliquables. Aucun document n’a été enregistré. '+(error&&error.message?error.message:''));
+      if(status) status.textContent='Échec PDF : '+(error&&error.message?error.message:String(error))+' — ferme cette fenêtre et transmets-moi ce message.';
+      alert('Impossible de créer le PDF téléphone. '+(error&&error.message?error.message:''));
     }
   };
   let pdfLibraryWaits=0;
   const waitForPdfLibraries=()=>{
-    if(typeof printWindow.html2pdf==='function') startPdf();
+    if(typeof printWindow.html2canvas==='function' && printWindow.jspdf && printWindow.jspdf.jsPDF) startPdf();
     else if(++pdfLibraryWaits<80) setTimeout(waitForPdfLibraries,150);
     else {
       const status=printWindow.document.getElementById('pdf-status');
