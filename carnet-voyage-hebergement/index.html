@@ -2733,17 +2733,36 @@ function downloadDayPdf(dayId, mode){
         clearTimeout(probeTimeout);
         pdfStage='test du contenu sans ressources images';
         if(status) status.textContent='Test PDFMake réussi. Vérification du contenu sans images…';
-        const contentOnly={content:converted.content||converted,pageSize:{width:226.77,height:566.93},pageMargins:[14,15,14,15],defaultStyle:{font:'Roboto',fontSize:8,color:'#17303D',lineHeight:1.15}};
-        let contentProbeFinished=false;
-        const contentProbeTimeout=setTimeout(()=>{
-          if(!contentProbeFinished && status) status.textContent='Le contenu seul bloque déjà PDFMake : une structure ou mise en forme d’un élément du carnet est en cause.';
-        },15000);
-        printWindow.pdfMake.createPdf(contentOnly).getBuffer(()=>{
-          contentProbeFinished=true;
-          clearTimeout(contentProbeTimeout);
+        (async()=>{
+          const nodes=Array.isArray(converted.content)?converted.content:[converted];
+          const probeOptions={pageSize:{width:226.77,height:566.93},pageMargins:[14,15,14,15],defaultStyle:{font:'Roboto',fontSize:8,color:'#17303D',lineHeight:1.15}};
+          for(let i=0;i<nodes.length;i++){
+            if(status) status.textContent='Diagnostic PDF : vérification de l’élément '+(i+1)+' sur '+nodes.length+'…';
+            let timer;
+            const result=await Promise.race([
+              new Promise(resolve=>printWindow.pdfMake.createPdf(Object.assign({content:[nodes[i]]},probeOptions)).getBuffer(()=>resolve('ok'))),
+              new Promise(resolve=>{timer=setTimeout(()=>resolve('timeout'),4000);})
+            ]);
+            clearTimeout(timer);
+            if(result!=='ok'){
+              const item=nodes[i]||{};
+              const kind=Array.isArray(item)?'tableau':(item.table?'tableau':item.text!==undefined?'texte':item.image?'image':item.stack?'groupe':Object.keys(item).join(', ')||typeof item);
+              if(status) status.textContent='Élément bloquant repéré : n°'+(i+1)+' sur '+nodes.length+' (type : '+kind+'). Envoie-moi ce message.';
+              return;
+            }
+          }
           pdfStage='fabrication du PDF du carnet';
-          if(status) status.textContent='Contenu sans images accepté. Vérification du document complet…';
-          let pdfFinished=false;
+          if(status) status.textContent='Chaque élément passe individuellement. Vérification de leur assemblage…';
+          let contentProbeFinished=false;
+          const contentProbeTimeout=setTimeout(()=>{
+            if(!contentProbeFinished && status) status.textContent='Chaque élément passe seul, mais leur assemblage bloque PDFMake : le problème vient de leur interaction ou d’une option globale.';
+          },15000);
+          printWindow.pdfMake.createPdf(Object.assign({content:nodes},probeOptions)).getBuffer(()=>{
+            contentProbeFinished=true;
+            clearTimeout(contentProbeTimeout);
+            pdfStage='fabrication du PDF du carnet';
+            if(status) status.textContent='Contenu sans images accepté. Vérification du document complet…';
+            let pdfFinished=false;
           const pdfTimeout=setTimeout(()=>{
             if(!pdfFinished && status) status.textContent='Le contenu sans images passe, mais le document complet bloque : les ressources images ou les options globales du PDF sont en cause.';
           },30000);
@@ -2774,7 +2793,10 @@ function downloadDayPdf(dayId, mode){
           console.error('Erreur préparation du téléchargement PDF',error);
           if(status) status.textContent='Le PDF a été créé mais le lien de téléchargement n’a pas pu être préparé : '+(error&&error.message?error.message:String(error));
         }
+            });
           });
+        })().catch(error=>{
+          if(status) status.textContent='Erreur pendant le diagnostic des éléments PDF : '+(error&&error.message?error.message:String(error));
         });
       });
     }catch(error){
