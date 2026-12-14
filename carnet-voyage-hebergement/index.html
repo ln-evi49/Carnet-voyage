@@ -2749,7 +2749,19 @@ function downloadDayPdf(dayId, mode){
               if(nestedResult!=='ok'){
                 const child=firstNode.stack[j]||{};
                 const childKind=Array.isArray(child)?'tableau':(child.table?'tableau':child.text!==undefined?'texte':child.image?'image':child.stack?'groupe':Object.keys(child).join(', ')||typeof child);
-                if(status) status.textContent='Sous-élément bloquant : groupe 1, élément '+(j+1)+' sur '+firstNode.stack.length+' (type : '+childKind+'). Envoie-moi ce message.';
+                if(child.text!==undefined){
+                  let plainTimer;
+                  const plainResult=await Promise.race([
+                    new Promise(resolve=>printWindow.pdfMake.createPdf(Object.assign({content:[{text:child.text}]},probeOptions)).getBuffer(()=>resolve('ok'))),
+                    new Promise(resolve=>{plainTimer=setTimeout(()=>resolve('timeout'),4000);})
+                  ]);
+                  clearTimeout(plainTimer);
+                  const textType=Array.isArray(child.text)?'tableau':typeof child.text;
+                  const textLength=typeof child.text==='string'?child.text.length:Array.isArray(child.text)?child.text.length:'n/a';
+                  const preview=(typeof child.text==='string'?child.text:Array.isArray(child.text)?child.text.map(part=>typeof part==='string'?part:(part&&typeof part.text==='string'?part.text:'')).join(' '):'').replace(/\\s+/g,' ').slice(0,55);
+                  const detail=' clés '+Object.keys(child).join(', ')+' ; texte '+textType+' ('+textLength+') ; simplifié '+(plainResult==='ok'?'OK':'bloqué')+(preview?' ; « '+preview+' »':'');
+                  if(status) status.textContent='Diagnostic texte : groupe 1, élément '+(j+1)+' sur '+firstNode.stack.length+'.'+detail+'. Envoie-moi ce message.';
+                }else if(status) status.textContent='Sous-élément bloquant : groupe 1, élément '+(j+1)+' sur '+firstNode.stack.length+' (type : '+childKind+').';
                 return;
               }
             }
