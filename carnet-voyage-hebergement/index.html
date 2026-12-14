@@ -2715,8 +2715,15 @@ function downloadDayPdf(dayId, mode){
         info:{title:fileTitle}
       });
       if(status) status.textContent='Création du PDF téléphone…';
-      printWindow.pdfMake.createPdf(docDefinition).getBlob(blob=>{
+      let pdfFinished=false;
+      const pdfTimeout=setTimeout(()=>{
+        if(!pdfFinished && status) status.textContent='La mise en page prend trop de temps sur ce téléphone. Ferme cette fenêtre et transmets-moi ce message.';
+      },30000);
+      printWindow.pdfMake.createPdf(docDefinition).getBuffer(buffer=>{
+        pdfFinished=true;
+        clearTimeout(pdfTimeout);
         try{
+          const blob=new Blob([buffer],{type:'application/pdf'});
           const pdfUrl=printWindow.URL.createObjectURL(blob);
           const download=document.createElement('a');
           download.href=pdfUrl;
