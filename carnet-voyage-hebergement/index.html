@@ -2721,17 +2721,26 @@ function downloadDayPdf(dayId, mode){
         defaultStyle:{font:'Roboto',fontSize:8,color:'#17303D',lineHeight:1.15},
         info:{title:fileTitle}
       });
-      pdfStage='fabrication du PDF par PDFMake';
-      if(status) status.textContent='Diagnostic PDF : fabrication du fichier…';
+      pdfStage='test du moteur PDFMake';
+      if(status) status.textContent='Diagnostic PDF : test du moteur de création…';
       await new Promise(resolve=>setTimeout(resolve,80));
-      let pdfFinished=false;
-      const pdfTimeout=setTimeout(()=>{
-        if(!pdfFinished && status) status.textContent='Blocage PDF détecté à cette étape : '+pdfStage+'. Ferme cette fenêtre et transmets-moi ce message.';
-      },30000);
-      printWindow.pdfMake.createPdf(docDefinition).getBuffer(buffer=>{
-        pdfFinished=true;
-        pdfStage='préparation du téléchargement';
-        clearTimeout(pdfTimeout);
+      let probeFinished=false;
+      const probeTimeout=setTimeout(()=>{
+        if(!probeFinished && status) status.textContent='Blocage confirmé : PDFMake ne termine même pas un PDF de test minimal. Le problème vient du moteur PDFMake ou de son environnement, pas du contenu du carnet.';
+      },12000);
+      printWindow.pdfMake.createPdf({content:['Test PDF']}).getBuffer(()=>{
+        probeFinished=true;
+        clearTimeout(probeTimeout);
+        pdfStage='fabrication du PDF du carnet';
+        if(status) status.textContent='Test PDFMake réussi. Fabrication du PDF du carnet…';
+        let pdfFinished=false;
+        const pdfTimeout=setTimeout(()=>{
+          if(!pdfFinished && status) status.textContent='Le test minimal fonctionne, mais PDFMake bloque sur le contenu du carnet. Le problème vient d’un élément de la définition PDF.';
+        },30000);
+        printWindow.pdfMake.createPdf(docDefinition).getBuffer(buffer=>{
+          pdfFinished=true;
+          pdfStage='préparation du téléchargement';
+          clearTimeout(pdfTimeout);
         try{
           const blob=new Blob([buffer],{type:'application/pdf'});
           const pdfUrl=printWindow.URL.createObjectURL(blob);
@@ -2755,6 +2764,7 @@ function downloadDayPdf(dayId, mode){
           console.error('Erreur préparation du téléchargement PDF',error);
           if(status) status.textContent='Le PDF a été créé mais le lien de téléchargement n’a pas pu être préparé : '+(error&&error.message?error.message:String(error));
         }
+        });
       });
     }catch(error){
       console.error('Erreur génération PDF téléphone',error);
