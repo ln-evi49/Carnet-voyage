@@ -114,6 +114,20 @@
     font-size:14px;outline:none;padding:2px 0;flex:1;
   }
   .backup-row{display:flex;gap:8px;margin-top:0;flex-wrap:wrap;}
+  .side-menu-toggle{position:fixed;z-index:10020;left:12px;top:10px;width:42px;height:42px;border:1px solid #D9D5E8;border-radius:12px;background:#fff;color:#51466E;font-size:23px;box-shadow:0 2px 9px rgba(40,30,70,.15);cursor:pointer}
+  .side-menu-backdrop{position:fixed;inset:0;z-index:10021;background:rgba(30,25,45,.32);display:none}
+  .side-menu-backdrop.open{display:block}
+  .side-menu{position:absolute;left:0;top:0;bottom:0;width:min(310px,86vw);overflow:auto;background:#F9F7FD;padding:18px 14px 28px;box-shadow:5px 0 24px rgba(30,25,45,.18);transform:translateX(-102%);transition:transform .22s ease}
+  .side-menu-backdrop.open .side-menu{transform:translateX(0)}
+  .side-menu-head{display:flex;align-items:center;justify-content:space-between;margin:28px 4px 16px;font-weight:800;color:#51466E;font-size:16px}
+  .side-menu-close{border:0;background:transparent;font-size:25px;color:#51466E;padding:2px 8px;cursor:pointer}
+  .side-menu-section{font-size:11px;font-weight:800;letter-spacing:.08em;color:#89819D;margin:16px 8px 7px;text-transform:uppercase}
+  .side-menu-item{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:10px;background:transparent;padding:10px 11px;text-align:left;color:#34334A;font:600 14px var(--body-font);cursor:pointer}
+  .side-menu-item:active,.side-menu-item:hover{background:#EDE7F7}
+  .side-menu-item.current{background:#E5DDF3;color:#51466E;font-weight:800}
+  .side-menu-item .side-menu-count{margin-left:auto;font-size:11px;color:#82769C}
+  .side-menu-divider{height:1px;background:#DDD6E9;margin:14px 4px}
+  body.menu-open{overflow:hidden}
   .backup-row.primary-actions{flex-wrap:nowrap;gap:6px;}
   .backup-row.primary-actions .backup-btn{padding:7px 8px;white-space:nowrap;}
   .cover-page{
@@ -766,6 +780,21 @@
 </style>
 </head>
 <body>
+  <button class="side-menu-toggle" type="button" aria-label="Ouvrir le menu des voyages" onclick="toggleSideMenu(true)">☰</button>
+  <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
+    <nav class="side-menu" aria-label="Navigation des voyages">
+      <div class="side-menu-head"><span>Mes voyages</span><button class="side-menu-close" onclick="toggleSideMenu(false)" aria-label="Fermer">×</button></div>
+      <div id="sideMenuTrips"></div>
+      <div class="side-menu-divider"></div>
+      <div class="side-menu-section">Voyage ouvert</div>
+      <div id="sideMenuCurrent"></div>
+      <div class="side-menu-section">Zones géographiques</div>
+      <div id="sideMenuRegions"></div>
+      <div class="side-menu-divider"></div>
+      <button class="side-menu-item" onclick="exportData();toggleSideMenu(false)">⬇️ Sauvegarder une copie</button>
+      <button class="side-menu-item" onclick="document.getElementById('importFileInput').click();toggleSideMenu(false)">⬆️ Restaurer une copie</button>
+    </nav>
+  </div>
 <div class="app">
 
   <div class="trip-header">
@@ -779,15 +808,10 @@
     </div>
     <div class="trip-sub trip-travelers"><span class="trip-travelers-icon" style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:block"><circle cx="9" cy="7.5" r="3.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2"/><circle cx="17" cy="8.5" r="2.5" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.1"/><path d="M2.8 19.5v-1.2a6.2 6.2 0 0 1 12.4 0v1.2Z" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.2 13.8a4.8 4.8 0 0 1 6 4.6v1.1h-4.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voyageurs :</span></span><input id="tripTravelers" type="number" min="1" step="1" value="3" style="width:32px;max-width:32px;flex:0 0 32px;padding-left:2px;padding-right:2px;text-align:center;" onchange="updateTripTravelers()" /><span>personnes</span></div>
     <div class="backup-row primary-actions">
-      <button class="backup-btn" onclick="newTrip()">🆕 Nouveau voyage</button>
       <button class="backup-btn" id="syncBtn" onclick="openSyncModal()">☁️ Synchro</button>
       <button class="backup-btn" id="fontBtn" onclick="openFontModal()">🎨 Polices</button>
     </div>
-    <div class="backup-row">
-      <button class="backup-btn" onclick="exportData()">⬇️ Sauvegarder une copie</button>
-      <button class="backup-btn" onclick="document.getElementById('importFileInput').click()">⬆️ Restaurer une copie</button>
-      <input type="file" id="importFileInput" accept="application/json" style="display:none;" onchange="importData(this.files[0])" />
-    </div>
+    <input type="file" id="importFileInput" accept="application/json" style="display:none;" onchange="importData(this.files[0])" />
   </div>
 
   <div class="day-tabs" id="dayTabs"></div>
