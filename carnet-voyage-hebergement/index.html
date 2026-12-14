@@ -3207,7 +3207,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   }
 
   const displayTitle = isLocked ? '🎁 Surprise ??? ???' : escapeHtml(a.title || 'Sans titre');
-  const displayIcon = isLocked ? renderIconSvg('surprise') : (a.category === 'info' ? '<span class="info-day-symbol">i</span>' : renderIconSvg(icon.id));
+  const displayIcon = isLocked ? renderIconSvg('surprise') : renderIconSvg(icon.id);
   const surpriseToggleBtn = a.surprise
     ? (isLocked
         ? `<button class="icon-btn" title="Révéler la surprise" onclick="unlockSurprise('${dayId}','${a.id}')">🔓</button>`
