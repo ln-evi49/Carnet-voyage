@@ -2348,9 +2348,11 @@ function goRegion(id){ pushCarnetViewState(); activeRegionId=id; currentView='re
 function goAlerts(){ pushCarnetViewState(); currentView='alerts'; render(); if(window.scrollTo) window.scrollTo(0,0); }
 function goDay(id){
   if(id==='__cover__'){ goHome(); return; }
-  pushCarnetViewState();
+  const selected=state.days.find(d=>d.id===id);
+  if(selected) activeRegionId=getDayRegion(selected);
+  // Le bouton Retour depuis une journée doit toujours revenir à sa zone géographique.
+  history.pushState({...carnetHistorySnapshot(), view:'region', regionId:activeRegionId}, '');
   activeDayId=id; currentView='day';
-  const selected=state.days.find(d=>d.id===id); if(selected) activeRegionId=getDayRegion(selected);
   render(); if(window.scrollTo) window.scrollTo(0,0);
 }
 function saveRegionInfo(){
