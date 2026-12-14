@@ -3643,8 +3643,18 @@ function openEditDayModal(dayId){
   document.getElementById('dayOverlay').classList.add('active');
 }
 function closeDayModal(){
+  // En annulant l'édition du départ de demain, rester sur le jour qui était ouvert.
+  const dayId = editingDay;
+  const day = dayId ? state.days.find(d=>d.id===dayId) : null;
+  if(day){
+    activeDayId = day.id;
+    currentView = 'day';
+    activeRegionId = getDayRegion(day);
+    if(!handlingCarnetPopstate && history.state?.carnetModal) preserveCarnetViewAfterModalBack = true;
+  }
   syncCarnetModalBack();
   document.getElementById('dayOverlay').classList.remove('active');
+  editingDay = null;
 }
 function saveDay(){
   const title = document.getElementById('fDayTitle').value.trim() || 'Sans titre';
