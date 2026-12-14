@@ -2680,7 +2680,10 @@ function downloadDayPdf(dayId, mode){
   printWindow.document.open();
   printWindow.document.write(documentHtml);
   printWindow.document.close();
+  let pdfStarted=false;
   const startPdf=async()=>{
+    if(pdfStarted) return;
+    pdfStarted=true;
     const status=printWindow.document.getElementById('pdf-status');
     const page=printWindow.document.querySelector('.pdf-page');
     try{
