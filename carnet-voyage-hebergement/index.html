@@ -127,6 +127,12 @@
   .side-menu-item:active,.side-menu-item:hover{background:#EDE7F7}
   .side-menu-item.current{background:#E5DDF3;color:#51466E;font-weight:800}
   .side-menu-item .side-menu-count{margin-left:auto;font-size:11px;color:#82769C}
+  .side-menu-regions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:2px 3px 4px;}
+  .side-region-tile{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px;border:1px solid #E1DBEC;border-radius:9px;background:#fff;color:#51466E;font:700 11px var(--body-font);text-align:center;cursor:pointer;}
+  .side-region-tile img{display:block;width:100%;height:43px;object-fit:cover;border-radius:6px;}
+  .side-region-tile .side-region-placeholder{height:43px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#F0EBF7;border-radius:6px;}
+  .side-region-tile.current{border:2px solid #9A86C5;background:#EEE8F8;padding:3px;}
+  .side-region-tile:active,.side-region-tile:hover{background:#EDE7F7;}
   .side-menu-divider{height:1px;background:#DDD6E9;margin:9px 4px}
   body.menu-open{overflow:hidden}
   .backup-row.primary-actions{flex-wrap:nowrap;gap:6px;}
@@ -1983,8 +1989,8 @@ function renderSideMenu(){
   const home=document.createElement('button');home.className='side-menu-item'+(currentView==='home'?' current':'');home.textContent='🏠 Accueil';home.onclick=()=>{toggleSideMenu(false);goHome();};current.appendChild(home);
   const count=state.days.reduce((n,d)=>n+(d.activities||[]).filter(a=>a.alert).length,0);
   const alert=document.createElement('button');alert.className='side-menu-item'+(currentView==='alerts'?' current':'');alert.textContent='🔔 Alertes'+(count?' ('+count+')':'');alert.onclick=()=>{toggleSideMenu(false);goAlerts();};current.appendChild(alert);
-  regions.innerHTML='';
-  REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.className='side-menu-item'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.textContent=r.icon+' '+r.label;b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
+  regions.innerHTML='';regions.className='side-menu-regions-grid';
+  REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='side-region-tile'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.setAttribute('aria-label',r.label);if(r.photo){const img=document.createElement('img');img.src=r.photo;img.alt='';img.loading='lazy';b.appendChild(img);}else{const placeholder=document.createElement('span');placeholder.className='side-region-placeholder';placeholder.textContent=r.icon;b.appendChild(placeholder);}const label=document.createElement('span');label.textContent=r.label;b.appendChild(label);b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
 }
 function toggleSideMenu(open){
   const el=document.getElementById('sideMenuBackdrop');if(!el)return;
