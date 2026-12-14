@@ -3519,16 +3519,16 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   if(a.category === 'hebergement'){
     const accommodationItems = [];
-    if(a.accommodationRooms) accommodationItems.push(escapeHtml(a.accommodationRooms));
-    if(a.accommodationBeds) accommodationItems.push('Lits : ' + escapeHtml(a.accommodationBeds).replace(/\n/g,'<br>'));
-    if(Array.isArray(a.accommodationAmenities)) accommodationItems.push(...a.accommodationAmenities.map(escapeHtml));
-    if(a.accommodationBreakfast) accommodationItems.push('Petit-déjeuner : ' + escapeHtml(a.accommodationBreakfast));
-    if(a.accommodationWifi) accommodationItems.push('Wi-Fi : ' + escapeHtml(a.accommodationWifi));
-    if(a.accommodationCleaning) accommodationItems.push('Ménage : ' + escapeHtml(a.accommodationCleaning));
-    if(a.accommodationParking) accommodationItems.push('Stationnement : ' + escapeHtml(a.accommodationParking));
-    if(a.accommodationCoffee) accommodationItems.push('Machine à café : ' + escapeHtml(a.accommodationCoffee));
-    if(a.accommodationExtra) accommodationItems.push('Autres équipements : ' + escapeHtml(a.accommodationExtra).replace(/\n/g,'<br>'));
-    if(a.accommodationOther) accommodationItems.push('Autre : ' + escapeHtml(a.accommodationOther));
+    if(a.accommodationRooms) accommodationItems.push(escapeHtml(accommodationPlainText(a.accommodationRooms)));
+    if(a.accommodationBeds) accommodationItems.push('Lits : ' + escapeHtml(accommodationPlainText(a.accommodationBeds)).replace(/\n/g,'<br>'));
+    if(Array.isArray(a.accommodationAmenities)) accommodationItems.push(...a.accommodationAmenities.map(v=>escapeHtml(accommodationPlainText(v))));
+    if(a.accommodationBreakfast) accommodationItems.push('Petit-déjeuner : ' + escapeHtml(accommodationPlainText(a.accommodationBreakfast)));
+    if(a.accommodationWifi) accommodationItems.push('Wi-Fi : ' + escapeHtml(accommodationPlainText(a.accommodationWifi)));
+    if(a.accommodationCleaning) accommodationItems.push('Ménage : ' + escapeHtml(accommodationPlainText(a.accommodationCleaning)));
+    if(a.accommodationParking) accommodationItems.push('Stationnement : ' + escapeHtml(accommodationPlainText(a.accommodationParking)));
+    if(a.accommodationCoffee) accommodationItems.push('Machine à café : ' + escapeHtml(accommodationPlainText(a.accommodationCoffee)));
+    if(a.accommodationExtra) accommodationItems.push('Autres équipements : ' + escapeHtml(accommodationPlainText(a.accommodationExtra)).replace(/\n/g,'<br>'));
+    if(a.accommodationOther) accommodationItems.push('Autre : ' + escapeHtml(accommodationPlainText(a.accommodationOther)));
     if(accommodationItems.length){
       const accommodationBody = accommodationItems.map(item=>'• '+item).join('<br>');
       addSec('logement', '🏡', 'Équipements', `<div class="activity-notes">${accommodationBody}</div>`, trunc(accommodationItems.join(' · '), 46));
@@ -4001,23 +4001,30 @@ function updateCategorySections(){
 function toggleBookingPlatformField(){
   updateCategorySections();
 }
+function accommodationPlainText(value){
+  const raw=String(value ?? '');
+  if(!raw.startsWith('RICH:')) return raw;
+  return new DOMParser().parseFromString(raw.slice(5),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+}
 function setAccommodationFields(a){
-  const rooms = a && a.accommodationRooms ? a.accommodationRooms : '';
+  const roomsText = accommodationPlainText(a && a.accommodationRooms);
+  const roomMatch = roomsText.match(/\b([12])\s*chambres?\b/i);
+  const rooms = roomMatch ? (roomMatch[1] + (roomMatch[1] === '1' ? ' chambre' : ' chambres')) : roomsText.trim();
   const values = {
     fAccommodationNights: a && Number(a.accommodationNights)>0 ? Number(a.accommodationNights) : 1,
-    fAccommodationBeds: (a && a.accommodationBeds) || '',
-    fAccommodationBreakfast: (a && a.accommodationBreakfast) || '',
-    fAccommodationWifi: (a && a.accommodationWifi) || '',
-    fAccommodationParking: (a && a.accommodationParking) || '',
-    fAccommodationCoffee: (a && a.accommodationCoffee) || '',
-    fAccommodationCleaning: (a && a.accommodationCleaning) || '',
-    fAccommodationExtra: (a && a.accommodationExtra) || ''
+    fAccommodationBeds: accommodationPlainText(a && a.accommodationBeds),
+    fAccommodationBreakfast: accommodationPlainText(a && a.accommodationBreakfast),
+    fAccommodationWifi: accommodationPlainText(a && a.accommodationWifi),
+    fAccommodationParking: accommodationPlainText(a && a.accommodationParking),
+    fAccommodationCoffee: accommodationPlainText(a && a.accommodationCoffee),
+    fAccommodationCleaning: accommodationPlainText(a && a.accommodationCleaning),
+    fAccommodationExtra: accommodationPlainText(a && a.accommodationExtra)
   };
   Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value;});
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
-  const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities : [];
+  const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities.map(accommodationPlainText) : [];
   document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
-  const other = (a && a.accommodationOther) || '';
+  const other = accommodationPlainText(a && a.accommodationOther);
   const otherInput=document.getElementById('fAccommodationOther');
   const otherCheck=document.getElementById('fAccommodationOtherCheck');
   if(otherInput){otherInput.value=other;otherInput.style.display=other?'block':'none';}
