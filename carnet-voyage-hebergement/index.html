@@ -1957,6 +1957,7 @@ function switchTrip(id){
   if(id===activeTripId){toggleSideMenu(false);return;}
   const target=tripLibrary.find(x=>x.id===id);if(!target||!target.state)return;
   persistTripLibrary();localStorage.setItem(ACTIVE_TRIP_KEY,id);
+  try{localStorage.setItem('trip-data-v2',JSON.stringify(target.state));}catch(e){}
   if(target.syncCode)localStorage.setItem('trip-sync-code',target.syncCode);else localStorage.removeItem('trip-sync-code');
   localStorage.removeItem('trip-sync-dirty');location.reload();
 }
@@ -2254,7 +2255,7 @@ function newTrip(){
   persistTripLibrary();
   const fresh={tripName:"Nouveau voyage",tripPlace:"",travelers:3,paletteVersion:3,days:[{id:uid(),title:"Jour 1",date:"",color:nextDayColor(0),activities:[]}]};
   const id=uid();tripLibrary.push({id,name:fresh.tripName,state:fresh,syncCode:"",updatedAt:Date.now()});
-  try{localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));localStorage.setItem(ACTIVE_TRIP_KEY,id);localStorage.removeItem('trip-sync-code');localStorage.removeItem('trip-sync-dirty');}
+  try{localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));localStorage.setItem(ACTIVE_TRIP_KEY,id);localStorage.setItem('trip-data-v2',JSON.stringify(fresh));localStorage.removeItem('trip-sync-code');localStorage.removeItem('trip-sync-dirty');}
   catch(e){alert("Impossible d'enregistrer ce nouveau voyage sur cet appareil.");return;}
   location.reload();
 }
