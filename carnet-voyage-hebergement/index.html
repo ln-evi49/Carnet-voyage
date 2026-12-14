@@ -2736,6 +2736,25 @@ function downloadDayPdf(dayId, mode){
         (async()=>{
           const nodes=Array.isArray(converted.content)?converted.content:[converted];
           const probeOptions={pageSize:{width:226.77,height:566.93},pageMargins:[14,15,14,15],defaultStyle:{font:'Roboto',fontSize:8,color:'#17303D',lineHeight:1.15}};
+          const firstNode=nodes[0];
+          if(firstNode && Array.isArray(firstNode.stack)){
+            for(let j=0;j<firstNode.stack.length;j++){
+              if(status) status.textContent='Diagnostic PDF : vérification du sous-élément '+(j+1)+' du premier groupe…';
+              let nestedTimer;
+              const nestedResult=await Promise.race([
+                new Promise(resolve=>printWindow.pdfMake.createPdf(Object.assign({content:[firstNode.stack[j]]},probeOptions)).getBuffer(()=>resolve('ok'))),
+                new Promise(resolve=>{nestedTimer=setTimeout(()=>resolve('timeout'),4000);})
+              ]);
+              clearTimeout(nestedTimer);
+              if(nestedResult!=='ok'){
+                const child=firstNode.stack[j]||{};
+                const childKind=Array.isArray(child)?'tableau':(child.table?'tableau':child.text!==undefined?'texte':child.image?'image':child.stack?'groupe':Object.keys(child).join(', ')||typeof child);
+                if(status) status.textContent='Sous-élément bloquant : groupe 1, élément '+(j+1)+' sur '+firstNode.stack.length+' (type : '+childKind+'). Envoie-moi ce message.';
+                return;
+              }
+            }
+            if(status) status.textContent='Les sous-éléments du premier groupe passent seuls. Vérification du groupe complet…';
+          }
           for(let i=0;i<nodes.length;i++){
             if(status) status.textContent='Diagnostic PDF : vérification de l’élément '+(i+1)+' sur '+nodes.length+'…';
             let timer;
