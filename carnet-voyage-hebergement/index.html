@@ -779,6 +779,11 @@
   .day-photo-viewer a{color:#fff;font-size:12px;margin-top:10px;}
   .font-preview{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#F4F0FB;text-align:center;font-size:19px;}
   #fontSettingsFields .field{margin:10px 0;}
+  #themeSettingsFields .theme-color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;margin:6px 0;background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;font-size:13px;}
+  #themeSettingsFields .theme-color-row label{flex:1;min-width:0;}
+  #themeSettingsFields input[type="color"]{width:48px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--paper-raised);cursor:pointer;}
+  #themePreset{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper-raised);color:var(--ink);font:inherit;}
+  .theme-settings-heading{margin:18px 0 7px;font-size:14px;font-weight:800;color:var(--ink);}
   #fontSettingsFields select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;}
   #fontOverlay .modal{max-height:88vh;overflow-y:auto;}
   .trip-name,.trip-name-rainbow{font-family:var(--font-trip)!important;}
@@ -786,6 +791,20 @@
   .activity-title{font-family:var(--font-activity)!important;}
   .cover-title,.cover-section-title,.region-menu-title,.region-page-title,.day-evening-title,.activity-block-label{font-family:var(--font-section)!important;}
   .info-free-text,.activity-notes,.activity-annulation,.day-morning,.day-evening-info,.activity-quickmeta,.activity-meta,.activity-parking,.activity-nextday-info{font-family:var(--font-paragraph)!important;}
+
+  :root{--theme-paper:#F6F5FA;--theme-surface:#FFFFFF;--theme-text:#30354B;--theme-muted:#687087;--theme-border:#D9D5E8;--theme-header:#51466E;--theme-button:#30354B;--theme-activity:#30354B;--theme-section:#51466E;--theme-lavender:#D8BDF0;--theme-pink:#F2B8D5;--theme-blue:#B8C9F4;--theme-sky:#A9D8F0;--theme-mint:#A7E4D4;--theme-green:#C4E7B8;--theme-rainbow:linear-gradient(90deg,var(--theme-pink),var(--theme-lavender),var(--theme-blue),var(--theme-sky),var(--theme-mint),var(--theme-green),var(--theme-pink));}
+  body{background:var(--theme-paper)!important;color:var(--theme-text)!important;}
+  .trip-name{background:var(--theme-header)!important;border-color:var(--theme-header)!important;}
+  .side-menu-toggle,.side-menu-head{color:var(--theme-header)!important;border-color:var(--theme-border)!important;}
+  .side-menu-item.current{background:color-mix(in srgb,var(--theme-lavender) 55%,var(--theme-surface))!important;color:var(--theme-header)!important;}
+  .cover-trip-total-title{background:var(--theme-lavender)!important;color:var(--theme-text)!important;}
+  .btn.primary,.day-photo-search-row button{background:var(--theme-button)!important;}
+  .activity-title{color:var(--theme-activity)!important;}
+  .cover-title,.cover-section-title,.region-menu-title,.region-page-title,.day-evening-title,.activity-block-label{color:var(--theme-section)!important;}
+  .region-page{background:color-mix(in srgb,var(--theme-mint) 18%,var(--theme-surface))!important;border-color:color-mix(in srgb,var(--theme-lavender) 75%,var(--theme-border))!important;}
+  .region-page-title-java{background:linear-gradient(115deg,color-mix(in srgb,var(--theme-lavender) 42%,var(--theme-surface)),color-mix(in srgb,var(--theme-mint) 38%,var(--theme-surface)))!important;}
+  .trip-header::before,.trip-name-rainbow,.trip-frieze::before,.region-menu::before,.region-scenery{background-image:var(--theme-rainbow)!important;}
+  .font-preview{background:color-mix(in srgb,var(--theme-lavender) 24%,var(--theme-surface))!important;}
 </style>
 </head>
 <body>
@@ -1192,9 +1211,19 @@
 <!-- Atelier des polices -->
 <div class="overlay" id="fontOverlay">
   <div class="modal">
-    <h3>🎨 Atelier des polices</h3>
-    <p style="font-size:13px;color:var(--ink-soft);">Choisis une police indépendamment pour chaque type de texte. Les réglages restent propres à cet appareil.</p>
+    <h3>🎨 Atelier des polices et des couleurs</h3>
+    <p style="font-size:13px;color:var(--ink-soft);">Personnalise les polices et les couleurs de ton carnet. Les réglages restent propres à cet appareil.</p>
+    <div class="theme-settings-heading">🖋️ Polices d’écriture</div>
     <div id="fontSettingsFields"></div>
+    <div class="theme-settings-heading">🎨 Thèmes et couleurs</div>
+    <div class="field"><label for="themePreset">Choisir un thème prédéfini</label>
+      <select id="themePreset" onchange="applyThemePreset(this.value)">
+        <option value="current">Pastel lavande actuel</option><option value="lavender">Lavande lumineuse</option>
+        <option value="ocean">Océan pastel</option><option value="rose">Rose & pêche</option><option value="green">Jardin tendre</option>
+      </select>
+    </div>
+    <p style="font-size:12px;color:var(--ink-soft);margin:8px 0;">Tu peux ensuite modifier chaque couleur individuellement. Les changements s’appliquent immédiatement sur cet appareil.</p>
+    <div id="themeSettingsFields"></div>
     <div class="font-preview" id="fontPreview">Aperçu de tes textes · Voyage en Indonésie</div>
     <div class="field">
       <label>Transférer les réglages vers un autre appareil</label>
@@ -1204,7 +1233,7 @@
       <div style="font-size:11px;color:var(--ink-soft);">L'import remplacera les réglages de police de cet appareil après confirmation.</div>
     </div>
     <div class="modal-actions">
-      <button class="btn ghost" onclick="resetFontSettings()">Réinitialiser</button>
+      <button class="btn ghost" onclick="resetFontSettings()">Réinitialiser tout</button>
       <button class="btn" onclick="closeFontModal()">Terminé</button>
     </div>
   </div>
@@ -2073,6 +2102,30 @@ function closeSyncModal(){
 }
 
 const FONT_STORAGE_KEY='carnet-font-settings-v1';
+const THEME_STORAGE_KEY='carnet-theme-settings-v1';
+const THEME_FIELDS=[
+{id:'paper',label:'Fond général',default:'#F6F5FA'},{id:'surface',label:'Fond des cartes et encadrés',default:'#FFFFFF'},
+{id:'text',label:'Texte principal',default:'#30354B'},{id:'muted',label:'Textes secondaires',default:'#687087'},
+{id:'border',label:'Bordures et séparations',default:'#D9D5E8'},{id:'header',label:'Fond du titre du voyage',default:'#51466E'},
+{id:'button',label:'Boutons principaux',default:'#30354B'},{id:'activity',label:'Titres des activités',default:'#30354B'},
+{id:'section',label:'Titres des sections',default:'#51466E'},{id:'lavender',label:'Lavande',default:'#D8BDF0'},
+{id:'pink',label:'Rose pastel',default:'#F2B8D5'},{id:'blue',label:'Bleu pastel',default:'#B8C9F4'},
+{id:'sky',label:'Bleu ciel',default:'#A9D8F0'},{id:'mint',label:'Turquoise',default:'#A7E4D4'},
+{id:'green',label:'Vert tendre',default:'#C4E7B8'}];
+const THEME_PRESETS={
+current:{paper:'#F6F5FA',surface:'#FFFFFF',text:'#30354B',muted:'#687087',border:'#D9D5E8',header:'#51466E',button:'#30354B',activity:'#30354B',section:'#51466E',lavender:'#D8BDF0',pink:'#F2B8D5',blue:'#B8C9F4',sky:'#A9D8F0',mint:'#A7E4D4',green:'#C4E7B8'},
+lavender:{paper:'#F7F4FC',surface:'#FFFFFF',text:'#39314D',muted:'#756B8C',border:'#DCD2EC',header:'#594875',button:'#66538A',activity:'#594875',section:'#66538A',lavender:'#CBB7EE',pink:'#E9C1E0',blue:'#C5C9F3',sky:'#B9DDF0',mint:'#B9E6DC',green:'#D0E8C2'},
+ocean:{paper:'#F1F8FA',surface:'#FFFFFF',text:'#29424B',muted:'#607B83',border:'#C9DFE5',header:'#315B69',button:'#326B7A',activity:'#315B69',section:'#326B7A',lavender:'#C9D8F0',pink:'#F0C9D8',blue:'#B8D7EA',sky:'#9FD5E5',mint:'#A7E2D6',green:'#C5E7D1'},
+rose:{paper:'#FCF5F6',surface:'#FFFFFF',text:'#4B3540',muted:'#856C78',border:'#EAD5DE',header:'#70485D',button:'#91566F',activity:'#70485D',section:'#91566F',lavender:'#DCC7E9',pink:'#F3B8CB',blue:'#C9D5EF',sky:'#C1E1EC',mint:'#BFE5D8',green:'#D5E8C5'},
+green:{paper:'#F4F8F3',surface:'#FFFFFF',text:'#34483B',muted:'#687D6D',border:'#D3E1D2',header:'#49634F',button:'#58785E',activity:'#49634F',section:'#58785E',lavender:'#D6CBEA',pink:'#F0C9D0',blue:'#C9D8EE',sky:'#B8DCE2',mint:'#A9DDC7',green:'#C6E5B5'}};
+function defaultThemeSettings(){return Object.fromEntries(THEME_FIELDS.map(g=>[g.id,g.default]));}
+function readThemeSettings(){try{const saved=JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)||'{}');const base=defaultThemeSettings();THEME_FIELDS.forEach(g=>{if(typeof saved[g.id]==='string'&&/^#[0-9a-f]{6}$/i.test(saved[g.id]))base[g.id]=saved[g.id];});return base;}catch(e){return defaultThemeSettings();}}
+let themeSettings=readThemeSettings();
+function applyThemeSettings(){const root=document.documentElement;THEME_FIELDS.forEach(g=>root.style.setProperty('--theme-'+g.id,themeSettings[g.id]));root.style.setProperty('--theme-rainbow','linear-gradient(90deg,'+[themeSettings.pink,themeSettings.lavender,themeSettings.blue,themeSettings.sky,themeSettings.mint,themeSettings.green,themeSettings.pink].join(',')+')');try{localStorage.setItem(THEME_STORAGE_KEY,JSON.stringify(themeSettings));}catch(e){}}
+function renderThemeSettings(){const host=document.getElementById('themeSettingsFields');if(!host)return;host.innerHTML=THEME_FIELDS.map(g=>'<div class="theme-color-row"><label for="theme-'+g.id+'">'+g.label+'</label><input id="theme-'+g.id+'" type="color" value="'+themeSettings[g.id]+'" data-theme-color="'+g.id+'" onchange="changeThemeColor(this.dataset.themeColor,this.value)" /></div>').join('');}
+function changeThemeColor(id,value){if(!THEME_FIELDS.some(g=>g.id===id)||!/^#[0-9a-f]{6}$/i.test(value))return;themeSettings[id]=value;applyThemeSettings();}
+function applyThemePreset(id){if(!THEME_PRESETS[id])return;themeSettings={...THEME_PRESETS[id]};applyThemeSettings();renderThemeSettings();}
+
 const FONT_GROUPS=[
   {id:'trip',label:'Titre principal du voyage',selector:'.trip-name,.trip-name-rainbow',default:'Baloo 2'},
   {id:'day',label:'Titres des journées',selector:'.day-date-big,.day-title-big,.day-title',default:'Winky Rough'},
@@ -2107,17 +2160,17 @@ function updateFontPreview(){
   el.innerHTML='<div style="font-family:'+fontSettings.trip+';font-size:23px;font-weight:700;">Titre du voyage</div><div style="font-family:'+fontSettings.day+';font-size:19px;font-weight:700;margin-top:5px;">Jour 1 · Découverte</div><div style="font-family:'+fontSettings.activity+';font-size:17px;font-weight:700;margin-top:5px;">Visite et activités</div><div style="font-family:'+fontSettings.section+';font-size:16px;font-weight:700;margin-top:5px;">Informations pratiques</div><div style="font-family:'+fontSettings.paragraph+';font-size:14px;margin-top:5px;">Une journée pleine de découvertes.</div>';
 }
 function openFontModal(){
-  pushCarnetBackState();renderFontSettings();document.getElementById('fontOverlay').classList.add('active');
+  pushCarnetBackState();renderFontSettings();renderThemeSettings();document.getElementById('themePreset').value='current';document.getElementById('fontOverlay').classList.add('active');
 }
 function closeFontModal(){
   syncCarnetModalBack();document.getElementById('fontOverlay').classList.remove('active');
 }
 function resetFontSettings(){
   if(!confirm('Réinitialiser les polices sur cet appareil ?'))return;
-  fontSettings=defaultFontSettings();renderFontSettings();applyFontSettings();
+  fontSettings=defaultFontSettings();themeSettings=defaultThemeSettings();renderFontSettings();renderThemeSettings();applyFontSettings();applyThemeSettings();
 }
 function exportFontSettings(){
-  const code=btoa(unescape(encodeURIComponent(JSON.stringify({type:'carnet-font-settings',version:1,settings:fontSettings}))));
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify({type:'carnet-font-settings',version:2,settings:fontSettings,theme:themeSettings}))));
   const field=document.getElementById('fontTransferCode');field.value=code;field.focus();field.select();
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code);}catch(e){}
 }
@@ -2125,10 +2178,12 @@ function importFontSettings(){
   const field=document.getElementById('fontTransferCode');
   try{
     const data=JSON.parse(decodeURIComponent(escape(atob(field.value.trim()))));
-    if(data.type!=='carnet-font-settings'||data.version!==1||!data.settings||!FONT_GROUPS.every(g=>FONT_CHOICES.includes(data.settings[g.id])))throw new Error('format');
-    if(!confirm('Remplacer les réglages de polices de cet appareil par ceux importés ?'))return;
+    if(data.type!=='carnet-font-settings'||![1,2].includes(data.version)||!data.settings||!FONT_GROUPS.every(g=>FONT_CHOICES.includes(data.settings[g.id])))throw new Error('format');
+    if(data.version===2&&(!data.theme||!THEME_FIELDS.every(g=>typeof data.theme[g.id]==='string'&&/^#[0-9a-f]{6}$/i.test(data.theme[g.id]))))throw new Error('format');
+    if(!confirm('Remplacer les polices et les couleurs de cet appareil par les réglages importés ?'))return;
     fontSettings={};FONT_GROUPS.forEach(g=>fontSettings[g.id]=data.settings[g.id]);
-    renderFontSettings();applyFontSettings();alert('Réglages de polices importés.');
+    if(data.version===2)themeSettings={...data.theme};
+    renderFontSettings();renderThemeSettings();applyFontSettings();applyThemeSettings();alert('Réglages importés.');
   }catch(e){alert('Code invalide. Copie le code complet depuis l’autre appareil.');}
 }
 
