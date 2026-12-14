@@ -2713,6 +2713,15 @@ function downloadDayPdf(dayId, mode){
       if(status) status.textContent='Diagnostic PDF : conversion HTML vers PDFMake…';
       await new Promise(resolve=>setTimeout(resolve,80));
       const converted=printWindow.htmlToPdfmake(page.innerHTML,{window:printWindow,imagesByReference:true,removeExtraBlanks:true,defaultStyles:{h1:{fontSize:18,bold:true,margin:[0,5,0,8]},h2:{fontSize:12,bold:true,margin:[0,10,0,5]},p:{margin:[0,2,0,5]},a:{color:'#245a86',decoration:'underline'},img:{margin:[0,4,0,4]}}});
+      // Les polices CSS du carnet (notamment Fredoka) ne sont pas toutes intégrées à PDFMake.
+      // On retire les polices individuelles HTML pour laisser appliquer la police PDF Roboto par défaut.
+      const removeUnregisteredFonts=value=>{
+        if(!value || typeof value!=='object') return;
+        if(Array.isArray(value)){value.forEach(removeUnregisteredFonts);return;}
+        if(value.font && value.font!=='Roboto') delete value.font;
+        Object.keys(value).forEach(key=>removeUnregisteredFonts(value[key]));
+      };
+      removeUnregisteredFonts(converted.content||converted);
       pdfStage='assemblage de la définition PDF';
       if(status) status.textContent='Diagnostic PDF : assemblage de la définition PDF…';
       const docDefinition=Object.assign({},converted,{
