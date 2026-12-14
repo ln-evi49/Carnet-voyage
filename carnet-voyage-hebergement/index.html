@@ -114,7 +114,7 @@
     font-size:14px;outline:none;padding:2px 0;flex:1;
   }
   .backup-row{display:flex;gap:8px;margin-top:0;flex-wrap:wrap;}
-  .side-menu-toggle{position:absolute;z-index:5;left:4px;top:4px;width:42px;height:42px;border:1px solid #D9D5E8;border-radius:12px;background:#fff;color:#51466E;font-size:23px;box-shadow:0 2px 9px rgba(40,30,70,.15);cursor:pointer}
+  .side-menu-toggle{position:absolute;z-index:5;left:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid #D9D5E8;border-radius:12px;background:#fff;color:#51466E;font-size:23px;box-shadow:0 2px 9px rgba(40,30,70,.15);cursor:pointer}
   .side-menu-backdrop{position:fixed;inset:0;z-index:10021;background:rgba(30,25,45,.32);display:none}
   .side-menu-backdrop.open{display:block}
   .side-menu{position:absolute;left:0;top:0;bottom:0;width:min(310px,86vw);overflow:auto;background:#F9F7FD;padding:18px 14px 28px;box-shadow:5px 0 24px rgba(30,25,45,.18);transform:translateX(-102%);transition:transform .22s ease}
@@ -780,7 +780,6 @@
 </style>
 </head>
 <body>
-  <button class="side-menu-toggle" type="button" aria-label="Ouvrir le menu des voyages" onclick="toggleSideMenu(true)">☰</button>
   <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
     <nav class="side-menu" aria-label="Navigation des voyages">
       <div class="side-menu-head"><span>Mes voyages</span><button class="side-menu-close" onclick="toggleSideMenu(false)" aria-label="Fermer">×</button></div>
@@ -798,7 +797,7 @@
 <div class="app">
 
   <div class="trip-header">
-    <div class="trip-name-wrap"><span class="trip-name-rainbow" id="tripNameRainbow" aria-hidden="true">Nom du voyage</span><input class="trip-name" id="tripName" placeholder="Nom du voyage" /></div>
+    <div class="trip-name-wrap"><button class="side-menu-toggle" type="button" aria-label="Ouvrir le menu des voyages" onclick="toggleSideMenu(true)">☰</button><span class="trip-name-rainbow" id="tripNameRainbow" aria-hidden="true">Nom du voyage</span><input class="trip-name" id="tripName" placeholder="Nom du voyage" /></div>
     <div class="trip-sub trip-dates">
       <span class="trip-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" style="display:block"><rect x="3.5" y="5" width="17" height="16" rx="2.5" fill="#fff" stroke="#568F9B" stroke-width="1.5"/><path d="M6 5h12a2.5 2.5 0 0 1 2.5 2.5V10h-17V7.5A2.5 2.5 0 0 1 6 5Z" fill="#A9D8F0"/><path d="M8 3v4M16 3v4" stroke="#568F9B" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2" stroke="#568F9B" stroke-width="1.3" stroke-linecap="round"/></svg></span>
       <span>Du</span>
