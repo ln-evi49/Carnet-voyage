@@ -2362,6 +2362,9 @@ function render(){
   const tripFrieze=document.createElement('div');
   tripFrieze.className='trip-frieze';
   tripFrieze.setAttribute('aria-hidden','true');
+  const tripScenery=document.createElement('div');
+  tripScenery.className='region-scenery';
+  tripFrieze.appendChild(tripScenery);
   panels.appendChild(tripFrieze);
   const alertSummary=computeTripSummary();
   const alertCounts={red:0,orange:0,yellow:0,green:0};
