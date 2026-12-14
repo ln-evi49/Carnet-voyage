@@ -2689,11 +2689,13 @@ function downloadDayPdf(dayId, mode){
     try{
       if(typeof printWindow.htmlToPdfmake!=='function' || !printWindow.pdfMake || typeof printWindow.pdfMake.createPdf!=='function') throw new Error('Les bibliothèques de conversion PDF ne sont pas accessibles');
       if(!page) throw new Error('Le contenu du document est introuvable');
+      let pdfStage='préparation du document';
       page.style.display='block';
-      if(status) status.textContent='Préparation du document…';
+      if(status) status.textContent='Diagnostic PDF : préparation du document…';
       const images=Array.from(page.querySelectorAll('img'));
       await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));
-      if(status) status.textContent='Mise en forme du texte, des photos et des liens…';
+      pdfStage='mise en forme HTML';
+      if(status) status.textContent='Diagnostic PDF : mise en forme HTML…';
       const styleProps=['color','background-color','font-family','font-size','font-weight','font-style','text-align','text-decoration','line-height','margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left','border-top','border-right','border-bottom','border-left','border-radius','vertical-align'];
       Array.from(page.querySelectorAll('*')).forEach(el=>{
         const computed=printWindow.getComputedStyle(el);
@@ -2707,20 +2709,28 @@ function downloadDayPdf(dayId, mode){
         }
         if(inline.length) el.setAttribute('style',(el.getAttribute('style')||'')+';'+inline.join(';'));
       });
+      pdfStage='conversion HTML vers PDFMake';
+      if(status) status.textContent='Diagnostic PDF : conversion HTML vers PDFMake…';
+      await new Promise(resolve=>setTimeout(resolve,80));
       const converted=printWindow.htmlToPdfmake(page.innerHTML,{window:printWindow,imagesByReference:true,removeExtraBlanks:true,defaultStyles:{h1:{fontSize:18,bold:true,margin:[0,5,0,8]},h2:{fontSize:12,bold:true,margin:[0,10,0,5]},p:{margin:[0,2,0,5]},a:{color:'#245a86',decoration:'underline'},img:{margin:[0,4,0,4]}}});
+      pdfStage='assemblage de la définition PDF';
+      if(status) status.textContent='Diagnostic PDF : assemblage de la définition PDF…';
       const docDefinition=Object.assign({},converted,{
         pageSize:{width:226.77,height:566.93},
         pageMargins:[14,15,14,15],
         defaultStyle:{font:'Roboto',fontSize:8,color:'#17303D',lineHeight:1.15},
         info:{title:fileTitle}
       });
-      if(status) status.textContent='Création du PDF téléphone…';
+      pdfStage='fabrication du PDF par PDFMake';
+      if(status) status.textContent='Diagnostic PDF : fabrication du fichier…';
+      await new Promise(resolve=>setTimeout(resolve,80));
       let pdfFinished=false;
       const pdfTimeout=setTimeout(()=>{
-        if(!pdfFinished && status) status.textContent='La mise en page prend trop de temps sur ce téléphone. Ferme cette fenêtre et transmets-moi ce message.';
+        if(!pdfFinished && status) status.textContent='Blocage PDF détecté à cette étape : '+pdfStage+'. Ferme cette fenêtre et transmets-moi ce message.';
       },30000);
       printWindow.pdfMake.createPdf(docDefinition).getBuffer(buffer=>{
         pdfFinished=true;
+        pdfStage='préparation du téléchargement';
         clearTimeout(pdfTimeout);
         try{
           const blob=new Blob([buffer],{type:'application/pdf'});
@@ -2748,7 +2758,7 @@ function downloadDayPdf(dayId, mode){
       });
     }catch(error){
       console.error('Erreur génération PDF téléphone',error);
-      if(status) status.textContent='Échec PDF : '+(error&&error.message?error.message:String(error))+' — ferme cette fenêtre et transmets-moi ce message.';
+      if(status) status.textContent='Échec PDF à l’étape « '+pdfStage+' » : '+(error&&error.message?error.message:String(error))+' — ferme cette fenêtre et transmets-moi ce message.';
       alert('Impossible de créer le PDF téléphone. '+(error&&error.message?error.message:''));
     }
   };
