@@ -2715,8 +2715,30 @@ function downloadDayPdf(dayId, mode){
         info:{title:fileTitle}
       });
       if(status) status.textContent='Création du PDF téléphone…';
-      printWindow.pdfMake.createPdf(docDefinition).download(fileTitle+'.pdf');
-      if(status) status.textContent='PDF téléphone créé : texte net et liens conservés. Tu peux fermer cette fenêtre.';
+      printWindow.pdfMake.createPdf(docDefinition).getBlob(blob=>{
+        try{
+          const pdfUrl=printWindow.URL.createObjectURL(blob);
+          const download=document.createElement('a');
+          download.href=pdfUrl;
+          download.download=fileTitle+'.pdf';
+          download.textContent='⬇ Télécharger le PDF';
+          download.setAttribute('role','button');
+          download.style.cssText='display:block;margin:18px 12px;padding:15px 18px;border-radius:12px;background:#65558f;color:#fff!important;text-align:center;text-decoration:none!important;font:700 16px Arial;box-shadow:0 2px 6px #0002;';
+          const preview=document.createElement('a');
+          preview.href=pdfUrl;
+          preview.target='_blank';
+          preview.rel='noopener';
+          preview.textContent='Ouvrir le PDF';
+          preview.style.cssText='display:block;margin:10px 12px;padding:12px;color:#245a86;text-align:center;font:14px Arial;';
+          if(status){
+            status.textContent='Ton PDF est prêt. Appuie sur le bouton ci-dessous pour l’enregistrer sur ton téléphone.';
+            status.after(download,preview);
+          }
+        }catch(error){
+          console.error('Erreur préparation du téléchargement PDF',error);
+          if(status) status.textContent='Le PDF a été créé mais le lien de téléchargement n’a pas pu être préparé : '+(error&&error.message?error.message:String(error));
+        }
+      });
     }catch(error){
       console.error('Erreur génération PDF téléphone',error);
       if(status) status.textContent='Échec PDF : '+(error&&error.message?error.message:String(error))+' — ferme cette fenêtre et transmets-moi ce message.';
