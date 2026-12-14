@@ -2669,7 +2669,7 @@ function downloadDayPdf(dayId, mode){
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
-  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\\/script></head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
+  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script></head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
@@ -2711,9 +2711,15 @@ function downloadDayPdf(dayId, mode){
       alert('Impossible de créer le PDF au format téléphone. Aucun document n’a été enregistré. '+(error&&error.message?error.message:''));
     }
   };
+  let pdfLibraryWaits=0;
   const waitForPdfLibraries=()=>{
     if(printWindow.html2canvas && printWindow.jspdf && printWindow.jspdf.jsPDF) startPdf();
-    else setTimeout(waitForPdfLibraries,150);
+    else if(++pdfLibraryWaits<80) setTimeout(waitForPdfLibraries,150);
+    else {
+      const status=printWindow.document.getElementById('pdf-status');
+      if(status) status.textContent='Les outils PDF ne sont pas accessibles. Ferme cette fenêtre et réessaie avec une connexion internet.';
+      alert('Les outils de création PDF ne sont pas accessibles. Vérifie ta connexion internet puis réessaie.');
+    }
   };
   printWindow.addEventListener('load',waitForPdfLibraries,{once:true});
   setTimeout(()=>{if(printWindow.document.readyState==='complete') waitForPdfLibraries();},500);
