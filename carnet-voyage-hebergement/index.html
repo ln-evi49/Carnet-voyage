@@ -2136,6 +2136,28 @@ window.addEventListener('popstate',(event)=>{
 function syncCarnetModalBack(){
   if(!handlingCarnetPopstate && history.state?.carnetModal) history.back();
 }
+
+// Au retour de WeWard, rouvrir directement l'édition du jour sur le champ des pas.
+let pendingWeWardReturnDayId = null;
+function prepareWeWardReturn(dayId){
+  pendingWeWardReturnDayId = dayId;
+}
+function restoreDayStepsAfterWeWard(){
+  if(!pendingWeWardReturnDayId || document.visibilityState === 'hidden') return;
+  const dayId = pendingWeWardReturnDayId;
+  pendingWeWardReturnDayId = null;
+  if(!state.days.some(day=>day.id===dayId)) return;
+  openEditDayModal(dayId);
+  requestAnimationFrame(()=>{
+    const stepsInput = document.getElementById('fDaySteps');
+    if(stepsInput){
+      stepsInput.focus({preventScroll:true});
+      stepsInput.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+}
+document.addEventListener('visibilitychange',restoreDayStepsAfterWeWard);
+window.addEventListener('focus',restoreDayStepsAfterWeWard);
 function syncShareLink(code){
   return location.origin + location.pathname.replace(/index\.html$/, '') + '?code=' + code;
 }
@@ -2941,7 +2963,7 @@ function renderDayEveningBlock(d, dc){
     <div class="day-evening-title" style="color:${dc};">
       <span class="day-evening-label">🏠 ☛ Demain départ vers :</span>
       <span class="day-evening-time">${d.nextDeparture ? `<b>${escapeHtml(d.nextDeparture)}</b> <a class="clock-shortcut" onclick="event.stopPropagation()" href="intent://#Intent;action=android.intent.action.SET_ALARM;end" aria-label="Ouvrir le réveil du téléphone" title="Ouvrir le réveil du téléphone">⏰</a>` : '<span style="opacity:.5;">Non renseigné</span>'}</span>
-      <a class="weward-shortcut" onclick="event.stopPropagation()" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard" title="Ouvrir WeWard"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard" /></a>
+      <a class="weward-shortcut" onclick="event.stopPropagation();prepareWeWardReturn('${d.id}')" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard" title="Ouvrir WeWard"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard" /></a>
     </div>
     ${d.nextInfo ? `<div class="day-evening-info">${escapeHtml(d.nextInfo)}</div>` : ''}
   </div>`;
