@@ -1003,6 +1003,10 @@
         <details class="hike-editor-box modal-box editor-primary editor-tariff">
               <summary class="hike-editor-summary"><span class="editor-summary-emoji">💰</span><span class="editor-summary-label">Tarif</span></summary>
               <div class="hike-editor-content">
+        <div class="field" data-category-section="hebergement">
+          <label>🌙 Nombre de nuits</label>
+          <input id="fAccommodationNights" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 2" />
+        </div>
         <div class="field">
                 <label>Tarif</label>
                 <div class="field-row">
@@ -2602,7 +2606,9 @@ function downloadDayPdf(dayId, mode){
       node.querySelectorAll('.sec').forEach(sec=>sec.classList.add('open'));
       node.querySelectorAll('[onclick]').forEach(el=>el.removeAttribute('onclick'));
       if(!personal){
-        node.querySelectorAll('.sec[data-key="tarif"] .activity-annulation,.sec[data-key="annulation"]').forEach(el=>el.remove());
+        node.querySelectorAll('.act-summary span').forEach(span=>{if(span.textContent.includes('💶'))span.remove();});
+        node.querySelectorAll('.act-summary').forEach(el=>{if(!el.textContent.trim())el.remove();});
+        node.querySelectorAll('.sec[data-key="tarif"],.sec[data-key="annulation"]').forEach(el=>el.remove());
         node.querySelectorAll('.sec[data-key="liens"] a.ticket').forEach(el=>el.remove());
         node.querySelectorAll('.sec[data-key="liens"]').forEach(sec=>{
           if(!sec.querySelector('a, .activity-annulation')) sec.remove();
