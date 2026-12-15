@@ -843,6 +843,10 @@
   .guide-mode .add-day-btn,.guide-mode .day-photo-remove,.guide-mode .day-photos-add{display:none!important;}
   .guide-mode .day-photo-caption{border:0;background:transparent;pointer-events:none;}
 
+  
+  .photo-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .photo-source-actions .btn{flex:1 1 145px;padding:10px 9px;font-size:13px;border-color:#D8BDF0;background:color-mix(in srgb,#D8BDF0 23%,white);color:#51416c;}
+  .photo-source-actions .btn:active{background:color-mix(in srgb,#F2B8D5 35%,white);}
   .activity-main-photo-preview{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;}
   .activity-main-photo-preview img{display:block;width:100%;max-height:210px;object-fit:cover;border-radius:12px;border:1px solid var(--line);}
   .activity-main-photo-preview .btn{width:auto;}
@@ -1000,8 +1004,13 @@
           <summary class="hike-editor-summary"><span class="editor-summary-emoji">📷</span><span class="editor-summary-label">Photo</span></summary>
           <div class="hike-editor-content">
             <div class="field">
-              <label for="fImageInput">Photo affichée dans la vue guide</label>
-              <input id="fImageInput" type="file" accept="image/*" capture="environment" onchange="handleImageFile(this.files && this.files[0])" />
+              <label>Choisir une image</label>
+              <div class="photo-source-actions">
+                <button type="button" class="btn ghost" onclick="document.getElementById('fImageInput').click()">🖼️ Choisir dans ma galerie</button>
+                <button type="button" class="btn ghost" onclick="searchActivityImage()">🔎 Chercher sur Google</button>
+              </div>
+              <input id="fImageInput" type="file" accept="image/*" onchange="handleImageFile(this.files && this.files[0])" />
+              <p class="field-hint">Sur Google, télécharge l’image choisie, puis reviens ici et sélectionne-la dans ta galerie.</p>
               <div id="fImagePreviewWrap" class="activity-main-photo-preview" style="display:none;">
                 <img id="fImagePreview" alt="Aperçu de la photo principale" />
                 <button type="button" class="btn ghost" onclick="document.getElementById('fImageInput').click()">↻ Remplacer la photo</button>
@@ -4399,6 +4408,12 @@ document.addEventListener('input', function(e){
   if(e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
 });
 
+function searchActivityImage(){
+  const title = (document.getElementById('fTitle')?.value || '').trim();
+  const query = title || 'image';
+  const url = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(query);
+  window.open(url, '_blank', 'noopener');
+}
 function handleImageFile(file){
   if(!file) return;
   const reader = new FileReader();
