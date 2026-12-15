@@ -567,9 +567,8 @@
   }
   .activity-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
   .activity-editor-header h3{margin:0;flex:1;min-width:0;}
-  .activity-editor-top-actions{display:flex;gap:6px;flex-shrink:0;}
-  .activity-editor-top-actions .btn{padding:7px 10px;font-size:12px;}
-  @media(max-width:420px){.activity-editor-header{align-items:flex-start;flex-wrap:wrap;}.activity-editor-top-actions{margin-left:auto;}}
+  .activity-editor-header{justify-content:flex-start;}
+  .activity-editor-header h3{font-size:21px;line-height:1.15;}
   .modal h3{
     font-family:Georgia,serif;font-size:19px;margin:0 0 16px;color:var(--ink);
   }
@@ -614,11 +613,11 @@
     margin:0 0 12px;font-size:15px;font-weight:400;color:#000;
   }
   .activity-editor-sections{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
-  .activity-editor-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
-  .activity-editor-secondary{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;}
+  .activity-editor-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .activity-editor-secondary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:start;}
   .activity-editor-primary .hike-editor-box,.activity-editor-secondary .hike-editor-box{margin:0;min-width:0;box-sizing:border-box;}
   .activity-editor-primary .hike-editor-box{padding:0 7px 2px;}
-  .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);padding:0 5px 2px;}
+  .activity-editor-secondary .hike-editor-box{min-width:0;padding:0 5px 2px;}
   .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{min-height:62px;padding:8px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;font-size:12px;font-weight:650;line-height:1.15;}
   .activity-editor-primary .hike-editor-summary{min-height:62px;font-size:12px;}
   .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{white-space:nowrap;}
@@ -633,7 +632,7 @@
   .activity-editor-primary .editor-address{background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#79BFAE;}
   .activity-editor-primary .editor-tariff{background:color-mix(in srgb,#A9D8F0 30%,white);border-color:#83B8DC;}
   .activity-editor-primary .editor-title{background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#A99ACF;}
-  .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
+  .activity-editor-secondary .hike-editor-box{min-width:0;border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+2){background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#B9A5D7;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+3){background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#85CDBB;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+4){background:color-mix(in srgb,#A9D8F0 28%,white);border-color:#83B8DC;}
@@ -641,7 +640,7 @@
   .activity-editor-secondary .hike-editor-box:nth-child(6n){background:color-mix(in srgb,#C4E7B8 30%,white);border-color:#A3C995;}
   .activity-editor-primary .hike-editor-box[open],.activity-editor-secondary .hike-editor-box[open]{border:1px solid var(--activity-day-color,#aaa);}
   .activity-editor-primary .hike-editor-box[open]{grid-column:1/-1;}
-  .activity-editor-secondary .hike-editor-box[open]{flex:1 1 100%;}
+  .activity-editor-secondary .hike-editor-box[open]{grid-column:1/-1;}
   .hike-editor-box{padding:0 12px 2px;}
   .hike-editor-summary{
     list-style:none;display:flex;align-items:center;gap:8px;
@@ -959,7 +958,7 @@
 <!-- Modal Activité -->
 <div class="overlay" id="actOverlay">
   <div class="modal">
-    <div class="activity-editor-header"><h3 id="actModalTitle">Nouvelle activité</h3><div class="activity-editor-top-actions"><button type="button" class="btn ghost" onclick="closeActModal()">Annuler</button><button type="button" class="btn primary" onclick="saveActivity()">Enregistrer</button></div></div>
+    <div class="activity-editor-header"><h3 id="actModalTitle">Nouvelle activité</h3></div>
 
     <div class="activity-editor-sections">
       <div class="activity-editor-primary">
