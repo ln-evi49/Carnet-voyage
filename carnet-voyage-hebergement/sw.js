@@ -1,5 +1,6 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v130';
+const CACHE = 'carnet-voyage-v131';
+const IMAGE_CACHE = 'carnet-images-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
 
 self.addEventListener('install', (event) => {
@@ -9,7 +10,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMAGE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -19,10 +20,10 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Photos sélectionnées dans Wikimedia Commons : cache local pour consultation hors connexion
-  if (url.hostname === 'upload.wikimedia.org' && req.destination === 'image') {
+  // Toutes les images consultées sont conservées dans un cache distinct, même après mise à jour de l'application.
+  if (req.destination === 'image') {
     event.respondWith(
-      caches.open(CACHE).then((cache) =>
+      caches.open(IMAGE_CACHE).then((cache) =>
         cache.match(req).then((hit) => hit || fetch(req).then((res) => {
           if (res && (res.ok || res.type === 'opaque')) return cache.put(req, res.clone()).then(() => res);
           return res;
