@@ -2527,7 +2527,7 @@ function renderGuideDayActivities(day, dayColor, container){
       button.className='guide-activity-card';
       button.setAttribute('aria-expanded',guideOpenActivityId===a.id?'true':'false');
       button.onclick=()=>toggleGuideActivity(day.id,a.id);
-      if(a.image && /^https?:\/\//i.test(a.image)){
+      if(a.image && (a.image.indexOf('http')===0 || a.image.indexOf('data:image/')===0)){
         const img=document.createElement('img');
         img.className='guide-activity-photo';
         img.src=a.image;
