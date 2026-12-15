@@ -840,6 +840,8 @@
   .offline-prepare-status{display:block;min-height:16px;margin:-6px 0 10px;font-size:11px;text-align:center;color:var(--ink-soft);}
   @media(max-width:390px){.guide-activity-photo,.guide-activity-placeholder{width:82px;height:78px;flex-basis:82px}.guide-activity-title{font-size:14px;}}
 
+  .guide-mode .add-day-btn,.guide-mode .day-photo-remove,.guide-mode .day-photos-add{display:none!important;}
+  .guide-mode .day-photo-caption{border:0;background:transparent;pointer-events:none;}
 </style>
 </head>
 <body>
@@ -2604,6 +2606,7 @@ function cacheDayForOffline(dayId){
 }
 
 function render(){
+  document.body.classList.toggle('guide-mode',dayPresentationMode==='guide');
   updateAppChromeColor();
   renderSideMenu();
   const compactHeader = currentView !== 'home';
