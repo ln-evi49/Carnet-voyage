@@ -2483,7 +2483,7 @@ function guidePlainText(value, maxLength){
   let raw=String(value||'');
   if(raw.startsWith('RICH:')) raw=raw.slice(5);
   try{raw=new DOMParser().parseFromString(raw,'text/html').body.textContent||'';}catch(e){raw=raw.replace(/<[^>]*>/g,' ');}
-  raw=raw.replace(/\\s+/g,' ').trim();
+  raw=raw.replace(/\s+/g,' ').trim();
   return maxLength && raw.length>maxLength ? raw.slice(0,maxLength-1)+'…' : raw;
 }
 function toggleDayPresentationMode(){
@@ -2525,7 +2525,7 @@ function renderGuideDayActivities(day, dayColor, container){
       button.className='guide-activity-card';
       button.setAttribute('aria-expanded',guideOpenActivityId===a.id?'true':'false');
       button.onclick=()=>toggleGuideActivity(day.id,a.id);
-      if(a.image && /^https?:\\/\\//i.test(a.image)){
+      if(a.image && /^https?:\/\//i.test(a.image)){
         const img=document.createElement('img');
         img.className='guide-activity-photo';
         img.src=a.image;
@@ -2585,7 +2585,7 @@ function cacheDayForOffline(dayId){
   const urls=[];
   (day.photos||[]).forEach(p=>{if(p.url)urls.push(p.url);});
   (day.activities||[]).forEach(a=>{[a.image,a.hikePhoto].forEach(url=>{if(url)urls.push(url);});});
-  const unique=[...new Set(urls.filter(url=>/^https?:\\/\\//i.test(url)))];
+  const unique=[...new Set(urls.filter(url=>/^https?:\/\//i.test(url)))];
   if(!unique.length){status.textContent='Aucune photo externe à préparer pour cette journée.';return;}
   if(!('serviceWorker' in navigator)){status.textContent='Le mode hors ligne n’est pas disponible dans ce navigateur.';return;}
   status.textContent='Préparation des photos…';
@@ -2972,7 +2972,7 @@ function downloadDayPdf(dayId, mode){
                   clearTimeout(plainTimer);
                   const textType=Array.isArray(child.text)?'tableau':typeof child.text;
                   const textLength=typeof child.text==='string'?child.text.length:Array.isArray(child.text)?child.text.length:'n/a';
-                  const preview=(typeof child.text==='string'?child.text:Array.isArray(child.text)?child.text.map(part=>typeof part==='string'?part:(part&&typeof part.text==='string'?part.text:'')).join(' '):'').replace(/\\s+/g,' ').slice(0,55);
+                  const preview=(typeof child.text==='string'?child.text:Array.isArray(child.text)?child.text.map(part=>typeof part==='string'?part:(part&&typeof part.text==='string'?part.text:'')).join(' '):'').replace(/\s+/g,' ').slice(0,55);
                   const props=['nodeName','color','background','opacity','font','fontSize','bold','alignment','verticalAlign','marginTop','marginRight','marginBottom','marginLeft','border','borderColor','style','_margin'];
                   let badProp='';
                   for(const prop of props){
