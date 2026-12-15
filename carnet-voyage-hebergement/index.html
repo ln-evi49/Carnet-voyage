@@ -2085,7 +2085,7 @@ function saveState(){
 /* ---------- Synchronisation en temps réel (Firebase) ---------- */
 function getSyncPayload(){
   const copy = JSON.parse(JSON.stringify(state));
-  (copy.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{ if(a.image) a.image = ''; })); // les photos restent sur l'appareil
+  (copy.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{ if(a.image && !/^https?:\/\/i.test(a.image)) a.image = ''; if(a.hikePhoto && !/^https?:\/\/i.test(a.hikePhoto)) a.hikePhoto = ''; })); // seules les URL d'images sont synchronisées, jamais les images intégrées volumineuses
   return JSON.stringify(copy);
 }
 function syncBlocked(){
