@@ -3723,7 +3723,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const addSec = (key, ico, label, body, preview, cls, actionHtml)=>{
     // N'afficher une rubrique que si son contenu contient réellement du texte ou un élément utile.
     const contentDoc = new DOMParser().parseFromString(String(body || ''), 'text/html');
-    const hasText = (contentDoc.body.textContent || '').replace(/\\u00a0/g, ' ').trim().length > 0;
+    const hasText = (contentDoc.body.textContent || '').replace(/\u00a0/g, ' ').trim().length > 0;
     const hasMediaOrControl = !!contentDoc.body.querySelector('img, video, audio, iframe, canvas, svg, a[href], button, input');
     if(!hasText && !hasMediaOrControl) return;
     const open = isSecOpen(a.id, key);
