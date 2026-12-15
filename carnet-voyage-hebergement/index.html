@@ -843,6 +843,15 @@
   .guide-mode .add-day-btn,.guide-mode .day-photo-remove,.guide-mode .day-photos-add{display:none!important;}
   .guide-mode .day-photo-caption{border:0;background:transparent;pointer-events:none;}
 
+  /* Grand écran : carnet à gauche, éditeur d'activité indépendant à droite. */
+  @media(min-width:1000px){
+    body.desktop-activity-split .app{width:50vw;max-width:none;margin:0;padding:14px 14px 0;}
+    body.desktop-activity-split #actOverlay.active{display:block;position:fixed;left:50vw;right:0;top:0;bottom:0;width:50vw;background:transparent;pointer-events:none;z-index:60;}
+    body.desktop-activity-split #actOverlay .modal{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;min-height:100vh;border-radius:0;padding:18px 20px 28px;overflow-y:auto;pointer-events:auto;border-left:2px solid #D8BDF0;box-shadow:-5px 0 22px rgba(48,53,75,.10);}
+    body.desktop-activity-split #actOverlay .activity-editor-header{position:sticky;top:-18px;z-index:5;margin:-18px -20px 14px;padding:14px 20px 12px;background:var(--paper);border-bottom:1px solid var(--line);}
+  }
+  .guide-activity-edit{flex:none;border:1px solid var(--theme-header);border-radius:9px;padding:7px 10px;background:color-mix(in srgb,var(--theme-mint) 32%,white);color:var(--theme-header);font:700 12px var(--body-font);cursor:pointer;}
+
   
   .photo-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
   .photo-source-actions .btn{flex:1 1 145px;padding:10px 9px;font-size:13px;border-color:#D8BDF0;background:color-mix(in srgb,#D8BDF0 23%,white);color:#51416c;}
@@ -2620,10 +2629,13 @@ function renderGuideDayActivities(day, dayColor, container){
       paneHead.className='guide-activity-pane-head';
       const paneTitle=document.createElement('strong');
       paneTitle.textContent=guidePlainText(selected.title||selected.name||catById(selected.category).label,90);
+      const edit=document.createElement('button');
+      edit.type='button';edit.className='guide-activity-edit';edit.textContent='✏️ Modifier';
+      edit.onclick=()=>openEditActivityModal(day.id,selected.id);
       const close=document.createElement('button');
       close.type='button';close.className='guide-activity-back';close.textContent='← Retour à la liste';
       close.onclick=()=>toggleGuideActivity(day.id,'');
-      paneHead.append(paneTitle,close);
+      paneHead.append(paneTitle,edit,close);
       pane.appendChild(paneHead);
       const detail=renderActivity(day.id,dayColor,selected,selectedBlockIndex,blocks.length,previous,day.date,selectedBlock.length>1,selectedActivityNumber);
       detail.classList.add('guide-activity-detail');
@@ -2661,6 +2673,7 @@ function cacheDayForOffline(dayId){
 
 function render(){
   document.body.classList.toggle('guide-mode',dayPresentationMode==='guide');
+  document.body.classList.toggle('desktop-activity-split',isDesktopActivitySplit());
   updateAppChromeColor();
   renderSideMenu();
   const compactHeader = currentView !== 'home';
@@ -4559,8 +4572,11 @@ function setWalkFromLabel(isFirst, prevTitle, customLabel=''){
   const input = document.getElementById('fWalkFromCustomLabel');
   if(input) input.value = customLabel || (isFirst ? 'Depuis le dodo' : `Depuis ${prevTitle || "l'activité précédente"}`);
 }
+function isDesktopActivitySplit(){
+  return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+}
 function openEditActivityModal(dayId, activityId){
-  pushCarnetBackState();
+  if(!isDesktopActivitySplit()) pushCarnetBackState();
   document.querySelectorAll('#actOverlay .activity-editor-sections details.hike-editor-box[open]').forEach(section=>{ section.open = false; });
   editingActivity = {dayId, activityId};
   const d = state.days.find(x=>x.id===dayId);
@@ -4651,16 +4667,18 @@ function openEditActivityModal(dayId, activityId){
   autoGrowAll();
 }
 function closeActModal(){
-  // Annuler ou fermer l'éditeur ramène toujours à la journée sur laquelle on travaillait.
-  const dayId = editingActivity && editingActivity.dayId;
-  const day = dayId ? state.days.find(d=>d.id===dayId) : null;
-  if(day){
-    activeDayId = day.id;
-    currentView = 'day';
-    activeRegionId = getDayRegion(day);
-    if(!handlingCarnetPopstate && history.state?.carnetModal) preserveCarnetViewAfterModalBack = true;
+  // Sur grand écran, la navigation de gauche reste indépendante de l'activité éditée à droite.
+  if(!isDesktopActivitySplit()){
+    const dayId = editingActivity && editingActivity.dayId;
+    const day = dayId ? state.days.find(d=>d.id===dayId) : null;
+    if(day){
+      activeDayId = day.id;
+      currentView = 'day';
+      activeRegionId = getDayRegion(day);
+      if(!handlingCarnetPopstate && history.state?.carnetModal) preserveCarnetViewAfterModalBack = true;
+    }
+    syncCarnetModalBack();
   }
-  syncCarnetModalBack();
   document.getElementById('actOverlay').classList.remove('active');
   editingActivity = null;
 }
@@ -4772,12 +4790,13 @@ function saveActivity(){
     d.activities.forEach(x=>{ if(x !== saved && x.optionGroup === saved.optionGroup) x.countInTotals = false; });
   }
   saveState();
-  // Après l'enregistrement, rester sur la journée de l'activité.
-  activeDayId = d.id;
-  currentView = 'day';
-  activeRegionId = getDayRegion(d);
-  // La fermeture retire l'entrée modale, mais son popstate ne doit pas restaurer l'ancienne vue.
-  preserveCarnetViewAfterModalBack = true;
+  // Sur mobile, revenir à la journée éditée. Sur PC, préserver la navigation indépendante de gauche.
+  if(!isDesktopActivitySplit()){
+    activeDayId = d.id;
+    currentView = 'day';
+    activeRegionId = getDayRegion(d);
+    preserveCarnetViewAfterModalBack = true;
+  }
   closeActModal();
   render();
 }
