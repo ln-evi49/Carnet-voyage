@@ -842,6 +842,12 @@
 
   .guide-mode .add-day-btn,.guide-mode .day-photo-remove,.guide-mode .day-photos-add{display:none!important;}
   .guide-mode .day-photo-caption{border:0;background:transparent;pointer-events:none;}
+
+  .activity-main-photo-preview{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;}
+  .activity-main-photo-preview img{display:block;width:100%;max-height:210px;object-fit:cover;border-radius:12px;border:1px solid var(--line);}
+  .activity-main-photo-preview .btn{width:auto;}
+  .activity-main-photo-preview .danger{color:#a43b59;}
+  .editor-photo .field-hint{font-size:11px;line-height:1.4;color:var(--ink-soft);margin:7px 0 0;}
 </style>
 </head>
 <body>
@@ -990,6 +996,21 @@
               </div>
               </div>
             </details>
+        <details class="hike-editor-box modal-box editor-primary editor-photo" open>
+          <summary class="hike-editor-summary"><span class="editor-summary-emoji">📷</span><span class="editor-summary-label">Photo principale de l’activité</span></summary>
+          <div class="hike-editor-content">
+            <div class="field">
+              <label for="fImageInput">Photo affichée dans la vue guide</label>
+              <input id="fImageInput" type="file" accept="image/*" capture="environment" onchange="handleImageFile(this.files && this.files[0])" />
+              <div id="fImagePreviewWrap" class="activity-main-photo-preview" style="display:none;">
+                <img id="fImagePreview" alt="Aperçu de la photo principale" />
+                <button type="button" class="btn ghost" onclick="document.getElementById('fImageInput').click()">↻ Remplacer la photo</button>
+                <button type="button" class="btn ghost danger" onclick="removePickedImage()">Supprimer la photo</button>
+              </div>
+              <p class="field-hint">Choisis une photo dans la galerie de ton téléphone. Elle sera recadrée automatiquement pour rester légère.</p>
+            </div>
+          </div>
+        </details>
         <details class="hike-editor-box modal-box editor-primary editor-address">
               <summary class="hike-editor-summary"><span class="editor-summary-emoji">📍</span><span class="editor-summary-label">Adresse</span></summary>
               <div class="hike-editor-content">
