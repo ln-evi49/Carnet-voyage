@@ -4576,6 +4576,11 @@ function isDesktopActivitySplit(){
   return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
 }
 function openEditActivityModal(dayId, activityId){
+  if(isDesktopActivitySplit() && editingActivity && document.getElementById('actOverlay').classList.contains('active')){
+    if(editingActivity.dayId===dayId && editingActivity.activityId===activityId) return;
+    alert('Une activité est déjà en cours de modification à droite. Enregistre ou annule avant d’en ouvrir une autre.');
+    return;
+  }
   if(!isDesktopActivitySplit()) pushCarnetBackState();
   document.querySelectorAll('#actOverlay .activity-editor-sections details.hike-editor-box[open]').forEach(section=>{ section.open = false; });
   editingActivity = {dayId, activityId};
