@@ -627,15 +627,18 @@
   .activity-editor-secondary [data-category-section="culture"] .editor-summary-label{white-space:normal;max-width:72px;text-align:center;}
   .editor-info-icon{width:24px;height:24px;display:block;flex:none;color:var(--activity-day-color);}
   .activity-editor-primary .hike-editor-summary::after,.activity-editor-secondary .hike-editor-summary::after{display:none;}
-  .activity-editor-primary .hike-editor-box{border:1px solid #D778A3;border-radius:13px;background:color-mix(in srgb,#D778A3 20%,white);}
-  .activity-editor-primary .editor-address{background:color-mix(in srgb,#568F9B 20%,white);border-color:#568F9B;}
-  .activity-editor-primary .editor-tariff{background:color-mix(in srgb,#B8C9F4 28%,white);border-color:#B8C9F4;}
-  .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);border:1px solid #F3A58A;border-radius:12px;background:color-mix(in srgb,#F3A58A 20%,white);}
-  .activity-editor-secondary .hike-editor-box:nth-child(6n+2){background:color-mix(in srgb,#D8BDF0 24%,white);border-color:#D8BDF0;}
-  .activity-editor-secondary .hike-editor-box:nth-child(6n+3){background:color-mix(in srgb,#A7E4D4 24%,white);border-color:#A7E4D4;}
-  .activity-editor-secondary .hike-editor-box:nth-child(6n+4){background:color-mix(in srgb,#F2B8D5 24%,white);border-color:#F2B8D5;}
-  .activity-editor-secondary .hike-editor-box:nth-child(6n+5){background:color-mix(in srgb,#A9D8F0 24%,white);border-color:#A9D8F0;}
-  .activity-editor-secondary .hike-editor-box:nth-child(6n){background:color-mix(in srgb,#9C7BB5 20%,white);border-color:#9C7BB5;}
+  /* Code couleur pastel cohérent : titre lavande, photo rose, adresse turquoise, tarif bleu. */
+  .activity-editor-primary .hike-editor-box{border:1px solid #D8BDF0;border-radius:13px;background:color-mix(in srgb,#D8BDF0 25%,white);}
+  .activity-editor-primary .editor-photo{background:color-mix(in srgb,#F2B8D5 28%,white);border-color:#D98DB5;}
+  .activity-editor-primary .editor-address{background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#79BFAE;}
+  .activity-editor-primary .editor-tariff{background:color-mix(in srgb,#A9D8F0 30%,white);border-color:#83B8DC;}
+  .activity-editor-primary .editor-title{background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#A99ACF;}
+  .activity-editor-secondary .hike-editor-box{flex:0 1 calc(25% - 7px);border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+2){background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#B9A5D7;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+3){background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#85CDBB;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+4){background:color-mix(in srgb,#A9D8F0 28%,white);border-color:#83B8DC;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n+5){background:color-mix(in srgb,#B8C9F4 30%,white);border-color:#9AADE0;}
+  .activity-editor-secondary .hike-editor-box:nth-child(6n){background:color-mix(in srgb,#C4E7B8 30%,white);border-color:#A3C995;}
   .activity-editor-primary .hike-editor-box[open],.activity-editor-secondary .hike-editor-box[open]{border:1px solid var(--activity-day-color,#aaa);}
   .activity-editor-primary .hike-editor-box[open]{grid-column:1/-1;}
   .activity-editor-secondary .hike-editor-box[open]{flex:1 1 100%;}
@@ -4249,11 +4252,11 @@ function renderIconSelect(){
   const menu = document.getElementById('iconMenu');
   if(!sel || !menu) return;
   const groups = [
-    {label:'Transport', ids:['avion','train','metro','tram','navette','bus','taxi','chauffeur','voiture','velo','bateau','marche']},
+    {label:'Transport & déplacements', ids:['avion','depart','arrivee','train','metro','tram','navette','bus','taxi','chauffeur','voiture','velo','bateau','marche','douane']},
     {label:'Hébergement & bagages', ids:['hebergement','cle','valise']},
-    {label:'Repas & pauses', ids:['repas','cafe']},
-    {label:'Visites & loisirs', ids:['visite','monument','temple','eglise','plage','cascade','parc','vue','volcan','cheval','massage','randonnee','chateau','fete','surprise']},
-    {label:'Services & pratique', ids:['parking','billet','shopping','change','sante']},
+    {label:'Visites, nature & loisirs', ids:['visite','monument','temple','eglise','plage','cascade','parc','vue','volcan','cheval','randonnee','chateau','fete','surprise']},
+    {label:'Repas & pauses', ids:['repas','cafe','massage']},
+    {label:'Billets & services', ids:['billet','parking','shopping','change','sante']},
     {label:'Informations & divers', ids:['info','reveil','etape','autre']}
   ];
   sel.innerHTML = '';
