@@ -612,35 +612,25 @@
     display:flex;align-items:center;gap:7px;
     margin:0 0 12px;font-size:15px;font-weight:400;color:#000;
   }
-  .activity-editor-sections{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
-  .activity-editor-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
-  .activity-editor-secondary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:start;}
-  .activity-editor-primary .hike-editor-box,.activity-editor-secondary .hike-editor-box{margin:0;min-width:0;box-sizing:border-box;}
-  .activity-editor-primary .hike-editor-box{padding:0 7px 2px;}
-  .activity-editor-secondary .hike-editor-box{min-width:0;padding:0 5px 2px;}
-  .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{min-height:62px;padding:8px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;font-size:12px;font-weight:650;line-height:1.15;}
-  .activity-editor-primary .hike-editor-summary{min-height:62px;font-size:12px;}
-  .activity-editor-primary .hike-editor-summary,.activity-editor-secondary .hike-editor-summary{white-space:nowrap;}
-  .activity-editor-primary .editor-summary-emoji,.activity-editor-secondary .editor-summary-emoji{font-size:22px;line-height:1;display:block;}
-  .activity-editor-primary .editor-summary-label,.activity-editor-secondary .editor-summary-label{font-size:13px;line-height:1.1;white-space:nowrap;}
-  .activity-editor-secondary [data-category-section="culture"] .editor-summary-label{white-space:normal;max-width:72px;text-align:center;}
+  .activity-editor-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px;}
+  .activity-editor-primary,.activity-editor-secondary{display:contents;}
+  .activity-editor-sections .hike-editor-box{margin:0;min-width:0;box-sizing:border-box;padding:0 5px 2px;border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
+  .activity-editor-sections .hike-editor-summary{min-height:62px;padding:8px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;font-size:12px;font-weight:650;line-height:1.15;white-space:normal;}
+  .activity-editor-sections .editor-summary-emoji{font-size:22px;line-height:1;display:block;}
+  .activity-editor-sections .editor-summary-label{font-size:13px;line-height:1.1;white-space:normal;text-align:center;overflow-wrap:anywhere;}
   .editor-info-icon{width:24px;height:24px;display:block;flex:none;color:var(--activity-day-color);}
-  .activity-editor-primary .hike-editor-summary::after,.activity-editor-secondary .hike-editor-summary::after{display:none;}
-  /* Code couleur pastel cohérent : titre lavande, photo rose, adresse turquoise, tarif bleu. */
-  .activity-editor-primary .hike-editor-box{border:1px solid #D8BDF0;border-radius:13px;background:color-mix(in srgb,#D8BDF0 25%,white);}
-  .activity-editor-primary .editor-photo{background:color-mix(in srgb,#F2B8D5 28%,white);border-color:#D98DB5;}
-  .activity-editor-primary .editor-address{background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#79BFAE;}
-  .activity-editor-primary .editor-tariff{background:color-mix(in srgb,#A9D8F0 30%,white);border-color:#83B8DC;}
-  .activity-editor-primary .editor-title{background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#A99ACF;}
-  .activity-editor-secondary .hike-editor-box{min-width:0;border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
+  .activity-editor-sections .hike-editor-summary::after{display:none;}
+  /* Couleurs pastel réparties sur toutes les rubriques, sans changer leur ordre. */
+  .activity-editor-sections .editor-title{background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#A99ACF;}
+  .activity-editor-sections .editor-photo{background:color-mix(in srgb,#F2B8D5 28%,white);border-color:#D98DB5;}
+  .activity-editor-sections .editor-address{background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#79BFAE;}
+  .activity-editor-sections .editor-tariff{background:color-mix(in srgb,#A9D8F0 30%,white);border-color:#83B8DC;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+2){background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#B9A5D7;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+3){background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#85CDBB;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+4){background:color-mix(in srgb,#A9D8F0 28%,white);border-color:#83B8DC;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+5){background:color-mix(in srgb,#B8C9F4 30%,white);border-color:#9AADE0;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n){background:color-mix(in srgb,#C4E7B8 30%,white);border-color:#A3C995;}
-  .activity-editor-primary .hike-editor-box[open],.activity-editor-secondary .hike-editor-box[open]{border:1px solid var(--activity-day-color,#aaa);}
-  .activity-editor-primary .hike-editor-box[open]{grid-column:1/-1;}
-  .activity-editor-secondary .hike-editor-box[open]{grid-column:1/-1;}
+  .activity-editor-sections .hike-editor-box[open]{grid-column:1/-1;border:1px solid var(--activity-day-color,#aaa);}
   .hike-editor-box{padding:0 12px 2px;}
   .hike-editor-summary{
     list-style:none;display:flex;align-items:center;gap:8px;
