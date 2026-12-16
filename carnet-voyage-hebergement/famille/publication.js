@@ -1,111 +1,28 @@
-/* Préparation des deux versions du guide familial.
-   Ce module ne publie rien et ne contacte aucun service distant.
-   Il construit deux objets distincts à partir de l'état privé du carnet. */
+/* Préparation et publication des deux guides familiaux.
+   Les règles Firestore réservent les écritures au compte propriétaire.
+   Le document David et le document Soline sont publiés séparément. */
 (function(){
   'use strict';
+  const DAY_FIELDS = ['id','title','date','color','departure','weather','weatherAuto','attention','morningAddress','steps','nextDeparture','nextInfo','region','dailyQuizRequired'];
+  const ACTIVITY_FIELDS = ['id','category','icon','timeStart','timeEnd','endNextDay','duration','walkLegs','walkFromCustomLabel','walk','walkTransport','title','address','openingHours','meetingAddress','lastEntryTime','hike','hikeElevationGain','hikeElevationLoss','hikeDifficulty','hikeWebsite','ticketLinks','websiteLinks','ticket','website','siteName','phone','bookingPlatform','accommodationRooms','accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi','accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra','accommodationAmenities','accommodationOther','cancellation','attention','info','alert','alertText','alertColor','surprise','image','hikePhoto'];
+  const PRICE_FIELDS = ['price','priceCurrency','priceRate','priceRateDate','priceEURMin','priceEURMax','priceTotal','priceParticipants','feeParking','feeGuide','feeOtherLabel','feeOther','priceType','priceInfo','paymentCards','paymentCardOther','paymentMethod','paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount','countInTotals'];
+  const STORE_DAVID='family-guide-david-share-id-v1', STORE_SOLINE='family-guide-soline-share-id-v1';
+  let appPromise=null, auth=null, db=null, authApi=null, dbApi=null;
 
-  const DAY_FIELDS = [
-    'id','title','date','color','departure','weather','weatherAuto','attention',
-    'morningAddress','steps','nextDeparture','nextInfo','region','dailyQuizRequired'
-  ];
-  const ACTIVITY_FIELDS = [
-    'id','category','icon','timeStart','timeEnd','endNextDay','duration',
-    'walkLegs','walkFromCustomLabel','walk','walkTransport','title','address',
-    'openingHours','meetingAddress','lastEntryTime','hike','hikeElevationGain',
-    'hikeElevationLoss','hikeDifficulty','hikeWebsite','ticketLinks','websiteLinks',
-    'ticket','website','siteName','phone','bookingPlatform','accommodationRooms',
-    'accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi',
-    'accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra',
-    'accommodationAmenities','accommodationOther','cancellation','attention','info',
-    'alert','alertText','alertColor','surprise','image','hikePhoto'
-  ];
-  const DAVID_PRICE_FIELDS = [
-    'price','priceCurrency','priceRate','priceRateDate','priceEURMin','priceEURMax',
-    'priceTotal','priceParticipants','feeParking','feeGuide','feeOtherLabel','feeOther',
-    'priceType','priceInfo','paymentCards','paymentCardOther','paymentMethod',
-    'paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount',
-    'countInTotals'
-  ];
-
-  function copyFields(source, fields){
-    const out={};
-    fields.forEach(key=>{
-      if(Object.prototype.hasOwnProperty.call(source,key) && source[key] !== undefined){
-        out[key]=source[key];
-      }
-    });
-    return out;
-  }
-
-  function safeImage(value, report){
-    if(typeof value !== 'string' || !value) return '';
-    if(/^https?:\/\//i.test(value)) return value;
-    if(/^data:image\//i.test(value)) report.localImagesOmitted++;
-    return '';
-  }
-
-  function copyLinks(value){
-    if(!Array.isArray(value)) return [];
-    return value.filter(x=>x && typeof x==='object').map(x=>copyFields(x,['name','label','title','url'])).filter(x=>x.url);
-  }
-
-  function copyPhotos(value, report){
-    if(!Array.isArray(value)) return [];
-    return value.filter(x=>x && typeof x==='object').map(photo=>{
-      const p=copyFields(photo,['title','caption','alt','sourceUrl']);
-      p.url=safeImage(photo.url,report);
-      return p;
-    }).filter(p=>p.url);
-  }
-
-  function copyActivity(activity, includePrices, report){
-    const out=copyFields(activity,ACTIVITY_FIELDS);
-    out.image=safeImage(activity.image,report);
-    out.hikePhoto=safeImage(activity.hikePhoto,report);
-    out.websiteLinks=copyLinks(activity.websiteLinks);
-    out.ticketLinks=copyLinks(activity.ticketLinks);
-    if(activity.parking && typeof activity.parking==='object'){
-      out.parking=copyFields(activity.parking,includePrices
-        ? ['type','price','addresses'] : ['type','addresses']);
-    }
-    if(includePrices){
-      Object.assign(out,copyFields(activity,DAVID_PRICE_FIELDS));
-    }
-    return out;
-  }
-
-  function buildVersion(state, includePrices, report){
-    const source=state && typeof state==='object'?state:{};
-    const out=copyFields(source,['tripName','tripPlace','travelers','startDate','endDate']);
-    out.days=(Array.isArray(source.days)?source.days:[]).filter(d=>d&&typeof d==='object').map(day=>{
-      const clean=copyFields(day,DAY_FIELDS);
-      clean.photos=copyPhotos(day.photos,report);
-      clean.activities=(Array.isArray(day.activities)?day.activities:[])
-        .filter(a=>a&&typeof a==='object')
-        .map(a=>copyActivity(a,includePrices,report));
-      return clean;
-    });
-    return out;
-  }
-
-  window.FamilyPublication={
-    version:1,
-    prepare:function(privateState){
-      const davidReport={localImagesOmitted:0};
-      const solineReport={localImagesOmitted:0};
-      const david=buildVersion(privateState,true,davidReport);
-      const soline=buildVersion(privateState,false,solineReport);
-      return {
-        david:david,
-        soline:soline,
-        report:{
-          days:david.days.length,
-          activities:david.days.reduce((n,d)=>n+d.activities.length,0),
-          localImagesOmitted:davidReport.localImagesOmitted,
-          privateNotesExcluded:true,
-          solinePriceFieldsExcluded:true
-        }
-      };
-    }
-  };
+  function copyFields(source,fields){const out={};fields.forEach(k=>{if(Object.prototype.hasOwnProperty.call(source,k)&&source[k]!==undefined)out[k]=source[k];});return out;}
+  function safeImage(v,report){if(typeof v!=='string'||!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^data:image\//i.test(v))report.localImagesOmitted++;return '';}
+  function copyLinks(v){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>copyFields(x,['name','label','title','url'])).filter(x=>x.url):[];}
+  function copyPhotos(v,report){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>{const p=copyFields(x,['title','caption','alt','sourceUrl']);p.url=safeImage(x.url,report);return p;}).filter(p=>p.url):[];}
+  function copyActivity(a,prices,report){const o=copyFields(a,ACTIVITY_FIELDS);o.image=safeImage(a.image,report);o.hikePhoto=safeImage(a.hikePhoto,report);o.websiteLinks=copyLinks(a.websiteLinks);o.ticketLinks=copyLinks(a.ticketLinks);if(a.parking&&typeof a.parking==='object')o.parking=copyFields(a.parking,prices?['type','price','addresses']:['type','addresses']);if(prices)Object.assign(o,copyFields(a,PRICE_FIELDS));return o;}
+  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
+  function prepare(state){const dr={localImagesOmitted:0},sr={localImagesOmitted:0};const david=build(state,true,dr),soline=build(state,false,sr);return {david,soline,report:{days:david.days.length,activities:david.days.reduce((n,d)=>n+d.activities.length,0),localImagesOmitted:dr.localImagesOmitted,privateNotesExcluded:true,solinePriceFieldsExcluded:true}};}
+  function randomId(){const b=new Uint8Array(24);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
+  function getId(key){let id=localStorage.getItem(key);if(!id){id=randomId();localStorage.setItem(key,id);}return id;}
+  function status(message,error){const el=document.getElementById('familyPublishStatus');if(el){el.textContent=message;el.style.color=error?'#B4472F':'var(--ink-soft)';}}
+  async function firebase(){if(appPromise)return appPromise;appPromise=(async()=>{const v='10.12.2',base='https://www.gstatic.com/firebasejs/'+v+'/';const [appMod,authMod,dbMod]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);const cfg=window.FIREBASE_CONFIG;if(!cfg)throw new Error('Configuration Firebase introuvable.');const app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(cfg);authApi=authMod;dbApi=dbMod;auth=authMod.getAuth(app);db=dbMod.getFirestore(app);return {auth,db};})();return appPromise;}
+  async function login(){try{const email=(document.getElementById('familyPublishEmail')||{}).value.trim(),password=(document.getElementById('familyPublishPassword')||{}).value;if(!email||!password){status('Saisis ton adresse e-mail et ton mot de passe Firebase.',true);return;}status('Connexion à Firebase…');await firebase();await authApi.signInWithEmailAndPassword(auth,email,password);document.getElementById('familyPublishPassword').value='';status('Connectée au compte Firebase. Tu peux publier les deux guides.');}catch(e){status('Connexion impossible : '+(e.code||e.message||'erreur inconnue'),true);}}
+  async function logout(){try{await firebase();await authApi.signOut(auth);status('Déconnectée de Firebase.');}catch(e){status('Déconnexion impossible : '+(e.message||e),true);}}
+  async function publish(){try{status('Préparation des deux versions…');await firebase();if(!auth.currentUser){status('Connecte-toi d’abord avec ton compte Firebase.',true);return;}const prepared=prepare(window.getFamilyPrivateState?window.getFamilyPrivateState():window.__familyPrivateState);if(!prepared.david.days.length){status('Aucune journée à publier.',true);return;}const davidPayload=JSON.stringify(prepared.david),solinePayload=JSON.stringify(prepared.soline);if(davidPayload.length>=700000||solinePayload.length>=700000){status('Le programme dépasse la limite de 700 Ko autorisée par les règles Firestore. Rien n’a été publié.',true);return;}const davidId=getId(STORE_DAVID),solineId=getId(STORE_SOLINE);const stamp= dbApi.serverTimestamp();await dbApi.setDoc(dbApi.doc(db,'familyGuidesDavid',davidId),{payload:davidPayload,publishedAt:stamp,version:1});await dbApi.setDoc(dbApi.doc(db,'familyGuidesSoline',solineId),{payload:solinePayload,publishedAt:dbApi.serverTimestamp(),version:1});status('Publication réussie des deux données. Les liens de consultation seront activés à l’étape suivante. Images locales écartées : '+prepared.report.localImagesOmitted+'.');}catch(e){status('Publication non terminée : '+(e.code||e.message||'erreur inconnue'),true);}}
+  window.FamilyPublication={version:2,prepare,login,logout,publish};
+  window.familyPublicationLogin=login;window.familyPublicationLogout=logout;window.familyPublicationPublish=publish;
 })();
