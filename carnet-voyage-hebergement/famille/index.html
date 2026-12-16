@@ -539,7 +539,6 @@ function renderDay(index){
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},650);
  });
 }
-function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function loadGuide(){
  if(!profile||! /^[a-f0-9]{48}$/i.test(shareId)){statusEl.textContent='Lien incomplet ou invalide. Demande à l’organisatrice de te renvoyer le bon lien.';content.innerHTML='';return;}
  try{
