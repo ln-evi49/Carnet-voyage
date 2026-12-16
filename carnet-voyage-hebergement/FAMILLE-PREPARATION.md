@@ -9,7 +9,8 @@ Cette branche isole le nouveau guide familial du carnet privé existant.
 - [x] Aperçu des deux présentations : David (tarifs visibles, lecture seule) et Soline (sans tarifs, surprises masquées).
 - [ ] Connecter la publication du carnet privé vers deux documents distincts.
 - [ ] Définir et tester les règles Firestore avant toute donnée réelle.
-- [ ] Mettre en place la validation sécurisée des défis et du code adulte.
+- [ ] Ajouter les défis pédagogiques et leur correction consultable dans les journées précédentes.
+- [ ] Ajouter le code commun facultatif pour les adultes, sans service payant.
 - [ ] Définir le partage des photos locales (elles ne sont pas incluses automatiquement dans la synchronisation actuelle).
 - [ ] Tester sur téléphone et ordinateur avant mise en production.
 
@@ -19,15 +20,21 @@ Cette branche isole le nouveau guide familial du carnet privé existant.
 2. Préparer deux publications explicitement filtrées, sans recopier l'objet complet du carnet :
    - David : itinéraire, informations pratiques, liens, GPS, tarifs et dépenses autorisées ; lecture seule.
    - Soline : itinéraire sans prix, dépenses, notes privées ni secrets ; journées révélées 24 h avant leur début.
-3. Ne jamais placer le titre, la photo, l'adresse, la réponse d'un défi ou le code adulte d'une surprise dans les données accessibles à Soline avant sa validation.
-4. Le code adulte doit être vérifié dans un contexte inaccessible à Soline. Ne pas le mettre dans le JavaScript public de la page.
-5. Les règles Firestore existantes ne seront pas modifiées sans validation explicite de la propriétaire.
+3. Pour Soline, une surprise reste masquée jusqu'à l'heure prévue, puis un défi pédagogique apparaît.
+4. Les questions peuvent porter sur la visite de la veille ou des jours précédents. Soline doit pouvoir rouvrir les explications du guide pour chercher, réviser et apprendre.
+5. La propriétaire accepte explicitement que les réponses et le code adulte ne soient pas considérés comme des secrets inviolables : l'objectif est éducatif, pas d'empêcher Soline de fouiller le code du site.
+6. Après une réponse correcte, la surprise se dévoile. Tentatives illimitées ; les questions peuvent être QCM, réponse libre, observation, logique ou calcul.
+7. David peut répondre au défi ou utiliser le code adulte commun ; Soline n'a pas besoin de ce code pour jouer.
+8. Les règles Firestore existantes ne seront pas modifiées sans validation explicite de la propriétaire.
 
-## Point technique à arbitrer avant les vrais défis
+## Contraintes techniques et coût
 
-Une vérification serveur des réponses (et du code adulte) est la bonne approche pour empêcher l'inspection du code ou des données côté navigateur. Firebase Cloud Functions nécessite actuellement le forfait Blaze, donc l'association d'un compte de facturation Google Cloud. Le niveau d'utilisation sans frais ne supprime pas cette exigence de facturation. Aucune activation ne doit être faite sans accord explicite.
-
-Référence officielle : https://firebase.google.com/docs/functions/faq-and-troubleshooting
+- Aucune facturation, aucun abonnement et aucune activation du forfait Blaze.
+- Ne pas utiliser Firebase Cloud Functions ni aucun service nécessitant une carte bancaire ou un plan payant.
+- Le défi est une mécanique pédagogique côté navigateur : les réponses peuvent être retrouvées en consultant les journées précédentes ou, si l'on inspecte le site, dans les données publiques. C'est volontaire et conforme à l'objectif de mémorisation.
+- Le déblocage horaire sera calculé à partir de la date/heure du voyage et du fuseau local prévu. Il faudra prévoir un affichage clair si le téléphone n'a pas la bonne heure.
+- Le code adulte commun sera un confort d'utilisation, pas une protection de sécurité. Il ne devra pas déclencher de facturation.
+- Conserver deux publications filtrées et distinctes : David avec prix/dépenses ; Soline sans aucun prix/dépense.
 
 ## Données à publier : première liste blanche issue du carnet
 
