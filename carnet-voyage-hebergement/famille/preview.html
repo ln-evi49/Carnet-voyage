@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6e5791">
+<title>Programme de voyage – Aperçu</title>
+<style>
+:root{--ink:#30283b;--muted:#71697d;--lav:#d8bdf0;--lav-dark:#70558f;--pink:#f2b8d5;--blue:#a9d8f0;--mint:#a7e4d4;--paper:#fbf9fd;--line:#e9e1ef;--shadow:0 12px 32px #49335e12}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f3ecfa 0,#fbf9fd 340px);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:800;letter-spacing:.02em;color:var(--lav-dark)}.demo{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff2d9;color:#815b20;border-radius:99px;padding:7px 11px}
+.hero{background:linear-gradient(125deg,#735a91,#9277b2);color:white;border-radius:28px;padding:28px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff38;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 24px #ffffff0c,0 0 0 48px #ffffff09}.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;opacity:.82;font-weight:700}.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.08;margin:10px 0}.hero p{margin:0;max-width:620px;color:#f5effb}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{border:1px solid #ffffff55;border-radius:99px;padding:6px 11px;font-size:.86rem}
+.profile{margin:20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.profile-label{font-size:.9rem;color:var(--muted);font-weight:650}.switch{display:flex;gap:5px;background:#eee7f4;padding:5px;border-radius:99px}.switch button{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:99px;font-weight:750;cursor:pointer}.switch button[aria-pressed=true]{background:white;color:var(--lav-dark);box-shadow:0 2px 8px #49335e18}
+.notice{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:.9rem;margin:18px 0}.notice strong{color:var(--ink)}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 0 12px}.section-title h2{margin:0;font-size:1.25rem}.section-title span{font-size:.84rem;color:var(--muted)}
+.daynav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.daynav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;color:var(--ink);font-weight:700;cursor:pointer}.daynav button.active{background:#e8d9f6;border-color:#cdb4e7;color:#5e447c}
+.day{background:white;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.dayhead h2{margin:0;font-size:1.35rem}.dayhead p{margin:4px 0 0;color:var(--muted);font-size:.9rem}.weather{background:#e9f6fc;color:#38677e;border-radius:99px;padding:6px 10px;font-size:.8rem;white-space:nowrap}
+.activity{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:17px 0;border-top:1px solid var(--line);margin-top:16px}.time{font-weight:800;color:var(--lav-dark);font-size:.92rem;padding-top:2px}.activity h3{margin:0 0 4px;font-size:1.05rem}.activity p{margin:4px 0;color:var(--muted);font-size:.92rem}.tag{display:inline-block;margin-top:7px;border-radius:99px;background:#e8f7f2;color:#357565;padding:4px 9px;font-size:.76rem;font-weight:750}.locked{background:linear-gradient(120deg,#fff5fa,#f6effc);border:1px dashed #d8b9e8;border-radius:17px;padding:16px}.locked .secret{font-size:1.4rem}.locked h3{margin:5px 0}.locked p{margin:4px 0;color:#71647d}.price{color:#5d4778;font-weight:800}
+.footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:24px}
+@media(min-width:700px){.hero{padding:36px 38px}.day{padding:26px}.activity{grid-template-columns:78px 1fr;gap:16px}}
+
+.access{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}.access p{margin:5px 0;color:var(--muted);font-size:.88rem}.code-row{display:flex;gap:8px;margin-top:12px}.code-row input{min-width:0;flex:1;border:1px solid #d8cde2;border-radius:12px;padding:10px 12px}.code-row button,.quiz button,.secondary{border:1px solid #cbb8df;background:#f3eafa;color:#5e447c;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}.small{font-size:.8rem!important}.daynav button:disabled{opacity:.55;cursor:not-allowed;background:#f3f0f5;color:#8b8292}.gate{margin-top:22px;padding-top:18px;border-top:2px dashed #d9c8e7}.gate h3{margin:0 0 5px}.gate>p,.muted{color:var(--muted);font-size:.9rem}.quiz{margin-top:14px;background:#fbf8fe;border:1px solid #e5d8ef;border-radius:16px;padding:16px}.quiz h3{margin:9px 0}.answers{display:grid;gap:8px;margin-top:12px}.answers button{text-align:left;background:#fff}.feedback{min-height:1.5em;margin:10px 0 0;font-weight:700}.feedback.success{color:#26745f}.review-panel{background:#fff;border-left:4px solid var(--mint);padding:12px;margin:10px 0;border-radius:8px}.surprise-lock{margin-top:18px}.surprise-lock .quiz{background:#fff}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="demo">Maquette interactive</div></div>
+  <header class="hero">
+    <div class="eyebrow">Votre voyage commence ici</div>
+    <h1>Le programme du voyage</h1>
+    <p>Les étapes, les belles découvertes et toutes les informations pratiques réunies dans un guide facile à consulter sur téléphone.</p>
+    <div class="meta"><span class="pill">✈ Programme personnalisé</span><span class="pill">⌖ Itinéraire & adresses</span><span class="pill">♡ À consulter à votre rythme</span></div>
+  </header>
+  <div class="profile">
+    <span class="profile-label">Aperçu du profil d’accès</span>
+    <div class="switch" role="group" aria-label="Choisir le profil"><button id="david" aria-pressed="true" type="button">David</button><button id="soline" aria-pressed="false" type="button">Soline</button></div>
+  </div>
+  <div class="notice"><strong>Maquette uniquement :</strong> les exemples sont fictifs. David et Soline ont les mêmes journées et les mêmes quiz ; seuls les tarifs et dépenses diffèrent. Aucun vrai voyage ni code adulte n’est chargé.</div>
+  <section class="access">
+    <div><strong>Accès adulte</strong><p>Le même code pourra permettre à David ou à un adulte de passer les défis et d’ouvrir directement les journées.</p></div>
+    <div class="code-row"><input id="adult-code" type="password" autocomplete="off" placeholder="Code adulte (à définir)" aria-label="Code adulte"><button id="adult-unlock" type="button">Débloquer</button></div>
+    <p id="code-feedback" class="small" aria-live="polite">Le code sera choisi ensemble avant la mise en service.</p>
+  </section>
+  <div class="section-title"><h2>Les journées</h2><span id="visibility">Vue complète · lecture seule</span></div>
+  <nav class="daynav" aria-label="Journées">
+    <button class="active" data-day="1" type="button">Jour 1</button>
+    <button data-day="2" type="button">Jour 2 · verrouillé</button>
+    <button data-day="3" type="button">Jour 3 · verrouillé</button>
+  </nav>
+  <section class="day" id="day-content" aria-live="polite"></section>
+  <p class="footer">Guide familial · consultation en lecture seule · les quiz sont communs aux deux profils.</p>
+</main>
+<script>
+const david=document.getElementById('david');
+const soline=document.getElementById('soline');
+const visibility=document.getElementById('visibility');
+const dayContent=document.getElementById('day-content');
+const navButtons=[...document.querySelectorAll('[data-day]')];
+const adultCodeInput=document.getElementById('adult-code');
+const codeFeedback=document.getElementById('code-feedback');
+let profile='david';
+let unlockedDays=new Set([1]);
+let activeDay=1;
+let dailyPassed=new Set();
+let surprisePassed=false;
+let adultBypass=false;
+// Le vrai code sera défini avec l’utilisatrice avant la publication.
+const ADULT_BYPASS_CODE='';
+const dayData={
+  1:{title:'Première découverte',date:'Jour de départ',summary:'Une journée de trajet : pas de quiz nécessaire pour passer à la suite.',dailyQuizRequired:false,activities:[['10:00','Balade et découverte','Premiers repères, découverte du quartier et temps libre.'],['14:30','Visite culturelle','Une première visite pour ouvrir les yeux sur le pays.']]},
+  2:{title:'Explorer et comprendre',date:'Le lendemain',summary:'Une journée de visites : le quiz souvenir est activé pour la démonstration.',dailyQuizRequired:true,activities:[['09:00','Visite de Borobudur','Découverte du temple, de son architecture et de sa symbolique.'],['14:30','🤫 Surprise de l’après-midi','Une activité spéciale attend la famille.']]},
+  3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'La suite du programme.',dailyQuizRequired:false,activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
+};
+function quizMarkup(kind,dayNumber){
+ const daily=kind==='daily';
+ const heading=daily?'🧠 Quiz souvenir · la veille':'🔎 Défi spécial · la surprise';
+ const question=daily?(dayNumber===1?'À Borobudur, que représentent ou abritent traditionnellement les stupas ?':'Quel élément architectural caractérise notamment les temples de Prambanan ?'):'En observant l’architecture de Borobudur, quel élément permet de reconnaître un stupa ?';
+ const choices=daily?(dayNumber===1?[
+  ['wrong','Des réserves pour les récoltes'],
+  ['right','Des structures liées aux reliques bouddhistes'],
+  ['wrong','Des postes d’observation astronomique']
+ ]:[
+  ['wrong','De grands dômes en forme de cloche'],
+  ['right','De hautes tours élancées (prang)'],
+  ['wrong','Des pyramides à degrés']
+ ]):[
+  ['wrong','Une grande fenêtre rectangulaire'],
+  ['right','Une forme de dôme, souvent en cloche'],
+  ['wrong','Un toit plat soutenu par des colonnes']
+ ];
+ return '<div class="quiz" data-quiz="'+kind+'" data-day="'+(dayNumber||2)+'"><span class="tag">'+heading+'</span><h3>'+question+'</h3><p class="muted">'+(daily?'Tu peux relire librement la fiche de la veille avant de répondre.':'Ce défi demande un peu plus d’attention aux détails observés pendant les visites.')+'</p>'+(daily?'<button class="secondary" type="button" id="review-yesterday">📖 Revoir la visite d’hier</button><div id="review-panel" class="review-panel" hidden><strong>Dans ta fiche de visite :</strong><p>'+(dayNumber===1?'À Borobudur, les stupas sont des monuments bouddhistes qui peuvent contenir des reliques et symbolisent notamment l’éveil.':'À Prambanan, les sanctuaires se distinguent par leurs hautes tours élancées, appelées prang.')+'</p></div>':'')+'<div class="answers">'+choices.map(c=>'<button type="button" data-answer="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><p class="feedback" aria-live="polite" id="quiz-feedback"></p></div>';
+}
+function setProfile(next){
+ profile=next;
+ const isSoline=profile==='soline';
+ david.setAttribute('aria-pressed',String(!isSoline));
+ soline.setAttribute('aria-pressed',String(isSoline));
+ visibility.textContent=isSoline?'Sans tarifs ni dépenses · lecture seule':'Tarifs et dépenses visibles · lecture seule';
+ renderDay(activeDay);
+}
+function applyAutomaticUnlocks(){
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const key of [...unlockedDays]){
+   const n=Number(key),d=dayData[n];
+   if(d&&!d.dailyQuizRequired&&dayData[n+1]&&!unlockedDays.has(n+1)){
+    unlockedDays.add(n+1);changed=true;
+   }
+  }
+ }
+}
+function updateNav(){
+ navButtons.forEach(b=>{
+  const n=Number(b.dataset.day),open=unlockedDays.has(n);
+  b.disabled=!open;
+  b.classList.toggle('active',n===activeDay);
+  b.textContent='Jour '+n+(open?'':' · verrouillé');
+ });
+}
+function renderDay(n){
+ activeDay=n;applyAutomaticUnlocks();updateNav();
+ const d=dayData[n];
+ let html='<div class="dayhead"><div><h2>Jour '+n+' · '+d.title+'</h2><p>'+d.date+' · '+d.summary+'</p></div><span class="weather">☀ Météo à venir</span></div>';
+ if(n===1){
+  html+='<article class="activity"><div class="time">10:00</div><div><h3>Visite de Borobudur</h3><p>Découverte du temple, de son architecture et de la symbolique des stupas.</p></div></article><article class="activity"><div class="time">14:30</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p></div></article>';
+ } else {
+  html+=d.activities.map(a=>'<article class="activity"><div class="time">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p>'+(profile==='david'?'<p class="price">Tarifs et dépenses : affichés dans la version David.</p>':'')+'</div></article>').join('');
+ }
+ if(n===2&&!surprisePassed){
+  html+='<div class="locked surprise-lock"><div class="secret">🤫 🎁</div><h3>Une surprise attend la famille</h3><p>Son nom, sa photo et ses détails resteront masqués jusqu’à l’heure de révélation et la réussite du défi spécial.</p>'+quizMarkup('surprise',2)+'</div>';
+ } else if(n===2&&surprisePassed){
+  html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
+ }
+ if(n<3&&d.dailyQuizRequired&&!dailyPassed.has(n)&&!adultBypass){
+  html+='<div class="gate"><h3>🔒 Pour débloquer le jour '+(n+1)+'</h3><p>Réponds au quiz sur les découvertes du jour '+n+'. Tu peux retourner lire les fiches de cette journée autant que tu veux.</p>'+quizMarkup('daily',n)+'</div>';
+ }
+ dayContent.innerHTML=html;
+ bindQuizButtons();
+}
+function bindQuizButtons(){
+ const review=document.getElementById('review-yesterday');
+ if(review)review.addEventListener('click',()=>{document.getElementById('review-panel').hidden=false;});
+ dayContent.querySelectorAll('[data-quiz]').forEach(quiz=>{
+  quiz.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{
+   const right=btn.dataset.answer==='right';
+   const feedback=quiz.querySelector('.feedback');
+   feedback.textContent=right?'Bonne réponse ! Bien joué. Une explication sera affichée pour retenir l’essentiel.':'Pas tout à fait. Tu peux relire les fiches et réessayer : les tentatives sont illimitées.';
+   feedback.classList.toggle('success',right);
+   if(!right)return;
+   if(quiz.dataset.quiz==='daily'){
+    const completedDay=Number(quiz.dataset.day);dailyPassed.add(completedDay);unlockedDays.add(completedDay+1);applyAutomaticUnlocks();
+    setTimeout(()=>renderDay(completedDay),450);
+   } else {
+    surprisePassed=true;
+    setTimeout(()=>renderDay(2),450);
+   }
+  }));
+ });
+}
+navButtons.forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.day);if(unlockedDays.has(n))renderDay(n);}));
+david.addEventListener('click',()=>setProfile('david'));
+soline.addEventListener('click',()=>setProfile('soline'));
+document.getElementById('adult-unlock').addEventListener('click',()=>{
+ const entered=adultCodeInput.value.trim();
+ if(!ADULT_BYPASS_CODE){codeFeedback.textContent='Code non configuré dans cette maquette. Il sera défini avant la mise en service.';return;}
+ if(entered!==ADULT_BYPASS_CODE){codeFeedback.textContent='Code incorrect. Tu peux réessayer.';return;}
+ adultBypass=true;unlockedDays=new Set([1,2,3]);surprisePassed=true;codeFeedback.textContent='Accès adulte activé.';renderDay(activeDay);
+});
+applyAutomaticUnlocks();
+setProfile('david');
+</script>
+</body>
+</html>
