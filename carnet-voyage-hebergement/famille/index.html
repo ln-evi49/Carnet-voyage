@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6e5791">
+<title>Programme de voyage – Aperçu</title>
+<style>
+:root{--ink:#30283b;--muted:#71697d;--lav:#d8bdf0;--lav-dark:#70558f;--pink:#f2b8d5;--blue:#a9d8f0;--mint:#a7e4d4;--paper:#fbf9fd;--line:#e9e1ef;--shadow:0 12px 32px #49335e12}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f3ecfa 0,#fbf9fd 340px);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:800;letter-spacing:.02em;color:var(--lav-dark)}.demo{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff2d9;color:#815b20;border-radius:99px;padding:7px 11px}
+.hero{background:linear-gradient(125deg,#735a91,#9277b2);color:white;border-radius:28px;padding:28px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff38;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 24px #ffffff0c,0 0 0 48px #ffffff09}.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;opacity:.82;font-weight:700}.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.08;margin:10px 0}.hero p{margin:0;max-width:620px;color:#f5effb}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{border:1px solid #ffffff55;border-radius:99px;padding:6px 11px;font-size:.86rem}
+.profile{margin:20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.profile-label{font-size:.9rem;color:var(--muted);font-weight:650}.switch{display:flex;gap:5px;background:#eee7f4;padding:5px;border-radius:99px}.switch button{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:99px;font-weight:750;cursor:pointer}.switch button[aria-pressed=true]{background:white;color:var(--lav-dark);box-shadow:0 2px 8px #49335e18}
+.notice{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:.9rem;margin:18px 0}.notice strong{color:var(--ink)}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 0 12px}.section-title h2{margin:0;font-size:1.25rem}.section-title span{font-size:.84rem;color:var(--muted)}
+.daynav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.daynav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;color:var(--ink);font-weight:700;cursor:pointer}.daynav button.active{background:#e8d9f6;border-color:#cdb4e7;color:#5e447c}
+.day{background:white;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.dayhead h2{margin:0;font-size:1.35rem}.dayhead p{margin:4px 0 0;color:var(--muted);font-size:.9rem}.weather{background:#e9f6fc;color:#38677e;border-radius:99px;padding:6px 10px;font-size:.8rem;white-space:nowrap}
+.activity{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:17px 0;border-top:1px solid var(--line);margin-top:16px}.time{font-weight:800;color:var(--lav-dark);font-size:.92rem;padding-top:2px}.activity h3{margin:0 0 4px;font-size:1.05rem}.activity p{margin:4px 0;color:var(--muted);font-size:.92rem}.tag{display:inline-block;margin-top:7px;border-radius:99px;background:#e8f7f2;color:#357565;padding:4px 9px;font-size:.76rem;font-weight:750}.locked{background:linear-gradient(120deg,#fff5fa,#f6effc);border:1px dashed #d8b9e8;border-radius:17px;padding:16px}.locked .secret{font-size:1.4rem}.locked h3{margin:5px 0}.locked p{margin:4px 0;color:#71647d}.price{color:#5d4778;font-weight:800}
+.footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:24px}
+@media(min-width:700px){.hero{padding:36px 38px}.day{padding:26px}.activity{grid-template-columns:78px 1fr;gap:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="demo">Maquette de présentation</div></div>
+  <header class="hero">
+    <div class="eyebrow">Votre voyage commence ici</div>
+    <h1>Le programme du voyage</h1>
+    <p>Les étapes, les belles découvertes et toutes les informations pratiques réunies dans un guide facile à consulter sur téléphone.</p>
+    <div class="meta"><span class="pill">✈ Programme personnalisé</span><span class="pill">⌖ Itinéraire & adresses</span><span class="pill">♡ À consulter à votre rythme</span></div>
+  </header>
+  <div class="profile">
+    <span class="profile-label">Aperçu du type de guide</span>
+    <div class="switch" role="group" aria-label="Choisir le profil"><button id="david" aria-pressed="true" type="button">David</button><button id="soline" aria-pressed="false" type="button">Soline</button></div>
+  </div>
+  <div class="notice"><strong>Maquette uniquement :</strong> les exemples ci-dessous servent à valider la présentation. Aucun vrai voyage, tarif, mot de passe ou réponse de défi n'est chargé ici.</div>
+  <div class="section-title"><h2>Les journées</h2><span id="visibility">Vue complète · lecture seule</span></div>
+  <nav class="daynav" aria-label="Journées"><button class="active" type="button">Jour 1</button><button type="button">Jour 2</button><button type="button">Jour 3</button></nav>
+  <section class="day">
+    <div class="dayhead"><div><h2>Jour 1 · Première découverte</h2><p>Une journée pour prendre ses repères et profiter du voyage.</p></div><span class="weather">☀ Météo à venir</span></div>
+    <div id="activities"></div>
+  </section>
+  <p class="footer">Guide familial · consultation privée · les liens et la navigation GPS seront intégrés à la publication réelle.</p>
+</main>
+<script>
+const activities=document.getElementById('activities');
+const david=document.getElementById('david'),soline=document.getElementById('soline'),visibility=document.getElementById('visibility');
+function show(profile){
+ const isSoline=profile==='soline';
+ david.setAttribute('aria-pressed',String(!isSoline));soline.setAttribute('aria-pressed',String(isSoline));
+ visibility.textContent=isSoline?'Vue sans tarifs · surprises protégées':'Vue complète · lecture seule';
+ activities.innerHTML=isSoline
+ ? '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p><span class="tag">À découvrir</span></div></article><article class="activity"><div class="time">14:30</div><div class="locked"><div class="secret">🤫 🎁</div><h3>Chut… surprise !</h3><p>Cette activité restera entièrement masquée jusqu’à son heure de révélation. Un mini-défi sera alors proposé.</p></div></article>'
+ : '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques.</p><p class="price">Budget indicatif : visible dans le guide de David</p><span class="tag">Lecture seule</span></div></article><article class="activity"><div class="time">14:30</div><div><h3>Activité surprise</h3><p>Les adultes peuvent consulter le programme complet et choisir de relever le défi ou d’utiliser leur code commun.</p><span class="tag">Lecture seule · accès adulte</span></div></article>';
+}
+david.addEventListener('click',()=>show('david'));soline.addEventListener('click',()=>show('soline'));show('david');
+</script>
+</body>
+</html>
