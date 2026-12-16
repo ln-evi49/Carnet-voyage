@@ -29,6 +29,22 @@ Une vérification serveur des réponses (et du code adulte) est la bonne approch
 
 Référence officielle : https://firebase.google.com/docs/functions/faq-and-troubleshooting
 
+## Données à publier : première liste blanche issue du carnet
+
+Le modèle actuel contient notamment ces champs. La publication devra construire de nouveaux objets à partir d'une liste blanche (jamais `{...day}` ou `{...activity}`).
+
+- Jour : `id`, `title`, `date`, `color`, `departure`, `weather`, `attention`, `morningAddress`, `nextDeparture`, `nextInfo`.
+- Activité partageable : `id`, `category`, `icon`, `timeStart`, `timeEnd`, `duration`, `walk`, `walkTransport`, `title`, `address`, `hike`, `ticket`, `website`, `siteName`, `phone`, `bookingPlatform`, `cancellation`, `attention`, `info`, `image`, et les informations de stationnement utiles.
+- David seulement : champs de prix et de paiement explicitement validés, plus le récapitulatif des dépenses nécessaire.
+- À exclure des deux guides : `notes`, `surprisePassword`, paramètres internes, données de synchronisation, données de compte et toute autre note privée.
+- À exclure impérativement du guide Soline : tous les prix, moyens/statuts de paiement, remboursements chiffrés, dépenses, et le contenu d'une surprise avant validation.
+
+La liste est une première cartographie basée sur le modèle de départ du fichier actuel ; elle devra être complétée par l'inspection des champs réellement utilisés dans l'éditeur avant d'activer la publication.
+
+## Défis et calendrier des surprises
+
+Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePassword`, mais son déverrouillage actuel repose sur un mot de passe local et un déverrouillage automatique proche de l'heure de l'activité. Cela ne répond pas au nouveau besoin. Le nouveau flux doit avoir ses propres champs privés : heure/date de révélation choisie, type de défi, énoncé et réponse. Ces éléments ne doivent pas être recopiés dans le document public de Soline. Avant l'heure de révélation, même le titre, la photo et l'adresse doivent être absents de ses données.
+
 ## Maquette
 
 La page `famille/index.html` est une maquette visuelle autonome. Les exemples sont fictifs et clairement signalés comme tels. Elle ne lit aucune donnée Firebase et n'expose aucun vrai secret. Elle n'est pas encore publiée sur le site principal.
