@@ -53,11 +53,67 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .next-step strong{font-size:.9rem;font-weight:650;color:#51445f}
 @media(min-width:700px){.activity-card summary{grid-template-columns:78px 1fr 22px;padding:19px 20px}.activity-details{padding:0 20px 20px}.practical-grid{grid-template-columns:1fr 1fr}}
 
+
+/* Choix du thème : clair, sombre ou réglage du système */
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.theme-control{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.78rem;font-weight:700}
+.theme-control select{max-width:145px;border:1px solid var(--line);border-radius:11px;padding:8px 9px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#eee8f5;--muted:#b7adbf;--lav:#b99bd7;--lav-dark:#d0b5ed;--paper:#17141d;--line:#393142;--shadow:0 12px 32px #0005}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#211a2b 0,#17141d 360px);color:var(--ink)}
+:root[data-theme="dark"] .brand{color:#d0b5ed}
+:root[data-theme="dark"] .demo{background:#463b28;color:#f1d49a}
+:root[data-theme="dark"] .theme-control select,:root[data-theme="dark"] .visitor-name input,:root[data-theme="dark"] .code-row input{background:#25202d;color:var(--ink);border-color:#51465e}
+:root[data-theme="dark"] .switch{background:#2b2434}
+:root[data-theme="dark"] .switch button[aria-pressed=true]{background:#4a3b5c;color:#fff}
+:root[data-theme="dark"] .notice,:root[data-theme="dark"] .access,:root[data-theme="dark"] .day,:root[data-theme="dark"] .activity-card{background:#211c29;border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .daynav button{background:#25202d;border-color:#494052;color:var(--ink)}
+:root[data-theme="dark"] .daynav button.active{background:#4a3b5c;border-color:#796292;color:#fff}
+:root[data-theme="dark"] .daynav button:disabled{background:#211c29;color:#8f8499}
+:root[data-theme="dark"] .day-overview span{background:#30283b;border-color:#51445f;color:#d9c8eb}
+:root[data-theme="dark"] .day-alert,:root[data-theme="dark"] .detail-alert{background:#392722;border-color:#a96e5c;color:#f0c2b5}
+:root[data-theme="dark"] .practical-grid>div{background:#2a2433}
+:root[data-theme="dark"] .action-link,:root[data-theme="dark"] .detail-links a,:root[data-theme="dark"] .code-row button,:root[data-theme="dark"] .quiz button,:root[data-theme="dark"] .secondary{background:#392d49;border-color:#5c4b70;color:#e5d7f4}
+:root[data-theme="dark"] .detail-cost,:root[data-theme="dark"] .next-step{background:#30283b;color:#e5d7f4}
+:root[data-theme="dark"] .next-step strong,:root[data-theme="dark"] .activity-info{color:#ded5e7}
+:root[data-theme="dark"] .quiz,:root[data-theme="dark"] .review-panel,:root[data-theme="dark"] .answers button{background:#292331;border-color:#494052;color:var(--ink)}
+:root[data-theme="dark"] .locked{background:linear-gradient(120deg,#302331,#292235);border-color:#695477}
+:root[data-theme="dark"] .locked p{color:#c5b7ce}
+:root[data-theme="dark"] .route-chip{background:#263642;color:#b9ddec}
+:root[data-theme="dark"] .weather{background:#263642;color:#b9ddec}
+:root[data-theme="dark"] .pill{border-color:#ffffff66}
+:root[data-theme="dark"] .activity-details{border-color:#393142}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"]{color-scheme:dark;--ink:#eee8f5;--muted:#b7adbf;--lav:#b99bd7;--lav-dark:#d0b5ed;--paper:#17141d;--line:#393142;--shadow:0 12px 32px #0005}
+ :root[data-theme="system"] body{background:linear-gradient(180deg,#211a2b 0,#17141d 360px);color:var(--ink)}
+ :root[data-theme="system"] .brand{color:#d0b5ed}
+ :root[data-theme="system"] .demo{background:#463b28;color:#f1d49a}
+ :root[data-theme="system"] .theme-control select,:root[data-theme="system"] .visitor-name input,:root[data-theme="system"] .code-row input{background:#25202d;color:var(--ink);border-color:#51465e}
+ :root[data-theme="system"] .switch{background:#2b2434}
+ :root[data-theme="system"] .switch button[aria-pressed=true]{background:#4a3b5c;color:#fff}
+ :root[data-theme="system"] .notice,:root[data-theme="system"] .access,:root[data-theme="system"] .day,:root[data-theme="system"] .activity-card{background:#211c29;border-color:var(--line);color:var(--ink)}
+ :root[data-theme="system"] .daynav button{background:#25202d;border-color:#494052;color:var(--ink)}
+ :root[data-theme="system"] .daynav button.active{background:#4a3b5c;border-color:#796292;color:#fff}
+ :root[data-theme="system"] .daynav button:disabled{background:#211c29;color:#8f8499}
+ :root[data-theme="system"] .day-overview span{background:#30283b;border-color:#51445f;color:#d9c8eb}
+ :root[data-theme="system"] .day-alert,:root[data-theme="system"] .detail-alert{background:#392722;border-color:#a96e5c;color:#f0c2b5}
+ :root[data-theme="system"] .practical-grid>div{background:#2a2433}
+ :root[data-theme="system"] .action-link,:root[data-theme="system"] .detail-links a,:root[data-theme="system"] .code-row button,:root[data-theme="system"] .quiz button,:root[data-theme="system"] .secondary{background:#392d49;border-color:#5c4b70;color:#e5d7f4}
+ :root[data-theme="system"] .detail-cost,:root[data-theme="system"] .next-step{background:#30283b;color:#e5d7f4}
+ :root[data-theme="system"] .next-step strong,:root[data-theme="system"] .activity-info{color:#ded5e7}
+ :root[data-theme="system"] .quiz,:root[data-theme="system"] .review-panel,:root[data-theme="system"] .answers button{background:#292331;border-color:#494052;color:var(--ink)}
+ :root[data-theme="system"] .locked{background:linear-gradient(120deg,#302331,#292235);border-color:#695477}
+ :root[data-theme="system"] .locked p{color:#c5b7ce}
+ :root[data-theme="system"] .route-chip{background:#263642;color:#b9ddec}
+ :root[data-theme="system"] .weather{background:#263642;color:#b9ddec}
+ :root[data-theme="system"] .activity-details{border-color:#393142}
+}
+@media(max-width:600px){.top{align-items:flex-start}.top-actions{gap:6px}.theme-control{width:100%;justify-content:flex-end}.theme-control select{max-width:none}}
+
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><div class="demo">Maquette interactive</div><button type="button" class="secondary" onclick="location.reload()" title="Repartir de zéro : réinitialise les validations de quiz de cette démonstration">↻ Recommencer le test</button></div></div>
+  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo">Maquette interactive</div><button type="button" class="secondary" onclick="location.reload()" title="Repartir de zéro : réinitialise les validations de quiz de cette démonstration">↻ Recommencer le test</button></div></div>
   <header class="hero">
     <div class="eyebrow">Votre voyage commence ici</div>
     <h1>Le programme du voyage</h1>
@@ -106,6 +162,18 @@ let surprisePassed=false;
 let adultBypass=false;
 let liveFirstDay=false;
 let liveTrip=null;
+const THEME_KEY='familyGuideTheme';
+const themeChoice=document.getElementById('theme-choice');
+function applyTheme(mode){
+ const valid=['system','light','dark'].includes(mode)?mode:'system';
+ document.documentElement.dataset.theme=valid;
+ if(themeChoice)themeChoice.value=valid;
+ try{localStorage.setItem(THEME_KEY,valid);}catch(e){}
+}
+let savedTheme='system';
+try{savedTheme=localStorage.getItem(THEME_KEY)||'system';}catch(e){}
+applyTheme(savedTheme);
+if(themeChoice)themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
 const NAME_KEY='familyGuideVisitorName';
 // Le vrai code sera défini avec l’utilisatrice avant la publication.
 const ADULT_BYPASS_CODE='';
