@@ -138,8 +138,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .journey-more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--lav-dark);font-size:.8rem;font-weight:800;cursor:pointer}
 .journey-more>summary::-webkit-details-marker{display:none}
 .journey-more[open]>summary span{transform:rotate(45deg)}
-/* Le résumé disparaît à l'ouverture : le texte complet n'est alors affiché qu'une seule fois. */
-.journey-card:has(.journey-more[open]) .journey-summary{display:none}
+/* Les informations détaillées ne s'affichent qu'à l'ouverture de l'étape. */
 .journey-more>div{padding-top:8px}
 .story-copy{margin:12px 0}
 .story-copy>span,.david-costs>span{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--lav-dark);font-size:.68rem;font-weight:850;margin-bottom:6px}
@@ -454,7 +453,7 @@ function renderRealFirstDay(day){
    details+='<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
   }
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
-  out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(short?'<p class="journey-summary">'+esc(short)+'</p>':'')+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Découvrir les détails <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
+  out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
  if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
