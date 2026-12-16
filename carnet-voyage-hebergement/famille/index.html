@@ -368,7 +368,7 @@ function loadFirstDayFromCarnet(){
 function loadSelectedCarnetDay(index){
  if(!liveTrip||!Array.isArray(liveTrip.days)||!liveTrip.days[index])return false;
  const day=liveTrip.days[index];liveCarnetDayNumber=index+1;
- dayData[1]={title:day.title||('Journée '+(index+1)),date:formatDayDate(day.date),summary:[day.departure?'Départ '+day.departure:'',day.region||''].filter(Boolean).join(' · ')||'Programme de la journée',dailyQuizRequired:day.dailyQuizRequired===true,activities:Array.isArray(day.activities)?day.activities:[],sourceDay:day};
+ dayData[1]={title:day.title||('Journée '+(index+1)),date:formatDayDate(day.date),summary:[day.departure?'Départ '+day.departure:'',day.region||''].filter(Boolean).join(' · ')||'Programme de la journée',dailyQuizRequired:day.dailyQuizRequired===true,dailyQuizQuestions:Array.isArray(day.dailyQuizQuestions)?day.dailyQuizQuestions:[],activities:Array.isArray(day.activities)?day.activities:[],sourceDay:day};
  document.querySelector('.hero h1').textContent=liveTrip.tripName||'Notre voyage en famille';
  document.querySelector('.hero .eyebrow').textContent=liveTrip.tripPlace||'INDONÉSIE · ÉTÉ 2027';
  document.getElementById('hero-subtitle').textContent=liveTrip.tripPlace||'Java, Bali et les îles';
@@ -458,24 +458,20 @@ function renderRealFirstDay(day){
  if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
 }
-function quizMarkup(kind,dayNumber){
+function quizMarkup(kind,dayNumber,questions){
  const daily=kind==='daily';
  const heading=daily?'🧠 Quiz souvenir · la veille':'🔎 Défi spécial · la surprise';
- const question=daily?(dayNumber===1?'À Borobudur, que représentent ou abritent traditionnellement les stupas ?':'Quel élément architectural caractérise notamment les temples de Prambanan ?'):'En observant l’architecture de Borobudur, quel élément permet de reconnaître un stupa ?';
- const choices=daily?(dayNumber===1?[
-  ['wrong','Des réserves pour les récoltes'],
-  ['right','Des structures liées aux reliques bouddhistes'],
-  ['wrong','Des postes d’observation astronomique']
- ]:[
-  ['wrong','De grands dômes en forme de cloche'],
-  ['right','De hautes tours élancées (prang)'],
-  ['wrong','Des pyramides à degrés']
- ]):[
-  ['wrong','Une grande fenêtre rectangulaire'],
-  ['right','Une forme de dôme, souvent en cloche'],
-  ['wrong','Un toit plat soutenu par des colonnes']
- ];
- return '<div class="quiz" data-quiz="'+kind+'" data-day="'+(dayNumber||2)+'"><span class="tag">'+heading+'</span><h3>'+question+'</h3><p class="muted">'+(daily?'Tu peux relire librement la fiche de la veille avant de répondre.':'Ce défi demande un peu plus d’attention aux détails observés pendant les visites.')+'</p>'+(daily?'<button class="secondary" type="button" id="review-yesterday">📖 Revoir la visite d’hier</button><div id="review-panel" class="review-panel" hidden><strong>Dans ta fiche de visite :</strong><p>'+(dayNumber===1?'À Borobudur, les stupas sont des monuments bouddhistes qui peuvent contenir des reliques et symbolisent notamment l’éveil.':'À Prambanan, les sanctuaires se distinguent par leurs hautes tours élancées, appelées prang.')+'</p></div>':'')+'<div class="answers">'+choices.map(c=>'<button type="button" data-answer="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><p class="feedback" aria-live="polite" id="quiz-feedback"></p></div>';
+ if(daily){
+  const valid=(Array.isArray(questions)?questions:[]).filter(q=>q&&typeof q.question==='string'&&Array.isArray(q.choices)&&q.choices.length>=2&&q.choices.length<=4&&q.choices.every(v=>String(v||'').trim()));
+  if(!valid.length)return '<div class="quiz" data-quiz="daily" data-day="'+dayNumber+'"><span class="tag">'+heading+'</span><h3>Quiz à préparer</h3><p class="muted">Aucune question exploitable n’est encore enregistrée pour cette journée. Le jour suivant ne sera pas débloqué tant que le quiz n’aura pas été configuré.</p></div>';
+  return '<div class="quiz" data-quiz="daily" data-day="'+dayNumber+'"><span class="tag">'+heading+'</span><p class="muted">Réponds à toutes les questions. Tu peux réessayer autant de fois que nécessaire et relire le programme ci-dessus.</p>'+valid.map((q,i)=>{
+   const correct=Math.max(0,Math.min(Number(q.correctIndex)||0,q.choices.length-1));
+   return '<section class="daily-question" data-question-card="'+i+'" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px;"><h3>'+esc((i+1)+'. '+q.question)+'</h3><div class="answers">'+q.choices.map((choice,j)=>'<button type="button" data-answer data-question-index="'+i+'" data-correct="'+(j===correct?'true':'false')+'">'+esc(choice)+'</button>').join('')+'</div><p class="feedback" aria-live="polite" data-question-feedback="'+i+'"></p>'+(q.explanation?'<p class="muted" data-explanation hidden>'+esc(q.explanation)+'</p>':'')+'</section>';
+  }).join('')+'<p class="feedback" aria-live="polite" id="daily-quiz-final-feedback"></p></div>';
+ }
+ const question='En observant l’architecture de Borobudur, quel élément permet de reconnaître un stupa ?';
+ const choices=[['wrong','Une grande fenêtre rectangulaire'],['right','Une forme de dôme, souvent en cloche'],['wrong','Un toit plat soutenu par des colonnes']];
+ return '<div class="quiz" data-quiz="surprise" data-day="'+(dayNumber||2)+'"><span class="tag">'+heading+'</span><h3>'+question+'</h3><p class="muted">Ce défi demande un peu plus d’attention aux détails observés pendant les visites.</p><div class="answers">'+choices.map(c=>'<button type="button" data-answer="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><p class="feedback" aria-live="polite" id="quiz-feedback"></p></div>';
 }
 function setProfile(next){
  profile=next;
@@ -524,11 +520,7 @@ function renderDay(n){
   html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
  }
  if(n<3&&d.dailyQuizRequired&&!dailyPassed.has(n)&&!adultBypass){
-  if(liveFirstDay){
-   html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Cette journée est réglée pour demander un quiz avant le lendemain. Les questions réelles ne sont pas encore reliées au carnet : elles ne seront pas inventées dans cet aperçu.</p></div>';
-  }else{
-   html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz est indépendant du défi surprise. Il sert uniquement à débloquer le jour '+(n+1)+'. Tu peux relire les fiches de la journée avant de commencer.</p>'+(dailyQuizOpened.has(n)?quizMarkup('daily',n):'<button class="primary" type="button" id="open-evening-quiz">Commencer le quiz du soir</button>')+'</div>';
-  }
+  html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz est indépendant du défi surprise. Il sert uniquement à débloquer le jour '+(n+1)+'. Tu peux relire les fiches de la journée avant de commencer.</p>'+(dailyQuizOpened.has(n)?quizMarkup('daily',n,d.dailyQuizQuestions):'<button class="primary" type="button" id="open-evening-quiz">Commencer le quiz du soir</button>')+'</div>';
  }
  dayContent.innerHTML=html;
  bindQuizButtons();
@@ -550,22 +542,31 @@ function bindQuizButtons(){
  // Chaque quiz possède son propre gestionnaire et sa propre conséquence.
  dayContent.querySelectorAll('[data-quiz="daily"]').forEach(quiz=>{
   const completedDay=Number(quiz.dataset.day);
+  const completedQuestions=new Set();
   quiz.querySelectorAll('[data-answer]').forEach(btn=>{
    btn.addEventListener('click',()=>{
     if(dailyPassed.has(completedDay))return;
-    const feedback=quiz.querySelector('.feedback');
-    if(btn.dataset.answer!=='right'){
-     feedback.textContent='Pas tout à fait. Tu peux relire les fiches et réessayer : les tentatives sont illimitées.';
-     feedback.classList.remove('success');
+    const questionIndex=Number(btn.dataset.questionIndex);
+    if(completedQuestions.has(questionIndex))return;
+    const card=quiz.querySelector('[data-question-card="'+questionIndex+'"]');
+    const feedback=card&&card.querySelector('[data-question-feedback]');
+    if(btn.dataset.correct!=='true'){
+     if(feedback)feedback.textContent='Pas tout à fait. Relis les informations et réessaie : les tentatives sont illimitées.';
      return;
     }
-    feedback.textContent='Bravo ! Le quiz du soir est validé. La journée suivante est maintenant débloquée.';
-    feedback.classList.add('success');
-    quiz.querySelectorAll('[data-answer]').forEach(answer=>answer.disabled=true);
-    dailyPassed.add(completedDay);
-    unlockedDays.add(completedDay+1);
-    // IMPORTANT : le quiz quotidien ne touche jamais à surprisePassed.
-    setTimeout(()=>renderDay(completedDay+1),650);
+    completedQuestions.add(questionIndex);
+    card.querySelectorAll('[data-answer]').forEach(answer=>answer.disabled=true);
+    const explanation=card.querySelector('[data-explanation]');
+    if(explanation)explanation.hidden=false;
+    if(feedback)feedback.textContent='Bonne réponse !';
+    const total=quiz.querySelectorAll('[data-question-card]').length;
+    if(completedQuestions.size===total){
+     const finalFeedback=document.getElementById('daily-quiz-final-feedback');
+     if(finalFeedback)finalFeedback.textContent='Bravo ! Toutes les réponses sont justes. La journée suivante est maintenant débloquée.';
+     dailyPassed.add(completedDay);
+     unlockedDays.add(completedDay+1);
+     setTimeout(()=>renderDay(completedDay+1),900);
+    }
    });
   });
  });
