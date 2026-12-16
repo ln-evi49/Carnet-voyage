@@ -109,6 +109,74 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 }
 @media(max-width:600px){.top{align-items:flex-start}.top-actions{gap:6px}.theme-control{width:100%;justify-content:flex-end}.theme-control select{max-width:none}}
 
+
+/* Guide éditorial : un récit visuel, distinct de l'interface de préparation */
+.programme-dayhead{padding:10px 2px 20px}
+.programme-kicker,.journey-heading>span,.editorial-next>span{display:block;color:var(--lav-dark);font-size:.7rem;font-weight:850;letter-spacing:.15em}
+.programme-dayhead h2{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacing:-.035em;margin:8px 0;color:var(--ink)}
+.programme-dayhead p{color:var(--muted);font-size:.88rem;margin:0}
+.editorial-facts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 25px}
+.editorial-facts span{font-size:.78rem;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:7px 11px}
+.journey-heading{padding:8px 0 12px}
+.journey-heading h3{font-family:Georgia,serif;font-size:1.55rem;margin:4px 0;color:var(--ink)}
+.journey-heading p{color:var(--muted);font-size:.84rem;margin:0}
+.journey-stop{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;position:relative;padding-bottom:18px}
+.journey-rail{position:relative;display:flex;justify-content:center}
+.journey-rail:after{content:"";position:absolute;top:34px;bottom:-2px;width:1px;background:var(--line)}
+.journey-stop:last-of-type .journey-rail:after{display:none}
+.journey-rail span{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#e8ddf2;color:#644b7f;font-size:.7rem;font-weight:850;z-index:1}
+.journey-card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.editorial-image{margin:0;position:relative;background:#e9e2ef}
+.editorial-image img{display:block;width:100%;max-height:250px;object-fit:cover}
+.editorial-image small{display:block;padding:5px 12px;color:var(--muted);font-size:.7rem}
+.journey-card-body{padding:15px 16px}
+.journey-time{color:var(--lav-dark);font-size:.76rem;font-weight:850;letter-spacing:.04em}
+.journey-card h4{font-family:Georgia,serif;font-size:1.3rem;line-height:1.2;margin:5px 0;color:var(--ink)}
+.journey-summary{font-size:.87rem;line-height:1.5;color:var(--muted);margin:7px 0 0}
+.journey-transport{display:inline-flex;margin-top:10px;background:#eaf3f7;color:#466d80;border-radius:99px;padding:5px 9px;font-size:.73rem;font-weight:750}
+.journey-more{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+.journey-more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--lav-dark);font-size:.8rem;font-weight:800;cursor:pointer}
+.journey-more>summary::-webkit-details-marker{display:none}
+.journey-more[open]>summary span{transform:rotate(45deg)}
+.journey-more>div{padding-top:8px}
+.story-copy{margin:12px 0}
+.story-copy>span,.david-costs>span{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--lav-dark);font-size:.68rem;font-weight:850;margin-bottom:6px}
+.story-copy>div{font-size:.88rem;line-height:1.65;color:var(--ink)}
+.editorial-practical{display:grid;gap:8px}
+.editorial-practical>div{padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--paper),var(--lav) 9%)}
+.editorial-practical small{display:block;color:var(--muted);font-size:.68rem}
+.editorial-practical strong{display:block;font-size:.82rem;font-weight:650;margin-top:2px;overflow-wrap:anywhere}
+.editorial-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.editorial-links a,.editorial-map{display:inline-flex;text-decoration:none;background:#eee7f5;color:#60477c;padding:8px 11px;border-radius:9px;font-size:.76rem;font-weight:800}
+.editorial-map{margin-top:10px}
+.editorial-alert{margin:14px 0;background:#fff5f1;border-left:3px solid #e6a18c;border-radius:10px;padding:11px 13px;color:#754638}
+.editorial-alert>span{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;font-weight:850;margin-bottom:4px}
+.editorial-alert>div{font-size:.84rem;line-height:1.5}
+.editorial-alert.compact{font-size:.84rem}
+.david-costs{margin-top:13px;padding:11px 12px;border-radius:10px;background:#f1eafa;color:#5d4778}
+.david-costs strong{font-size:.82rem}
+.editorial-next{margin:10px 0 20px;padding:15px 17px;border-radius:14px;background:#f0eaf6}
+.editorial-next strong{display:block;margin-top:5px;color:#554363;font-size:.87rem;font-weight:650}
+:root[data-theme="dark"] .journey-card{background:#211c29}
+:root[data-theme="dark"] .journey-rail span{background:#4a3b5c;color:#f0e7f8}
+:root[data-theme="dark"] .journey-transport{background:#263642;color:#b9ddec}
+:root[data-theme="dark"] .editorial-links a,:root[data-theme="dark"] .editorial-map{background:#392d49;color:#e5d7f4}
+:root[data-theme="dark"] .editorial-practical>div{background:#2a2433}
+:root[data-theme="dark"] .editorial-alert{background:#392722;color:#f0c2b5;border-color:#a96e5c}
+:root[data-theme="dark"] .david-costs,:root[data-theme="dark"] .editorial-next{background:#30283b;color:#e5d7f4}
+:root[data-theme="dark"] .editorial-next strong{color:#e5d7f4}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .journey-card{background:#211c29}
+ :root[data-theme="system"] .journey-rail span{background:#4a3b5c;color:#f0e7f8}
+ :root[data-theme="system"] .journey-transport{background:#263642;color:#b9ddec}
+ :root[data-theme="system"] .editorial-links a,:root[data-theme="system"] .editorial-map{background:#392d49;color:#e5d7f4}
+ :root[data-theme="system"] .editorial-practical>div{background:#2a2433}
+ :root[data-theme="system"] .editorial-alert{background:#392722;color:#f0c2b5;border-color:#a96e5c}
+ :root[data-theme="system"] .david-costs,:root[data-theme="system"] .editorial-next{background:#30283b;color:#e5d7f4}
+ :root[data-theme="system"] .editorial-next strong{color:#e5d7f4}
+}
+@media(min-width:700px){.journey-stop{grid-template-columns:42px minmax(0,1fr);gap:14px}.journey-card-body{padding:20px 22px}.editorial-practical{grid-template-columns:1fr 1fr}.editorial-image img{max-height:330px}}
+
 </style>
 </head>
 <body>
@@ -247,60 +315,65 @@ function loadFirstDayFromCarnet(){
   renderDay(1);return true;
  }catch(error){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Impossible de lire les données du carnet sur cet appareil.';return false;}
 }
+function plainCarnetText(value){
+ const str=String(value??'');
+ if(!str.startsWith('RICH:'))return str.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+ try{return new DOMParser().parseFromString(str.slice(5),'text/html').body.textContent.replace(/\s+/g,' ').trim();}catch(e){return str.slice(5).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+}
 function renderRealFirstDay(day){
+ const activities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
  let out='';
- const activities=Array.isArray(day.activities)?day.activities:[];
- const overview=[];
- if(day.weather)overview.push('☀ '+esc(day.weather));
- if(day.morningAddress)overview.push('📍 '+esc(day.morningAddress));
- if(overview.length)out+='<div class="day-overview">'+overview.map(x=>'<span>'+x+'</span>').join('')+'</div>';
- if(day.attention)out+='<div class="day-alert"><strong>À retenir</strong><p>'+renderCarnetText(day.attention)+'</p></div>';
- if(!activities.length)out+='<p class="muted">Aucune activité n’est encore renseignée pour cette journée.</p>';
+ const intro=[];
+ if(day.weather)intro.push('<span>☀️ '+esc(day.weather)+'</span>');
+ if(day.departure)intro.push('<span>✈️ Départ : '+esc(day.departure)+'</span>');
+ if(day.region)intro.push('<span>📍 '+esc(day.region)+'</span>');
+ if(intro.length)out+='<div class="editorial-facts">'+intro.join('')+'</div>';
+ if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
+ if(activities.length)out+='<div class="journey-heading"><span>LE FIL DE VOTRE JOURNÉE</span><h3>Au programme</h3><p>'+activities.length+' étape'+(activities.length>1?'s':'')+' pour profiter de la journée.</p></div>';
+ if(!activities.length)out+='<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
  activities.forEach((a,index)=>{
-  if(!a||typeof a!=='object')return;
-  const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ');
   const title=a.title||('Étape '+(index+1));
-  const imageUrl=String(a.image||'');
-  const hasImage=imageUrl.startsWith('https://')||imageUrl.startsWith('http://')||imageUrl.startsWith('data:image/');
+  const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ')||a.duration||'';
+  const image=String(a.image||'');
+  const hasImage=/^(https?:\/\/|data:image\/)/i.test(image);
+  const description=plainCarnetText(a.info);
+  const short=description.length>155?description.slice(0,152).replace(/\s+\S*$/,'')+'…':description;
   const route=a.walk?transportIcon(a.walkTransport)+' '+a.walk+(a.walkTransport?' · '+a.walkTransport:''):'';
-  const teaser=String(a.info||'').replace(/^RICH:/,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
-  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
-  if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
-  if(a.ticket)links.push({label:'Billets / réservation',url:a.ticket});
-  const seen=new Set();
   let details='';
-  if(a.info)details+='<div class="detail-block"><span class="detail-label">À découvrir</span><div class="activity-info">'+renderCarnetText(a.info)+'</div></div>';
-  if(a.attention||a.alertText)details+='<div class="detail-alert">⚠ '+renderCarnetText(a.alertText||a.attention)+'</div>';
+  if(description)details+='<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
+  if(a.attention||a.alertText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
   const practical=[];
-  if(a.address)practical.push('<div><span>Adresse</span><strong>📍 '+esc(a.address)+'</strong></div>');
-  if(a.meetingAddress)practical.push('<div><span>Rendez-vous</span><strong>🤝 '+esc(a.meetingAddress)+'</strong></div>');
-  if(a.openingHours)practical.push('<div><span>Horaires</span><strong>🕒 '+esc(a.openingHours)+'</strong></div>');
-  if(route)practical.push('<div><span>Trajet</span><strong>'+esc(route)+'</strong></div>');
-  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push('<div><span>Étapes du trajet</span><strong>'+a.walkLegs.map(l=>esc([l.transport,l.text||l.duration].filter(Boolean).join(' · '))).join('<br>')+'</strong></div>');
-  const parking=a.parking;
+  if(a.address)practical.push(['Adresse','📍 '+a.address]);
+  if(a.meetingAddress)practical.push(['Rendez-vous','🤝 '+a.meetingAddress]);
+  if(a.openingHours)practical.push(['Horaires','🕒 '+a.openingHours]);
+  if(route)practical.push(['Déplacement',route]);
+  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push(['Parcours',a.walkLegs.map(l=>[l.transport,l.text||l.duration].filter(Boolean).join(' · ')).join(' → ')]);
   let parkingText='';
-  if(typeof parking==='string'&&parking.trim())parkingText=parking.trim();
-  else if(parking&&typeof parking==='object'){
-   const t=String(parking.type||'').trim(),p=String(parking.price||'').trim(),ad=String(parking.addresses||parking.address||'').trim(),parts=[];
-   if(t==='gratuit')parts.push('Gratuit');else if(t==='payant')parts.push('Payant'+(p?' · '+p:''));else if(p)parts.push(p);
-   if(ad)parts.push(ad.split(String.fromCharCode(10)).join(' · '));
+  if(typeof a.parking==='string')parkingText=a.parking.trim();
+  else if(a.parking&&typeof a.parking==='object'){
+   const p=a.parking,t=String(p.type||'').trim(),price=String(p.price||'').trim(),addr=String(p.addresses||p.address||'').trim(),parts=[];
+   if(t==='gratuit')parts.push('Gratuit');else if(t==='payant')parts.push('Payant'+(price?' · '+price:''));else if(price)parts.push(price);
+   if(addr)parts.push(addr.split(String.fromCharCode(10)).join(' · '));
    parkingText=parts.join(' · ');
   }
-  if(parkingText)practical.push('<div><span>Stationnement</span><strong>🅿️ '+esc(parkingText)+'</strong></div>');
-  if(a.phone)practical.push('<div><span>Téléphone</span><strong>☎ '+esc(a.phone)+'</strong></div>');
-  if(practical.length)details+='<div class="detail-block"><span class="detail-label">Infos pratiques</span><div class="practical-grid">'+practical.join('')+'</div></div>';
-  const mapAddress=a.meetingAddress||a.address;
-  if(mapAddress)details+='<a class="action-link" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapAddress)+'" target="_blank" rel="noopener noreferrer">🧭 Ouvrir l’itinéraire</a>';
-  const validLinks=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;seen.add(u);return true;});
-  if(validLinks.length)details+='<div class="detail-links">'+validLinks.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
+  if(parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
+  if(a.phone)practical.push(['Téléphone','☎ '+a.phone]);
+  if(practical.length)details+='<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
+  if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
+  if(a.ticket)links.push({label:'Billets et réservation',url:a.ticket});
+  const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;seen.add(u);return true;});
+  if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
+  const map=a.meetingAddress||a.address;
+  if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
   if(profile==='david'&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
-   const costs=[a.price?('Tarif : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Parking : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
-   details+='<div class="detail-cost">'+costs.map(esc).join(' · ')+'</div>';
+   const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
+   details+='<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
   }
-  if(hasImage)details='<img class="real-photo" src="'+esc(imageUrl)+'" alt="Photo de '+esc(title)+'">'+(imageUrl.startsWith('data:image/')?'<p class="small">Photo locale : visible sur cet appareil uniquement, pas encore publiée dans le guide partagé.</p>':'')+details;
-  out+='<details class="activity-card"><summary><div class="card-time">'+esc(time||a.duration||'')+'</div><div class="card-main"><h3>'+esc(title)+'</h3>'+(a.duration?'<span class="card-duration">⏱ '+esc(a.duration)+'</span>':'')+(teaser?'<p>'+esc(teaser.slice(0,125))+(teaser.length>125?'…':'')+'</p>':'')+(route?'<span class="route-chip">'+esc(route)+'</span>':'')+'</div><span class="card-chevron">⌄</span></summary><div class="activity-details">'+details+'</div></details>';
+  const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
+  out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(short?'<p class="journey-summary">'+esc(short)+'</p>':'')+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Découvrir les détails <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
- if(day.nextDeparture||day.nextInfo)out+='<div class="next-step"><span>Et ensuite</span><strong>'+(day.nextDeparture?'Départ prévu : '+esc(day.nextDeparture)+' · ':'')+renderCarnetText(day.nextInfo||'')+'</strong></div>';
+ if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
 }
 function quizMarkup(kind,dayNumber){
@@ -354,7 +427,7 @@ function updateNav(){
 function renderDay(n){
  activeDay=n;applyAutomaticUnlocks();updateNav();
  const d=dayData[n];
- let html='<div class="dayhead"><div><h2>Jour '+n+' · '+d.title+'</h2><p>'+d.date+' · '+d.summary+'</p></div><span class="weather">☀ Météo à venir</span></div>';
+ let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+n+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.date)+(d.summary?' · '+esc(d.summary):'')+'</p></header>';
  if(n===1 && liveFirstDay){
   html+=renderRealFirstDay(d);
  } else if(n===1){
