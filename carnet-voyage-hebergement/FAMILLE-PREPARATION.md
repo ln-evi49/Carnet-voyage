@@ -116,3 +116,11 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 - [ ] Publication sécurisée vers les deux documents distincts et règles Firestore en lecture seule.
 - [ ] Synchronisation des photos et test mobile réel.
 
+
+
+## Séparation du carnet privé et du guide familial
+
+- [x] Retirer du carnet privé le bouton de bascule « Vue guide / Modifier » : les journées s'ouvrent désormais directement en mode modification.
+- [x] Conserver les commandes de modification et de suppression des journées dans l'en-tête de chaque journée.
+- [ ] Ajouter un bouton « Aperçu du guide familial » uniquement lorsque le vrai guide sera connecté aux données publiées ; ne pas pointer vers la maquette fictive.
+- Le guide familial reste une application séparée, avec ses propres liens David et Soline. Le retrait du mode guide privé ne modifie ni les données du voyage ni les règles Firebase.
