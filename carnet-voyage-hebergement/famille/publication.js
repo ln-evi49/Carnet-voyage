@@ -46,7 +46,7 @@
 
   function copyLinks(value){
     if(!Array.isArray(value)) return [];
-    return value.filter(x=>x && typeof x==='object').map(x=>copyFields(x,['label','title','url'])).filter(x=>x.url);
+    return value.filter(x=>x && typeof x==='object').map(x=>copyFields(x,['name','label','title','url'])).filter(x=>x.url);
   }
 
   function copyPhotos(value, report){
