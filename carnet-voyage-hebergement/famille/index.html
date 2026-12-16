@@ -260,8 +260,8 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 </main>
 <script src="../firebase-config.js"></script>
 <script type="module">
-import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+// Les modules Firebase sont chargés dans loadGuide() pour que toute erreur réseau
+// soit interceptée et affichée à l'écran au lieu de laisser le statut bloqué.
 const config=window.FIREBASE_CONFIG;
 const params=new URLSearchParams(location.search);
 const profile=params.get('role')==='david'?'david':params.get('role')==='soline'?'soline':'';
@@ -519,6 +519,15 @@ async function loadGuide(){
  if(!profile||! /^[a-f0-9]{48}$/i.test(shareId)){statusEl.textContent='Lien incomplet ou invalide. Demande à l’organisatrice de te renvoyer le bon lien.';content.innerHTML='';return;}
  try{
   if(!config)throw new Error('Configuration de lecture indisponible.');
+  statusEl.textContent='Chargement des composants du guide…';
+  const firebaseBase='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [appMod,firestoreMod]=await Promise.all([
+   import(firebaseBase+'firebase-app.js'),
+   import(firebaseBase+'firebase-firestore.js')
+  ]);
+  const {initializeApp,getApps,getApp}=appMod;
+  const {getFirestore,doc,getDoc}=firestoreMod;
+  statusEl.textContent='Lecture de votre programme…';
   const app=getApps().length?getApp():initializeApp(config);const db=getFirestore(app);
   const snap=await getDoc(doc(db,collection,shareId));
   if(!snap.exists()){statusEl.textContent='Ce guide n’existe plus ou le lien est incorrect.';return;}
