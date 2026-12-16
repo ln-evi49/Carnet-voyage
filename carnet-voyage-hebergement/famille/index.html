@@ -215,6 +215,9 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  :root[data-theme="system"] .stage-card{color:#fff}
 }
 
+/* Sans photo, la carte ne réserve pas de colonne vide : le texte occupe toute la largeur. */
+.journey-card:not(:has(.editorial-image)){grid-template-columns:minmax(0,1fr)}
+
 /* Sur grand écran, une activité ouverte utilise toute la largeur de sa carte */
 @media(min-width:681px){
  .journey-card:has(.journey-more[open]){grid-template-columns:minmax(0,1fr)}
