@@ -1371,6 +1371,38 @@
   <div class="modal">
     <h3>👨‍👩‍👧 Aperçu du programme familial</h3>
     <p style="font-size:13px;color:var(--ink-soft);">Vérifie les informations qui seraient transmises à chaque personne. Cet aperçu reste privé sur ton appareil : rien n'est publié ni envoyé.</p>
+    <div style="border-top:1px solid var(--line);margin:16px 0;padding-top:14px;">
+      <h4 style="margin:0 0 6px;">🎨 Apparence du guide familial</h4>
+      <p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px;">Ces réglages seront enregistrés avec ce voyage et appliqués aux deux guides lors de la prochaine publication.</p>
+      <div class="field"><label for="familyDesignPreset">Ambiance de départ</label>
+        <select id="familyDesignPreset" onchange="applyFamilyGuidePreset(this.value)">
+          <option value="custom">Personnalisation libre</option><option value="lavender">Lavande & rose</option><option value="ocean">Océan & ciel</option><option value="coral">Corail & pêche</option><option value="mint">Menthe & turquoise</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="familyDesignPrimary">Couleur principale</label><input id="familyDesignPrimary" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
+        <div class="field"><label for="familyDesignAccent">Couleur secondaire</label><input id="familyDesignAccent" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="familyDesignPaper">Fond du guide</label><input id="familyDesignPaper" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
+        <div class="field"><label for="familyDesignCard">Fond des cartes</label><input id="familyDesignCard" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
+      </div>
+      <div class="field"><label for="familyDesignInk">Couleur du texte</label><input id="familyDesignInk" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
+      <div class="field-row">
+        <div class="field"><label for="familyDesignHeading">Police des titres</label><select id="familyDesignHeading" onchange="updateFamilyGuideDesignPreview()"><option value="'Fredoka',sans-serif">Fredoka</option><option value="'Playfair Display',serif">Playfair Display</option><option value="'DM Sans',sans-serif">DM Sans</option><option value="Georgia,serif">Georgia</option><option value="Arial,sans-serif">Arial</option></select></div>
+        <div class="field"><label for="familyDesignBody">Police des textes</label><select id="familyDesignBody" onchange="updateFamilyGuideDesignPreview()"><option value="'DM Sans',sans-serif">DM Sans</option><option value="'Fredoka',sans-serif">Fredoka</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="Verdana,sans-serif">Verdana</option></select></div>
+      </div>
+      <div class="field"><label for="familyDesignRadius">Arrondi des cartes : <strong id="familyDesignRadiusValue">22 px</strong></label><input id="familyDesignRadius" type="range" min="8" max="32" value="22" oninput="updateFamilyGuideDesignPreview()"></div>
+      <div id="familyDesignPreview" style="border:1px solid #e9e1ef;border-radius:22px;padding:14px;background:#fbf9fd;color:#30283b;margin:10px 0;">
+        <div id="familyDesignPreviewHero" style="border-radius:16px;padding:15px;background:#70558f;color:white;font-weight:700;font-size:20px;">Notre voyage en famille</div>
+        <div id="familyDesignPreviewCard" style="margin-top:10px;border:1px solid #e9e1ef;border-radius:16px;padding:12px;background:white;"><strong id="familyDesignPreviewTitle" style="color:#70558f;">Jour 1 · Les grandes découvertes</strong><p style="margin:5px 0 0;font-size:13px;">Une belle journée à explorer, apprendre et profiter du voyage.</p></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary" type="button" onclick="saveFamilyGuideDesign()">Enregistrer l'apparence</button>
+        <button class="btn ghost" type="button" onclick="resetFamilyGuideDesign()">Réinitialiser</button>
+      </div>
+      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les deux guides ».</p>
+    </div>
     <div class="field"><label for="familyPreviewProfile">Destinataire</label>
       <select id="familyPreviewProfile" onchange="renderFamilyPublicationPreview()">
         <option value="david">David · Programme et tarifs</option>
@@ -2409,12 +2441,69 @@ function updateFontPreview(){
   const el=document.getElementById('fontPreview');if(!el)return;
   el.innerHTML='<div style="font-family:'+fontSettings.trip+';font-size:23px;font-weight:700;">Titre du voyage</div><div style="font-family:'+fontSettings.day+';font-size:19px;font-weight:700;margin-top:5px;">Jour 1 · Découverte</div><div style="font-family:'+fontSettings.activity+';font-size:17px;font-weight:700;margin-top:5px;">Visite et activités</div><div style="font-family:'+fontSettings.section+';font-size:16px;font-weight:700;margin-top:5px;">Informations pratiques</div><div style="font-family:'+fontSettings.paragraph+';font-size:14px;margin-top:5px;">Une journée pleine de découvertes.</div>';
 }
+const FAMILY_GUIDE_DESIGN_DEFAULTS={primary:'#70558f',accent:'#f2b8d5',paper:'#fbf9fd',card:'#ffffff',ink:'#30283b',heading:"'Fredoka',sans-serif",body:"'DM Sans',sans-serif",radius:22};
+const FAMILY_GUIDE_PRESETS={
+ lavender:{primary:'#70558f',accent:'#f2b8d5',paper:'#fbf9fd',card:'#ffffff',ink:'#30283b'},
+ ocean:{primary:'#397b91',accent:'#a9d8f0',paper:'#f3f9fc',card:'#ffffff',ink:'#243642'},
+ coral:{primary:'#c66d68',accent:'#f5b69d',paper:'#fff8f4',card:'#ffffff',ink:'#49332f'},
+ mint:{primary:'#397f78',accent:'#a7e4d4',paper:'#f2faf7',card:'#ffffff',ink:'#293d39'}
+};
+function getFamilyGuideDesign(){
+ const saved=state&&state.familyGuideDesign&&typeof state.familyGuideDesign==='object'?state.familyGuideDesign:{};
+ const validColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:null;
+ const fonts=["'Fredoka',sans-serif","'Playfair Display',serif","'DM Sans',sans-serif","Georgia,serif","Arial,sans-serif","Verdana,sans-serif"];
+ return {
+  primary:validColor(saved.primary)||FAMILY_GUIDE_DESIGN_DEFAULTS.primary,
+  accent:validColor(saved.accent)||FAMILY_GUIDE_DESIGN_DEFAULTS.accent,
+  paper:validColor(saved.paper)||FAMILY_GUIDE_DESIGN_DEFAULTS.paper,
+  card:validColor(saved.card)||FAMILY_GUIDE_DESIGN_DEFAULTS.card,
+  ink:validColor(saved.ink)||FAMILY_GUIDE_DESIGN_DEFAULTS.ink,
+  heading:fonts.includes(saved.heading)?saved.heading:FAMILY_GUIDE_DESIGN_DEFAULTS.heading,
+  body:fonts.includes(saved.body)?saved.body:FAMILY_GUIDE_DESIGN_DEFAULTS.body,
+  radius:Math.max(8,Math.min(32,Number(saved.radius)||22))
+ };
+}
+function loadFamilyGuideDesignControls(){
+ const d=getFamilyGuideDesign();
+ Object.entries({Primary:d.primary,Accent:d.accent,Paper:d.paper,Card:d.card,Ink:d.ink}).forEach(([k,v])=>{const el=document.getElementById('familyDesign'+k);if(el)el.value=v;});
+ document.getElementById('familyDesignHeading').value=d.heading;
+ document.getElementById('familyDesignBody').value=d.body;
+ document.getElementById('familyDesignRadius').value=d.radius;
+ updateFamilyGuideDesignPreview();
+}
+function readFamilyGuideDesignControls(){
+ return {primary:document.getElementById('familyDesignPrimary').value,accent:document.getElementById('familyDesignAccent').value,paper:document.getElementById('familyDesignPaper').value,card:document.getElementById('familyDesignCard').value,ink:document.getElementById('familyDesignInk').value,heading:document.getElementById('familyDesignHeading').value,body:document.getElementById('familyDesignBody').value,radius:Math.max(8,Math.min(32,Number(document.getElementById('familyDesignRadius').value)||22))};
+}
+function updateFamilyGuideDesignPreview(){
+ const d=readFamilyGuideDesignControls(),outer=document.getElementById('familyDesignPreview'),hero=document.getElementById('familyDesignPreviewHero'),card=document.getElementById('familyDesignPreviewCard'),title=document.getElementById('familyDesignPreviewTitle');
+ if(!outer||!hero||!card||!title)return;
+ outer.style.background=d.paper;outer.style.color=d.ink;outer.style.borderRadius=d.radius+'px';
+ hero.style.background='linear-gradient(125deg,'+d.primary+', '+d.accent+')';hero.style.borderRadius=Math.max(8,d.radius-4)+'px';hero.style.fontFamily=d.heading;
+ card.style.background=d.card;card.style.borderRadius=Math.max(8,d.radius-4)+'px';card.style.color=d.ink;card.style.fontFamily=d.body;
+ title.style.color=d.primary;title.style.fontFamily=d.heading;
+ document.getElementById('familyDesignRadiusValue').textContent=d.radius+' px';
+}
+function applyFamilyGuidePreset(name){
+ const p=FAMILY_GUIDE_PRESETS[name];if(!p)return;
+ Object.entries({Primary:p.primary,Accent:p.accent,Paper:p.paper,Card:p.card,Ink:p.ink}).forEach(([k,v])=>document.getElementById('familyDesign'+k).value=v);
+ updateFamilyGuideDesignPreview();
+}
+function saveFamilyGuideDesign(){
+ state.familyGuideDesign=readFamilyGuideDesignControls();saveState();
+ const el=document.getElementById('familyDesignStatus');if(el)el.textContent='Apparence enregistrée avec ce voyage. Elle sera appliquée aux deux guides à leur prochaine publication.';
+}
+function resetFamilyGuideDesign(){
+ state.familyGuideDesign=JSON.parse(JSON.stringify(FAMILY_GUIDE_DESIGN_DEFAULTS));saveState();loadFamilyGuideDesignControls();
+ const el=document.getElementById('familyDesignStatus');if(el)el.textContent='Apparence initiale restaurée et enregistrée.';
+}
+
 function openFamilyPublicationPreview(){
   if(!window.FamilyPublication||typeof window.FamilyPublication.prepare!=='function'){
     alert('Le module de préparation du guide familial est introuvable. Recharge le carnet.');
     return;
   }
   pushCarnetBackState();
+  loadFamilyGuideDesignControls();
   const select=document.getElementById('familyPreviewDay');
   select.innerHTML=(state.days||[]).map((d,i)=>'<option value="'+i+'">'+escapeHtml(d.title||('Jour '+(i+1)))+(d.date?' · '+escapeHtml(d.date):'')+'</option>').join('');
   document.getElementById('familyPreviewProfile').value='david';
