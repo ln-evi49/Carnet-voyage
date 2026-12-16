@@ -572,8 +572,8 @@ function applyGuideDesign(value){
  root.style.setProperty('--paper',paper);
  root.style.setProperty('--card',validColor(d.card,'#ffffff'));
  root.style.setProperty('--line','color-mix(in srgb,'+primary+' 16%, '+paper+')');
- root.style.setProperty('--font-heading',font(d.heading,"'Fredoka',sans-serif));
- root.style.setProperty('--font-body',font(d.body,"'DM Sans',sans-serif));
+ root.style.setProperty('--font-heading',font(d.heading,"'Fredoka',sans-serif"));
+ root.style.setProperty('--font-body',font(d.body,"'DM Sans',sans-serif"));
  root.style.setProperty('--guide-radius',Math.max(8,Math.min(32,Number(d.radius)||22))+'px');
  const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=primary;
 }
