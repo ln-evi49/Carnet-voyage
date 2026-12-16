@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6e5791"><title>Programme de voyage – Guide familial</title>
+<style>
+:root{--ink:#30283b;--muted:#71697d;--lav:#d8bdf0;--lav-dark:#70558f;--pink:#f2b8d5;--blue:#a9d8f0;--mint:#a7e4d4;--paper:#fbf9fd;--line:#e9e1ef;--shadow:0 12px 32px #49335e12}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f3ecfa 0,#fbf9fd 340px);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:800;letter-spacing:.02em;color:var(--lav-dark)}.demo{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff2d9;color:#815b20;border-radius:99px;padding:7px 11px}
+.hero{background:linear-gradient(125deg,#735a91,#9277b2);color:white;border-radius:28px;padding:28px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff38;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 24px #ffffff0c,0 0 0 48px #ffffff09}.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;opacity:.82;font-weight:700}.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.08;margin:10px 0}.hero p{margin:0;max-width:620px;color:#f5effb}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{border:1px solid #ffffff55;border-radius:99px;padding:6px 11px;font-size:.86rem}
+.profile{margin:20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.profile-label{font-size:.9rem;color:var(--muted);font-weight:650}.switch{display:flex;gap:5px;background:#eee7f4;padding:5px;border-radius:99px}.switch button{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:99px;font-weight:750;cursor:pointer}.switch button[aria-pressed=true]{background:white;color:var(--lav-dark);box-shadow:0 2px 8px #49335e18}
+.notice{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:.9rem;margin:18px 0}.notice strong{color:var(--ink)}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 0 12px}.section-title h2{margin:0;font-size:1.25rem}.section-title span{font-size:.84rem;color:var(--muted)}
+.daynav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.daynav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;color:var(--ink);font-weight:700;cursor:pointer}.daynav button.active{background:#e8d9f6;border-color:#cdb4e7;color:#5e447c}
+.day{background:white;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.dayhead h2{margin:0;font-size:1.35rem}.dayhead p{margin:4px 0 0;color:var(--muted);font-size:.9rem}.weather{background:#e9f6fc;color:#38677e;border-radius:99px;padding:6px 10px;font-size:.8rem;white-space:nowrap}
+.activity{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:17px 0;border-top:1px solid var(--line);margin-top:16px}.time{font-weight:800;color:var(--lav-dark);font-size:.92rem;padding-top:2px}.activity h3{margin:0 0 4px;font-size:1.05rem}.activity p{margin:4px 0;color:var(--muted);font-size:.92rem}.tag{display:inline-block;margin-top:7px;border-radius:99px;background:#e8f7f2;color:#357565;padding:4px 9px;font-size:.76rem;font-weight:750}.locked{background:linear-gradient(120deg,#fff5fa,#f6effc);border:1px dashed #d8b9e8;border-radius:17px;padding:16px}.locked .secret{font-size:1.4rem}.locked h3{margin:5px 0}.locked p{margin:4px 0;color:#71647d}.price{color:#5d4778;font-weight:800}
+.footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:24px}
+@media(min-width:700px){.hero{padding:36px 38px}.day{padding:26px}.activity{grid-template-columns:78px 1fr;gap:16px}}
+
+.access{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}.access p{margin:5px 0;color:var(--muted);font-size:.88rem}.code-row{display:flex;gap:8px;margin-top:12px}.code-row input{min-width:0;flex:1;border:1px solid #d8cde2;border-radius:12px;padding:10px 12px}.code-row button,.quiz button,.secondary{border:1px solid #cbb8df;background:#f3eafa;color:#5e447c;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}.small{font-size:.8rem!important}.daynav button:disabled{opacity:.55;cursor:not-allowed;background:#f3f0f5;color:#8b8292}.gate{margin-top:22px;padding-top:18px;border-top:2px dashed #d9c8e7}.gate h3{margin:0 0 5px}.gate>p,.muted{color:var(--muted);font-size:.9rem}.quiz{margin-top:14px;background:#fbf8fe;border:1px solid #e5d8ef;border-radius:16px;padding:16px}.quiz h3{margin:9px 0}.answers{display:grid;gap:8px;margin-top:12px}.answers button{text-align:left;background:#fff}.feedback{min-height:1.5em;margin:10px 0 0;font-weight:700}.feedback.success{color:#26745f}.review-panel{background:#fff;border-left:4px solid var(--mint);padding:12px;margin:10px 0;border-radius:8px}.surprise-lock{margin-top:18px}.surprise-lock .quiz{background:#fff}
+.visitor-name{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px;text-align:left}.visitor-name label{font-size:13px;font-weight:700;color:var(--ink)}.visitor-name input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}#welcome-name{margin:0;font-weight:700;color:var(--primary)}.local-load{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px}.real-activity{margin-top:12px}.real-activity p{line-height:1.55}.real-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0}.day-meta{color:var(--muted);font-size:13px}.alert-text{color:#8a3a2b;font-weight:700}.real-activity a{color:var(--primary);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+/* Présentation éditoriale des journées réelles */
+.day-overview{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.day-overview span{background:#f2edf8;border:1px solid #e8def1;color:#625078;border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:650}
+.day-alert{background:#fff7f4;border-left:4px solid #e9a28d;border-radius:12px;padding:12px 15px;margin:16px 0;color:#754638}
+.day-alert p{margin:4px 0 0}
+.activity-card{border:1px solid var(--line);border-radius:18px;background:#fff;margin:14px 0;overflow:hidden;box-shadow:0 5px 18px #49335e0a}
+.activity-card summary{list-style:none;display:grid;grid-template-columns:58px 1fr 22px;gap:12px;align-items:start;padding:17px 15px;cursor:pointer}
+.activity-card summary::-webkit-details-marker{display:none}
+.card-time{font-weight:800;color:var(--lav-dark);font-size:.88rem;padding-top:3px}
+.card-main h3{margin:0;color:var(--ink);font-size:1.04rem;line-height:1.3}
+.card-main p{margin:5px 0 0;color:var(--muted);font-size:.86rem;line-height:1.4}
+.card-duration{display:inline-block;color:var(--muted);font-size:.78rem;margin-top:5px}
+.route-chip{display:inline-block;margin-top:8px;background:#edf6fb;color:#416d82;border-radius:99px;padding:4px 9px;font-size:.76rem;font-weight:700}
+.card-chevron{color:var(--lav-dark);font-size:1.3rem;transition:transform .2s}
+.activity-card[open] .card-chevron{transform:rotate(180deg)}
+.activity-details{padding:0 16px 17px;border-top:1px solid #f0ebf4}
+.detail-block{margin-top:15px}
+.detail-label,.next-step>span{display:block;color:var(--lav-dark);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;margin-bottom:7px}
+.activity-info{color:#51485c;font-size:.91rem;line-height:1.65}
+.activity-info p{margin:6px 0}
+.practical-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.practical-grid>div{background:#faf8fc;border-radius:10px;padding:9px 11px}
+.practical-grid span{display:block;color:var(--muted);font-size:.72rem;margin-bottom:2px}
+.practical-grid strong{font-size:.86rem;font-weight:650;overflow-wrap:anywhere}
+.detail-alert{margin-top:13px;background:#fff6f3;color:#8a4938;border-radius:10px;padding:10px 12px;font-size:.86rem}
+.real-photo{display:block;width:100%;max-height:250px;object-fit:cover;border-radius:12px;margin:15px 0 5px}
+.action-link,.detail-links a{display:inline-flex;margin:14px 8px 0 0;padding:9px 12px;border-radius:10px;background:#f0e9f7;color:#60477c;font-weight:750;font-size:.82rem;text-decoration:none}
+.detail-cost{margin-top:14px;padding:10px 12px;border-radius:10px;background:#f6f0fb;color:#5d4778;font-size:.84rem;font-weight:800}
+.next-step{margin-top:22px;padding:15px 17px;background:#f3eef8;border-radius:14px}
+.next-step strong{font-size:.9rem;font-weight:650;color:#51445f}
+@media(min-width:700px){.activity-card summary{grid-template-columns:78px 1fr 22px;padding:19px 20px}.activity-details{padding:0 20px 20px}.practical-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Choix du thème : clair, sombre ou réglage du système */
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.theme-control{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.78rem;font-weight:700}
+.theme-control select{max-width:145px;border:1px solid var(--line);border-radius:11px;padding:8px 9px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#eee8f5;--muted:#b7adbf;--lav:#b99bd7;--lav-dark:#d0b5ed;--paper:#17141d;--line:#393142;--shadow:0 12px 32px #0005}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#211a2b 0,#17141d 360px);color:var(--ink)}
+:root[data-theme="dark"] .brand{color:#d0b5ed}
+:root[data-theme="dark"] .demo{background:#463b28;color:#f1d49a}
+:root[data-theme="dark"] .theme-control select,:root[data-theme="dark"] .visitor-name input,:root[data-theme="dark"] .code-row input{background:#25202d;color:var(--ink);border-color:#51465e}
+:root[data-theme="dark"] .switch{background:#2b2434}
+:root[data-theme="dark"] .switch button[aria-pressed=true]{background:#4a3b5c;color:#fff}
+:root[data-theme="dark"] .notice,:root[data-theme="dark"] .access,:root[data-theme="dark"] .day,:root[data-theme="dark"] .activity-card{background:#211c29;border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .daynav button{background:#25202d;border-color:#494052;color:var(--ink)}
+:root[data-theme="dark"] .daynav button.active{background:#4a3b5c;border-color:#796292;color:#fff}
+:root[data-theme="dark"] .daynav button:disabled{background:#211c29;color:#8f8499}
+:root[data-theme="dark"] .day-overview span{background:#30283b;border-color:#51445f;color:#d9c8eb}
+:root[data-theme="dark"] .day-alert,:root[data-theme="dark"] .detail-alert{background:#392722;border-color:#a96e5c;color:#f0c2b5}
+:root[data-theme="dark"] .practical-grid>div{background:#2a2433}
+:root[data-theme="dark"] .action-link,:root[data-theme="dark"] .detail-links a,:root[data-theme="dark"] .code-row button,:root[data-theme="dark"] .quiz button,:root[data-theme="dark"] .secondary{background:#392d49;border-color:#5c4b70;color:#e5d7f4}
+:root[data-theme="dark"] .detail-cost,:root[data-theme="dark"] .next-step{background:#30283b;color:#e5d7f4}
+:root[data-theme="dark"] .next-step strong,:root[data-theme="dark"] .activity-info{color:#ded5e7}
+:root[data-theme="dark"] .quiz,:root[data-theme="dark"] .review-panel,:root[data-theme="dark"] .answers button{background:#292331;border-color:#494052;color:var(--ink)}
+:root[data-theme="dark"] .locked{background:linear-gradient(120deg,#302331,#292235);border-color:#695477}
+:root[data-theme="dark"] .locked p{color:#c5b7ce}
+:root[data-theme="dark"] .route-chip{background:#263642;color:#b9ddec}
+:root[data-theme="dark"] .weather{background:#263642;color:#b9ddec}
+:root[data-theme="dark"] .pill{border-color:#ffffff66}
+:root[data-theme="dark"] .activity-details{border-color:#393142}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"]{color-scheme:dark;--ink:#eee8f5;--muted:#b7adbf;--lav:#b99bd7;--lav-dark:#d0b5ed;--paper:#17141d;--line:#393142;--shadow:0 12px 32px #0005}
+ :root[data-theme="system"] body{background:linear-gradient(180deg,#211a2b 0,#17141d 360px);color:var(--ink)}
+ :root[data-theme="system"] .brand{color:#d0b5ed}
+ :root[data-theme="system"] .demo{background:#463b28;color:#f1d49a}
+ :root[data-theme="system"] .theme-control select,:root[data-theme="system"] .visitor-name input,:root[data-theme="system"] .code-row input{background:#25202d;color:var(--ink);border-color:#51465e}
+ :root[data-theme="system"] .switch{background:#2b2434}
+ :root[data-theme="system"] .switch button[aria-pressed=true]{background:#4a3b5c;color:#fff}
+ :root[data-theme="system"] .notice,:root[data-theme="system"] .access,:root[data-theme="system"] .day,:root[data-theme="system"] .activity-card{background:#211c29;border-color:var(--line);color:var(--ink)}
+ :root[data-theme="system"] .daynav button{background:#25202d;border-color:#494052;color:var(--ink)}
+ :root[data-theme="system"] .daynav button.active{background:#4a3b5c;border-color:#796292;color:#fff}
+ :root[data-theme="system"] .daynav button:disabled{background:#211c29;color:#8f8499}
+ :root[data-theme="system"] .day-overview span{background:#30283b;border-color:#51445f;color:#d9c8eb}
+ :root[data-theme="system"] .day-alert,:root[data-theme="system"] .detail-alert{background:#392722;border-color:#a96e5c;color:#f0c2b5}
+ :root[data-theme="system"] .practical-grid>div{background:#2a2433}
+ :root[data-theme="system"] .action-link,:root[data-theme="system"] .detail-links a,:root[data-theme="system"] .code-row button,:root[data-theme="system"] .quiz button,:root[data-theme="system"] .secondary{background:#392d49;border-color:#5c4b70;color:#e5d7f4}
+ :root[data-theme="system"] .detail-cost,:root[data-theme="system"] .next-step{background:#30283b;color:#e5d7f4}
+ :root[data-theme="system"] .next-step strong,:root[data-theme="system"] .activity-info{color:#ded5e7}
+ :root[data-theme="system"] .quiz,:root[data-theme="system"] .review-panel,:root[data-theme="system"] .answers button{background:#292331;border-color:#494052;color:var(--ink)}
+ :root[data-theme="system"] .locked{background:linear-gradient(120deg,#302331,#292235);border-color:#695477}
+ :root[data-theme="system"] .locked p{color:#c5b7ce}
+ :root[data-theme="system"] .route-chip{background:#263642;color:#b9ddec}
+ :root[data-theme="system"] .weather{background:#263642;color:#b9ddec}
+ :root[data-theme="system"] .activity-details{border-color:#393142}
+}
+@media(max-width:600px){.top{align-items:flex-start}.top-actions{gap:6px}.theme-control{width:100%;justify-content:flex-end}.theme-control select{max-width:none}}
+
+
+/* Guide éditorial : un récit visuel, distinct de l'interface de préparation */
+.programme-dayhead{padding:10px 2px 20px}
+.programme-kicker,.journey-heading>span,.editorial-next>span{display:block;color:var(--lav-dark);font-size:.7rem;font-weight:850;letter-spacing:.15em}
+.programme-dayhead h2{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacing:-.035em;margin:8px 0;color:var(--ink)}
+.programme-dayhead p{color:var(--muted);font-size:.88rem;margin:0}
+.editorial-facts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 25px}
+.editorial-facts span{font-size:.78rem;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:7px 11px}
+.journey-heading{padding:8px 0 12px}
+.journey-heading h3{font-family:Georgia,serif;font-size:1.55rem;margin:4px 0;color:var(--ink)}
+.journey-heading p{color:var(--muted);font-size:.84rem;margin:0}
+.journey-stop{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;position:relative;padding-bottom:18px}
+.journey-rail{position:relative;display:flex;justify-content:center}
+.journey-rail:after{content:"";position:absolute;top:34px;bottom:-2px;width:1px;background:var(--line)}
+.journey-stop:last-of-type .journey-rail:after{display:none}
+.journey-rail span{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#e8ddf2;color:#644b7f;font-size:.7rem;font-weight:850;z-index:1}
+.journey-card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.editorial-image{margin:0;position:relative;background:#e9e2ef}
+.editorial-image img{display:block;width:100%;max-height:250px;object-fit:cover}
+.editorial-image small{display:block;padding:5px 12px;color:var(--muted);font-size:.7rem}
+.journey-card-body{padding:15px 16px}
+.journey-time{color:var(--lav-dark);font-size:.76rem;font-weight:850;letter-spacing:.04em}
+.journey-card h4{font-family:Georgia,serif;font-size:1.3rem;line-height:1.2;margin:5px 0;color:var(--ink)}
+.journey-summary{font-size:.87rem;line-height:1.5;color:var(--muted);margin:7px 0 0}
+.journey-transport{display:inline-flex;margin-top:10px;background:#eaf3f7;color:#466d80;border-radius:99px;padding:5px 9px;font-size:.73rem;font-weight:750}
+.journey-more{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+.journey-more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--lav-dark);font-size:.8rem;font-weight:800;cursor:pointer}
+.journey-more>summary::-webkit-details-marker{display:none}
+.journey-more[open]>summary span{transform:rotate(45deg)}
+/* Les informations détaillées ne s'affichent qu'à l'ouverture de l'étape. */
+.journey-more>div{padding-top:8px}
+.story-copy{margin:12px 0}
+.story-copy>span,.david-costs>span{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--lav-dark);font-size:.68rem;font-weight:850;margin-bottom:6px}
+.story-copy>div{font-size:.88rem;line-height:1.65;color:var(--ink)}
+.editorial-practical{display:grid;gap:8px}
+.editorial-practical>div{padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--paper),var(--lav) 9%)}
+.editorial-practical small{display:block;color:var(--muted);font-size:.68rem}
+.editorial-practical strong{display:block;font-size:.82rem;font-weight:650;margin-top:2px;overflow-wrap:anywhere}
+.editorial-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.editorial-links a,.editorial-map{display:inline-flex;text-decoration:none;background:#eee7f5;color:#60477c;padding:8px 11px;border-radius:9px;font-size:.76rem;font-weight:800}
+.editorial-map{margin-top:10px}
+.editorial-alert{margin:14px 0;background:#fff5f1;border-left:3px solid #e6a18c;border-radius:10px;padding:11px 13px;color:#754638}
+.editorial-alert>span{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;font-weight:850;margin-bottom:4px}
+.editorial-alert>div{font-size:.84rem;line-height:1.5}
+.editorial-alert.compact{font-size:.84rem}
+.david-costs{margin-top:13px;padding:11px 12px;border-radius:10px;background:#f1eafa;color:#5d4778}
+.david-costs strong{font-size:.82rem}
+.editorial-next{margin:10px 0 20px;padding:15px 17px;border-radius:14px;background:#f0eaf6}
+.editorial-next strong{display:block;margin-top:5px;color:#554363;font-size:.87rem;font-weight:650}
+:root[data-theme="dark"] .journey-card{background:#211c29}
+:root[data-theme="dark"] .journey-rail span{background:#4a3b5c;color:#f0e7f8}
+:root[data-theme="dark"] .journey-transport{background:#263642;color:#b9ddec}
+:root[data-theme="dark"] .editorial-links a,:root[data-theme="dark"] .editorial-map{background:#392d49;color:#e5d7f4}
+:root[data-theme="dark"] .editorial-practical>div{background:#2a2433}
+:root[data-theme="dark"] .editorial-alert{background:#392722;color:#f0c2b5;border-color:#a96e5c}
+:root[data-theme="dark"] .david-costs,:root[data-theme="dark"] .editorial-next{background:#30283b;color:#e5d7f4}
+:root[data-theme="dark"] .editorial-next strong{color:#e5d7f4}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .journey-card{background:#211c29}
+ :root[data-theme="system"] .journey-rail span{background:#4a3b5c;color:#f0e7f8}
+ :root[data-theme="system"] .journey-transport{background:#263642;color:#b9ddec}
+ :root[data-theme="system"] .editorial-links a,:root[data-theme="system"] .editorial-map{background:#392d49;color:#e5d7f4}
+ :root[data-theme="system"] .editorial-practical>div{background:#2a2433}
+ :root[data-theme="system"] .editorial-alert{background:#392722;color:#f0c2b5;border-color:#a96e5c}
+ :root[data-theme="system"] .david-costs,:root[data-theme="system"] .editorial-next{background:#30283b;color:#e5d7f4}
+ :root[data-theme="system"] .editorial-next strong{color:#e5d7f4}
+}
+@media(min-width:700px){.journey-stop{grid-template-columns:42px minmax(0,1fr);gap:14px}.journey-card-body{padding:20px 22px}.editorial-practical{grid-template-columns:1fr 1fr}.editorial-image img{max-height:330px}}
+
+
+/* Refonte immersive inspirée des références : couverture photo et sommaire de voyage */
+body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 70px}.top{margin-bottom:14px}.brand{color:#5d5a82;letter-spacing:.13em;font-size:.78rem}
+.hero-cover{min-height:370px;padding:0;display:flex;align-items:flex-end;border-radius:30px;background:linear-gradient(135deg,#203f4b,#6b8c83);isolation:isolate;box-shadow:0 22px 55px #18242a26}
+.cover-photo,.cover-shade{position:absolute;inset:0}.cover-photo img{width:100%;height:100%;object-fit:cover;display:block}.cover-shade{background:linear-gradient(90deg,#101a25b8 0%,#101a2540 65%,#101a2510 100%),linear-gradient(0deg,#101a2590,transparent 65%);z-index:0}
+.hero-copy{position:relative;z-index:1;padding:34px clamp(22px,5vw,54px);max-width:720px}.hero-cover .eyebrow{letter-spacing:.18em;font-size:.72rem;color:#fff}.hero-cover h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;letter-spacing:-.045em;margin:12px 0;color:#fff}.hero-cover p{font-size:1.05rem;color:#fff;margin:0}.hero-cover .pill{background:#ffffff20;border-color:#ffffff70;color:white;backdrop-filter:blur(8px)}
+.trip-welcome{padding:27px 2px 30px;border-bottom:1px solid #e6e5e2}.welcome-kicker,.overview-heading>span{font-size:.7rem;letter-spacing:.17em;font-weight:850;color:#77718f}.trip-welcome h2,.overview-heading h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.035em;color:#151821;margin:7px 0}.trip-welcome p{font-size:clamp(1.05rem,3vw,1.35rem);line-height:1.55;color:#62636b;max-width:700px;margin:0}
+.trip-overview{padding:27px 0 24px;border-bottom:1px solid #e6e5e2}.overview-heading{margin-bottom:18px}.stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.stage-card{position:relative;min-height:175px;border:0;border-radius:20px;padding:18px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;cursor:pointer;background:linear-gradient(145deg,#334e62,#758d85);box-shadow:0 9px 24px #17202a1c}.stage-card:nth-child(2){background:linear-gradient(145deg,#453d46,#d18b53)}.stage-card:nth-child(3){background:linear-gradient(145deg,#126d7c,#79c5bb)}.stage-card:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#10151dcc,transparent 80%);z-index:1}.stage-card .stage-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.stage-card>*{position:relative;z-index:2}.stage-number{font-size:.68rem;letter-spacing:.14em;opacity:.85;margin-bottom:auto}.stage-card strong{font-size:1.08rem;line-height:1.2}.stage-card small{font-size:.78rem;line-height:1.35;margin-top:6px;color:#ffffffdc}.stage-card em{font-size:.73rem;font-style:normal;margin-top:12px;background:#ffffff25;border:1px solid #ffffff55;border-radius:99px;padding:5px 9px;align-self:flex-start}
+.profile{margin:22px 0 12px}.notice,.access{border-radius:16px}.local-load{padding:12px 14px;background:#fff;border:1px solid #e8e7e4;border-radius:14px}.local-load label{font-size:.84rem;font-weight:750;color:#565667}.local-load select{max-width:100%;padding:9px 11px;border:1px solid #d9d8df;border-radius:10px;background:white;color:#222;font:inherit}
+.section-title h2{font-size:1.45rem;letter-spacing:-.02em}.day{border:0;border-radius:24px;padding:clamp(17px,4vw,34px);box-shadow:0 12px 40px #1c26300d}.programme-dayhead{padding:3px 0 24px}.programme-kicker{color:#77718f}.programme-dayhead h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:850;letter-spacing:-.045em;font-size:clamp(2rem,6vw,3.35rem);color:#171923}
+.editorial-facts span{background:#f2f1f5;color:#5f5a70;border-color:#e8e6ed}.journey-heading h3{font-family:system-ui,sans-serif;font-weight:800;font-size:1.65rem}.journey-stop{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 20px}.journey-rail{display:none}.journey-card{display:grid;grid-template-columns:minmax(116px,34%) minmax(0,1fr);align-items:stretch;border:0;border-radius:22px;background:#fff;box-shadow:0 8px 26px #1b25300d;overflow:hidden}.editorial-image{min-height:180px;height:100%;background:#e8e8e6}.editorial-image img{height:100%;min-height:180px;max-height:none;object-fit:cover}.journey-card-body{padding:19px 20px;align-self:center}
+.day-photo-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0 24px}.day-photo-strip figure{margin:0;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}.day-photo-strip img{display:block;width:100%;height:clamp(150px,22vw,260px);object-fit:cover}.day-photo-strip figcaption{padding:9px 12px 3px;font-size:.82rem;color:var(--ink)}.day-photo-strip a{display:inline-block;padding:3px 12px 10px;font-size:.72rem;color:var(--muted)}.journey-time{font-size:.76rem;letter-spacing:.06em;color:#78718f}.journey-card h4{font-family:system-ui,sans-serif;font-weight:820;font-size:clamp(1.15rem,3vw,1.55rem);letter-spacing:-.025em;color:#171923}.journey-summary{font-size:.92rem;color:#62636b}.journey-more>summary{font-size:.84rem;color:#5d5a82}.editorial-links a,.editorial-map{background:#eeedf4;color:#514b73}.editorial-next{background:#eeedf4;color:#514b73}
+@media(max-width:680px){.wrap{padding:12px 12px 48px}.hero-cover{min-height:340px;border-radius:23px}.hero-copy{padding:25px 22px}.stage-grid{grid-template-columns:1fr}.stage-card{min-height:132px}.journey-card{grid-template-columns:112px minmax(0,1fr);border-radius:18px}.editorial-image img{min-height:100%;height:100%;max-height:none}.journey-card-body{padding:15px 14px}.journey-card h4{font-size:1.08rem}.journey-summary{font-size:.82rem}}
+@media(max-width:390px){.journey-card{grid-template-columns:96px minmax(0,1fr)}.journey-card-body{padding:12px}.editorial-image{min-height:160px}.editorial-image img{min-height:160px}}
+
+/* Adaptation complète du design éditorial au thème sombre */
+:root[data-theme="dark"] body{background:#17141d;color:#eee8f5}
+:root[data-theme="dark"] .trip-welcome h2,:root[data-theme="dark"] .overview-heading h2,:root[data-theme="dark"] .programme-dayhead h2,:root[data-theme="dark"] .journey-heading h3,:root[data-theme="dark"] .journey-card h4,:root[data-theme="dark"] .section-title h2,:root[data-theme="dark"] .journey-card-body,:root[data-theme="dark"] .journey-card-body strong{color:#f4eff8}
+:root[data-theme="dark"] .trip-welcome p,:root[data-theme="dark"] .journey-summary,:root[data-theme="dark"] .programme-dayhead p,:root[data-theme="dark"] .journey-card-body p,:root[data-theme="dark"] .journey-card-body small{color:#c8bfce}
+:root[data-theme="dark"] .trip-welcome,:root[data-theme="dark"] .trip-overview{border-color:#393142}
+:root[data-theme="dark"] .day,:root[data-theme="dark"] .journey-card,:root[data-theme="dark"] .local-load{background:#211c29;color:#eee8f5;border-color:#393142}
+:root[data-theme="dark"] .local-load label,:root[data-theme="dark"] .local-load select{color:#eee8f5}
+:root[data-theme="dark"] .local-load select{background:#2b2434;border-color:#51465e}
+:root[data-theme="dark"] .editorial-facts span,:root[data-theme="dark"] .editorial-links a,:root[data-theme="dark"] .editorial-map,:root[data-theme="dark"] .editorial-next,:root[data-theme="dark"] .journey-more>summary{background:#352b43;color:#e5d7f3;border-color:#51465e}
+:root[data-theme="dark"] .welcome-kicker,:root[data-theme="dark"] .overview-heading>span,:root[data-theme="dark"] .programme-kicker,:root[data-theme="dark"] .journey-time{color:#c6a9e3}
+:root[data-theme="dark"] .stage-card{color:#fff}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] body{background:#17141d;color:#eee8f5}
+ :root[data-theme="system"] .trip-welcome h2,:root[data-theme="system"] .overview-heading h2,:root[data-theme="system"] .programme-dayhead h2,:root[data-theme="system"] .journey-heading h3,:root[data-theme="system"] .journey-card h4,:root[data-theme="system"] .section-title h2,:root[data-theme="system"] .journey-card-body,:root[data-theme="system"] .journey-card-body strong{color:#f4eff8}
+ :root[data-theme="system"] .trip-welcome p,:root[data-theme="system"] .journey-summary,:root[data-theme="system"] .programme-dayhead p,:root[data-theme="system"] .journey-card-body p,:root[data-theme="system"] .journey-card-body small{color:#c8bfce}
+ :root[data-theme="system"] .trip-welcome,:root[data-theme="system"] .trip-overview{border-color:#393142}
+ :root[data-theme="system"] .day,:root[data-theme="system"] .journey-card,:root[data-theme="system"] .local-load{background:#211c29;color:#eee8f5;border-color:#393142}
+ :root[data-theme="system"] .local-load label,:root[data-theme="system"] .local-load select{color:#eee8f5}
+ :root[data-theme="system"] .local-load select{background:#2b2434;border-color:#51465e}
+ :root[data-theme="system"] .editorial-facts span,:root[data-theme="system"] .editorial-links a,:root[data-theme="system"] .editorial-map,:root[data-theme="system"] .editorial-next,:root[data-theme="system"] .journey-more>summary{background:#352b43;color:#e5d7f3;border-color:#51465e}
+ :root[data-theme="system"] .welcome-kicker,:root[data-theme="system"] .overview-heading>span,:root[data-theme="system"] .programme-kicker,:root[data-theme="system"] .journey-time{color:#c6a9e3}
+ :root[data-theme="system"] .stage-card{color:#fff}
+}
+
+/* Sans photo, la carte ne réserve pas de colonne vide : le texte occupe toute la largeur. */
+.journey-card:not(:has(.editorial-image)){grid-template-columns:minmax(0,1fr)}
+
+/* Sur grand écran, une activité ouverte utilise toute la largeur de sa carte */
+@media(min-width:681px){
+ .journey-card:has(.journey-more[open]){grid-template-columns:minmax(0,1fr)}
+ .journey-card:has(.journey-more[open]) .editorial-image img{width:100%;max-height:340px;object-fit:cover}
+ .journey-card:has(.journey-more[open]) .journey-card-body{width:100%;padding:24px clamp(22px,4vw,48px)}
+ .journey-card:has(.journey-more[open]) .journey-more>div{width:100%;max-width:none}
+ .journey-card:has(.journey-more[open]) .editorial-practical{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .journey-card:has(.journey-more[open]) .story-copy>div{max-width:100%}
+}
+</style>
+<style>
+.guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
+.daynav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}
+.daynav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;color:var(--ink);font-weight:700;cursor:pointer}
+.daynav button.active{background:#e8d9f6;border-color:#cdb4e7;color:#5e447c}
+.daynav button:disabled{opacity:.55;cursor:not-allowed}
+.quiz-question{padding:12px 0;border-top:1px solid var(--line)}
+.quiz-question h4{margin:0 0 9px;font-size:1rem}
+.quiz-choice{display:flex;gap:9px;align-items:flex-start;margin:8px 0;font-size:.92rem}
+.quiz-choice input{margin-top:5px;accent-color:#70558f}
+.quiz-submit{margin-top:12px;border:0;border-radius:12px;padding:11px 16px;background:#70558f;color:white;font-weight:800;cursor:pointer}
+.quiz-feedback{min-height:1.5em;font-weight:750;margin:10px 0 0}
+.quiz-feedback.success{color:#26745f}
+.locked-day{margin-top:18px;padding:20px;border:1px dashed #cbb8df;border-radius:18px;background:#f8f2fc}
+:root[data-theme="dark"] .guide-status,:root[data-theme="dark"] .locked-day{background:#211c29;border-color:#51445f;color:var(--ink)}
+:root[data-theme="dark"] .quiz-question{border-color:var(--line)}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
+ <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
+ <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2 id="welcome-title">Bienvenue dans votre voyage !</h2><p id="welcome-copy">Retrouvez les étapes, les journées et toutes les informations utiles.</p></section>
+ <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
+ <div class="guide-status" id="guide-status" role="status" aria-live="polite">Connexion au guide…</div>
+ <div class="section-title"><h2>Les journées</h2><span id="visibility">Lecture seule</span></div>
+ <nav class="daynav" id="day-nav" aria-label="Journées du voyage"></nav>
+ <section class="day" id="day-content" aria-live="polite"></section>
+ <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
+</main>
+<script type="module">
+import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const config=window.FIREBASE_CONFIG;
+const params=new URLSearchParams(location.search);
+const profile=params.get('role')==='david'?'david':params.get('role')==='soline'?'soline':'';
+const shareId=params.get('id')||'';
+const collection=profile==='david'?'familyGuidesDavid':'familyGuidesSoline';
+const statusEl=document.getElementById('guide-status');
+const content=document.getElementById('day-content');
+const nav=document.getElementById('day-nav');
+const themeChoice=document.getElementById('theme-choice');
+const THEME_KEY='familyGuideTheme';
+let savedTheme='system';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';}catch(e){}
+function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
+applyTheme(savedTheme);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
+let trip=null,activeDay=0,dailyPassed=new Set(),quizAttempts={};
+let dayButtons=[];
+const progressKey=()=> 'familyGuideProgress:'+profile+':'+shareId;
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);}catch(e){dailyPassed=new Set();}}
+function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed]}));}catch(e){}}
+function parseDate(value){
+ if(!value)return null;const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+ if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+ m=s.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})/);
+ if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
+ const d=new Date(s);return Number.isNaN(d.getTime())?null:d;
+}
+function quizRequired(d){return d&&d.dailyQuizRequired===true&&Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0;}
+function dateUnlocked(d,index){
+ if(profile==='david')return true;
+ const date=parseDate(d.date);if(!date)return index===0;
+ return Date.now()>=date.getTime()-86400000;
+}
+function canOpen(index){
+ if(!trip||index<0||index>=trip.days.length)return false;
+ if(!dateUnlocked(trip.days[index],index))return false;
+ if(index>0&&quizRequired(trip.days[index-1])&&!dailyPassed.has(index-1))return false;
+ return true;
+}
+function esc(value){
+  return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ }
+ function transportIcon(value){
+  const mode=String(value||'').toLowerCase();
+  if(mode.includes('avion')||mode.includes('flight'))return '✈️';
+  if(mode.includes('voiture')||mode.includes('auto')||mode.includes('car'))return '🚗';
+  if(mode.includes('train')||mode.includes('rail'))return '🚆';
+  if(mode.includes('bus')||mode.includes('car'))return '🚌';
+  if(mode.includes('bateau')||mode.includes('ferry')||mode.includes('boat'))return '⛴️';
+  if(mode.includes('vélo')||mode.includes('velo')||mode.includes('bike'))return '🚲';
+  if(mode.includes('marche')||mode.includes('pied')||mode.includes('walk'))return '🚶';
+  return '📍';
+ }
+ function renderCarnetText(value){
+  const str=String(value??'');
+  if(!str.startsWith('RICH:'))return esc(str).split(String.fromCharCode(10)).join('<br>');
+  const doc=new DOMParser().parseFromString(str.slice(5),'text/html');
+  const allowed=new Set(['B','STRONG','I','EM','U','BR','DIV','P','SPAN','MARK']);
+  function clean(node){
+   if(node.nodeType===Node.TEXT_NODE)return esc(node.nodeValue).split(String.fromCharCode(10)).join('<br>');
+   if(node.nodeType!==Node.ELEMENT_NODE)return '';
+   const tag=node.tagName;
+   if(!allowed.has(tag))return Array.from(node.childNodes).map(clean).join('');
+   if(tag==='BR')return '<br>';
+   const name=tag.toLowerCase();
+   let attrs='';
+   if((tag==='SPAN'||tag==='MARK')&&node.style){
+    const bg=node.style.backgroundColor||'';
+    if(bg.startsWith('#')||bg.startsWith('rgb('))attrs=' style="background-color:'+esc(bg)+'"';
+   }
+   return '<'+name+attrs+'>'+Array.from(node.childNodes).map(clean).join('')+'</'+name+'>';
+  }
+  return Array.from(doc.body.childNodes).map(clean).join('');
+ }
+function safeUrl(value){
+ const v=String(value||'').trim();
+ return v.startsWith('https://')||v.startsWith('http://')?v:'';
+}
+function linkItems(value){
+ if(!value)return [];
+ const arr=Array.isArray(value)?value:[value];
+ return arr.map(item=>{
+  if(typeof item==='string')return {label:item,url:item};
+  if(item&&typeof item==='object')return {label:item.label||item.title||item.name||item.text||item.url||item.href||'Lien utile',url:item.url||item.href||item.link||''};
+  return null;
+ }).filter(Boolean);
+}
+function formatDayDate(value){return value?String(value):'';}
+function loadFirstDayFromCarnet(){
+ try{
+  const raw=localStorage.getItem('trip-data-v2');
+  if(!raw){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Aucun carnet trouvé dans le stockage de ce navigateur.';return false;}
+  const trip=JSON.parse(raw);
+  if(!trip||!Array.isArray(trip.days)||!trip.days.length){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Le carnet existe, mais aucune journée n’y est enregistrée.';return false;}
+  liveTrip=trip;liveFirstDay=true;
+  const picker=document.getElementById('carnet-day-choice');
+  picker.innerHTML=trip.days.map((d,i)=>'<option value="'+i+'">Jour '+(i+1)+' · '+esc(d.title||'Sans titre')+'</option>').join('');
+  const requested=Math.min(2,trip.days.length-1);picker.value=String(requested);
+  return loadSelectedCarnetDay(requested);
+ }catch(error){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Impossible de lire les données du carnet sur cet appareil.';return false;}
+}
+function loadSelectedCarnetDay(index){
+ if(!liveTrip||!Array.isArray(liveTrip.days)||!liveTrip.days[index])return false;
+ const day=liveTrip.days[index];liveCarnetDayNumber=index+1;
+ dayData[1]={title:day.title||('Journée '+(index+1)),date:formatDayDate(day.date),summary:[day.departure?'Départ '+day.departure:'',day.region||''].filter(Boolean).join(' · ')||'Programme de la journée',dailyQuizRequired:day.dailyQuizRequired===true,activities:Array.isArray(day.activities)?day.activities:[],sourceDay:day};
+ document.querySelector('.hero h1').textContent=liveTrip.tripName||'Notre voyage en famille';
+ document.querySelector('.hero .eyebrow').textContent=liveTrip.tripPlace||'INDONÉSIE · ÉTÉ 2027';
+ document.getElementById('hero-subtitle').textContent=liveTrip.tripPlace||'Java, Bali et les îles';
+ const cover=document.getElementById('cover-photo');
+ const isDisplayImage=value=>typeof value==='string'&&/^(https?:\/\/|data:image\/)/i.test(value);
+ const dayPhoto=(Array.isArray(day.photos)?day.photos:[]).find(p=>p&&isDisplayImage(p.url));
+ const coverActivity=day.activities.find(a=>a&&isDisplayImage(a.image||a.hikePhoto))||liveTrip.days.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&isDisplayImage(a.image||a.hikePhoto));
+ const coverUrl=dayPhoto?dayPhoto.url:(coverActivity?(coverActivity.image||coverActivity.hikePhoto):'');
+ if(coverUrl){cover.src=coverUrl;cover.hidden=false;}else{cover.removeAttribute('src');cover.hidden=true;}
+ const stageImages=[...document.querySelectorAll('.stage-card')];
+ const regions=[...new Set(liveTrip.days.map(d=>String(d.region||'').trim()).filter(Boolean))];
+ stageImages.forEach((card,i)=>{
+  const region=regions[i];
+  const regionDays=region?liveTrip.days.filter(d=>String(d.region||'').trim()===region):[];
+  const regionPhoto=regionDays.flatMap(d=>Array.isArray(d.photos)?d.photos:[]).find(p=>p&&isDisplayImage(p.url));
+  const candidate=regionPhoto?{image:regionPhoto.url}:regionDays.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&isDisplayImage(a.image||a.hikePhoto));
+  let photo=card.querySelector('.stage-image');
+  if(candidate){if(!photo){photo=document.createElement('img');photo.className='stage-image';photo.alt='';card.prepend(photo);}photo.src=candidate.image||candidate.hikePhoto;}
+  else if(photo)photo.remove();
+ });
+ dataNotice.innerHTML='<strong>Journée '+(index+1)+' chargée depuis ton carnet sur cet appareil.</strong> Aperçu privé et local : aucune donnée n’est transmise ou publiée.';
+ localLoadStatus.textContent='Jour '+(index+1)+' chargé : '+(day.title||'Sans titre')+' · '+(day.activities||[]).length+' activité(s).';
+ renderDay(1);return true;
+}
+function plainCarnetText(value){
+ const str=String(value??'');
+ if(!str.startsWith('RICH:'))return str.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+ try{return new DOMParser().parseFromString(str.slice(5),'text/html').body.textContent.replace(/\s+/g,' ').trim();}catch(e){return str.slice(5).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+}
+function renderRealFirstDay(day){
+ const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
+ const activities=allActivities.filter(a=>a.surprise!==true);
+ let out='';
+ const intro=[];
+ if(day.weather)intro.push('<span>☀️ '+esc(day.weather)+'</span>');
+ if(day.departure)intro.push('<span>✈️ Départ : '+esc(day.departure)+'</span>');
+ if(day.region)intro.push('<span>📍 '+esc(day.region)+'</span>');
+ if(intro.length)out+='<div class="editorial-facts">'+intro.join('')+'</div>';
+ const dayPhotos=(Array.isArray(day.sourceDay&&day.sourceDay.photos)?day.sourceDay.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^(https?:\/\/|data:image\/)/i.test(p.url));
+ if(day.morningAddress)out+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(day.morningAddress)+'" target="_blank" rel="noopener noreferrer">📍 Adresse de départ : '+esc(day.morningAddress)+' · Ouvrir la carte</a>';
+ if(dayPhotos.length)out+='<div class="day-photo-strip">'+dayPhotos.map(p=>'<figure><img src="'+esc(p.url)+'" alt="'+esc(p.title||day.title||'Photo de la journée')+'">'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+(p.sourceUrl&&safeUrl(p.sourceUrl)?'<a href="'+esc(safeUrl(p.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Source de la photo</a>':'')+'</figure>').join('')+'</div>';
+ if(day.steps){const steps=Array.isArray(day.steps)?day.steps.map(x=>typeof x==='string'?x:(x&&(x.title||x.text||x.name)||'')).filter(Boolean).join(' · '):String(day.steps);if(steps.trim())out+='<div class="editorial-facts"><span>🧭 '+esc(steps)+'</span></div>';}
+ if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
+ if(activities.length)out+='<div class="journey-heading"><span>LE FIL DE VOTRE JOURNÉE</span><h3>Au programme</h3><p>'+activities.length+' étape'+(activities.length>1?'s':'')+' pour profiter de la journée.</p></div>';
+ if(!activities.length)out+='<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
+ activities.forEach((a,index)=>{
+  const title=a.title||('Étape '+(index+1));
+  const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ')||a.duration||'';
+  const image=String(a.image||a.hikePhoto||'');
+  const hasImage=/^(https?:\/\/|data:image\/)/i.test(image);
+  const description=plainCarnetText(a.info);
+  const short=description.length>155?description.slice(0,152).replace(/\s+\S*$/,'')+'…':description;
+  const route=a.walk?transportIcon(a.walkTransport)+' '+a.walk+(a.walkTransport?' · '+a.walkTransport:''):'';
+  let details='';
+  if(description)details+='<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
+  if(a.attention||a.alertText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
+  const practical=[];
+  if(a.address)practical.push(['Adresse','📍 '+a.address]);
+  if(a.meetingAddress)practical.push(['Rendez-vous','🤝 '+a.meetingAddress]);
+  if(a.openingHours)practical.push(['Horaires','🕒 '+a.openingHours]);
+  if(route)practical.push(['Déplacement',route]);
+  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push(['Parcours',a.walkLegs.map(l=>[l.transport,l.text||l.duration].filter(Boolean).join(' · ')).join(' → ')]);
+  let parkingText='';
+  if(typeof a.parking==='string')parkingText=a.parking.trim();
+  else if(a.parking&&typeof a.parking==='object'){
+   const p=a.parking,t=String(p.type||'').trim(),price=String(p.price||'').trim(),addr=String(p.addresses||p.address||'').trim(),parts=[];
+   if(t==='gratuit')parts.push('Gratuit');else if(t==='payant')parts.push('Payant'+(price?' · '+price:''));else if(price)parts.push(price);
+   if(addr)parts.push(addr.split(String.fromCharCode(10)).join(' · '));
+   parkingText=parts.join(' · ');
+  }
+  if(parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
+  if(a.phone)practical.push(['Téléphone','☎ '+a.phone]);
+  if(practical.length)details+='<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
+  if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
+  if(a.ticket)links.push({label:'Billets et réservation',url:a.ticket});
+  const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;seen.add(u);return true;});
+  if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
+  const map=a.meetingAddress||a.address;
+  if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
+  if(profile==='david'&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
+   const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
+   details+='<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
+  }
+  const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
+  out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
+ });
+ if(allActivities.some(a=>a.surprise===true))out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>Cette étape sera dévoilée au moment prévu dans le programme.</p></div>';
+ if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
+ return out;
+}
+
+function daySummary(d){return [d.departure?'Départ '+d.departure:'',d.region||''].filter(Boolean).join(' · ')||'Programme de la journée';}
+function buildOverview(){
+ const regions=[...new Set(trip.days.map(d=>String(d.region||'').trim()).filter(Boolean))];
+ document.getElementById('stage-grid').innerHTML=regions.map((region,i)=>{
+  const days=trip.days.filter(d=>String(d.region||'').trim()===region);
+  const title=region;const dates=days.map(d=>d.date).filter(Boolean);
+  return '<div class="stage-card"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(title)+'</strong><small>'+days.length+' journée'+(days.length>1?'s':'')+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></div>';
+ }).join('')||'<p class="muted">Votre itinéraire détaillé est présenté journée par journée ci-dessous.</p>';
+}
+function renderNav(){
+ nav.innerHTML='';dayButtons=[];
+ trip.days.forEach((d,i)=>{
+  const b=document.createElement('button');b.type='button';b.disabled=!canOpen(i);
+  b.className=i===activeDay?'active':'';b.textContent='Jour '+(i+1)+(b.disabled?' · verrouillé':'');
+  b.addEventListener('click',()=>{if(canOpen(i))renderDay(i);});
+  nav.appendChild(b);dayButtons.push(b);
+ });
+}
+function renderQuiz(d,index){
+ const qs=d.dailyQuizQuestions||[];
+ if(!quizRequired(d)||dailyPassed.has(index))return '';
+ let html='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz permet de débloquer la journée suivante. Tu peux relire les étapes de cette journée avant de répondre. Les tentatives sont illimitées.</p><form id="daily-quiz-form" class="quiz">';
+ qs.forEach((q,qi)=>{
+  html+='<div class="quiz-question"><h4>'+ (qi+1)+'. '+esc(q.question)+'</h4>';
+  (q.choices||[]).forEach((choice,ci)=>{
+   html+='<label class="quiz-choice"><input type="radio" name="q'+qi+'" value="'+ci+'"> <span>'+esc(choice)+'</span></label>';
+  });
+  html+='</div>';
+ });
+ html+='<button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form></div>';
+ return html;
+}
+function renderDay(index){
+ activeDay=index;renderNav();
+ const d=trip.days[index];
+ if(!canOpen(index)){
+  const date=parseDate(d.date);const unlockDate=date?new Date(date.getTime()-86400000):null;
+  content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(profile==='soline'&&unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le quiz souvenir de la veille doit d’abord être validé.')+'</p></div>';return;
+ }
+ const day={...d,sourceDay:d};
+ let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
+ html+=renderRealFirstDay(day);
+ if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
+ content.innerHTML=html;
+ const form=document.getElementById('daily-quiz-form');
+ if(form)form.addEventListener('submit',event=>{
+  event.preventDefault();const data=new FormData(form);let allCorrect=true;
+  qsLoop: for(let qi=0;qi<d.dailyQuizQuestions.length;qi++){
+   const answer=data.get('q'+qi);const q=d.dailyQuizQuestions[qi];
+   if(answer===null||Number(answer)!==Number(q.correctIndex)){allCorrect=false;break qsLoop;}
+  }
+  const feedback=document.getElementById('quiz-feedback');
+  if(!allCorrect){quizAttempts[index]=(quizAttempts[index]||0)+1;feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
+  dailyPassed.add(index);saveProgress();feedback.textContent='Bravo ! La journée suivante est débloquée.';feedback.classList.add('success');
+  setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},650);
+ });
+}
+function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function loadGuide(){
+ if(!profile||! /^[a-f0-9]{48}$/i.test(shareId)){statusEl.textContent='Lien incomplet ou invalide. Demande à l’organisatrice de te renvoyer le bon lien.';content.innerHTML='';return;}
+ try{
+  if(!config)throw new Error('Configuration de lecture indisponible.');
+  const app=getApps().length?getApp():initializeApp(config);const db=getFirestore(app);
+  const snap=await getDoc(doc(db,collection,shareId));
+  if(!snap.exists()){statusEl.textContent='Ce guide n’existe plus ou le lien est incorrect.';return;}
+  const payload=snap.data().payload;if(typeof payload!=='string')throw new Error('Données du guide illisibles.');
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');
+  loadProgress();
+  document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
+  document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage en famille';
+  document.getElementById('trip-place').textContent=trip.tripPlace||'VOTRE VOYAGE';
+  document.getElementById('hero-subtitle').textContent=trip.tripPlace||'Votre itinéraire et ses découvertes';
+  document.getElementById('profile-badge').textContent=profile==='david'?'Guide David · tarifs inclus':'Guide Soline · sans tarifs';
+  document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':'Sans tarifs ni dépenses · lecture seule';
+  document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='david'?'David':'Soline')+' !';
+  document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
+  const first=trip.days[0];const cover=(first.photos||[]).find(p=>p&&/^https?:\/\//i.test(p.url));
+  if(cover){const img=document.getElementById('cover-photo');img.src=cover.url;img.hidden=false;}
+  buildOverview();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
+  const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
+  if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
+ }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
+}
+loadGuide();
+</script>
+<script src="../firebase-config.js"></script>
+</body></html>
