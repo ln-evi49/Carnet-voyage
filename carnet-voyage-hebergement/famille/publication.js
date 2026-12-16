@@ -9,12 +9,22 @@
   const STORE_DAVID='family-guide-david-share-id-v1', STORE_SOLINE='family-guide-soline-share-id-v1';
   let appPromise=null, auth=null, db=null, authApi=null, dbApi=null;
 
+  function cleanDailyQuizQuestions(value){
+    if(!Array.isArray(value)) return [];
+    return value.filter(q=>q&&typeof q==='object').map(q=>{
+      const choices=Array.isArray(q.choices)?q.choices.slice(0,4).map(v=>String(v??'').trim()):[];
+      const question=String(q.question??'').trim();
+      const rawIndex=Number(q.correctIndex);
+      const correctIndex=Number.isInteger(rawIndex)?rawIndex:0;
+      return {question,choices,correctIndex:Math.max(0,Math.min(correctIndex,Math.max(0,choices.length-1))),explanation:String(q.explanation??'').trim()};
+    }).filter(q=>q.question&&q.choices.length>=2&&q.choices.every(Boolean));
+  }
   function copyFields(source,fields){const out={};fields.forEach(k=>{if(Object.prototype.hasOwnProperty.call(source,k)&&source[k]!==undefined)out[k]=source[k];});return out;}
   function safeImage(v,report){if(typeof v!=='string'||!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^data:image\//i.test(v))report.localImagesOmitted++;return '';}
   function copyLinks(v){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>copyFields(x,['name','label','title','url'])).filter(x=>x.url):[];}
   function copyPhotos(v,report){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>{const p=copyFields(x,['title','caption','alt','sourceUrl']);p.url=safeImage(x.url,report);return p;}).filter(p=>p.url):[];}
   function copyActivity(a,prices,report){const o=copyFields(a,ACTIVITY_FIELDS);o.image=safeImage(a.image,report);o.hikePhoto=safeImage(a.hikePhoto,report);o.websiteLinks=copyLinks(a.websiteLinks);o.ticketLinks=copyLinks(a.ticketLinks);if(a.parking&&typeof a.parking==='object')o.parking=copyFields(a.parking,prices?['type','price','addresses']:['type','addresses']);if(prices)Object.assign(o,copyFields(a,PRICE_FIELDS));return o;}
-  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
+  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);x.dailyQuizQuestions=cleanDailyQuizQuestions(d.dailyQuizQuestions);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
   function prepare(state){const dr={localImagesOmitted:0},sr={localImagesOmitted:0};const david=build(state,true,dr),soline=build(state,false,sr);return {david,soline,report:{days:david.days.length,activities:david.days.reduce((n,d)=>n+d.activities.length,0),localImagesOmitted:dr.localImagesOmitted,privateNotesExcluded:true,solinePriceFieldsExcluded:true}};}
   function randomId(){const b=new Uint8Array(24);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
   function getId(key){let id=localStorage.getItem(key);if(!id){id=randomId();localStorage.setItem(key,id);}return id;}
