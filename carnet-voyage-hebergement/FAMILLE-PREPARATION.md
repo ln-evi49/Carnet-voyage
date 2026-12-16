@@ -143,3 +143,18 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 
 **Principe retenu :** le carnet privé reste la source des informations de voyage. L'atelier permettra de choisir comment ces informations sont présentées dans le guide familial : couleurs, polices, ordre et visibilité des rubriques, et composition. Masquer ou retirer une rubrique du guide ne devra pas supprimer l'information correspondante du carnet privé. Les destinataires consulteront uniquement leur version publiée en lecture seule.
 **État :** prototype d'atelier uniquement, non connecté aux données réelles, non publié et sans synchronisation multi-appareils. Les réglages de cette maquette sont enregistrés localement dans le navigateur.
+
+
+## Essai du premier jour réel sur l’appareil propriétaire
+
+- [x] La maquette du guide sait lire la clé locale `trip-data-v2` du carnet lorsque les deux pages sont ouvertes dans le même navigateur et sur le même domaine GitHub Pages.
+- [x] Elle affiche uniquement le premier jour réel pour cet essai : titre du voyage, date, départ, météo, consignes, activités, horaires, durée, informations, adresses, déplacements, liens et photos disponibles localement.
+- [x] Le profil David peut afficher les champs tarifaires présents ; le profil Famille masque les tarifs et frais.
+- [x] Le prénom saisi est mémorisé localement sur l’appareil et personnalise le message d’accueil (« Bonjour … »).
+- [x] Les photos stockées en data URL peuvent être visibles dans l’aperçu local, mais un avertissement précise qu’elles ne sont pas publiées ni partagées.
+- [x] Les données ne sont ni envoyées à Firebase ni publiées par cet aperçu ; la lecture est locale au navigateur.
+- [ ] Mettre à jour la page d’aperçu publique `famille/preview.html` après autorisation explicite de modifier le fichier sur `main`.
+- [ ] Tester sur le navigateur où le carnet réel est déjà enregistré et vérifier visuellement le rendu de la première journée.
+- [ ] Après validation visuelle, décider comment transférer les données filtrées vers les liens familiaux réels ; cette maquette locale n’est pas encore la publication distante.
+
+**Limite importante :** la première journée est lue depuis le stockage local du navigateur propriétaire. Les proches, sur leurs propres appareils, ne verront pas ces données tant que la publication séparée et filtrée vers les documents de partage ne sera pas construite. Aucun droit Firestore ni aucune règle de sécurité n’a été modifié.
