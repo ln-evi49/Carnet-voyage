@@ -6,7 +6,7 @@
 
   const DAY_FIELDS = [
     'id','title','date','color','departure','weather','weatherAuto','attention',
-    'morningAddress','steps','nextDeparture','nextInfo','region','dailyQuizRequired'
+    'morningAddress','steps','nextDeparture','nextInfo','region','dailyQuizRequired','dailyQuizQuestions'
   ];
   const ACTIVITY_FIELDS = [
     'id','category','icon','timeStart','timeEnd','endNextDay','duration',
@@ -74,11 +74,27 @@
     return out;
   }
 
+  function cleanDailyQuizQuestions(value){
+    if(!Array.isArray(value)) return [];
+    return value.filter(q=>q&&typeof q==='object').map(q=>{
+      const choices=Array.isArray(q.choices)?q.choices.slice(0,4).map(v=>String(v??'').trim()):[];
+      const question=String(q.question??'').trim();
+      const correctIndex=Number.isInteger(Number(q.correctIndex))?Number(q.correctIndex):0;
+      return {
+        question:question,
+        choices:choices,
+        correctIndex:Math.max(0,Math.min(correctIndex,Math.max(0,choices.length-1))),
+        explanation:String(q.explanation??'').trim()
+      };
+    }).filter(q=>q.question&&q.choices.length>=2&&q.choices.every(Boolean));
+  }
+
   function buildVersion(state, includePrices, report){
     const source=state && typeof state==='object'?state:{};
     const out=copyFields(source,['tripName','tripPlace','travelers','startDate','endDate']);
     out.days=(Array.isArray(source.days)?source.days:[]).filter(d=>d&&typeof d==='object').map(day=>{
       const clean=copyFields(day,DAY_FIELDS);
+      clean.dailyQuizQuestions=cleanDailyQuizQuestions(day.dailyQuizQuestions);
       clean.photos=copyPhotos(day.photos,report);
       clean.activities=(Array.isArray(day.activities)?day.activities:[])
         .filter(a=>a&&typeof a==='object')
