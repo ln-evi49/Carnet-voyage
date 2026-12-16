@@ -38,7 +38,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
   <nav class="daynav" aria-label="Journées"><button class="active" type="button">Jour 1</button><button type="button">Jour 2</button><button type="button">Jour 3</button></nav>
   <section class="day">
     <div class="dayhead"><div><h2>Jour 1 · Première découverte</h2><p>Une journée pour prendre ses repères et profiter du voyage.</p></div><span class="weather">☀ Météo à venir</span></div>
-    <div id="activities"></div>
+    <div id="activities"></div><div id="challenge-demo"></div>
   </section>
   <p class="footer">Guide familial · consultation privée · les liens et la navigation GPS seront intégrés à la publication réelle.</p>
 </main>
@@ -48,11 +48,24 @@ const david=document.getElementById('david'),soline=document.getElementById('sol
 function show(profile){
  const isSoline=profile==='soline';
  david.setAttribute('aria-pressed',String(!isSoline));soline.setAttribute('aria-pressed',String(isSoline));
- visibility.textContent=isSoline?'Vue sans tarifs · surprises protégées':'Vue complète · lecture seule';
+ visibility.textContent=isSoline?'Vue sans tarifs · défis de mémoire':'Vue complète · lecture seule';
  activities.innerHTML=isSoline
- ? '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p><span class="tag">À découvrir</span></div></article><article class="activity"><div class="time">14:30</div><div class="locked"><div class="secret">🤫 🎁</div><h3>Chut… surprise !</h3><p>Cette activité restera entièrement masquée jusqu’à son heure de révélation. Un mini-défi sera alors proposé.</p></div></article>'
+ ? '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p><span class="tag">À découvrir</span></div></article><article class="activity"><div class="time">14:30</div><div class="locked"><div class="secret">🤫 🎁</div><h3>Chut… surprise !</h3><p>Cette activité reste masquée jusqu’à l’heure prévue. Ensuite, un défi sur les découvertes de la veille te permettra de la révéler.</p></div></article>'
  : '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques.</p><p class="price">Budget indicatif : visible dans le guide de David</p><span class="tag">Lecture seule</span></div></article><article class="activity"><div class="time">14:30</div><div><h3>Activité surprise</h3><p>Les adultes peuvent consulter le programme complet et choisir de relever le défi ou d’utiliser leur code commun.</p><span class="tag">Lecture seule · accès adulte</span></div></article>';
 }
+function showChallenge(){
+ const box=document.getElementById('challenge-demo');
+ if(!box)return;
+ box.innerHTML='<div class="locked" style="margin-top:12px"><div class="tag">🧠 Défi souvenir · visite de la veille</div><h3>À toi de jouer !</h3><p>Lors de la visite de Borobudur, à quoi servent les stupas ?</p><button type="button" id="review">📖 Revoir la visite d’hier</button><div id="review-note" hidden class="notice">Dans ton guide, tu peux relire la fiche de Borobudur et retrouver l’explication avant de répondre. Ici, les stupas sont des structures bouddhistes qui abritent ou symbolisent des reliques.</div><div style="display:grid;gap:8px;margin-top:12px"><button type="button" data-answer="wrong">À stocker les récoltes</button><button type="button" data-answer="right">À abriter ou symboliser des reliques bouddhistes</button><button type="button" data-answer="wrong">À observer les étoiles</button></div><p id="feedback" aria-live="polite"></p><div id="revealed" hidden class="notice"><strong>🎉 Bravo !</strong><p>La surprise se dévoile : une nouvelle découverte t’attend cet après-midi !</p></div></div>';
+ document.getElementById('review').addEventListener('click',()=>{document.getElementById('review-note').hidden=false;});
+ box.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.answer==='right';
+  document.getElementById('feedback').textContent=ok?'Bonne réponse ! Tu as bien retenu la visite.':'Pas tout à fait… Tu peux relire la visite d’hier et réessayer.';
+  document.getElementById('revealed').hidden=!ok;
+ }));
+}
+const originalShow=show;
+function show(profile){originalShow(profile);if(profile==='soline')showChallenge();}
 david.addEventListener('click',()=>show('david'));soline.addEventListener('click',()=>show('soline'));show('david');
 </script>
 </body>
