@@ -124,3 +124,22 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 - [x] Conserver les commandes de modification et de suppression des journées dans l'en-tête de chaque journée.
 - [ ] Ajouter un bouton « Aperçu du guide familial » uniquement lorsque le vrai guide sera connecté aux données publiées ; ne pas pointer vers la maquette fictive.
 - Le guide familial reste une application séparée, avec ses propres liens David et Soline. Le retrait du mode guide privé ne modifie ni les données du voyage ni les règles Firebase.
+
+
+## Atelier de personnalisation du guide familial
+
+- [x] Première maquette d'un atelier séparé : `famille/atelier.html`.
+- [x] Choix des couleurs principales, secondaires, du fond et du texte.
+- [x] Choix indépendant des polices de titres et de paragraphes (dont Fredoka et Playfair Display).
+- [x] Réglage de l'arrondi des cartes.
+- [x] Composition du guide : ajouter des rubriques (texte, photo, carte, quiz), les renommer, masquer/afficher, supprimer et déplacer vers le haut ou le bas.
+- [x] Aperçu immédiat des changements dans l'atelier.
+- [x] Enregistrement local des réglages dans le navigateur pour la maquette.
+- [ ] Relier les réglages au carnet privé et les enregistrer dans les données du voyage.
+- [ ] Prévoir une composition commune ou des variantes de présentation selon les destinataires, sans jamais mélanger leurs droits sur les données.
+- [ ] Relier les rubriques à de vrais contenus du carnet (jours, activités, photos, cartes, quiz), avec ajout/suppression/déplacement sans effacer les données sources du carnet.
+- [ ] Ajouter l'atelier à l'espace administrateur privé, protégé par l'accès propriétaire ; ne pas exposer les commandes de personnalisation aux visiteurs David/Soline.
+- [ ] Tester le rendu mobile, ordinateur et le mode hors ligne.
+
+**Principe retenu :** le carnet privé reste la source des informations de voyage. L'atelier permettra de choisir comment ces informations sont présentées dans le guide familial : couleurs, polices, ordre et visibilité des rubriques, et composition. Masquer ou retirer une rubrique du guide ne devra pas supprimer l'information correspondante du carnet privé. Les destinataires consulteront uniquement leur version publiée en lecture seule.
+**État :** prototype d'atelier uniquement, non connecté aux données réelles, non publié et sans synchronisation multi-appareils. Les réglages de cette maquette sont enregistrés localement dans le navigateur.
