@@ -22,7 +22,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 </head>
 <body>
 <main class="wrap">
-  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="demo">Maquette de présentation</div></div>
+  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="demo">Maquette interactive</div></div>
   <header class="hero">
     <div class="eyebrow">Votre voyage commence ici</div>
     <h1>Le programme du voyage</h1>
@@ -30,42 +30,126 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
     <div class="meta"><span class="pill">✈ Programme personnalisé</span><span class="pill">⌖ Itinéraire & adresses</span><span class="pill">♡ À consulter à votre rythme</span></div>
   </header>
   <div class="profile">
-    <span class="profile-label">Aperçu du type de guide</span>
+    <span class="profile-label">Aperçu du profil d’accès</span>
     <div class="switch" role="group" aria-label="Choisir le profil"><button id="david" aria-pressed="true" type="button">David</button><button id="soline" aria-pressed="false" type="button">Soline</button></div>
   </div>
-  <div class="notice"><strong>Maquette uniquement :</strong> les exemples ci-dessous servent à valider la présentation. Aucun vrai voyage, tarif, mot de passe ou réponse de défi n'est chargé ici.</div>
-  <div class="section-title"><h2>Les journées</h2><span id="visibility">Vue complète · lecture seule</span></div>
-  <nav class="daynav" aria-label="Journées"><button class="active" type="button">Jour 1</button><button type="button">Jour 2</button><button type="button">Jour 3</button></nav>
-  <section class="day">
-    <div class="dayhead"><div><h2>Jour 1 · Première découverte</h2><p>Une journée pour prendre ses repères et profiter du voyage.</p></div><span class="weather">☀ Météo à venir</span></div>
-    <div id="activities"></div><div id="challenge-demo"></div>
+  <div class="notice"><strong>Maquette uniquement :</strong> les exemples sont fictifs. David et Soline ont les mêmes journées et les mêmes quiz ; seuls les tarifs et dépenses diffèrent. Aucun vrai voyage ni code adulte n’est chargé.</div>
+  <section class="access">
+    <div><strong>Accès adulte</strong><p>Le même code pourra permettre à David ou à un adulte de passer les défis et d’ouvrir directement les journées.</p></div>
+    <div class="code-row"><input id="adult-code" type="password" autocomplete="off" placeholder="Code adulte (à définir)" aria-label="Code adulte"><button id="adult-unlock" type="button">Débloquer</button></div>
+    <p id="code-feedback" class="small" aria-live="polite">Le code sera choisi ensemble avant la mise en service.</p>
   </section>
-  <p class="footer">Guide familial · consultation privée · les liens et la navigation GPS seront intégrés à la publication réelle.</p>
+  <div class="section-title"><h2>Les journées</h2><span id="visibility">Vue complète · lecture seule</span></div>
+  <nav class="daynav" aria-label="Journées">
+    <button class="active" data-day="1" type="button">Jour 1</button>
+    <button data-day="2" type="button">Jour 2 · verrouillé</button>
+    <button data-day="3" type="button">Jour 3 · verrouillé</button>
+  </nav>
+  <section class="day" id="day-content" aria-live="polite"></section>
+  <p class="footer">Guide familial · consultation en lecture seule · les quiz sont communs aux deux profils.</p>
 </main>
 <script>
-const activities=document.getElementById('activities');
-const david=document.getElementById('david'),soline=document.getElementById('soline'),visibility=document.getElementById('visibility');
-function show(profile){
+const david=document.getElementById('david');
+const soline=document.getElementById('soline');
+const visibility=document.getElementById('visibility');
+const dayContent=document.getElementById('day-content');
+const navButtons=[...document.querySelectorAll('[data-day]')];
+const adultCodeInput=document.getElementById('adult-code');
+const codeFeedback=document.getElementById('code-feedback');
+let profile='david';
+let unlockedDays=new Set([1]);
+let activeDay=1;
+let dailyPassed=new Set();
+let surprisePassed=false;
+let adultBypass=false;
+// Le vrai code sera défini avec l’utilisatrice avant la publication.
+const ADULT_BYPASS_CODE='';
+const dayData={
+  1:{title:'Première découverte',date:'Jour de départ',summary:'Une journée pour prendre ses repères et profiter du voyage.',activities:[['10:00','Balade et découverte','Premiers repères, découverte du quartier et temps libre.'],['14:30','Visite culturelle','Une première visite pour ouvrir les yeux sur le pays.']]},
+  2:{title:'Explorer et comprendre',date:'Le lendemain',summary:'Une nouvelle journée se débloque après le quiz souvenir de la veille.',activities:[['09:00','Visite de Borobudur','Découverte du temple, de son architecture et de sa symbolique.'],['14:30','🤫 Surprise de l’après-midi','Une activité spéciale attend la famille.']]},
+  3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'Le quiz quotidien porte sur les découvertes de la journée 2.',activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
+};
+function quizMarkup(kind){
+ const daily=kind==='daily';
+ const heading=daily?'🧠 Quiz souvenir · la veille':'🔎 Défi spécial · la surprise';
+ const question=daily?'À Borobudur, que représentent ou abritent traditionnellement les stupas ?':'En observant l’architecture de Borobudur, quel élément permet de reconnaître un stupa ?';
+ const choices=daily?[
+  ['wrong','Des réserves pour les récoltes'],
+  ['right','Des structures liées aux reliques bouddhistes'],
+  ['wrong','Des postes d’observation astronomique']
+ ]:[
+  ['wrong','Une grande fenêtre rectangulaire'],
+  ['right','Une forme de dôme, souvent en cloche'],
+  ['wrong','Un toit plat soutenu par des colonnes']
+ ];
+ return '<div class="quiz" data-quiz="'+kind+'"><span class="tag">'+heading+'</span><h3>'+question+'</h3><p class="muted">'+(daily?'Tu peux relire librement la fiche de la veille avant de répondre.':'Ce défi demande un peu plus d’attention aux détails observés pendant les visites.')+'</p>'+(daily?'<button class="secondary" type="button" id="review-yesterday">📖 Revoir la visite d’hier</button><div id="review-panel" class="review-panel" hidden><strong>Dans ta fiche de visite :</strong><p>À Borobudur, les stupas sont des monuments bouddhistes qui peuvent contenir des reliques et symbolisent notamment l’éveil.</p></div>':'')+'<div class="answers">'+choices.map(c=>'<button type="button" data-answer="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><p class="feedback" aria-live="polite" id="quiz-feedback"></p></div>';
+}
+function setProfile(next){
+ profile=next;
  const isSoline=profile==='soline';
- david.setAttribute('aria-pressed',String(!isSoline));soline.setAttribute('aria-pressed',String(isSoline));
- visibility.textContent=isSoline?'Vue sans tarifs · défis de mémoire':'Vue complète · lecture seule';
- activities.innerHTML=isSoline
- ? '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p><span class="tag">À découvrir</span></div></article><article class="activity"><div class="time">14:30</div><div class="locked"><div class="secret">🤫 🎁</div><h3>Chut… surprise !</h3><p>Cette activité reste masquée jusqu’à l’heure prévue. Ensuite, un défi sur les découvertes de la veille te permettra de la révéler.</p></div></article>'
- : '<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques.</p><p class="price">Budget indicatif : visible dans le guide de David</p><span class="tag">Lecture seule</span></div></article><article class="activity"><div class="time">14:30</div><div><h3>Activité surprise</h3><p>Les adultes peuvent consulter le programme complet et choisir de relever le défi ou d’utiliser leur code commun.</p><span class="tag">Lecture seule · accès adulte</span></div></article>';
- if(isSoline) showChallenge();
+ david.setAttribute('aria-pressed',String(!isSoline));
+ soline.setAttribute('aria-pressed',String(isSoline));
+ visibility.textContent=isSoline?'Sans tarifs ni dépenses · lecture seule':'Tarifs et dépenses visibles · lecture seule';
+ renderDay(activeDay);
 }
-function showChallenge(){
- const box=document.getElementById('challenge-demo');
- if(!box)return;
- box.innerHTML='<div class="locked" style="margin-top:12px"><div class="tag">🧠 Défi souvenir · visite de la veille</div><h3>À toi de jouer !</h3><p>Lors de la visite de Borobudur, à quoi servent les stupas ?</p><button type="button" id="review">📖 Revoir la visite d’hier</button><div id="review-note" hidden class="notice">Dans ton guide, tu peux relire la fiche de Borobudur et retrouver l’explication avant de répondre. Ici, les stupas sont des structures bouddhistes qui abritent ou symbolisent des reliques.</div><div style="display:grid;gap:8px;margin-top:12px"><button type="button" data-answer="wrong">À stocker les récoltes</button><button type="button" data-answer="right">À abriter ou symboliser des reliques bouddhistes</button><button type="button" data-answer="wrong">À observer les étoiles</button></div><p id="feedback" aria-live="polite"></p><div id="revealed" hidden class="notice"><strong>🎉 Bravo !</strong><p>La surprise se dévoile : une nouvelle découverte t’attend cet après-midi !</p></div></div>';
- document.getElementById('review').addEventListener('click',()=>{document.getElementById('review-note').hidden=false;});
- box.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{
-  const ok=b.dataset.answer==='right';
-  document.getElementById('feedback').textContent=ok?'Bonne réponse ! Tu as bien retenu la visite.':'Pas tout à fait… Tu peux relire la visite d’hier et réessayer.';
-  document.getElementById('revealed').hidden=!ok;
- }));
+function updateNav(){
+ navButtons.forEach(b=>{
+  const n=Number(b.dataset.day),open=unlockedDays.has(n);
+  b.disabled=!open;
+  b.classList.toggle('active',n===activeDay);
+  b.textContent='Jour '+n+(open?'':' · verrouillé');
+ });
 }
-david.addEventListener('click',()=>show('david'));soline.addEventListener('click',()=>show('soline'));show('david');
+function renderDay(n){
+ activeDay=n;updateNav();
+ const d=dayData[n];
+ let html='<div class="dayhead"><div><h2>Jour '+n+' · '+d.title+'</h2><p>'+d.date+' · '+d.summary+'</p></div><span class="weather">☀ Météo à venir</span></div>';
+ if(n===1){
+  html+='<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p></div></article><article class="activity"><div class="time">14:30</div><div><h3>Visite culturelle</h3><p>Une fiche détaillée permettra de retrouver les informations apprises pendant la visite.</p></div></article>';
+ } else {
+  html+=d.activities.map(a=>'<article class="activity"><div class="time">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p>'+(profile==='david'?'<p class="price">Tarifs et dépenses : affichés dans la version David.</p>':'')+'</div></article>').join('');
+ }
+ if(n===2&&!surprisePassed){
+  html+='<div class="locked surprise-lock"><div class="secret">🤫 🎁</div><h3>Une surprise attend la famille</h3><p>Son nom, sa photo et ses détails resteront masqués jusqu’à l’heure de révélation et la réussite du défi spécial.</p>'+quizMarkup('surprise')+'</div>';
+ } else if(n===2&&surprisePassed){
+  html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
+ }
+ if(n===2&&!dailyPassed.has(2)&&!adultBypass){
+  html+='<div class="gate"><h3>🔒 Pour débloquer le jour 3</h3><p>Réponds au quiz sur les découvertes du jour 2. Tu peux retourner lire les fiches de cette journée autant que tu veux.</p>'+quizMarkup('daily')+'</div>';
+ }
+ dayContent.innerHTML=html;
+ bindQuizButtons();
+}
+function bindQuizButtons(){
+ const review=document.getElementById('review-yesterday');
+ if(review)review.addEventListener('click',()=>{document.getElementById('review-panel').hidden=false;});
+ dayContent.querySelectorAll('[data-quiz]').forEach(quiz=>{
+  quiz.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{
+   const right=btn.dataset.answer==='right';
+   const feedback=quiz.querySelector('.feedback');
+   feedback.textContent=right?'Bonne réponse ! Bien joué. Une explication sera affichée pour retenir l’essentiel.':'Pas tout à fait. Tu peux relire les fiches et réessayer : les tentatives sont illimitées.';
+   feedback.classList.toggle('success',right);
+   if(!right)return;
+   if(quiz.dataset.quiz==='daily'){
+    dailyPassed.add(2);unlockedDays.add(3);
+    setTimeout(()=>renderDay(2),450);
+   } else {
+    surprisePassed=true;
+    setTimeout(()=>renderDay(2),450);
+   }
+  }));
+ });
+}
+navButtons.forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.day);if(unlockedDays.has(n))renderDay(n);}));
+david.addEventListener('click',()=>setProfile('david'));
+soline.addEventListener('click',()=>setProfile('soline'));
+document.getElementById('adult-unlock').addEventListener('click',()=>{
+ const entered=adultCodeInput.value.trim();
+ if(!ADULT_BYPASS_CODE){codeFeedback.textContent='Code non configuré dans cette maquette. Il sera défini avant la mise en service.';return;}
+ if(entered!==ADULT_BYPASS_CODE){codeFeedback.textContent='Code incorrect. Tu peux réessayer.';return;}
+ adultBypass=true;unlockedDays=new Set([1,2,3]);surprisePassed=true;codeFeedback.textContent='Accès adulte activé.';renderDay(activeDay);
+});
+setProfile('david');
 </script>
 </body>
 </html>
