@@ -142,24 +142,59 @@ function renderDay(n){
 }
 function bindQuizButtons(){
  const openEvening=document.getElementById('open-evening-quiz');
- if(openEvening)openEvening.addEventListener('click',()=>{dailyQuizOpened.add(activeDay);renderDay(activeDay);});
+ if(openEvening){
+  openEvening.addEventListener('click',()=>{
+   const dayToQuiz=activeDay;
+   dailyQuizOpened.add(dayToQuiz);
+   renderDay(dayToQuiz);
+  });
+ }
  const review=document.getElementById('review-yesterday');
- if(review)review.addEventListener('click',()=>{document.getElementById('review-panel').hidden=false;});
- dayContent.querySelectorAll('[data-quiz]').forEach(quiz=>{
-  quiz.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{
-   const right=btn.dataset.answer==='right';
-   const feedback=quiz.querySelector('.feedback');
-   feedback.textContent=right?'Bonne réponse ! Bien joué. Une explication sera affichée pour retenir l’essentiel.':'Pas tout à fait. Tu peux relire les fiches et réessayer : les tentatives sont illimitées.';
-   feedback.classList.toggle('success',right);
-   if(!right)return;
-   if(quiz.dataset.quiz==='daily'){
-    const completedDay=Number(quiz.dataset.day);dailyPassed.add(completedDay);unlockedDays.add(completedDay+1);applyAutomaticUnlocks();
-    setTimeout(()=>renderDay(completedDay),450);
-   } else {
+ if(review)review.addEventListener('click',()=>{
+  const panel=document.getElementById('review-panel');
+  if(panel)panel.hidden=false;
+ });
+ // Chaque quiz possède son propre gestionnaire et sa propre conséquence.
+ dayContent.querySelectorAll('[data-quiz="daily"]').forEach(quiz=>{
+  const completedDay=Number(quiz.dataset.day);
+  quiz.querySelectorAll('[data-answer]').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    if(dailyPassed.has(completedDay))return;
+    const feedback=quiz.querySelector('.feedback');
+    if(btn.dataset.answer!=='right'){
+     feedback.textContent='Pas tout à fait. Tu peux relire les fiches et réessayer : les tentatives sont illimitées.';
+     feedback.classList.remove('success');
+     return;
+    }
+    feedback.textContent='Bravo ! Le quiz du soir est validé. La journée suivante est maintenant débloquée.';
+    feedback.classList.add('success');
+    quiz.querySelectorAll('[data-answer]').forEach(answer=>answer.disabled=true);
+    dailyPassed.add(completedDay);
+    unlockedDays.add(completedDay+1);
+    // IMPORTANT : le quiz quotidien ne touche jamais à surprisePassed.
+    setTimeout(()=>renderDay(completedDay+1),650);
+   });
+  });
+ });
+ dayContent.querySelectorAll('[data-quiz="surprise"]').forEach(quiz=>{
+  const surpriseDay=Number(quiz.dataset.day);
+  quiz.querySelectorAll('[data-answer]').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    if(surprisePassed)return;
+    const feedback=quiz.querySelector('.feedback');
+    if(btn.dataset.answer!=='right'){
+     feedback.textContent='Pas tout à fait. Observe les indices et réessaie : les tentatives sont illimitées.';
+     feedback.classList.remove('success');
+     return;
+    }
+    feedback.textContent='Bravo ! Le défi surprise est réussi.';
+    feedback.classList.add('success');
+    quiz.querySelectorAll('[data-answer]').forEach(answer=>answer.disabled=true);
+    // IMPORTANT : le défi surprise ne touche jamais à dailyPassed ni aux journées déverrouillées.
     surprisePassed=true;
-    setTimeout(()=>renderDay(2),450);
-   }
-  }));
+    setTimeout(()=>renderDay(surpriseDay),650);
+   });
+  });
  });
 }
 navButtons.forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.day);if(unlockedDays.has(n))renderDay(n);}));
