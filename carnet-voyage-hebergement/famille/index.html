@@ -200,6 +200,7 @@ function applyAutomaticUnlocks(){
 function updateNav(){
  navButtons.forEach(b=>{
   const n=Number(b.dataset.day),open=unlockedDays.has(n);
+  b.hidden=liveFirstDay&&n>1;
   b.disabled=!open;
   b.classList.toggle('active',n===activeDay);
   b.textContent='Jour '+n+(open?'':' · verrouillé');
@@ -223,7 +224,11 @@ function renderDay(n){
   html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
  }
  if(n<3&&d.dailyQuizRequired&&!dailyPassed.has(n)&&!adultBypass){
-  html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz est indépendant du défi surprise. Il sert uniquement à débloquer le jour '+(n+1)+'. Tu peux relire les fiches de la journée avant de commencer.</p>'+(dailyQuizOpened.has(n)?quizMarkup('daily',n):'<button class="primary" type="button" id="open-evening-quiz">Commencer le quiz du soir</button>')+'</div>';
+  if(liveFirstDay){
+   html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Cette journée est réglée pour demander un quiz avant le lendemain. Les questions réelles ne sont pas encore reliées au carnet : elles ne seront pas inventées dans cet aperçu.</p></div>';
+  }else{
+   html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz est indépendant du défi surprise. Il sert uniquement à débloquer le jour '+(n+1)+'. Tu peux relire les fiches de la journée avant de commencer.</p>'+(dailyQuizOpened.has(n)?quizMarkup('daily',n):'<button class="primary" type="button" id="open-evening-quiz">Commencer le quiz du soir</button>')+'</div>';
+  }
  }
  dayContent.innerHTML=html;
  bindQuizButtons();
