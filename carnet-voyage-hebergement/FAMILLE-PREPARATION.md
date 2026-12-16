@@ -159,3 +159,15 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 - [ ] Après validation visuelle, construire le transfert des données filtrées vers les liens familiaux réels.
 
 **Limite importante :** la lecture reste locale au navigateur propriétaire. Les proches, sur leurs propres appareils, ne voient pas encore ces données. Aucune donnée n’est envoyée à Firebase par cet aperçu et aucune règle Firestore n’a été modifiée.
+
+## Préparation des données avant publication
+
+- [x] Nouveau module isolé `famille/publication.js` sur la branche de préparation : il construit deux objets distincts à partir de l'état du carnet, sans modifier cet état et sans envoyer de données à Firebase.
+- [x] Liste blanche de champs destinés au guide : les notes privées et les champs inconnus ne sont jamais copiés.
+- [x] Version David : conserve les tarifs, frais, moyens/statuts de paiement, cashback et frais de stationnement.
+- [x] Version Soline : ne contient pas les champs de prix, frais, paiement, cashback ou suivi des totaux ; les frais du parking sont également exclus.
+- [x] Les images externes HTTP(S) sont conservées ; les images locales en data URL sont écartées et comptabilisées dans le rapport, car elles ne sont pas encore hébergées pour les proches.
+- [x] Test de cloisonnement avec données fictives : contrôle de la conservation des tarifs David, de leur absence chez Soline, de l'exclusion des notes privées et de l'absence des photos locales.
+- [ ] Intégrer ce module à un écran d'aperçu propriétaire, puis connecter l'authentification et la publication après validation des règles Firestore.
+
+**Important :** ce module prépare uniquement les deux jeux de données. Il ne crée pas de lien familial, n'écrit pas dans Firebase et n'autorise aucun accès. La synchronisation actuelle `trips/<code>` reste totalement séparée.
