@@ -604,8 +604,7 @@ async function loadGuide(){
   document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':'Sans tarifs ni dépenses · lecture seule';
   document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='david'?'David':'Soline')+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
-  const first=trip.days[0];const cover=(first.photos||[]).find(p=>p&&/^https?:\/\//i.test(p.url));
-  if(cover){const img=document.getElementById('cover-photo');img.src=cover.url;img.hidden=false;}
+  const coverImage=document.getElementById('cover-photo');coverImage.removeAttribute('src');coverImage.hidden=true;
   buildOverview();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
