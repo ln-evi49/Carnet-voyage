@@ -69,20 +69,24 @@ const dayData={
   2:{title:'Explorer et comprendre',date:'Le lendemain',summary:'Une nouvelle journée se débloque après le quiz souvenir de la veille.',activities:[['09:00','Visite de Borobudur','Découverte du temple, de son architecture et de sa symbolique.'],['14:30','🤫 Surprise de l’après-midi','Une activité spéciale attend la famille.']]},
   3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'Le quiz quotidien porte sur les découvertes de la journée 2.',activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
 };
-function quizMarkup(kind){
+function quizMarkup(kind,dayNumber){
  const daily=kind==='daily';
  const heading=daily?'🧠 Quiz souvenir · la veille':'🔎 Défi spécial · la surprise';
- const question=daily?'À Borobudur, que représentent ou abritent traditionnellement les stupas ?':'En observant l’architecture de Borobudur, quel élément permet de reconnaître un stupa ?';
- const choices=daily?[
+ const question=daily?(dayNumber===1?'À Borobudur, que représentent ou abritent traditionnellement les stupas ?':'Quel élément architectural caractérise notamment les temples de Prambanan ?'):'En observant l’architecture de Borobudur, quel élément permet de reconnaître un stupa ?';
+ const choices=daily?(dayNumber===1?[
   ['wrong','Des réserves pour les récoltes'],
   ['right','Des structures liées aux reliques bouddhistes'],
   ['wrong','Des postes d’observation astronomique']
  ]:[
+  ['wrong','De grands dômes en forme de cloche'],
+  ['right','De hautes tours élancées (prang)'],
+  ['wrong','Des pyramides à degrés']
+ ]):[
   ['wrong','Une grande fenêtre rectangulaire'],
   ['right','Une forme de dôme, souvent en cloche'],
   ['wrong','Un toit plat soutenu par des colonnes']
  ];
- return '<div class="quiz" data-quiz="'+kind+'"><span class="tag">'+heading+'</span><h3>'+question+'</h3><p class="muted">'+(daily?'Tu peux relire librement la fiche de la veille avant de répondre.':'Ce défi demande un peu plus d’attention aux détails observés pendant les visites.')+'</p>'+(daily?'<button class="secondary" type="button" id="review-yesterday">📖 Revoir la visite d’hier</button><div id="review-panel" class="review-panel" hidden><strong>Dans ta fiche de visite :</strong><p>À Borobudur, les stupas sont des monuments bouddhistes qui peuvent contenir des reliques et symbolisent notamment l’éveil.</p></div>':'')+'<div class="answers">'+choices.map(c=>'<button type="button" data-answer="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><p class="feedback" aria-live="polite" id="quiz-feedback"></p></div>';
+ return '<div class="quiz" data-quiz="'+kind+'" data-day="'+(dayNumber||2)+'"><span class="tag">'+heading+'</span><h3>'+question+'</h3><p class="muted">'+(daily?'Tu peux relire librement la fiche de la veille avant de répondre.':'Ce défi demande un peu plus d’attention aux détails observés pendant les visites.')+'</p>'+(daily?'<button class="secondary" type="button" id="review-yesterday">📖 Revoir la visite d’hier</button><div id="review-panel" class="review-panel" hidden><strong>Dans ta fiche de visite :</strong><p>'+(dayNumber===1?'À Borobudur, les stupas sont des monuments bouddhistes qui peuvent contenir des reliques et symbolisent notamment l’éveil.':'À Prambanan, les sanctuaires se distinguent par leurs hautes tours élancées, appelées prang.')+'</p></div>':'')+'<div class="answers">'+choices.map(c=>'<button type="button" data-answer="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><p class="feedback" aria-live="polite" id="quiz-feedback"></p></div>';
 }
 function setProfile(next){
  profile=next;
@@ -105,17 +109,17 @@ function renderDay(n){
  const d=dayData[n];
  let html='<div class="dayhead"><div><h2>Jour '+n+' · '+d.title+'</h2><p>'+d.date+' · '+d.summary+'</p></div><span class="weather">☀ Météo à venir</span></div>';
  if(n===1){
-  html+='<article class="activity"><div class="time">10:00</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p></div></article><article class="activity"><div class="time">14:30</div><div><h3>Visite culturelle</h3><p>Une fiche détaillée permettra de retrouver les informations apprises pendant la visite.</p></div></article>';
+  html+='<article class="activity"><div class="time">10:00</div><div><h3>Visite de Borobudur</h3><p>Découverte du temple, de son architecture et de la symbolique des stupas.</p></div></article><article class="activity"><div class="time">14:30</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p></div></article>';
  } else {
   html+=d.activities.map(a=>'<article class="activity"><div class="time">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p>'+(profile==='david'?'<p class="price">Tarifs et dépenses : affichés dans la version David.</p>':'')+'</div></article>').join('');
  }
  if(n===2&&!surprisePassed){
-  html+='<div class="locked surprise-lock"><div class="secret">🤫 🎁</div><h3>Une surprise attend la famille</h3><p>Son nom, sa photo et ses détails resteront masqués jusqu’à l’heure de révélation et la réussite du défi spécial.</p>'+quizMarkup('surprise')+'</div>';
+  html+='<div class="locked surprise-lock"><div class="secret">🤫 🎁</div><h3>Une surprise attend la famille</h3><p>Son nom, sa photo et ses détails resteront masqués jusqu’à l’heure de révélation et la réussite du défi spécial.</p>'+quizMarkup('surprise',2)+'</div>';
  } else if(n===2&&surprisePassed){
   html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
  }
- if(n===2&&!dailyPassed.has(2)&&!adultBypass){
-  html+='<div class="gate"><h3>🔒 Pour débloquer le jour 3</h3><p>Réponds au quiz sur les découvertes du jour 2. Tu peux retourner lire les fiches de cette journée autant que tu veux.</p>'+quizMarkup('daily')+'</div>';
+ if(n<3&&!dailyPassed.has(n)&&!adultBypass){
+  html+='<div class="gate"><h3>🔒 Pour débloquer le jour '+(n+1)+'</h3><p>Réponds au quiz sur les découvertes du jour '+n+'. Tu peux retourner lire les fiches de cette journée autant que tu veux.</p>'+quizMarkup('daily',n)+'</div>';
  }
  dayContent.innerHTML=html;
  bindQuizButtons();
@@ -131,8 +135,8 @@ function bindQuizButtons(){
    feedback.classList.toggle('success',right);
    if(!right)return;
    if(quiz.dataset.quiz==='daily'){
-    dailyPassed.add(2);unlockedDays.add(3);
-    setTimeout(()=>renderDay(2),450);
+    const completedDay=Number(quiz.dataset.day);dailyPassed.add(completedDay);unlockedDays.add(completedDay+1);
+    setTimeout(()=>renderDay(completedDay),450);
    } else {
     surprisePassed=true;
     setTimeout(()=>renderDay(2),450);
