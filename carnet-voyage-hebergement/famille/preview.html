@@ -406,6 +406,7 @@ function renderRealFirstDay(day){
  if(day.region)intro.push('<span>📍 '+esc(day.region)+'</span>');
  if(intro.length)out+='<div class="editorial-facts">'+intro.join('')+'</div>';
  const dayPhotos=(Array.isArray(day.sourceDay&&day.sourceDay.photos)?day.sourceDay.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^(https?:\/\/|data:image\/)/i.test(p.url));
+ if(day.morningAddress)out+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(day.morningAddress)+'" target="_blank" rel="noopener noreferrer">📍 Adresse de départ : '+esc(day.morningAddress)+' · Ouvrir la carte</a>';
  if(dayPhotos.length)out+='<div class="day-photo-strip">'+dayPhotos.map(p=>'<figure><img src="'+esc(p.url)+'" alt="'+esc(p.title||day.title||'Photo de la journée')+'">'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+(p.sourceUrl&&safeUrl(p.sourceUrl)?'<a href="'+esc(safeUrl(p.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Source de la photo</a>':'')+'</figure>').join('')+'</div>';
  if(day.steps){const steps=Array.isArray(day.steps)?day.steps.map(x=>typeof x==='string'?x:(x&&(x.title||x.text||x.name)||'')).filter(Boolean).join(' · '):String(day.steps);if(steps.trim())out+='<div class="editorial-facts"><span>🧭 '+esc(steps)+'</span></div>';}
  if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
