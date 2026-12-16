@@ -67,9 +67,9 @@ let adultBypass=false;
 // Le vrai code sera défini avec l’utilisatrice avant la publication.
 const ADULT_BYPASS_CODE='';
 const dayData={
-  1:{title:'Première découverte',date:'Jour de départ',summary:'Une journée pour prendre ses repères et profiter du voyage.',activities:[['10:00','Balade et découverte','Premiers repères, découverte du quartier et temps libre.'],['14:30','Visite culturelle','Une première visite pour ouvrir les yeux sur le pays.']]},
-  2:{title:'Explorer et comprendre',date:'Le lendemain',summary:'Une nouvelle journée se débloque après le quiz souvenir de la veille.',activities:[['09:00','Visite de Borobudur','Découverte du temple, de son architecture et de sa symbolique.'],['14:30','🤫 Surprise de l’après-midi','Une activité spéciale attend la famille.']]},
-  3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'Le quiz quotidien porte sur les découvertes de la journée 2.',activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
+  1:{title:'Première découverte',date:'Jour de départ',summary:'Une journée de trajet : pas de quiz nécessaire pour passer à la suite.',dailyQuizRequired:false,activities:[['10:00','Balade et découverte','Premiers repères, découverte du quartier et temps libre.'],['14:30','Visite culturelle','Une première visite pour ouvrir les yeux sur le pays.']]},
+  2:{title:'Explorer et comprendre',date:'Le lendemain',summary:'Une journée de visites : le quiz souvenir est activé pour la démonstration.',dailyQuizRequired:true,activities:[['09:00','Visite de Borobudur','Découverte du temple, de son architecture et de sa symbolique.'],['14:30','🤫 Surprise de l’après-midi','Une activité spéciale attend la famille.']]},
+  3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'La suite du programme.',dailyQuizRequired:false,activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
 };
 function quizMarkup(kind,dayNumber){
  const daily=kind==='daily';
@@ -98,6 +98,18 @@ function setProfile(next){
  visibility.textContent=isSoline?'Sans tarifs ni dépenses · lecture seule':'Tarifs et dépenses visibles · lecture seule';
  renderDay(activeDay);
 }
+function applyAutomaticUnlocks(){
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const key of [...unlockedDays]){
+   const n=Number(key),d=dayData[n];
+   if(d&&!d.dailyQuizRequired&&dayData[n+1]&&!unlockedDays.has(n+1)){
+    unlockedDays.add(n+1);changed=true;
+   }
+  }
+ }
+}
 function updateNav(){
  navButtons.forEach(b=>{
   const n=Number(b.dataset.day),open=unlockedDays.has(n);
@@ -107,7 +119,7 @@ function updateNav(){
  });
 }
 function renderDay(n){
- activeDay=n;updateNav();
+ activeDay=n;applyAutomaticUnlocks();updateNav();
  const d=dayData[n];
  let html='<div class="dayhead"><div><h2>Jour '+n+' · '+d.title+'</h2><p>'+d.date+' · '+d.summary+'</p></div><span class="weather">☀ Météo à venir</span></div>';
  if(n===1){
@@ -120,7 +132,7 @@ function renderDay(n){
  } else if(n===2&&surprisePassed){
   html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
  }
- if(n<3&&!dailyPassed.has(n)&&!adultBypass){
+ if(n<3&&d.dailyQuizRequired&&!dailyPassed.has(n)&&!adultBypass){
   html+='<div class="gate"><h3>🔒 Pour débloquer le jour '+(n+1)+'</h3><p>Réponds au quiz sur les découvertes du jour '+n+'. Tu peux retourner lire les fiches de cette journée autant que tu veux.</p>'+quizMarkup('daily',n)+'</div>';
  }
  dayContent.innerHTML=html;
@@ -137,7 +149,7 @@ function bindQuizButtons(){
    feedback.classList.toggle('success',right);
    if(!right)return;
    if(quiz.dataset.quiz==='daily'){
-    const completedDay=Number(quiz.dataset.day);dailyPassed.add(completedDay);unlockedDays.add(completedDay+1);
+    const completedDay=Number(quiz.dataset.day);dailyPassed.add(completedDay);unlockedDays.add(completedDay+1);applyAutomaticUnlocks();
     setTimeout(()=>renderDay(completedDay),450);
    } else {
     surprisePassed=true;
@@ -155,6 +167,7 @@ document.getElementById('adult-unlock').addEventListener('click',()=>{
  if(entered!==ADULT_BYPASS_CODE){codeFeedback.textContent='Code incorrect. Tu peux réessayer.';return;}
  adultBypass=true;unlockedDays=new Set([1,2,3]);surprisePassed=true;codeFeedback.textContent='Accès adulte activé.';renderDay(activeDay);
 });
+applyAutomaticUnlocks();
 setProfile('david');
 </script>
 </body>
