@@ -502,11 +502,21 @@ function renderRealFirstDay(day){
 
 function daySummary(d){return [d.departure?'Départ '+d.departure:'',d.region||''].filter(Boolean).join(' · ')||'Programme de la journée';}
 function buildOverview(){
- const regions=[...new Set(trip.days.map(d=>String(d.region||'').trim()).filter(Boolean))];
+ const stageDefs=[
+  {id:'java',label:'Île de Java'},
+  {id:'ubud',label:'Ubud'},
+  {id:'penida',label:'Nusa Penida'},
+  {id:'gili',label:'Îles Gili'},
+  {id:'bali',label:'Bali'}
+ ];
+ const knownIds=stageDefs.map(stage=>stage.id);
+ const extraIds=[...new Set(trip.days.map(d=>String(d.region||'').trim()).filter(id=>id&&!knownIds.includes(id)))];
+ const regions=[...stageDefs,...extraIds.map(id=>({id,label:id==='other'?'Autres étapes':id}))];
  document.getElementById('stage-grid').innerHTML=regions.map((region,i)=>{
-  const days=trip.days.filter(d=>String(d.region||'').trim()===region);
-  const title=region;const dates=days.map(d=>d.date).filter(Boolean);
-  return '<div class="stage-card"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(title)+'</strong><small>'+days.length+' journée'+(days.length>1?'s':'')+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></div>';
+  const days=trip.days.filter(d=>String(d.region||'').trim()===region.id);
+  const dates=days.map(d=>d.date).filter(Boolean);
+  const count=days.length?days.length+' journée'+(days.length>1?'s':''):'Journées à compléter';
+  return '<div class="stage-card"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></div>';
  }).join('')||'<p class="muted">Votre itinéraire détaillé est présenté journée par journée ci-dessous.</p>';
 }
 function renderNav(){
