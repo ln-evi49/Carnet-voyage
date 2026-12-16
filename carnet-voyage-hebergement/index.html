@@ -4218,39 +4218,66 @@ function closeDayModal(){
   document.getElementById('dayOverlay').classList.remove('active');
   editingDay = null;
 }
+let dayDailyQuizDraft=[];
 function toggleDayDailyQuizEditor(){
   const enabled=document.getElementById('fDayDailyQuizRequired')?.checked===true;
   const editor=document.getElementById('dayDailyQuizEditor');
   if(editor)editor.style.display=enabled?'block':'none';
 }
 function renderDayDailyQuizQuestions(saved){
+  dayDailyQuizDraft=(Array.isArray(saved)?saved:[]).map(q=>{
+    const choices=Array.isArray(q.choices)?q.choices.slice(0,4):[];
+    while(choices.length<2)choices.push('');
+    return {question:q.question||'',choices,correctIndex:Math.min(Number(q.correctIndex)||0,choices.length-1),explanation:q.explanation||''};
+  });
+  drawDayDailyQuizQuestions();
+}
+function drawDayDailyQuizQuestions(){
   const host=document.getElementById('dayDailyQuizQuestions');
   if(!host)return;
-  const questions=Array.isArray(saved)?saved:[];
-  host.innerHTML=Array.from({length:3},(_,i)=>{
-    const q=questions[i]||{};
-    const choices=Array.isArray(q.choices)?q.choices:[];
-    return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px;">'
-      +'<label>Question '+(i+1)+'</label><input id="dayQuizQ'+i+'" value="'+escapeHtml(q.question||'')+'" placeholder="Ex. Quel monument avons-nous visité ?" />'
-      +'<div class="field-row" style="margin-top:7px;"><div class="field"><label>Réponse A</label><input id="dayQuizA'+i+'" value="'+escapeHtml(choices[0]||'')+'" placeholder="Première réponse" /></div><div class="field"><label>Réponse B</label><input id="dayQuizB'+i+'" value="'+escapeHtml(choices[1]||'')+'" placeholder="Deuxième réponse" /></div></div>'
-      +'<div class="field-row"><div class="field"><label>Réponse C</label><input id="dayQuizC'+i+'" value="'+escapeHtml(choices[2]||'')+'" placeholder="Troisième réponse" /></div><div class="field"><label>Bonne réponse</label><select id="dayQuizCorrect'+i+'"><option value="0" '+(Number(q.correctIndex||0)===0?'selected':'')+'>A</option><option value="1" '+(Number(q.correctIndex||0)===1?'selected':'')+'>B</option><option value="2" '+(Number(q.correctIndex||0)===2?'selected':'')+'>C</option></select></div></div>'
-      +'<label>Petite explication (facultative)</label><input id="dayQuizExplain'+i+'" value="'+escapeHtml(q.explanation||'')+'" placeholder="Pourquoi cette réponse est la bonne ?" />'
+  host.innerHTML=dayDailyQuizDraft.map((q,i)=>{
+    const letters=['A','B','C','D'];
+    const answers=q.choices.map((choice,j)=>'<div class="field" data-answer-wrap="'+j+'" style="'+(j<q.choices.length?'':'display:none;')+'"><label>Réponse '+letters[j]+'</label><input data-answer="'+j+'" value="'+escapeHtml(choice)+'" placeholder="Proposition '+letters[j]+'" /></div>').join('');
+    return '<div data-day-quiz-card="'+i+'" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px;">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Question '+(i+1)+'</strong><button type="button" class="btn ghost" data-remove-question="'+i+'" style="padding:5px 9px;">Supprimer</button></div>'
+      +'<label>Énoncé</label><input data-question value="'+escapeHtml(q.question)+'" placeholder="Ex. Quel monument avons-nous visité ?" />'
+      +'<div class="field" style="margin-top:8px;"><label>Nombre de réponses</label><select data-answer-count><option value="2" '+(q.choices.length===2?'selected':'')+'>2 réponses</option><option value="3" '+(q.choices.length===3?'selected':'')+'>3 réponses</option><option value="4" '+(q.choices.length===4?'selected':'')+'>4 réponses</option></select></div>'
+      +'<div class="field-row" style="margin-top:7px;flex-wrap:wrap;">'+answers+'</div>'
+      +'<div class="field"><label>Bonne réponse</label><select data-correct>'+q.choices.map((v,j)=>'<option value="'+j+'" '+(q.correctIndex===j?'selected':'')+'>'+letters[j]+'</option>').join('')+'</select></div>'
+      +'<label>Petite explication (facultative)</label><input data-explanation value="'+escapeHtml(q.explanation)+'" placeholder="Pourquoi cette réponse est la bonne ?" />'
       +'</div>';
-  }).join('');
+  }).join('')+'<button type="button" class="btn secondary" id="addDayQuizQuestion" style="margin-top:12px;">＋ Ajouter une question</button>';
+  host.querySelectorAll('[data-day-quiz-card]').forEach(card=>{
+    const i=Number(card.dataset.dayQuizCard),draft=dayDailyQuizDraft[i];
+    card.querySelector('[data-question]').addEventListener('input',e=>draft.question=e.target.value);
+    card.querySelector('[data-explanation]').addEventListener('input',e=>draft.explanation=e.target.value);
+    card.querySelectorAll('[data-answer]').forEach(input=>input.addEventListener('input',e=>draft.choices[Number(e.target.dataset.answer)]=e.target.value));
+    card.querySelector('[data-answer-count]').addEventListener('change',e=>{
+      const count=Number(e.target.value);
+      draft.choices=draft.choices.slice(0,count);
+      while(draft.choices.length<count)draft.choices.push('');
+      draft.correctIndex=Math.min(draft.correctIndex,count-1);
+      drawDayDailyQuizQuestions();
+    });
+    card.querySelector('[data-correct]').addEventListener('change',e=>draft.correctIndex=Number(e.target.value));
+    card.querySelector('[data-remove-question]').addEventListener('click',()=>{dayDailyQuizDraft.splice(i,1);drawDayDailyQuizQuestions();});
+  });
+  document.getElementById('addDayQuizQuestion').addEventListener('click',()=>{
+    dayDailyQuizDraft.push({question:'',choices:['',''],correctIndex:0,explanation:''});
+    drawDayDailyQuizQuestions();
+  });
 }
 function collectDayDailyQuizQuestions(){
   const result=[];
-  for(let i=0;i<3;i++){
-    const question=document.getElementById('dayQuizQ'+i)?.value.trim()||'';
-    const choices=[0,1,2].map(n=>document.getElementById('dayQuiz'+String.fromCharCode(65+n)+i)?.value.trim()||'');
-    const explanation=document.getElementById('dayQuizExplain'+i)?.value.trim()||'';
-    const hasAny=question||choices.some(Boolean)||explanation;
+  for(let i=0;i<dayDailyQuizDraft.length;i++){
+    const q=dayDailyQuizDraft[i];
+    const hasAny=q.question.trim()||q.choices.some(v=>v.trim())||q.explanation.trim();
     if(!hasAny)continue;
-    if(!question||choices.some(v=>!v)){
-      alert('Pour la question '+(i+1)+', complète l’énoncé et les trois réponses, ou laisse toute la question vide.');
+    if(!q.question.trim()||q.choices.length<2||q.choices.some(v=>!v.trim())){
+      alert('Pour la question '+(i+1)+', complète l’énoncé et les '+q.choices.length+' réponses, ou supprime cette question.');
       return null;
     }
-    result.push({question,choices,correctIndex:Number(document.getElementById('dayQuizCorrect'+i)?.value||0),explanation});
+    result.push({question:q.question.trim(),choices:q.choices.map(v=>v.trim()),correctIndex:q.correctIndex,explanation:q.explanation.trim()});
   }
   return result;
 }
