@@ -20,7 +20,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 @media(min-width:700px){.hero{padding:36px 38px}.day{padding:26px}.activity{grid-template-columns:78px 1fr;gap:16px}}
 
 .access{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}.access p{margin:5px 0;color:var(--muted);font-size:.88rem}.code-row{display:flex;gap:8px;margin-top:12px}.code-row input{min-width:0;flex:1;border:1px solid #d8cde2;border-radius:12px;padding:10px 12px}.code-row button,.quiz button,.secondary{border:1px solid #cbb8df;background:#f3eafa;color:#5e447c;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}.small{font-size:.8rem!important}.daynav button:disabled{opacity:.55;cursor:not-allowed;background:#f3f0f5;color:#8b8292}.gate{margin-top:22px;padding-top:18px;border-top:2px dashed #d9c8e7}.gate h3{margin:0 0 5px}.gate>p,.muted{color:var(--muted);font-size:.9rem}.quiz{margin-top:14px;background:#fbf8fe;border:1px solid #e5d8ef;border-radius:16px;padding:16px}.quiz h3{margin:9px 0}.answers{display:grid;gap:8px;margin-top:12px}.answers button{text-align:left;background:#fff}.feedback{min-height:1.5em;margin:10px 0 0;font-weight:700}.feedback.success{color:#26745f}.review-panel{background:#fff;border-left:4px solid var(--mint);padding:12px;margin:10px 0;border-radius:8px}.surprise-lock{margin-top:18px}.surprise-lock .quiz{background:#fff}
-</style>
+.visitor-name{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px;text-align:left}.visitor-name label{font-size:13px;font-weight:700;color:var(--ink)}.visitor-name input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}#welcome-name{margin:0;font-weight:700;color:var(--primary)}.local-load{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px}.real-activity{margin-top:12px}.real-activity p{line-height:1.55}.real-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0}.day-meta{color:var(--muted);font-size:13px}.alert-text{color:#8a3a2b;font-weight:700}.real-activity a{color:var(--primary);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <main class="wrap">
@@ -32,10 +32,12 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
     <div class="meta"><span class="pill">✈ Programme personnalisé</span><span class="pill">⌖ Itinéraire & adresses</span><span class="pill">♡ À consulter à votre rythme</span></div>
   </header>
   <div class="profile">
-    <span class="profile-label">Aperçu du profil d’accès</span>
-    <div class="switch" role="group" aria-label="Choisir le profil"><button id="david" aria-pressed="true" type="button">David</button><button id="soline" aria-pressed="false" type="button">Soline</button></div>
+    <span class="profile-label">Aperçu des accès (le lien définit les droits)</span>
+    <div class="switch" role="group" aria-label="Tester les deux présentations"><button id="david" aria-pressed="true" type="button">David</button><button id="soline" aria-pressed="false" type="button">Famille</button></div>
+    <div class="visitor-name"><label for="visitor-name">Votre prénom</label><input id="visitor-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Écris ton prénom"><p id="welcome-name">Bienvenue dans votre programme de voyage.</p></div>
   </div>
-  <div class="notice"><strong>Maquette uniquement :</strong> les exemples sont fictifs. David et Soline ont les mêmes journées et les mêmes quiz ; seuls les tarifs et dépenses diffèrent. Aucun vrai voyage ni code adulte n’est chargé.</div>
+  <div class="notice" id="data-notice"><strong>Aperçu de démonstration :</strong> cette page essaie de lire la première journée du carnet enregistré sur ce même appareil. Rien n’est envoyé ni publié. Si le carnet n’est pas présent dans ce navigateur, les exemples restent fictifs.</div>
+  <div class="local-load"><button class="secondary" type="button" id="reload-first-day">↻ Relire la première journée de mon carnet</button><span id="local-load-status" class="small" aria-live="polite"></span></div>
   <section class="access">
     <div><strong>Accès adulte</strong><p>Le même code pourra permettre à David ou à un adulte de passer les défis et d’ouvrir directement les journées.</p></div>
     <div class="code-row"><input id="adult-code" type="password" autocomplete="off" placeholder="Code adulte (à définir)" aria-label="Code adulte"><button id="adult-unlock" type="button">Débloquer</button></div>
@@ -53,6 +55,10 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 <script>
 const david=document.getElementById('david');
 const soline=document.getElementById('soline');
+const visitorName=document.getElementById('visitor-name');
+const welcomeName=document.getElementById('welcome-name');
+const dataNotice=document.getElementById('data-notice');
+const localLoadStatus=document.getElementById('local-load-status');
 const visibility=document.getElementById('visibility');
 const dayContent=document.getElementById('day-content');
 const navButtons=[...document.querySelectorAll('[data-day]')];
@@ -65,6 +71,9 @@ let dailyPassed=new Set();
 let dailyQuizOpened=new Set();
 let surprisePassed=false;
 let adultBypass=false;
+let liveFirstDay=false;
+let liveTrip=null;
+const NAME_KEY='familyGuideVisitorName';
 // Le vrai code sera défini avec l’utilisatrice avant la publication.
 const ADULT_BYPASS_CODE='';
 const dayData={
@@ -72,6 +81,83 @@ const dayData={
   2:{title:'Explorer et comprendre',date:'Le lendemain',summary:'Une journée de visites : le quiz souvenir est activé pour la démonstration.',dailyQuizRequired:true,activities:[['09:00','Visite de Borobudur','Découverte du temple, de son architecture et de sa symbolique.'],['14:30','🤫 Surprise de l’après-midi','Une activité spéciale attend la famille.']]},
   3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'La suite du programme.',dailyQuizRequired:false,activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
 };
+function esc(value){
+ return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function safeUrl(value){
+ const v=String(value||'').trim();
+ return v.startsWith('https://')||v.startsWith('http://')?v:'';
+}
+function linkItems(value){
+ if(!value)return [];
+ const arr=Array.isArray(value)?value:[value];
+ return arr.map(item=>{
+  if(typeof item==='string')return {label:item,url:item};
+  if(item&&typeof item==='object')return {label:item.label||item.title||item.name||item.text||item.url||item.href||'Lien utile',url:item.url||item.href||item.link||''};
+  return null;
+ }).filter(Boolean);
+}
+function formatDayDate(value){return value?String(value):'';}
+function loadFirstDayFromCarnet(){
+ try{
+  const raw=localStorage.getItem('trip-data-v2');
+  if(!raw){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Aucun carnet trouvé dans le stockage de ce navigateur.';return false;}
+  const trip=JSON.parse(raw);
+  if(!trip||!Array.isArray(trip.days)||!trip.days.length){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Le carnet existe, mais aucune journée n’y est enregistrée.';return false;}
+  const day=trip.days[0];
+  liveTrip=trip;liveFirstDay=true;
+  dayData[1]={title:day.title||'Première journée',date:formatDayDate(day.date),summary:[day.departure?'Départ '+day.departure:'',day.region||''].filter(Boolean).join(' · ')||'Programme de la première journée',dailyQuizRequired:day.dailyQuizRequired===true,activities:Array.isArray(day.activities)?day.activities:[],sourceDay:day};
+  document.querySelector('.hero h1').textContent=trip.tripName||'Le programme du voyage';
+  document.querySelector('.hero .eyebrow').textContent=trip.tripPlace||'Votre programme personnalisé';
+  dataNotice.innerHTML='<strong>Première journée chargée depuis ton carnet sur cet appareil.</strong> Aperçu privé et local : aucune donnée n’est transmise ou publiée.';
+  localLoadStatus.textContent='Jour 1 chargé : '+(day.title||'Première journée')+' · '+(day.activities||[]).length+' activité(s).';
+  renderDay(1);return true;
+ }catch(error){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Impossible de lire les données du carnet sur cet appareil.';return false;}
+}
+function renderRealFirstDay(day){
+ let out='';
+ if(day.weather)out+='<p class="day-meta">☀ Météo : '+esc(day.weather)+'</p>';
+ if(day.morningAddress)out+='<p class="day-meta">📍 '+esc(day.morningAddress)+'</p>';
+ if(day.attention)out+='<div class="notice"><strong>À retenir</strong><p>'+esc(day.attention)+'</p></div>';
+ const activities=Array.isArray(day.activities)?day.activities:[];
+ if(!activities.length)out+='<p class="muted">Aucune activité n’est encore renseignée pour cette journée.</p>';
+ activities.forEach((a,index)=>{
+  if(!a||typeof a!=='object')return;
+  const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ');
+  out+='<article class="activity real-activity"><div class="time">'+esc(time||a.duration||'')+'</div><div><h3>'+esc(a.title||('Étape '+(index+1)))+'</h3>';
+  if(a.duration)out+='<p class="day-meta">⏱ '+esc(a.duration)+'</p>';
+  if(a.info)out+='<p>'+esc(a.info)+'</p>';
+  if(a.attention||a.alertText)out+='<p class="alert-text">⚠ '+esc(a.alertText||a.attention)+'</p>';
+  if(a.address)out+='<p>📍 '+esc(a.address)+'</p>';
+  if(a.meetingAddress)out+='<p>🤝 Rendez-vous : '+esc(a.meetingAddress)+'</p>';
+  if(a.openingHours)out+='<p>🕒 Horaires : '+esc(a.openingHours)+'</p>';
+  if(a.walk)out+='<p>🚶 Trajet : '+esc(a.walk)+(a.walkTransport?' · '+esc(a.walkTransport):'')+'</p>';
+  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)out+='<ul>'+a.walkLegs.map(l=>'<li>'+esc([l.transport,l.text||l.duration].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>';
+  if(a.parking)out+='<p>🅿️ Stationnement : '+esc(typeof a.parking==='string'?a.parking:JSON.stringify(a.parking))+'</p>';
+  if(a.phone)out+='<p>☎ '+esc(a.phone)+'</p>';
+  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
+  if(a.website)links.push({label:a.siteName||'Site internet',url:a.website});
+  if(a.ticket)links.push({label:'Billets / réservation',url:a.ticket});
+  const seen=new Set();
+  links.forEach(l=>{const url=safeUrl(l.url);if(url&&!seen.has(url)){seen.add(url);out+='<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></p>';}});
+  const mapAddress=a.meetingAddress||a.address;
+  if(mapAddress)out+='<p><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapAddress)+'" target="_blank" rel="noopener noreferrer">🧭 Ouvrir dans Google Maps</a></p>';
+  if(a.image){
+   const imageUrl=String(a.image);
+   if(imageUrl.startsWith('https://')||imageUrl.startsWith('http://')||imageUrl.startsWith('data:image/')){
+    out+='<img class="real-photo" src="'+esc(imageUrl)+'" alt="Photo de '+esc(a.title||'l’activité')+'">';
+    if(imageUrl.startsWith('data:image/'))out+='<p class="small">Photo locale : visible dans cet aperçu sur cet appareil uniquement, pas encore publiée dans le guide partagé.</p>';
+   }
+  }
+  if(profile==='david'&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
+   const costs=[a.price?('Tarif : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Parking : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
+   out+='<p class="price">'+costs.map(esc).join(' · ')+'</p>';
+  }
+  out+='</div></article>';
+ });
+ if(day.nextDeparture||day.nextInfo)out+='<div class="notice"><strong>Étape suivante</strong><p>'+(day.nextDeparture?'Départ prévu : '+esc(day.nextDeparture)+' · ':'')+esc(day.nextInfo||'')+'</p></div>';
+ return out;
+}
 function quizMarkup(kind,dayNumber){
  const daily=kind==='daily';
  const heading=daily?'🧠 Quiz souvenir · la veille':'🔎 Défi spécial · la surprise';
@@ -123,8 +209,10 @@ function renderDay(n){
  activeDay=n;applyAutomaticUnlocks();updateNav();
  const d=dayData[n];
  let html='<div class="dayhead"><div><h2>Jour '+n+' · '+d.title+'</h2><p>'+d.date+' · '+d.summary+'</p></div><span class="weather">☀ Météo à venir</span></div>';
- if(n===1){
-  html+='<article class="activity"><div class="time">10:00</div><div><h3>Visite de Borobudur</h3><p>Découverte du temple, de son architecture et de la symbolique des stupas.</p></div></article><article class="activity"><div class="time">14:30</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p></div></article>';
+ if(n===1 && liveFirstDay){
+  html+=renderRealFirstDay(d);
+ } else if(n===1){
+  html+='<div class="notice"><strong>Exemple fictif</strong><p>La première journée réelle apparaîtra ici dès que le carnet sera détecté sur cet appareil.</p></div><article class="activity"><div class="time">—</div><div><h3>Contenu de démonstration</h3><p>Cette activité est fictive et ne provient pas de ton voyage.</p></div></article>';
  } else {
   const visibleActivities=d.activities.filter(a=>!(n===2&&/surprise/i.test(a[1])&&!surprisePassed));
   html+=visibleActivities.map(a=>'<article class="activity"><div class="time">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p>'+(profile==='david'?'<p class="price">Tarifs et dépenses : affichés dans la version David.</p>':'')+'</div></article>').join('');
@@ -200,6 +288,12 @@ function bindQuizButtons(){
 navButtons.forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.day);if(unlockedDays.has(n))renderDay(n);}));
 david.addEventListener('click',()=>setProfile('david'));
 soline.addEventListener('click',()=>setProfile('soline'));
+visitorName.value=localStorage.getItem(NAME_KEY)||'';
+function updateWelcome(){const name=visitorName.value.trim();welcomeName.textContent=name?'Bonjour '+name+' !':'Bienvenue dans votre programme de voyage.';}
+visitorName.addEventListener('input',()=>{try{localStorage.setItem(NAME_KEY,visitorName.value.slice(0,40));}catch(e){}updateWelcome();});
+updateWelcome();
+document.getElementById('reload-first-day').addEventListener('click',()=>{if(!loadFirstDayFromCarnet())renderDay(1);});
+loadFirstDayFromCarnet();
 document.getElementById('adult-unlock').addEventListener('click',()=>{
  const entered=adultCodeInput.value.trim();
  if(!ADULT_BYPASS_CODE){codeFeedback.textContent='Code non configuré dans cette maquette. Il sera défini avant la mise en service.';return;}
