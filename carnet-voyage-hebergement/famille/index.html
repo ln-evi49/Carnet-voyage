@@ -258,6 +258,7 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  <section class="day" id="day-content" aria-live="polite"></section>
  <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
 </main>
+<script src="../firebase-config.js"></script>
 <script type="module">
 import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -541,5 +542,4 @@ async function loadGuide(){
 }
 loadGuide();
 </script>
-<script src="../firebase-config.js"></script>
 </body></html>
