@@ -188,12 +188,14 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 **Accès de test :** branche `family-guide-preparation` uniquement. Cette fonctionnalité n'est pas encore présente sur le carnet public principal.
 
 
-### Éditeur des quiz souvenir quotidiens — première version
+### Éditeur et rendu des quiz souvenir quotidiens — première version flexible
 - Ajouté au formulaire de création/modification d'une journée sur la branche de préparation.
 - Le réglage reste facultatif et décoché par défaut.
-- Si activé, l'administratrice peut saisir jusqu'à 3 questions, chacune avec 3 propositions, la bonne réponse et une explication facultative.
+- L'administratrice peut ajouter autant de questions que nécessaire, puis les modifier ou les supprimer.
+- Chaque question accepte de 2 à 4 propositions, avec choix de la bonne réponse et explication facultative.
 - Une journée ne peut pas être enregistrée avec le quiz activé sans au moins une question complète.
-- Les questions sont enregistrées dans `day.dailyQuizQuestions`; elles restent distinctes des défis surprise.
-- Vérification effectuée : les deux scripts intégrés du carnet passent le contrôle de syntaxe JavaScript.
-- Cette version est uniquement sur `family-guide-preparation` : pas encore dans le carnet principal ni dans les guides déjà publiés. Aucun changement Firebase ou synchronisation.
-- À faire ensuite : relier ces questions au rendu des pages familiales, ajouter l'éditeur des défis surprise et tester les parcours de bout en bout.
+- Les questions sont enregistrées dans `day.dailyQuizQuestions`; le module de préparation les conserve dans les deux versions familiales, sans les mélanger aux défis surprise.
+- Le rendu du guide familial affiche maintenant les vraies questions enregistrées. Chaque réponse correcte valide sa question; le jour suivant ne se débloque qu'une fois toutes les questions réussies. Les erreurs peuvent être retentées sans limite.
+- Vérifications effectuées : syntaxe JavaScript du carnet, du guide familial et du module de préparation.
+- Limite actuelle : le guide familial reste une maquette/aperçu local, pas encore relié à la lecture des documents Firestore publiés. Le quiz surprise est encore une démonstration fixe.
+- Cette version est uniquement sur `family-guide-preparation` : pas encore dans le carnet principal ni dans les guides familiaux accessibles par lien. Aucun changement Firebase ou synchronisation du carnet privé.
