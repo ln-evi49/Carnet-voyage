@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6e5791"><title>Programme de voyage – Guide familial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#30283b;--muted:#71697d;--lav:#d8bdf0;--lav-dark:#70558f;--pink:#f2b8d5;--blue:#a9d8f0;--mint:#a7e4d4;--paper:#fbf9fd;--line:#e9e1ef;--shadow:0 12px 32px #49335e12}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f3ecfa 0,#fbf9fd 340px);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -244,6 +245,19 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .locked-day{margin-top:18px;padding:20px;border:1px dashed #cbb8df;border-radius:18px;background:#f8f2fc}
 :root[data-theme="dark"] .guide-status,:root[data-theme="dark"] .locked-day{background:#211c29;border-color:#51445f;color:var(--ink)}
 :root[data-theme="dark"] .quiz-question{border-color:var(--line)}
+
+/* Apparence personnalisable depuis le carnet privé */
+:root{--card:#fff;--font-heading:'Fredoka',sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--guide-radius:22px}
+body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in srgb,var(--paper),var(--lav) 35%) 0,var(--paper) 340px);color:var(--ink)}
+.hero{background:linear-gradient(125deg,var(--lav-dark),color-mix(in srgb,var(--lav-dark),var(--pink) 42%));border-radius:var(--guide-radius)}
+.hero h1,.brand,.section-title h2,.dayhead h2,.activity h3,.card-main h3,.programme-dayhead h2,.journey-heading h3,.journey-card h4{font-family:var(--font-heading)}
+.notice,.access,.day,.activity-card,.journey-card{background:var(--card);border-radius:var(--guide-radius);border-color:var(--line)}
+.daynav button,.switch,.quiz,.gate,.locked,.locked-day,.editorial-next{border-radius:var(--guide-radius)}
+.daynav button.active{background:color-mix(in srgb,var(--lav-dark),white 84%);border-color:var(--lav-dark);color:var(--lav-dark)}
+.day-overview span,.action-link,.detail-links a,.quiz-submit,.quiz-choice{border-radius:calc(var(--guide-radius) * .55)}
+.programme-kicker,.journey-heading>span,.editorial-next>span,.story-copy>span,.david-costs>span,.detail-label,.next-step>span{color:var(--lav-dark)}
+.journey-rail span{background:color-mix(in srgb,var(--lav-dark),white 84%);color:var(--lav-dark)}
+.journey-transport,.route-chip{background:color-mix(in srgb,var(--pink),white 78%);color:var(--lav-dark)}
 </style>
 </head>
 <body>
@@ -543,6 +557,26 @@ function renderDay(index){
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},650);
  });
 }
+function applyGuideDesign(value){
+ const d=value&&typeof value==='object'?value:{};
+ const validColor=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
+ const fonts=["'Fredoka',sans-serif","'Playfair Display',serif","'DM Sans',sans-serif","Georgia,serif","Arial,sans-serif","Verdana,sans-serif"];
+ const font=(v,fallback)=>fonts.includes(v)?v:fallback;
+ const root=document.documentElement;
+ const primary=validColor(d.primary,'#70558f'),accent=validColor(d.accent,'#f2b8d5'),paper=validColor(d.paper,'#fbf9fd');
+ root.style.setProperty('--ink',validColor(d.ink,'#30283b'));
+ root.style.setProperty('--muted','#71697d');
+ root.style.setProperty('--lav-dark',primary);
+ root.style.setProperty('--lav',accent);
+ root.style.setProperty('--pink',accent);
+ root.style.setProperty('--paper',paper);
+ root.style.setProperty('--card',validColor(d.card,'#ffffff'));
+ root.style.setProperty('--line','color-mix(in srgb,'+primary+' 16%, '+paper+')');
+ root.style.setProperty('--font-heading',font(d.heading,"'Fredoka',sans-serif));
+ root.style.setProperty('--font-body',font(d.body,"'DM Sans',sans-serif));
+ root.style.setProperty('--guide-radius',Math.max(8,Math.min(32,Number(d.radius)||22))+'px');
+ const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=primary;
+}
 async function loadGuide(){
  if(!profile||! /^[a-f0-9]{48}$/i.test(shareId)){statusEl.textContent='Lien incomplet ou invalide. Demande à l’organisatrice de te renvoyer le bon lien.';content.innerHTML='';return;}
  try{
@@ -560,7 +594,7 @@ async function loadGuide(){
   const snap=await getDoc(doc(db,collection,shareId));
   if(!snap.exists()){statusEl.textContent='Ce guide n’existe plus ou le lien est incorrect.';return;}
   const payload=snap.data().payload;if(typeof payload!=='string')throw new Error('Données du guide illisibles.');
-  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');applyGuideDesign(trip.design);
   loadProgress();
   document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage en famille';
