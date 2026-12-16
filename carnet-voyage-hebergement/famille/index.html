@@ -214,6 +214,16 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  :root[data-theme="system"] .welcome-kicker,:root[data-theme="system"] .overview-heading>span,:root[data-theme="system"] .programme-kicker,:root[data-theme="system"] .journey-time{color:#c6a9e3}
  :root[data-theme="system"] .stage-card{color:#fff}
 }
+
+/* Sur grand écran, une activité ouverte utilise toute la largeur de sa carte */
+@media(min-width:681px){
+ .journey-card:has(.journey-more[open]){grid-template-columns:minmax(0,1fr)}
+ .journey-card:has(.journey-more[open]) .editorial-image img{width:100%;max-height:340px;object-fit:cover}
+ .journey-card:has(.journey-more[open]) .journey-card-body{width:100%;padding:24px clamp(22px,4vw,48px)}
+ .journey-card:has(.journey-more[open]) .journey-more>div{width:100%;max-width:none}
+ .journey-card:has(.journey-more[open]) .editorial-practical{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .journey-card:has(.journey-more[open]) .story-copy>div{max-width:100%}
+}
 </style>
 </head>
 <body>
