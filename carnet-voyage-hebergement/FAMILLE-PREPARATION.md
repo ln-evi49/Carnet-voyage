@@ -67,7 +67,7 @@ Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePasswor
 ### Quiz quotidien facultatif, réglé journée par journée
 
 - Le quiz quotidien n'est pas obligatoire par défaut pour toutes les journées : l'administratrice décide, dans l'édition de chaque journée du carnet privé, si le quiz est nécessaire pour débloquer le lendemain.
-- Un champ de configuration par journée sera prévu : `dailyQuizRequired` (oui/non), avec un contrôle simple dans l'éditeur de journée.
+- [x] Un champ de configuration par journée `dailyQuizRequired` (oui/non) est ajouté à l'éditeur de journée du carnet, sous forme de case à cocher.
 - Si l'option est activée, la réussite du quiz de cette journée débloque la suivante.
 - Si elle est désactivée, la journée suivante se débloque automatiquement selon le calendrier de publication, sans question intermédiaire.
 - Les journées de transport, d'avion, d'arrivée tardive ou les journées volontairement légères pourront donc rester sans quiz.
