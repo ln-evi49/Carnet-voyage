@@ -76,3 +76,32 @@ Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePasswor
 ## Maquette
 
 La page `famille/index.html` est une maquette visuelle autonome. Les exemples sont fictifs et clairement signalés comme tels. Elle ne lit aucune donnée Firebase et n'expose aucun vrai secret. Elle n'est pas encore publiée sur le site principal.
+
+
+## Première lecture du modèle de données du carnet privé
+
+Le fichier principal a été inspecté en lecture seule. La structure exploitable est :
+
+- Voyage : `state.tripName`, `state.tripPlace`, `state.travelers`, `state.days`.
+- Journée : `id`, `title`, `date`, `color`, `departure`, `weather`, `attention`, `morningAddress`, `steps`, `nextDeparture`, `nextInfo`, `region`, `activities`.
+- Activité : horaires (`timeStart`, `timeEnd`, `duration`), déplacements (`walkLegs`, `walk`, `walkTransport`), contenu (`title`, `category`, `icon`, `address`, `openingHours`, `meetingAddress`, `info`, `attention`, `alert`, `alertText`), coordonnées pratiques (`phone`, `siteName`, `websiteLinks`, `ticketLinks`, `parking`), hébergement et randonnée.
+- Champs sensibles à exclure de la version Soline : `price*`, `fee*`, `payment*`, `cashback*`, `countInTotals`, `notes`, ainsi que les champs de calcul et de suivi budgétaire.
+- David reçoit les informations pratiques et les champs tarifaires/dépenses utiles, mais jamais de droits d'écriture.
+- Les champs de surprise existants (`surprise`, `surprisePassword`) ne suffisent pas à eux seuls pour les deux quiz configurables. Il faudra ajouter une configuration de défis explicite, sans confondre le mot de passe historique d'une activité avec le code adulte commun.
+- Les photos choisies dans la galerie peuvent être stockées en data URL locale ; elles ne sont pas automatiquement partageables par la synchronisation actuelle. Une stratégie de partage d'images devra être décidée avant publication.
+
+Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle Firebase.
+
+### État de la maquette interactive
+
+- [x] Profils David / Soline avec affichage tarifaire différencié.
+- [x] Même progression par quiz quotidien pour les deux profils.
+- [x] Possibilité de relire la fiche de la journée avant de répondre.
+- [x] Quiz de surprise séparé du quiz quotidien.
+- [x] Tentatives illimitées dans la démonstration.
+- [ ] Déverrouillage automatique 24 h avant l'heure de début réelle.
+- [ ] Configuration des questions, réponses, explications et heures depuis le carnet privé.
+- [ ] Code adulte réel à définir et relier à la publication.
+- [ ] Publication sécurisée vers les deux documents distincts et règles Firestore en lecture seule.
+- [ ] Synchronisation des photos et test mobile réel.
+
