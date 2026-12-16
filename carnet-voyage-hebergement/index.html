@@ -934,10 +934,15 @@
     </div>
     <div class="field" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;">
       <label class="checkbox-line" style="margin:0;">
-        <input type="checkbox" id="fDayDailyQuizRequired" />
+        <input type="checkbox" id="fDayDailyQuizRequired" onchange="toggleDayDailyQuizEditor()" />
         <span>🧠 Quiz souvenir obligatoire pour débloquer le lendemain</span>
       </label>
       <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">À activer seulement pour les journées qui s’y prêtent. Si cette case est décochée, le lendemain se débloque sans quiz quotidien. Les quiz de surprise restent indépendants.</div>
+    </div>
+    <div class="field" id="dayDailyQuizEditor" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;">
+      <strong>📝 Questions du quiz souvenir</strong>
+      <p style="font-size:11px;color:var(--ink-soft);margin:5px 0 10px;">Ajoute jusqu’à 3 questions sur ce que vous avez découvert aujourd’hui. Chaque question propose 3 réponses. Les tentatives seront illimitées pour David et Soline.</p>
+      <div id="dayDailyQuizQuestions"></div>
     </div>
     <div class="field">
       <label>⚠️ Attention (affiché en haut de la journée)</label>
@@ -4163,6 +4168,8 @@ function openNewDayModal(){
   document.getElementById('fDayDate').value = (lastDay && lastDay.date) ? addDaysISO(lastDay.date, 1) : '';
   document.getElementById('fDayDeparture').value = '';
   document.getElementById('fDayDailyQuizRequired').checked = false;
+  renderDayDailyQuizQuestions([]);
+  toggleDayDailyQuizEditor();
   document.getElementById('fDayWeather').value = '';
   const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent='Moyenne climatique estimée sur les 10 années précédentes.';
   document.getElementById('fDayAttention').value = '';
@@ -4184,6 +4191,8 @@ function openEditDayModal(dayId){
   document.getElementById('fDayDate').value = d.date || '';
   document.getElementById('fDayDeparture').value = d.departure || '';
   document.getElementById('fDayDailyQuizRequired').checked = d.dailyQuizRequired === true;
+  renderDayDailyQuizQuestions(d.dailyQuizQuestions || []);
+  toggleDayDailyQuizEditor();
   document.getElementById('fDayWeather').value = d.weather || '';
   const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent=d.weather?'Météo enregistrée · recalcul automatique à partir de la date et de la zone.':'Moyenne climatique estimée sur les 10 années précédentes.';
   if(d.date&&!d.weather)setTimeout(requestDayWeather,0);
@@ -4209,11 +4218,50 @@ function closeDayModal(){
   document.getElementById('dayOverlay').classList.remove('active');
   editingDay = null;
 }
+function toggleDayDailyQuizEditor(){
+  const enabled=document.getElementById('fDayDailyQuizRequired')?.checked===true;
+  const editor=document.getElementById('dayDailyQuizEditor');
+  if(editor)editor.style.display=enabled?'block':'none';
+}
+function renderDayDailyQuizQuestions(saved){
+  const host=document.getElementById('dayDailyQuizQuestions');
+  if(!host)return;
+  const questions=Array.isArray(saved)?saved:[];
+  host.innerHTML=Array.from({length:3},(_,i)=>{
+    const q=questions[i]||{};
+    const choices=Array.isArray(q.choices)?q.choices:[];
+    return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px;">'
+      +'<label>Question '+(i+1)+'</label><input id="dayQuizQ'+i+'" value="'+escapeHtml(q.question||'')+'" placeholder="Ex. Quel monument avons-nous visité ?" />'
+      +'<div class="field-row" style="margin-top:7px;"><div class="field"><label>Réponse A</label><input id="dayQuizA'+i+'" value="'+escapeHtml(choices[0]||'')+'" placeholder="Première réponse" /></div><div class="field"><label>Réponse B</label><input id="dayQuizB'+i+'" value="'+escapeHtml(choices[1]||'')+'" placeholder="Deuxième réponse" /></div></div>'
+      +'<div class="field-row"><div class="field"><label>Réponse C</label><input id="dayQuizC'+i+'" value="'+escapeHtml(choices[2]||'')+'" placeholder="Troisième réponse" /></div><div class="field"><label>Bonne réponse</label><select id="dayQuizCorrect'+i+'"><option value="0" '+(Number(q.correctIndex||0)===0?'selected':'')+'>A</option><option value="1" '+(Number(q.correctIndex||0)===1?'selected':'')+'>B</option><option value="2" '+(Number(q.correctIndex||0)===2?'selected':'')+'>C</option></select></div></div>'
+      +'<label>Petite explication (facultative)</label><input id="dayQuizExplain'+i+'" value="'+escapeHtml(q.explanation||'')+'" placeholder="Pourquoi cette réponse est la bonne ?" />'
+      +'</div>';
+  }).join('');
+}
+function collectDayDailyQuizQuestions(){
+  const result=[];
+  for(let i=0;i<3;i++){
+    const question=document.getElementById('dayQuizQ'+i)?.value.trim()||'';
+    const choices=[0,1,2].map(n=>document.getElementById('dayQuiz'+String.fromCharCode(65+n)+i)?.value.trim()||'');
+    const explanation=document.getElementById('dayQuizExplain'+i)?.value.trim()||'';
+    const hasAny=question||choices.some(Boolean)||explanation;
+    if(!hasAny)continue;
+    if(!question||choices.some(v=>!v)){
+      alert('Pour la question '+(i+1)+', complète l’énoncé et les trois réponses, ou laisse toute la question vide.');
+      return null;
+    }
+    result.push({question,choices,correctIndex:Number(document.getElementById('dayQuizCorrect'+i)?.value||0),explanation});
+  }
+  return result;
+}
 function saveDay(){
   const title = document.getElementById('fDayTitle').value.trim() || 'Sans titre';
   const date = document.getElementById('fDayDate').value;
   const departure = document.getElementById('fDayDeparture').value;
   const dailyQuizRequired = document.getElementById('fDayDailyQuizRequired').checked;
+  const dailyQuizQuestions = collectDayDailyQuizQuestions();
+  if(dailyQuizQuestions===null)return;
+  if(dailyQuizRequired&&dailyQuizQuestions.length===0){alert('Ajoute au moins une question pour activer le quiz souvenir.');return;}
   const weather = document.getElementById('fDayWeather').value.trim();
   const attention = document.getElementById('fDayAttention').value.trim();
   const morningAddress = document.getElementById('fDayMorningAddress').value.trim();
@@ -4227,7 +4275,7 @@ function saveDay(){
     const d = state.days.find(x=>x.id===editingDay);
     const oldIndex=state.days.indexOf(d);
     const newIndex=Math.max(0,Math.min(state.days.length-1,Number(document.getElementById('fDayPosition').value)||0));
-    d.title = title; d.date = date; d.color = pickedDayColor; d.dailyQuizRequired = dailyQuizRequired;
+    d.title = title; d.date = date; d.color = pickedDayColor; d.dailyQuizRequired = dailyQuizRequired; d.dailyQuizQuestions = dailyQuizQuestions;
     d.departure = departure; d.weather = weather; d.weatherAuto = true; d.attention = attention;
     d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
     d.region = document.getElementById('fDayRegion').value || 'other';
@@ -4238,7 +4286,7 @@ function saveDay(){
     }
     savedDayId = d.id;
   } else {
-    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, dailyQuizRequired, activities:[]};
+    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, dailyQuizRequired, dailyQuizQuestions, activities:[]};
     nd.region=document.getElementById('fDayRegion').value || ((currentView==='region' || currentView==='day') && activeRegionId ? activeRegionId : 'other');
     state.days.push(nd);
     activeDayId = nd.id;
