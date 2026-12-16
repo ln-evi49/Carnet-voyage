@@ -931,6 +931,13 @@
         <input id="fDayWeather" placeholder="Calcul automatique selon la date et la zone" /><div id="dayWeatherHint" style="font-size:10px;color:var(--ink-soft);margin-top:4px;">Moyenne climatique estimée sur les 10 années précédentes.</div>
       </div>
     </div>
+    <div class="field" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;">
+      <label class="checkbox-line" style="margin:0;">
+        <input type="checkbox" id="fDayDailyQuizRequired" />
+        <span>🧠 Quiz souvenir obligatoire pour débloquer le lendemain</span>
+      </label>
+      <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">À activer seulement pour les journées qui s’y prêtent. Si cette case est décochée, le lendemain se débloque sans quiz quotidien. Les quiz de surprise restent indépendants.</div>
+    </div>
     <div class="field">
       <label>⚠️ Attention (affiché en haut de la journée)</label>
       <input id="fDayAttention" placeholder="Ex. Passeport à ne pas oublier" />
@@ -4086,6 +4093,7 @@ function openNewDayModal(){
   const lastDay = state.days[state.days.length-1];
   document.getElementById('fDayDate').value = (lastDay && lastDay.date) ? addDaysISO(lastDay.date, 1) : '';
   document.getElementById('fDayDeparture').value = '';
+  document.getElementById('fDayDailyQuizRequired').checked = false;
   document.getElementById('fDayWeather').value = '';
   const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent='Moyenne climatique estimée sur les 10 années précédentes.';
   document.getElementById('fDayAttention').value = '';
@@ -4106,6 +4114,7 @@ function openEditDayModal(dayId){
   document.getElementById('fDayTitle').value = d.title;
   document.getElementById('fDayDate').value = d.date || '';
   document.getElementById('fDayDeparture').value = d.departure || '';
+  document.getElementById('fDayDailyQuizRequired').checked = d.dailyQuizRequired === true;
   document.getElementById('fDayWeather').value = d.weather || '';
   const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent=d.weather?'Météo enregistrée · recalcul automatique à partir de la date et de la zone.':'Moyenne climatique estimée sur les 10 années précédentes.';
   if(d.date&&!d.weather)setTimeout(requestDayWeather,0);
@@ -4135,6 +4144,7 @@ function saveDay(){
   const title = document.getElementById('fDayTitle').value.trim() || 'Sans titre';
   const date = document.getElementById('fDayDate').value;
   const departure = document.getElementById('fDayDeparture').value;
+  const dailyQuizRequired = document.getElementById('fDayDailyQuizRequired').checked;
   const weather = document.getElementById('fDayWeather').value.trim();
   const attention = document.getElementById('fDayAttention').value.trim();
   const morningAddress = document.getElementById('fDayMorningAddress').value.trim();
@@ -4148,7 +4158,7 @@ function saveDay(){
     const d = state.days.find(x=>x.id===editingDay);
     const oldIndex=state.days.indexOf(d);
     const newIndex=Math.max(0,Math.min(state.days.length-1,Number(document.getElementById('fDayPosition').value)||0));
-    d.title = title; d.date = date; d.color = pickedDayColor;
+    d.title = title; d.date = date; d.color = pickedDayColor; d.dailyQuizRequired = dailyQuizRequired;
     d.departure = departure; d.weather = weather; d.weatherAuto = true; d.attention = attention;
     d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
     d.region = document.getElementById('fDayRegion').value || 'other';
@@ -4159,7 +4169,7 @@ function saveDay(){
     }
     savedDayId = d.id;
   } else {
-    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
+    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, dailyQuizRequired, activities:[]};
     nd.region=document.getElementById('fDayRegion').value || ((currentView==='region' || currentView==='day') && activeRegionId ? activeRegionId : 'other');
     state.days.push(nd);
     activeDayId = nd.id;
