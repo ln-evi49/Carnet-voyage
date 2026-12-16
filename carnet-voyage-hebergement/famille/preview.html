@@ -190,6 +190,30 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .editorial-facts span{background:#f2f1f5;color:#5f5a70;border-color:#e8e6ed}.journey-heading h3{font-family:system-ui,sans-serif;font-weight:800;font-size:1.65rem}.journey-stop{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 20px}.journey-rail{display:none}.journey-card{display:grid;grid-template-columns:minmax(116px,34%) minmax(0,1fr);align-items:stretch;border:0;border-radius:22px;background:#fff;box-shadow:0 8px 26px #1b25300d;overflow:hidden}.editorial-image{min-height:180px;height:100%;background:#e8e8e6}.editorial-image img{height:100%;min-height:180px;max-height:none;object-fit:cover}.journey-card-body{padding:19px 20px;align-self:center}.journey-time{font-size:.76rem;letter-spacing:.06em;color:#78718f}.journey-card h4{font-family:system-ui,sans-serif;font-weight:820;font-size:clamp(1.15rem,3vw,1.55rem);letter-spacing:-.025em;color:#171923}.journey-summary{font-size:.92rem;color:#62636b}.journey-more>summary{font-size:.84rem;color:#5d5a82}.editorial-links a,.editorial-map{background:#eeedf4;color:#514b73}.editorial-next{background:#eeedf4;color:#514b73}
 @media(max-width:680px){.wrap{padding:12px 12px 48px}.hero-cover{min-height:340px;border-radius:23px}.hero-copy{padding:25px 22px}.stage-grid{grid-template-columns:1fr}.stage-card{min-height:132px}.journey-card{grid-template-columns:112px minmax(0,1fr);border-radius:18px}.editorial-image img{min-height:100%;height:100%;max-height:none}.journey-card-body{padding:15px 14px}.journey-card h4{font-size:1.08rem}.journey-summary{font-size:.82rem}}
 @media(max-width:390px){.journey-card{grid-template-columns:96px minmax(0,1fr)}.journey-card-body{padding:12px}.editorial-image{min-height:160px}.editorial-image img{min-height:160px}}
+
+/* Adaptation complète du design éditorial au thème sombre */
+:root[data-theme="dark"] body{background:#17141d;color:#eee8f5}
+:root[data-theme="dark"] .trip-welcome h2,:root[data-theme="dark"] .overview-heading h2,:root[data-theme="dark"] .programme-dayhead h2,:root[data-theme="dark"] .journey-heading h3,:root[data-theme="dark"] .journey-card h4,:root[data-theme="dark"] .section-title h2,:root[data-theme="dark"] .journey-card-body,:root[data-theme="dark"] .journey-card-body strong{color:#f4eff8}
+:root[data-theme="dark"] .trip-welcome p,:root[data-theme="dark"] .journey-summary,:root[data-theme="dark"] .programme-dayhead p,:root[data-theme="dark"] .journey-card-body p,:root[data-theme="dark"] .journey-card-body small{color:#c8bfce}
+:root[data-theme="dark"] .trip-welcome,:root[data-theme="dark"] .trip-overview{border-color:#393142}
+:root[data-theme="dark"] .day,:root[data-theme="dark"] .journey-card,:root[data-theme="dark"] .local-load{background:#211c29;color:#eee8f5;border-color:#393142}
+:root[data-theme="dark"] .local-load label,:root[data-theme="dark"] .local-load select{color:#eee8f5}
+:root[data-theme="dark"] .local-load select{background:#2b2434;border-color:#51465e}
+:root[data-theme="dark"] .editorial-facts span,:root[data-theme="dark"] .editorial-links a,:root[data-theme="dark"] .editorial-map,:root[data-theme="dark"] .editorial-next,:root[data-theme="dark"] .journey-more>summary{background:#352b43;color:#e5d7f3;border-color:#51465e}
+:root[data-theme="dark"] .welcome-kicker,:root[data-theme="dark"] .overview-heading>span,:root[data-theme="dark"] .programme-kicker,:root[data-theme="dark"] .journey-time{color:#c6a9e3}
+:root[data-theme="dark"] .stage-card{color:#fff}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] body{background:#17141d;color:#eee8f5}
+ :root[data-theme="system"] .trip-welcome h2,:root[data-theme="system"] .overview-heading h2,:root[data-theme="system"] .programme-dayhead h2,:root[data-theme="system"] .journey-heading h3,:root[data-theme="system"] .journey-card h4,:root[data-theme="system"] .section-title h2,:root[data-theme="system"] .journey-card-body,:root[data-theme="system"] .journey-card-body strong{color:#f4eff8}
+ :root[data-theme="system"] .trip-welcome p,:root[data-theme="system"] .journey-summary,:root[data-theme="system"] .programme-dayhead p,:root[data-theme="system"] .journey-card-body p,:root[data-theme="system"] .journey-card-body small{color:#c8bfce}
+ :root[data-theme="system"] .trip-welcome,:root[data-theme="system"] .trip-overview{border-color:#393142}
+ :root[data-theme="system"] .day,:root[data-theme="system"] .journey-card,:root[data-theme="system"] .local-load{background:#211c29;color:#eee8f5;border-color:#393142}
+ :root[data-theme="system"] .local-load label,:root[data-theme="system"] .local-load select{color:#eee8f5}
+ :root[data-theme="system"] .local-load select{background:#2b2434;border-color:#51465e}
+ :root[data-theme="system"] .editorial-facts span,:root[data-theme="system"] .editorial-links a,:root[data-theme="system"] .editorial-map,:root[data-theme="system"] .editorial-next,:root[data-theme="system"] .journey-more>summary{background:#352b43;color:#e5d7f3;border-color:#51465e}
+ :root[data-theme="system"] .welcome-kicker,:root[data-theme="system"] .overview-heading>span,:root[data-theme="system"] .programme-kicker,:root[data-theme="system"] .journey-time{color:#c6a9e3}
+ :root[data-theme="system"] .stage-card{color:#fff}
+}
 </style>
 </head>
 <body>
