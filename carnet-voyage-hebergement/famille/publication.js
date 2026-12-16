@@ -24,7 +24,19 @@
   function copyLinks(v){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>copyFields(x,['name','label','title','url'])).filter(x=>x.url):[];}
   function copyPhotos(v,report){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>{const p=copyFields(x,['title','caption','alt','sourceUrl']);p.url=safeImage(x.url,report);return p;}).filter(p=>p.url):[];}
   function copyActivity(a,prices,report){const o=copyFields(a,ACTIVITY_FIELDS);o.image=safeImage(a.image,report);o.hikePhoto=safeImage(a.hikePhoto,report);o.websiteLinks=copyLinks(a.websiteLinks);o.ticketLinks=copyLinks(a.ticketLinks);if(a.parking&&typeof a.parking==='object')o.parking=copyFields(a.parking,prices?['type','price','addresses']:['type','addresses']);if(prices)Object.assign(o,copyFields(a,PRICE_FIELDS));return o;}
-  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);x.dailyQuizQuestions=cleanDailyQuizQuestions(d.dailyQuizQuestions);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
+  const GUIDE_FONTS=["'Fredoka',sans-serif","'Playfair Display',serif","'DM Sans',sans-serif","Georgia,serif","Arial,sans-serif","Verdana,sans-serif"];
+  function cleanGuideDesign(value){
+    const d=value&&typeof value==='object'?value:{};
+    const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
+    const font=(v,fallback)=>GUIDE_FONTS.includes(v)?v:fallback;
+    return {
+      primary:color(d.primary,'#70558f'),accent:color(d.accent,'#f2b8d5'),
+      paper:color(d.paper,'#fbf9fd'),card:color(d.card,'#ffffff'),ink:color(d.ink,'#30283b'),
+      heading:font(d.heading,"'Fredoka',sans-serif"),body:font(d.body,"'DM Sans',sans-serif"),
+      radius:Math.max(8,Math.min(32,Number(d.radius)||22))
+    };
+  }
+  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);o.design=cleanGuideDesign(src.familyGuideDesign);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);x.dailyQuizQuestions=cleanDailyQuizQuestions(d.dailyQuizQuestions);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
   function prepare(state){const dr={localImagesOmitted:0},sr={localImagesOmitted:0};const david=build(state,true,dr),soline=build(state,false,sr);return {david,soline,report:{days:david.days.length,activities:david.days.reduce((n,d)=>n+d.activities.length,0),localImagesOmitted:dr.localImagesOmitted,privateNotesExcluded:true,solinePriceFieldsExcluded:true}};}
   function randomId(){const b=new Uint8Array(24);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
   function getId(key){let id=localStorage.getItem(key);if(!id){id=randomId();localStorage.setItem(key,id);}return id;}
@@ -46,7 +58,7 @@
   function showSavedShareLinks(){
     try{const d=localStorage.getItem(STORE_DAVID),s=localStorage.getItem(STORE_SOLINE);if(d&&s)renderShareLinks(d,s);}catch(e){}
   }
-  window.FamilyPublication={version:3,prepare,login,logout,publish,showSavedShareLinks};
+  window.FamilyPublication={version:4,prepare,login,logout,publish,showSavedShareLinks};
   window.familyPublicationLogin=login;window.familyPublicationLogout=logout;window.familyPublicationPublish=publish;
   showSavedShareLinks();
 })();
