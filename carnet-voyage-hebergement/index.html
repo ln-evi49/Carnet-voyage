@@ -1369,6 +1369,18 @@
       <select id="familyPreviewDay" onchange="renderFamilyPublicationPreview()"></select>
     </div>
     <div id="familyPreviewReport" aria-live="polite"></div>
+    <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px;">
+      <h4 style="margin:0 0 8px;">☁️ Publier les deux guides</h4>
+      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication envoie deux versions séparées : David avec les tarifs, Soline sans tarifs.</p>
+      <div class="field"><label for="familyPublishEmail">Adresse e-mail du compte Firebase</label><input id="familyPublishEmail" type="email" autocomplete="username" placeholder="Ton adresse e-mail"></div>
+      <div class="field"><label for="familyPublishPassword">Mot de passe Firebase</label><input id="familyPublishPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn ghost" type="button" onclick="familyPublicationLogin()">Se connecter</button>
+        <button class="btn ghost" type="button" onclick="familyPublicationLogout()">Se déconnecter</button>
+        <button class="btn primary" type="button" onclick="familyPublicationPublish()">Publier les deux guides</button>
+      </div>
+      <p id="familyPublishStatus" role="status" aria-live="polite" style="font-size:12px;margin:9px 0 0;">Aucune publication effectuée pour le moment.</p>
+    </div>
     <div class="modal-actions">
       <button class="btn ghost" onclick="closeFamilyPublicationPreview()">Fermer</button>
     </div>
@@ -5137,6 +5149,7 @@ document.addEventListener('toggle', event=>{
   }));
 }, true);
 
+window.getFamilyPrivateState = function(){ return state; };
 initRichEditors();
 loadState();
 refreshAllDayWeather();
