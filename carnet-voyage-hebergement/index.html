@@ -874,6 +874,7 @@
       <div class="side-menu-section">Zones géographiques</div>
       <div id="sideMenuRegions"></div>
       <div class="side-menu-divider"></div>
+      <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">👨‍👩‍👧 Aperçu du guide familial</button>
       <button class="side-menu-item" onclick="exportData();toggleSideMenu(false)">⬇️ Sauvegarder une copie</button>
       <button class="side-menu-item" onclick="document.getElementById('importFileInput').click();toggleSideMenu(false)">⬆️ Restaurer une copie</button>
       <button class="side-menu-item side-menu-settings" type="button" onclick="toggleSideMenu(false);openFontModal()" aria-label="Ouvrir les paramètres de polices et de couleurs"><span aria-hidden="true">⚙️</span><span>Paramètres</span></button>
@@ -1318,6 +1319,27 @@
       <button class="btn ghost" id="actUngroupBtn" onclick="ungroupActivity()" style="display:none;">↩ Sortir du groupe d'options</button>
       <button class="btn ghost" onclick="closeActModal()">Annuler</button>
       <button class="btn primary" onclick="saveActivity()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Aperçu privé des deux guides familiaux -->
+<div class="overlay" id="familyPublicationOverlay">
+  <div class="modal">
+    <h3>👨‍👩‍👧 Aperçu du programme familial</h3>
+    <p style="font-size:13px;color:var(--ink-soft);">Vérifie les informations qui seraient transmises à chaque personne. Cet aperçu reste privé sur ton appareil : rien n'est publié ni envoyé.</p>
+    <div class="field"><label for="familyPreviewProfile">Destinataire</label>
+      <select id="familyPreviewProfile" onchange="renderFamilyPublicationPreview()">
+        <option value="david">David · Programme et tarifs</option>
+        <option value="soline">Soline · Programme sans tarifs</option>
+      </select>
+    </div>
+    <div class="field"><label for="familyPreviewDay">Journée à examiner</label>
+      <select id="familyPreviewDay" onchange="renderFamilyPublicationPreview()"></select>
+    </div>
+    <div id="familyPreviewReport" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeFamilyPublicationPreview()">Fermer</button>
     </div>
   </div>
 </div>
@@ -2298,6 +2320,59 @@ function updateFontPreview(){
   const el=document.getElementById('fontPreview');if(!el)return;
   el.innerHTML='<div style="font-family:'+fontSettings.trip+';font-size:23px;font-weight:700;">Titre du voyage</div><div style="font-family:'+fontSettings.day+';font-size:19px;font-weight:700;margin-top:5px;">Jour 1 · Découverte</div><div style="font-family:'+fontSettings.activity+';font-size:17px;font-weight:700;margin-top:5px;">Visite et activités</div><div style="font-family:'+fontSettings.section+';font-size:16px;font-weight:700;margin-top:5px;">Informations pratiques</div><div style="font-family:'+fontSettings.paragraph+';font-size:14px;margin-top:5px;">Une journée pleine de découvertes.</div>';
 }
+
+function openFamilyPublicationPreview(){
+  if(!window.FamilyPublication||typeof window.FamilyPublication.prepare!=='function'){
+    alert('Le module de préparation du guide familial est introuvable. Recharge le carnet.');
+    return;
+  }
+  pushCarnetBackState();
+  const select=document.getElementById('familyPreviewDay');
+  select.innerHTML=(state.days||[]).map((d,i)=>'<option value="'+i+'">'+escapeHtml(d.title||('Jour '+(i+1)))+(d.date?' · '+escapeHtml(d.date):'')+'</option>').join('');
+  document.getElementById('familyPreviewProfile').value='david';
+  renderFamilyPublicationPreview();
+  document.getElementById('familyPublicationOverlay').classList.add('active');
+}
+function closeFamilyPublicationPreview(){
+  syncCarnetModalBack();
+  document.getElementById('familyPublicationOverlay').classList.remove('active');
+}
+function renderFamilyPublicationPreview(){
+  const host=document.getElementById('familyPreviewReport');
+  if(!host||!window.FamilyPublication)return;
+  const prepared=window.FamilyPublication.prepare(state);
+  const profile=document.getElementById('familyPreviewProfile').value;
+  const index=Number(document.getElementById('familyPreviewDay').value||0);
+  const dataset=prepared[profile];
+  const day=dataset.days[index];
+  if(!day){host.innerHTML='<p>Aucune journée disponible.</p>';return;}
+  const money=profile==='david';
+  const activities=day.activities||[];
+  const imageCount=activities.filter(a=>a.image||a.hikePhoto).length+(day.photos||[]).length;
+  const activityHtml=activities.map(a=>{
+    const details=[a.timeStart,a.timeEnd,a.duration,a.address,a.info].filter(Boolean);
+    const price=money?[a.price,a.priceTotal,a.feeParking,a.feeGuide,a.feeOther].filter(v=>v!==undefined&&v!==null&&v!=='').join(' · '):'';
+    return '<div style="padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);">'
+      +'<strong>'+escapeHtml(a.title||'Activité sans titre')+'</strong>'
+      +(details.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:5px;">'+details.map(escapeHtml).join(' · ')+'</div>':'')
+      +(price?'<div style="margin-top:6px;font-weight:700;">Tarifs : '+escapeHtml(price)+'</div>':'')
+      +((a.image||a.hikePhoto)?'<div style="font-size:11px;margin-top:5px;">📷 Photo externe disponible</div>':'')
+      +'</div>';
+  }).join('');
+  const warning=prepared.report.localImagesOmitted
+    ?'<p style="color:var(--danger);font-size:12px;">⚠️ '+prepared.report.localImagesOmitted+' photo(s) enregistrée(s) uniquement sur cet appareil ne seront pas partagées. Il faudra les héberger avant publication.</p>':'';
+  host.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--theme-paper);border:1px solid var(--line);">'
+    +'<div style="font-weight:700;">'+escapeHtml(dataset.tripName||'Voyage')+' · '+escapeHtml(day.title||'Journée')+'</div>'
+    +'<div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">'+escapeHtml(day.date||'Date non renseignée')+' · '+activities.length+' activité(s) · '+imageCount+' photo(s)/visuel(s) disponible(s)</div>'
+    +(day.departure?'<p style="margin:8px 0 0;">Départ : '+escapeHtml(day.departure)+'</p>':'')
+    +(day.morningAddress?'<p style="margin:5px 0 0;">Adresse de départ : '+escapeHtml(day.morningAddress)+'</p>':'')
+    +(day.attention?'<p style="margin:8px 0 0;">⚠️ '+escapeHtml(day.attention)+'</p>':'')
+    +activityHtml
+    +(activities.length?'':'<p>Aucune activité renseignée pour cette journée.</p>')
+    +warning
+    +'<p style="font-size:11px;color:var(--ink-soft);margin-top:12px;">'+(money?'Les champs tarifaires présents dans le carnet sont inclus dans la version préparée pour David.':'Aucun champ tarifaire ou de paiement n’est inclus dans les données préparées pour Soline.')+'</p>'
+    +'</div>';
+}
 function openFontModal(){
   pushCarnetBackState();renderFontSettings();renderThemeSettings();const presetId=Object.keys(THEME_PRESETS).find(id=>THEME_FIELDS.every(g=>themeSettings[g.id]===THEME_PRESETS[id][g.id]));document.getElementById('themePreset').value=presetId||'custom';document.getElementById('fontOverlay').classList.add('active');
 }
@@ -2952,7 +3027,8 @@ function downloadDayPdf(dayId, mode){
     +(statsMarkup?'<h2 class="pdf-section-title">📋 Récapitulatif</h2>'+statsMarkup:'')
     +'<h2 class="pdf-section-title">Programme de la journée</h2>'+(activityMarkup.join('')||'<p>Aucune activité renseignée.</p>')
     +eveningMarkup
-    +'<footer class="pdf-footer">'+(personal?'Document personnel · Contient les informations privées et les liens de billets. Les fichiers hébergés sur OneDrive ne sont pas intégrés au PDF et nécessitent une connexion.':'Version famille · Sans liens de billets ni informations de paiement.')+'</footer></main></body></html>';
+    +'<footer class="pdf-footer">'+(personal?'Document personnel · Contient les informations privées et les liens de billets. Les fichiers hébergés sur OneDrive ne sont pas intégrés au PDF et nécessitent une connexion.':'Version famille · Sans liens de billets ni informations de paiement.')+'</footer></main><script src="famille/publication.js"></script>
+</body></html>';
   printWindow.document.open();
   printWindow.document.write(documentHtml);
   printWindow.document.close();
