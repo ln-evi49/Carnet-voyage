@@ -62,6 +62,7 @@ let profile='david';
 let unlockedDays=new Set([1]);
 let activeDay=1;
 let dailyPassed=new Set();
+let dailyQuizOpened=new Set();
 let surprisePassed=false;
 let adultBypass=false;
 // Le vrai code sera défini avec l’utilisatrice avant la publication.
@@ -133,12 +134,14 @@ function renderDay(n){
   html+='<div class="notice"><strong>🎉 Surprise révélée !</strong><p>La surprise est maintenant dévoilée avec sa fiche complète.</p></div>';
  }
  if(n<3&&d.dailyQuizRequired&&!dailyPassed.has(n)&&!adultBypass){
-  html+='<div class="gate"><h3>🔒 Pour débloquer le jour '+(n+1)+'</h3><p>Réponds au quiz sur les découvertes du jour '+n+'. Tu peux retourner lire les fiches de cette journée autant que tu veux.</p>'+quizMarkup('daily',n)+'</div>';
+  html+='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz est indépendant du défi surprise. Il sert uniquement à débloquer le jour '+(n+1)+'. Tu peux relire les fiches de la journée avant de commencer.</p>'+(dailyQuizOpened.has(n)?quizMarkup('daily',n):'<button class="primary" type="button" id="open-evening-quiz">Commencer le quiz du soir</button>')+'</div>';
  }
  dayContent.innerHTML=html;
  bindQuizButtons();
 }
 function bindQuizButtons(){
+ const openEvening=document.getElementById('open-evening-quiz');
+ if(openEvening)openEvening.addEventListener('click',()=>{dailyQuizOpened.add(activeDay);renderDay(activeDay);});
  const review=document.getElementById('review-yesterday');
  if(review)review.addEventListener('click',()=>{document.getElementById('review-panel').hidden=false;});
  dayContent.querySelectorAll('[data-quiz]').forEach(quiz=>{
