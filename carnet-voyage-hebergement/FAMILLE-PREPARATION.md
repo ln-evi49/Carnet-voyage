@@ -145,16 +145,17 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 **État :** prototype d'atelier uniquement, non connecté aux données réelles, non publié et sans synchronisation multi-appareils. Les réglages de cette maquette sont enregistrés localement dans le navigateur.
 
 
-## Essai du premier jour réel sur l’appareil propriétaire
+## Essai des journées réelles sur l’appareil propriétaire
 
-- [x] La maquette du guide sait lire la clé locale `trip-data-v2` du carnet lorsque les deux pages sont ouvertes dans le même navigateur et sur le même domaine GitHub Pages.
-- [x] Elle affiche uniquement le premier jour réel pour cet essai : titre du voyage, date, départ, météo, consignes, activités, horaires, durée, informations, adresses, déplacements, liens et photos disponibles localement.
-- [x] Le profil David peut afficher les champs tarifaires présents ; le profil Famille masque les tarifs et frais.
-- [x] Le prénom saisi est mémorisé localement sur l’appareil et personnalise le message d’accueil (« Bonjour … »).
-- [x] Les photos stockées en data URL peuvent être visibles dans l’aperçu local, mais un avertissement précise qu’elles ne sont pas publiées ni partagées.
-- [x] Les données ne sont ni envoyées à Firebase ni publiées par cet aperçu ; la lecture est locale au navigateur.
-- [ ] Mettre à jour la page d’aperçu publique `famille/preview.html` après autorisation explicite de modifier le fichier sur `main`.
-- [ ] Tester sur le navigateur où le carnet réel est déjà enregistré et vérifier visuellement le rendu de la première journée.
-- [ ] Après validation visuelle, décider comment transférer les données filtrées vers les liens familiaux réels ; cette maquette locale n’est pas encore la publication distante.
+- [x] La maquette lit la clé locale `trip-data-v2` du carnet lorsque les deux pages sont ouvertes dans le même navigateur et sur le même domaine GitHub Pages.
+- [x] Un sélecteur permet de charger n’importe quelle journée du carnet ; la journée 3 est présélectionnée pour le premier essai détaillé.
+- [x] Le guide reprend le titre, la date, le départ, la météo, la région, les consignes, l’adresse de départ, les étapes, les activités, horaires, durées, informations, adresses, déplacements, liens et informations de stationnement.
+- [x] Les photos de journée (`day.photos`) et les photos d’activité (`image` ou `hikePhoto`) sont affichées lorsqu’elles sont disponibles dans le navigateur.
+- [x] Le profil David peut afficher les champs tarifaires d’activité présents ; le profil Soline masque les tarifs et frais dans l’affichage.
+- [x] Le prénom saisi est mémorisé localement sur l’appareil et personnalise le message d’accueil.
+- [x] Les photos stockées en data URL peuvent être visibles dans l’aperçu local, mais ne sont pas publiées ni partagées.
+- [x] L’aperçu public `famille/preview.html` a été actualisé sur `main` ; la copie de travail `famille/index.html` a été actualisée sur `family-guide-preparation`.
+- [ ] Tester visuellement la journée 3 sur le navigateur où le carnet réel est enregistré et confirmer que les informations attendues sont bien présentes.
+- [ ] Après validation visuelle, construire le transfert des données filtrées vers les liens familiaux réels.
 
-**Limite importante :** la première journée est lue depuis le stockage local du navigateur propriétaire. Les proches, sur leurs propres appareils, ne verront pas ces données tant que la publication séparée et filtrée vers les documents de partage ne sera pas construite. Aucun droit Firestore ni aucune règle de sécurité n’a été modifié.
+**Limite importante :** la lecture reste locale au navigateur propriétaire. Les proches, sur leurs propres appareils, ne voient pas encore ces données. Aucune donnée n’est envoyée à Firebase par cet aperçu et aucune règle Firestore n’a été modifiée.
