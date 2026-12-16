@@ -2415,7 +2415,24 @@ function renderFamilyPublicationPreview(){
   const imageCount=activities.filter(a=>a.image||a.hikePhoto).length+(day.photos||[]).length;
   const activityHtml=activities.map(a=>{
     const details=[a.timeStart,a.timeEnd,a.duration,a.address,a.info].filter(Boolean);
-    const price=money?[a.price,a.priceTotal,a.feeParking,a.feeGuide,a.feeOther].filter(v=>v!==undefined&&v!==null&&v!=='').join(' · '):'';
+    let price='';
+    if(money && String(a.price ?? '').trim()){
+      const currency=a.priceCurrency||'EUR';
+      price='💶 '+String(a.price)+' '+currency;
+      if(currency!=='EUR' && Number(a.priceRate)>0){
+        const min=Number(a.priceEURMin)||0, max=Number(a.priceEURMax)||min;
+        const euro=min===max?formatEuros(min):'de '+formatEuros(min)+' à '+formatEuros(max);
+        price+=' (≈ '+euro+(a.priceType==='personne'?' par personne':'')+')';
+      }
+      if(a.priceType==='personne') price+=' · par personne';
+      if(a.priceTotal!==false && (a.priceType==='personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
+        const total=formatBudget(parseActivityPrice(a));
+        const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
+        price+=' · Total estimé : '+total;
+        if(a.priceType==='personne') price+=' pour '+n+' participant'+(n>1?'s':'');
+        if(a.feeOtherLabel && a.feeOther) price+=' · '+a.feeOtherLabel+' inclus';
+      }
+    }
     return '<div style="padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);">'
       +'<strong>'+escapeHtml(a.title||'Activité sans titre')+'</strong>'
       +(details.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:5px;">'+details.map(escapeHtml).join(' · ')+'</div>':'')
