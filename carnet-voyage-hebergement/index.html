@@ -861,6 +861,23 @@
   .activity-main-photo-preview .btn{width:auto;}
   .activity-main-photo-preview .danger{color:#a43b59;}
   .editor-photo .field-hint{font-size:11px;line-height:1.4;color:var(--ink-soft);margin:7px 0 0;}
+
+  /* Mode sombre : conserve les couleurs pastel des accents, assombrit les surfaces et renforce le contraste. */
+  html[data-color-mode="dark"]{color-scheme:dark;--theme-paper:#171923;--theme-surface:#232635;--theme-text:#F0EFF7;--theme-muted:#B9B7C8;--theme-border:#45485B;--theme-header:#39334F;--theme-button:#62577F;--theme-activity:#F0EFF7;--theme-section:#E1D8F4;--theme-lavender:#514568;--theme-pink:#69485E;--theme-blue:#40506F;--theme-sky:#345568;--theme-mint:#31594F;--theme-green:#40583D;}
+  html[data-color-mode="dark"] body{background:var(--theme-paper)!important;color:var(--theme-text)!important;}
+  html[data-color-mode="dark"] .side-menu,html[data-color-mode="dark"] .side-menu-backdrop .side-menu{background:#202332;color:#F0EFF7;}
+  html[data-color-mode="dark"] .side-menu-item{color:#E9E7F2;}
+  html[data-color-mode="dark"] .side-menu-item.current{background:#403951;color:#F5EFFF;}
+  html[data-color-mode="dark"] .modal,html[data-color-mode="dark"] .region-section-card,html[data-color-mode="dark"] .activity-card,html[data-color-mode="dark"] .day-panel,html[data-color-mode="dark"] .cover-page,html[data-color-mode="dark"] .region-page,html[data-color-mode="dark"] .guide-activity-pane,html[data-color-mode="dark"] .guide-activity-card,html[data-color-mode="dark"] .journey-card{background:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important;}
+  html[data-color-mode="dark"] input:not([type="color"]),html[data-color-mode="dark"] textarea,html[data-color-mode="dark"] select{background:#292D3D!important;color:#F0EFF7!important;border-color:#55596D!important;color-scheme:dark;}
+  html[data-color-mode="dark"] input::placeholder,html[data-color-mode="dark"] textarea::placeholder{color:#AAA8BA!important;}
+  html[data-color-mode="dark"] .font-preview{background:#302B40!important;color:#F0EFF7!important;}
+  html[data-color-mode="dark"] .theme-settings-heading,html[data-color-mode="dark"] .cover-title,html[data-color-mode="dark"] .cover-section-title,html[data-color-mode="dark"] .region-menu-title,html[data-color-mode="dark"] .region-page-title,html[data-color-mode="dark"] .day-evening-title,html[data-color-mode="dark"] .activity-block-label{color:#E1D8F4!important;}
+  html[data-color-mode="dark"] .trip-sub,html[data-color-mode="dark"] .trip-sub input,html[data-color-mode="dark"] .activity-meta,html[data-color-mode="dark"] .activity-quickmeta,html[data-color-mode="dark"] .info-free-text,html[data-color-mode="dark"] .day-morning,html[data-color-mode="dark"] .day-evening-info{color:#D0CEDB!important;}
+  html[data-color-mode="dark"] .btn.ghost,html[data-color-mode="dark"] .day-nav-cover,html[data-color-mode="dark"] .sync-inline{background:#303447!important;color:#F0EFF7!important;border-color:#55596D!important;}
+  html[data-color-mode="dark"] .overlay{background:rgba(5,6,12,.78);}
+  html[data-color-mode="dark"] .trip-name{color:#fff!important;-webkit-text-fill-color:#fff!important;}
+
 </style>
 </head>
 <body>
@@ -1322,6 +1339,15 @@
     <p style="font-size:13px;color:var(--ink-soft);">Personnalise les polices et les couleurs de ton carnet. Les réglages restent propres à cet appareil.</p>
     <div class="theme-settings-heading">🖋️ Polices d’écriture</div>
     <div id="fontSettingsFields"></div>
+    <div class="theme-settings-heading">🌗 Apparence</div>
+    <div class="field"><label for="colorModeSelect">Mode d'affichage</label>
+      <select id="colorModeSelect" onchange="setColorMode(this.value)">
+        <option value="auto">Automatique (selon l'appareil)</option>
+        <option value="light">Clair</option>
+        <option value="dark">Sombre</option>
+      </select>
+      <p style="font-size:12px;color:var(--ink-soft);margin:6px 0;">Le choix est enregistré sur cet appareil. En automatique, le carnet suit le réglage clair/sombre de ton téléphone ou de ton ordinateur.</p>
+    </div>
     <div class="theme-settings-heading">🎨 Thèmes et couleurs</div>
     <div class="field"><label for="themePreset">Choisir un thème prédéfini</label>
       <select id="themePreset" onchange="applyThemePreset(this.value)">
@@ -2233,6 +2259,31 @@ function closeSyncModal(){
 
 const FONT_STORAGE_KEY='carnet-font-settings-v1';
 const THEME_STORAGE_KEY='carnet-theme-settings-v1';
+const COLOR_MODE_KEY='carnet-color-mode-v1';
+function readColorMode(){try{const v=localStorage.getItem(COLOR_MODE_KEY);return ['auto','light','dark'].includes(v)?v:'auto';}catch(e){return 'auto';}}
+let colorMode=readColorMode();
+function systemPrefersDark(){return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
+function applyColorMode(){
+  const effective=colorMode==='auto'?(systemPrefersDark()?'dark':'light'):colorMode;
+  document.documentElement.dataset.colorMode=effective;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta && currentView!=='day')meta.setAttribute('content',effective==='dark'?'#171923':'#F6F5FA');
+  const select=document.getElementById('colorModeSelect');
+  if(select)select.value=colorMode;
+}
+function setColorMode(mode){
+  if(!['auto','light','dark'].includes(mode))return;
+  colorMode=mode;
+  try{localStorage.setItem(COLOR_MODE_KEY,mode);}catch(e){}
+  applyColorMode();
+}
+if(window.matchMedia){
+  const colorSchemeQuery=window.matchMedia('(prefers-color-scheme: dark)');
+  if(colorSchemeQuery.addEventListener)colorSchemeQuery.addEventListener('change',()=>{if(colorMode==='auto')applyColorMode();});
+  else if(colorSchemeQuery.addListener)colorSchemeQuery.addListener(()=>{if(colorMode==='auto')applyColorMode();});
+}
+applyColorMode();
+
 const THEME_FIELDS=[
 {id:'paper',label:'Fond général',default:'#F6F5FA'},{id:'surface',label:'Fond des cartes et encadrés',default:'#FFFFFF'},
 {id:'text',label:'Texte principal',default:'#30354B'},{id:'muted',label:'Textes secondaires',default:'#687087'},
@@ -2292,7 +2343,7 @@ function updateFontPreview(){
   el.innerHTML='<div style="font-family:'+fontSettings.trip+';font-size:23px;font-weight:700;">Titre du voyage</div><div style="font-family:'+fontSettings.day+';font-size:19px;font-weight:700;margin-top:5px;">Jour 1 · Découverte</div><div style="font-family:'+fontSettings.activity+';font-size:17px;font-weight:700;margin-top:5px;">Visite et activités</div><div style="font-family:'+fontSettings.section+';font-size:16px;font-weight:700;margin-top:5px;">Informations pratiques</div><div style="font-family:'+fontSettings.paragraph+';font-size:14px;margin-top:5px;">Une journée pleine de découvertes.</div>';
 }
 function openFontModal(){
-  pushCarnetBackState();renderFontSettings();renderThemeSettings();const presetId=Object.keys(THEME_PRESETS).find(id=>THEME_FIELDS.every(g=>themeSettings[g.id]===THEME_PRESETS[id][g.id]));document.getElementById('themePreset').value=presetId||'custom';document.getElementById('fontOverlay').classList.add('active');
+  pushCarnetBackState();applyColorMode();renderFontSettings();renderThemeSettings();const presetId=Object.keys(THEME_PRESETS).find(id=>THEME_FIELDS.every(g=>themeSettings[g.id]===THEME_PRESETS[id][g.id]));document.getElementById('themePreset').value=presetId||'custom';document.getElementById('fontOverlay').classList.add('active');
 }
 function closeFontModal(){
   syncCarnetModalBack();document.getElementById('fontOverlay').classList.remove('active');
@@ -2514,7 +2565,7 @@ function updateAppChromeColor(){
   const selected=currentView==='day' && activeDayId && activeDayId!=='__cover__' ? state.days.find(d=>d.id===activeDayId) : null;
   const color=selected?savedDayColor(selected,state.days.indexOf(selected)):'#D6D6D6';
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content',color);
+  if(meta) meta.setAttribute('content',document.documentElement.dataset.colorMode==='dark'?'#171923':color);
 }
 
 
