@@ -862,22 +862,43 @@
   .activity-main-photo-preview .danger{color:#a43b59;}
   .editor-photo .field-hint{font-size:11px;line-height:1.4;color:var(--ink-soft);margin:7px 0 0;}
 
-  /* Mode sombre : conserve les couleurs pastel des accents, assombrit les surfaces et renforce le contraste. */
-  html[data-color-mode="dark"]{color-scheme:dark;--theme-paper:#171923;--theme-surface:#232635;--theme-text:#F0EFF7;--theme-muted:#B9B7C8;--theme-border:#45485B;--theme-header:#39334F;--theme-button:#62577F;--theme-activity:#F0EFF7;--theme-section:#E1D8F4;--theme-lavender:#514568;--theme-pink:#69485E;--theme-blue:#40506F;--theme-sky:#345568;--theme-mint:#31594F;--theme-green:#40583D;}
-  html[data-color-mode="dark"] body{background:var(--theme-paper)!important;color:var(--theme-text)!important;}
-  html[data-color-mode="dark"] .side-menu,html[data-color-mode="dark"] .side-menu-backdrop .side-menu{background:#202332;color:#F0EFF7;}
-  html[data-color-mode="dark"] .side-menu-item{color:#E9E7F2;}
-  html[data-color-mode="dark"] .side-menu-item.current{background:#403951;color:#F5EFFF;}
-  html[data-color-mode="dark"] .modal,html[data-color-mode="dark"] .region-section-card,html[data-color-mode="dark"] .activity-card,html[data-color-mode="dark"] .day-panel,html[data-color-mode="dark"] .cover-page,html[data-color-mode="dark"] .region-page,html[data-color-mode="dark"] .guide-activity-pane,html[data-color-mode="dark"] .guide-activity-card,html[data-color-mode="dark"] .journey-card{background:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important;}
-  html[data-color-mode="dark"] input:not([type="color"]),html[data-color-mode="dark"] textarea,html[data-color-mode="dark"] select{background:#292D3D!important;color:#F0EFF7!important;border-color:#55596D!important;color-scheme:dark;}
+  /* Mode sombre : palette complète prioritaire sur les variables de thème personnalisées en ligne. */
+  html[data-color-mode="dark"]{
+    color-scheme:dark;
+    --theme-paper:#171923!important;--theme-surface:#232635!important;--theme-text:#F0EFF7!important;
+    --theme-muted:#B9B7C8!important;--theme-border:#45485B!important;--theme-header:#39334F!important;
+    --theme-button:#62577F!important;--theme-activity:#F0EFF7!important;--theme-section:#E1D8F4!important;
+    --theme-lavender:#514568!important;--theme-pink:#69485E!important;--theme-blue:#40506F!important;
+    --theme-sky:#345568!important;--theme-mint:#31594F!important;--theme-green:#40583D!important;
+    --paper:#171923!important;--paper-raised:#232635!important;--ink:#F0EFF7!important;
+    --ink-soft:#B9B7C8!important;--line:#45485B!important;
+  }
+  html[data-color-mode="dark"] body,html[data-color-mode="dark"] .app{background:#171923!important;color:#F0EFF7!important;}
+  html[data-color-mode="dark"] .side-menu-backdrop .side-menu,html[data-color-mode="dark"] .side-menu{background:#202332!important;color:#F0EFF7!important;}
+  html[data-color-mode="dark"] .side-menu-item{color:#E9E7F2!important;}
+  html[data-color-mode="dark"] .side-menu-item.current{background:#403951!important;color:#F5EFFF!important;}
+  html[data-color-mode="dark"] .modal,html[data-color-mode="dark"] .region-section-card,html[data-color-mode="dark"] .activity-card,
+  html[data-color-mode="dark"] .day-panel,html[data-color-mode="dark"] .cover-page,html[data-color-mode="dark"] .region-page,
+  html[data-color-mode="dark"] .guide-activity-pane,html[data-color-mode="dark"] .guide-activity-card,
+  html[data-color-mode="dark"] .journey-card,html[data-color-mode="dark"] .theme-color-row{
+    background:#232635!important;color:#F0EFF7!important;border-color:#45485B!important;
+  }
+  html[data-color-mode="dark"] input:not([type="color"]),html[data-color-mode="dark"] textarea,html[data-color-mode="dark"] select{
+    background:#292D3D!important;color:#F0EFF7!important;border-color:#55596D!important;color-scheme:dark;
+  }
   html[data-color-mode="dark"] input::placeholder,html[data-color-mode="dark"] textarea::placeholder{color:#AAA8BA!important;}
   html[data-color-mode="dark"] .font-preview{background:#302B40!important;color:#F0EFF7!important;}
-  html[data-color-mode="dark"] .theme-settings-heading,html[data-color-mode="dark"] .cover-title,html[data-color-mode="dark"] .cover-section-title,html[data-color-mode="dark"] .region-menu-title,html[data-color-mode="dark"] .region-page-title,html[data-color-mode="dark"] .day-evening-title,html[data-color-mode="dark"] .activity-block-label{color:#E1D8F4!important;}
-  html[data-color-mode="dark"] .trip-sub,html[data-color-mode="dark"] .trip-sub input,html[data-color-mode="dark"] .activity-meta,html[data-color-mode="dark"] .activity-quickmeta,html[data-color-mode="dark"] .info-free-text,html[data-color-mode="dark"] .day-morning,html[data-color-mode="dark"] .day-evening-info{color:#D0CEDB!important;}
-  html[data-color-mode="dark"] .btn.ghost,html[data-color-mode="dark"] .day-nav-cover,html[data-color-mode="dark"] .sync-inline{background:#303447!important;color:#F0EFF7!important;border-color:#55596D!important;}
-  html[data-color-mode="dark"] .overlay{background:rgba(5,6,12,.78);}
+  html[data-color-mode="dark"] .theme-settings-heading,html[data-color-mode="dark"] .cover-title,
+  html[data-color-mode="dark"] .cover-section-title,html[data-color-mode="dark"] .region-menu-title,
+  html[data-color-mode="dark"] .region-page-title,html[data-color-mode="dark"] .day-evening-title,
+  html[data-color-mode="dark"] .activity-block-label{color:#E1D8F4!important;}
+  html[data-color-mode="dark"] .trip-sub,html[data-color-mode="dark"] .activity-meta,
+  html[data-color-mode="dark"] .activity-quickmeta,html[data-color-mode="dark"] .info-free-text,
+  html[data-color-mode="dark"] .day-morning,html[data-color-mode="dark"] .day-evening-info{color:#D0CEDB!important;}
+  html[data-color-mode="dark"] .btn.ghost,html[data-color-mode="dark"] .day-nav-cover,
+  html[data-color-mode="dark"] .sync-inline{background:#303447!important;color:#F0EFF7!important;border-color:#55596D!important;}
+  html[data-color-mode="dark"] .overlay{background:rgba(5,6,12,.82)!important;}
   html[data-color-mode="dark"] .trip-name{color:#fff!important;-webkit-text-fill-color:#fff!important;}
-
 </style>
 </head>
 <body>
