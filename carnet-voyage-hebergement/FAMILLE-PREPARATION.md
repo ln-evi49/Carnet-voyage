@@ -186,3 +186,14 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 - [ ] Après validation, prévoir le transfert sécurisé et la publication réelle, sans fusionner la branche dans `main` avant autorisation.
 
 **Accès de test :** branche `family-guide-preparation` uniquement. Cette fonctionnalité n'est pas encore présente sur le carnet public principal.
+
+
+### Éditeur des quiz souvenir quotidiens — première version
+- Ajouté au formulaire de création/modification d'une journée sur la branche de préparation.
+- Le réglage reste facultatif et décoché par défaut.
+- Si activé, l'administratrice peut saisir jusqu'à 3 questions, chacune avec 3 propositions, la bonne réponse et une explication facultative.
+- Une journée ne peut pas être enregistrée avec le quiz activé sans au moins une question complète.
+- Les questions sont enregistrées dans `day.dailyQuizQuestions`; elles restent distinctes des défis surprise.
+- Vérification effectuée : les deux scripts intégrés du carnet passent le contrôle de syntaxe JavaScript.
+- Cette version est uniquement sur `family-guide-preparation` : pas encore dans le carnet principal ni dans les guides déjà publiés. Aucun changement Firebase ou synchronisation.
+- À faire ensuite : relier ces questions au rendu des pages familiales, ajouter l'éditeur des défis surprise et tester les parcours de bout en bout.
