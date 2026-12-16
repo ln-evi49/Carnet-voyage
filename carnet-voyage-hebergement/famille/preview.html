@@ -126,7 +126,8 @@ function renderDay(n){
  if(n===1){
   html+='<article class="activity"><div class="time">10:00</div><div><h3>Visite de Borobudur</h3><p>Découverte du temple, de son architecture et de la symbolique des stupas.</p></div></article><article class="activity"><div class="time">14:30</div><div><h3>Balade et découverte</h3><p>Adresse, itinéraire et informations pratiques seront disponibles dans le guide publié.</p></div></article>';
  } else {
-  html+=d.activities.map(a=>'<article class="activity"><div class="time">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p>'+(profile==='david'?'<p class="price">Tarifs et dépenses : affichés dans la version David.</p>':'')+'</div></article>').join('');
+  const visibleActivities=d.activities.filter(a=>!(n===2&&/surprise/i.test(a[1])&&!surprisePassed));
+  html+=visibleActivities.map(a=>'<article class="activity"><div class="time">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p>'+(profile==='david'?'<p class="price">Tarifs et dépenses : affichés dans la version David.</p>':'')+'</div></article>').join('');
  }
  if(n===2&&!surprisePassed){
   html+='<div class="locked surprise-lock"><div class="secret">🤫 🎁</div><h3>Une surprise attend la famille</h3><p>Son nom, sa photo et ses détails resteront masqués jusqu’à l’heure de révélation et la réussite du défi spécial.</p>'+quizMarkup('surprise',2)+'</div>';
