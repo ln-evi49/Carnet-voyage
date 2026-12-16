@@ -171,3 +171,18 @@ Cette inspection n'a modifié aucun fichier du carnet principal ni aucune règle
 - [ ] Intégrer ce module à un écran d'aperçu propriétaire, puis connecter l'authentification et la publication après validation des règles Firestore.
 
 **Important :** ce module prépare uniquement les deux jeux de données. Il ne crée pas de lien familial, n'écrit pas dans Firebase et n'autorise aucun accès. La synchronisation actuelle `trips/<code>` reste totalement séparée.
+
+
+## Aperçu propriétaire des versions destinataires
+
+- [x] Ajout d'une entrée « Aperçu du guide familial » dans le menu du carnet sur la branche de préparation.
+- [x] Sélecteur de destinataire David / Soline et sélecteur de journée.
+- [x] Aperçu des activités, horaires, adresses, informations et visuels disponibles dans les données filtrées.
+- [x] Les tarifs présents sont affichés dans l'aperçu David ; l'aperçu Soline est alimenté par l'objet filtré sans champs tarifaires.
+- [x] Avertissement lorsque des photos locales ne peuvent pas encore être partagées.
+- [x] Aucun envoi réseau, écriture Firebase ou changement des données du voyage depuis cet aperçu.
+- [x] Scripts intégrés vérifiés syntaxiquement ; cache de la branche de préparation actualisé.
+- [ ] Essai visuel par la propriétaire sur téléphone et PC ; vérifier quelques journées réelles, en particulier les informations et tarifs attendus.
+- [ ] Après validation, prévoir le transfert sécurisé et la publication réelle, sans fusionner la branche dans `main` avant autorisation.
+
+**Accès de test :** branche `family-guide-preparation` uniquement. Cette fonctionnalité n'est pas encore présente sur le carnet public principal.
