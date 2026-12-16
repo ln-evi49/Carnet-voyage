@@ -321,7 +321,11 @@ function dateUnlocked(d,index){
 function canOpen(index){
  if(!trip||index<0||index>=trip.days.length)return false;
  if(!dateUnlocked(trip.days[index],index))return false;
- if(index>0&&quizRequired(trip.days[index-1])&&!dailyPassed.has(index-1))return false;
+ // Tous les quiz obligatoires des journées précédentes doivent être validés.
+ // Un jour verrouillé ne peut donc jamais être contourné en ouvrant un jour ultérieur.
+ for(let i=0;i<index;i++){
+  if(quizRequired(trip.days[i])&&!dailyPassed.has(i))return false;
+ }
  return true;
 }
 function esc(value){
