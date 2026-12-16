@@ -2427,13 +2427,31 @@ function renderFamilyPublicationPreview(){
       doc.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
       str=doc.body.textContent||'';
     }
-    return str.replace(/\\u00a0/g,' ').replace(/[ \\t]+\\n/g,'\\n').replace(/\\n{3,}/g,'\\n\\n').trim();
+    return str.replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  };
+  const safeUrl=value=>{const u=plain(value);return /^https?:\/\//i.test(u)?u:'';};
+  const linkList=(items,kind)=>{
+    if(!Array.isArray(items))return '';
+    return items.map(x=>{
+      const url=safeUrl(x&&x.url);
+      if(!url)return '';
+      const label=plain(x.name||x.label||x.title)||(kind==='ticket'?'Ouvrir le billet':'Ouvrir le site');
+      return '<a href="'+escapeAttr(url)+'" target="_blank" rel="noopener" style="display:inline-block;margin:4px 6px 4px 0;padding:7px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);text-decoration:none;">'+(kind==='ticket'?'🎫 ':'🌐 ')+escapeHtml(label)+'</a>';
+    }).join('');
+  };
+  const mapLinks=address=>{
+    const value=plain(address);if(!value)return '';
+    const q=encodeURIComponent(value);
+    return '<div style="margin:5px 0 8px;"><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">🗺️ Google Maps</a> · <a href="https://waze.com/ul?q='+q+'&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a> · <a href="geo:0,0?q='+q+'">🧭 Application GPS</a></div>';
   };
   const activityHtml=activities.map(a=>{
     const details=[
       ['Horaire',plain(a.timeStart)+(a.timeEnd?' – '+plain(a.timeEnd):'')],
       ['Durée',plain(a.duration)],
       ['Adresse',plain(a.address)],
+      ['Rendez-vous',plain(a.meetingAddress)],
+      ['Téléphone',plain(a.phone)],
+      ['Horaires d’ouverture',plain(a.openingHours)],
       ['Informations',plain(a.info)]
     ].filter(x=>x[1]);
     let price='';
@@ -2455,21 +2473,39 @@ function renderFamilyPublicationPreview(){
         if(a.feeOtherLabel && a.feeOther) price+=' · '+plain(a.feeOtherLabel)+' inclus';
       }
     }
+    const image=safeUrl(a.image)||safeUrl(a.hikePhoto);
+    const websites=linkList(a.websiteLinks,'web');
+    const tickets=linkList(a.ticketLinks,'ticket');
+    const parking=a.parking&&typeof a.parking==='object'?a.parking:null;
+    const parkingAddresses=parking?plain(parking.addresses).split('\n').map(x=>x.trim()).filter(Boolean):[];
     return '<div style="padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);">'
       +'<strong>'+escapeHtml(plain(a.title)||'Activité sans titre')+'</strong>'
-      +(details.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:5px;">'+details.map(x=>'<div><b>'+escapeHtml(x[0])+' :</b> '+escapeHtml(x[1]).replace(/\\n/g,'<br>')+'</div>').join('')+'</div>':'')
+      +(details.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:5px;">'+details.map(x=>'<div><b>'+escapeHtml(x[0])+' :</b> '+escapeHtml(x[1]).replace(/\n/g,'<br>')+'</div>').join('')+'</div>':'')
+      +(a.address?mapLinks(a.address):'')+(a.meetingAddress?mapLinks(a.meetingAddress):'')
+      +(plain(a.siteName)?'<div style="margin-top:5px;">🏷️ '+escapeHtml(plain(a.siteName))+'</div>':'')
+      +(websites?'<div style="margin-top:6px;"><b>Sites web et réservations</b><br>'+websites+'</div>':'')
+      +(tickets?'<div style="margin-top:6px;"><b>Billets</b><br>'+tickets+'</div>':'')
+      +(parkingAddresses.length?'<div style="margin-top:6px;"><b>Parking</b>'+(money&&parking.price?'<div>Tarif : '+escapeHtml(plain(parking.price))+'</div>':'')+parkingAddresses.map(addr=>'<div>📍 '+escapeHtml(addr)+mapLinks(addr)+'</div>').join('')+'</div>':'')
       +(price?'<div style="margin-top:6px;font-weight:700;">Tarifs : '+escapeHtml(price)+'</div>':'')
-      +((a.image||a.hikePhoto)?'<div style="font-size:11px;margin-top:5px;">📷 Photo externe disponible</div>':'')
+      +(image?'<img src="'+escapeAttr(image)+'" alt="Photo de '+escapeAttr(plain(a.title)||'activité')+'" loading="lazy" style="display:block;width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-top:9px;">':'')
       +'</div>';
+  }).join('');
+  const dayPhotos=(day.photos||[]).map(photo=>{
+    const url=safeUrl(photo.url);
+    if(!url)return '';
+    return '<figure style="margin:10px 0;"><img src="'+escapeAttr(url)+'" alt="'+escapeAttr(plain(photo.alt||photo.title||day.title))+'" loading="lazy" style="width:100%;max-height:230px;object-fit:cover;border-radius:10px;"><figcaption style="font-size:12px;color:var(--ink-soft);">'+escapeHtml(plain(photo.caption||photo.title))+'</figcaption></figure>';
   }).join('');
   const warning=prepared.report.localImagesOmitted
     ?'<p style="color:var(--danger);font-size:12px;">⚠️ '+prepared.report.localImagesOmitted+' photo(s) enregistrée(s) uniquement sur cet appareil ne seront pas partagées. Il faudra les héberger avant publication.</p>':'';
   host.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--theme-paper);border:1px solid var(--line);">'
     +'<div style="font-weight:700;">'+escapeHtml(plain(dataset.tripName)||'Voyage')+' · '+escapeHtml(plain(day.title)||'Journée')+'</div>'
     +'<div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">'+escapeHtml(plain(day.date)||'Date non renseignée')+' · '+activities.length+' activité(s)</div>'
+    +(plain(day.weather)?'<p>🌤️ '+escapeHtml(plain(day.weather))+'</p>':'')
     +(plain(day.departure)?'<p style="margin:8px 0 0;">Départ : '+escapeHtml(plain(day.departure))+'</p>':'')
-    +(plain(day.morningAddress)?'<p style="margin:5px 0 0;">Adresse de départ : '+escapeHtml(plain(day.morningAddress))+'</p>':'')
+    +(plain(day.morningAddress)?'<p style="margin:5px 0 0;">Adresse de départ : '+escapeHtml(plain(day.morningAddress))+'</p>'+mapLinks(day.morningAddress):'')
+    +(plain(day.steps)?'<p style="margin:8px 0 0;">Étapes : '+escapeHtml(plain(day.steps))+'</p>':'')
     +(plain(day.attention)?'<p style="margin:8px 0 0;">⚠️ '+escapeHtml(plain(day.attention))+'</p>':'')
+    +(dayPhotos?'<h4>Photos de la journée</h4>'+dayPhotos:'')
     +activityHtml
     +(activities.length?'':'<p>Aucune activité renseignée pour cette journée.</p>')
     +warning
