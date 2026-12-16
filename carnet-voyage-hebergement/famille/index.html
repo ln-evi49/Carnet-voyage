@@ -177,24 +177,37 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 }
 @media(min-width:700px){.journey-stop{grid-template-columns:42px minmax(0,1fr);gap:14px}.journey-card-body{padding:20px 22px}.editorial-practical{grid-template-columns:1fr 1fr}.editorial-image img{max-height:330px}}
 
+
+/* Refonte immersive inspirée des références : couverture photo et sommaire de voyage */
+body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 70px}.top{margin-bottom:14px}.brand{color:#5d5a82;letter-spacing:.13em;font-size:.78rem}
+.hero-cover{min-height:370px;padding:0;display:flex;align-items:flex-end;border-radius:30px;background:linear-gradient(135deg,#203f4b,#6b8c83);isolation:isolate;box-shadow:0 22px 55px #18242a26}
+.cover-photo,.cover-shade{position:absolute;inset:0}.cover-photo img{width:100%;height:100%;object-fit:cover;display:block}.cover-shade{background:linear-gradient(90deg,#101a25b8 0%,#101a2540 65%,#101a2510 100%),linear-gradient(0deg,#101a2590,transparent 65%);z-index:0}
+.hero-copy{position:relative;z-index:1;padding:34px clamp(22px,5vw,54px);max-width:720px}.hero-cover .eyebrow{letter-spacing:.18em;font-size:.72rem;color:#fff}.hero-cover h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;letter-spacing:-.045em;margin:12px 0;color:#fff}.hero-cover p{font-size:1.05rem;color:#fff;margin:0}.hero-cover .pill{background:#ffffff20;border-color:#ffffff70;color:white;backdrop-filter:blur(8px)}
+.trip-welcome{padding:27px 2px 30px;border-bottom:1px solid #e6e5e2}.welcome-kicker,.overview-heading>span{font-size:.7rem;letter-spacing:.17em;font-weight:850;color:#77718f}.trip-welcome h2,.overview-heading h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.035em;color:#151821;margin:7px 0}.trip-welcome p{font-size:clamp(1.05rem,3vw,1.35rem);line-height:1.55;color:#62636b;max-width:700px;margin:0}
+.trip-overview{padding:27px 0 24px;border-bottom:1px solid #e6e5e2}.overview-heading{margin-bottom:18px}.stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.stage-card{position:relative;min-height:175px;border:0;border-radius:20px;padding:18px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;cursor:pointer;background:linear-gradient(145deg,#334e62,#758d85);box-shadow:0 9px 24px #17202a1c}.stage-card:nth-child(2){background:linear-gradient(145deg,#453d46,#d18b53)}.stage-card:nth-child(3){background:linear-gradient(145deg,#126d7c,#79c5bb)}.stage-card:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#10151dcc,transparent 80%)}.stage-card>*{position:relative}.stage-number{font-size:.68rem;letter-spacing:.14em;opacity:.85;margin-bottom:auto}.stage-card strong{font-size:1.08rem;line-height:1.2}.stage-card small{font-size:.78rem;line-height:1.35;margin-top:6px;color:#ffffffdc}.stage-card em{font-size:.73rem;font-style:normal;margin-top:12px;background:#ffffff25;border:1px solid #ffffff55;border-radius:99px;padding:5px 9px;align-self:flex-start}
+.profile{margin:22px 0 12px}.notice,.access{border-radius:16px}.local-load{padding:12px 14px;background:#fff;border:1px solid #e8e7e4;border-radius:14px}.local-load label{font-size:.84rem;font-weight:750;color:#565667}.local-load select{max-width:100%;padding:9px 11px;border:1px solid #d9d8df;border-radius:10px;background:white;color:#222;font:inherit}
+.section-title h2{font-size:1.45rem;letter-spacing:-.02em}.day{border:0;border-radius:24px;padding:clamp(17px,4vw,34px);box-shadow:0 12px 40px #1c26300d}.programme-dayhead{padding:3px 0 24px}.programme-kicker{color:#77718f}.programme-dayhead h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:850;letter-spacing:-.045em;font-size:clamp(2rem,6vw,3.35rem);color:#171923}
+.editorial-facts span{background:#f2f1f5;color:#5f5a70;border-color:#e8e6ed}.journey-heading h3{font-family:system-ui,sans-serif;font-weight:800;font-size:1.65rem}.journey-stop{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 20px}.journey-rail{display:none}.journey-card{display:grid;grid-template-columns:minmax(116px,34%) minmax(0,1fr);align-items:stretch;border:0;border-radius:22px;background:#fff;box-shadow:0 8px 26px #1b25300d;overflow:hidden}.editorial-image{min-height:180px;height:100%;background:#e8e8e6}.editorial-image img{height:100%;min-height:180px;max-height:none;object-fit:cover}.journey-card-body{padding:19px 20px;align-self:center}.journey-time{font-size:.76rem;letter-spacing:.06em;color:#78718f}.journey-card h4{font-family:system-ui,sans-serif;font-weight:820;font-size:clamp(1.15rem,3vw,1.55rem);letter-spacing:-.025em;color:#171923}.journey-summary{font-size:.92rem;color:#62636b}.journey-more>summary{font-size:.84rem;color:#5d5a82}.editorial-links a,.editorial-map{background:#eeedf4;color:#514b73}.editorial-next{background:#eeedf4;color:#514b73}
+@media(max-width:680px){.wrap{padding:12px 12px 48px}.hero-cover{min-height:340px;border-radius:23px}.hero-copy{padding:25px 22px}.stage-grid{grid-template-columns:1fr}.stage-card{min-height:132px}.journey-card{grid-template-columns:112px minmax(0,1fr);border-radius:18px}.editorial-image img{min-height:100%;height:100%;max-height:none}.journey-card-body{padding:15px 14px}.journey-card h4{font-size:1.08rem}.journey-summary{font-size:.82rem}}
+@media(max-width:390px){.journey-card{grid-template-columns:96px minmax(0,1fr)}.journey-card-body{padding:12px}.editorial-image{min-height:160px}.editorial-image img{min-height:160px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo">Maquette interactive</div><button type="button" class="secondary" onclick="location.reload()" title="Repartir de zéro : réinitialise les validations de quiz de cette démonstration">↻ Recommencer le test</button></div></div>
-  <header class="hero">
-    <div class="eyebrow">Votre voyage commence ici</div>
-    <h1>Le programme du voyage</h1>
-    <p>Les étapes, les belles découvertes et toutes les informations pratiques réunies dans un guide facile à consulter sur téléphone.</p>
-    <div class="meta"><span class="pill">✈ Programme personnalisé</span><span class="pill">⌖ Itinéraire & adresses</span><span class="pill">♡ À consulter à votre rythme</span></div>
-  </header>
+  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow">CARNET DE VOYAGE · ÉTÉ 2027</div><h1>Notre voyage en famille</h1><p id="hero-subtitle">Indonésie · Java, Bali et les îles</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
+  <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2>Bienvenue dans notre voyage !</h2><p>Retrouve les étapes, les journées et toutes nos aventures.</p></section>
+  <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid">
+  <button class="stage-card" type="button" onclick="document.getElementById('day-content').scrollIntoView({behavior:'smooth'})"><span class="stage-number">01</span><strong>Java · Yogyakarta</strong><small>Borobudur · Merapi · Prambanan</small><em>15 – 20 juin</em></button>
+  <button class="stage-card" type="button" onclick="document.getElementById('day-content').scrollIntoView({behavior:'smooth'})"><span class="stage-number">02</span><strong>Java · Bromo et Ijen</strong><small>Volcans · paysages · aventure</small><em>Étape suivante</em></button>
+  <button class="stage-card" type="button" onclick="document.getElementById('day-content').scrollIntoView({behavior:'smooth'})"><span class="stage-number">03</span><strong>Bali et les îles</strong><small>Snorkelling · détente · découvertes</small><em>La suite du voyage</em></button></div></section>
   <div class="profile">
     <span class="profile-label">Aperçu des accès (le lien définit les droits)</span>
     <div class="switch" role="group" aria-label="Tester les deux présentations"><button id="david" aria-pressed="true" type="button">David</button><button id="soline" aria-pressed="false" type="button">Famille</button></div>
     <div class="visitor-name"><label for="visitor-name">Votre prénom</label><input id="visitor-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Écris ton prénom"><p id="welcome-name">Bienvenue dans votre programme de voyage.</p></div>
   </div>
   <div class="notice" id="data-notice"><strong>Aperçu de démonstration :</strong> cette page essaie de lire la première journée du carnet enregistré sur ce même appareil. Rien n’est envoyé ni publié. Si le carnet n’est pas présent dans ce navigateur, les exemples restent fictifs.</div>
-  <div class="local-load"><button class="secondary" type="button" id="reload-first-day">↻ Relire la première journée de mon carnet</button><span id="local-load-status" class="small" aria-live="polite"></span></div>
+  <div class="local-load"><label for="carnet-day-choice">Journée à prévisualiser</label><select id="carnet-day-choice" aria-label="Choisir une journée de mon carnet"><option value="0">Jour 1</option></select><button class="secondary" type="button" id="reload-first-day">Charger cette journée</button><span id="local-load-status" class="small" aria-live="polite"></span></div>
   <section class="access">
     <div><strong>Accès adulte</strong><p>Le même code pourra permettre à David ou à un adulte de passer les défis et d’ouvrir directement les journées.</p></div>
     <div class="code-row"><input id="adult-code" type="password" autocomplete="off" placeholder="Code adulte (à définir)" aria-label="Code adulte"><button id="adult-unlock" type="button">Débloquer</button></div>
@@ -230,6 +243,7 @@ let surprisePassed=false;
 let adultBypass=false;
 let liveFirstDay=false;
 let liveTrip=null;
+let liveCarnetDayNumber=1;
 const THEME_KEY='familyGuideTheme';
 const themeChoice=document.getElementById('theme-choice');
 function applyTheme(mode){
@@ -305,15 +319,26 @@ function loadFirstDayFromCarnet(){
   if(!raw){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Aucun carnet trouvé dans le stockage de ce navigateur.';return false;}
   const trip=JSON.parse(raw);
   if(!trip||!Array.isArray(trip.days)||!trip.days.length){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Le carnet existe, mais aucune journée n’y est enregistrée.';return false;}
-  const day=trip.days[0];
   liveTrip=trip;liveFirstDay=true;
-  dayData[1]={title:day.title||'Première journée',date:formatDayDate(day.date),summary:[day.departure?'Départ '+day.departure:'',day.region||''].filter(Boolean).join(' · ')||'Programme de la première journée',dailyQuizRequired:day.dailyQuizRequired===true,activities:Array.isArray(day.activities)?day.activities:[],sourceDay:day};
-  document.querySelector('.hero h1').textContent=trip.tripName||'Le programme du voyage';
-  document.querySelector('.hero .eyebrow').textContent=trip.tripPlace||'Votre programme personnalisé';
-  dataNotice.innerHTML='<strong>Première journée chargée depuis ton carnet sur cet appareil.</strong> Aperçu privé et local : aucune donnée n’est transmise ou publiée.';
-  localLoadStatus.textContent='Jour 1 chargé : '+(day.title||'Première journée')+' · '+(day.activities||[]).length+' activité(s).';
-  renderDay(1);return true;
+  const picker=document.getElementById('carnet-day-choice');
+  picker.innerHTML=trip.days.map((d,i)=>'<option value="'+i+'">Jour '+(i+1)+' · '+esc(d.title||'Sans titre')+'</option>').join('');
+  const requested=Math.min(2,trip.days.length-1);picker.value=String(requested);
+  return loadSelectedCarnetDay(requested);
  }catch(error){liveFirstDay=false;liveTrip=null;localLoadStatus.textContent='Impossible de lire les données du carnet sur cet appareil.';return false;}
+}
+function loadSelectedCarnetDay(index){
+ if(!liveTrip||!Array.isArray(liveTrip.days)||!liveTrip.days[index])return false;
+ const day=liveTrip.days[index];liveCarnetDayNumber=index+1;
+ dayData[1]={title:day.title||('Journée '+(index+1)),date:formatDayDate(day.date),summary:[day.departure?'Départ '+day.departure:'',day.region||''].filter(Boolean).join(' · ')||'Programme de la journée',dailyQuizRequired:day.dailyQuizRequired===true,activities:Array.isArray(day.activities)?day.activities:[],sourceDay:day};
+ document.querySelector('.hero h1').textContent=liveTrip.tripName||'Notre voyage en famille';
+ document.querySelector('.hero .eyebrow').textContent=liveTrip.tripPlace||'INDONÉSIE · ÉTÉ 2027';
+ document.getElementById('hero-subtitle').textContent=liveTrip.tripPlace||'Java, Bali et les îles';
+ const cover=document.getElementById('cover-photo');
+ const coverActivity=day.activities.find(a=>a&&typeof a.image==='string'&&/^(https?:\/\/|data:image\/)/i.test(a.image))||liveTrip.days.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&typeof a.image==='string'&&/^(https?:\/\/|data:image\/)/i.test(a.image));
+ if(coverActivity){cover.src=coverActivity.image;cover.hidden=false;}else{cover.removeAttribute('src');cover.hidden=true;}
+ dataNotice.innerHTML='<strong>Journée '+(index+1)+' chargée depuis ton carnet sur cet appareil.</strong> Aperçu privé et local : aucune donnée n’est transmise ou publiée.';
+ localLoadStatus.textContent='Jour '+(index+1)+' chargé : '+(day.title||'Sans titre')+' · '+(day.activities||[]).length+' activité(s).';
+ renderDay(1);return true;
 }
 function plainCarnetText(value){
  const str=String(value??'');
@@ -427,7 +452,7 @@ function updateNav(){
 function renderDay(n){
  activeDay=n;applyAutomaticUnlocks();updateNav();
  const d=dayData[n];
- let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+n+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.date)+(d.summary?' · '+esc(d.summary):'')+'</p></header>';
+ let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(liveFirstDay?liveCarnetDayNumber:n)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.date)+(d.summary?' · '+esc(d.summary):'')+'</p></header>';
  if(n===1 && liveFirstDay){
   html+=renderRealFirstDay(d);
  } else if(n===1){
@@ -515,7 +540,8 @@ visitorName.value=localStorage.getItem(NAME_KEY)||'';
 function updateWelcome(){const name=visitorName.value.trim();welcomeName.textContent=name?'Bonjour '+name+' !':'Bienvenue dans votre programme de voyage.';}
 visitorName.addEventListener('input',()=>{try{localStorage.setItem(NAME_KEY,visitorName.value.slice(0,40));}catch(e){}updateWelcome();});
 updateWelcome();
-document.getElementById('reload-first-day').addEventListener('click',()=>{if(!loadFirstDayFromCarnet())renderDay(1);});
+document.getElementById('reload-first-day').addEventListener('click',()=>{if(!liveTrip)loadFirstDayFromCarnet();else loadSelectedCarnetDay(Number(document.getElementById('carnet-day-choice').value));});
+document.getElementById('carnet-day-choice').addEventListener('change',event=>{if(liveTrip)loadSelectedCarnetDay(Number(event.target.value));});
 loadFirstDayFromCarnet();
 document.getElementById('adult-unlock').addEventListener('click',()=>{
  const entered=adultCodeInput.value.trim();
