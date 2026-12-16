@@ -138,6 +138,8 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .journey-more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--lav-dark);font-size:.8rem;font-weight:800;cursor:pointer}
 .journey-more>summary::-webkit-details-marker{display:none}
 .journey-more[open]>summary span{transform:rotate(45deg)}
+/* Le résumé disparaît à l'ouverture : le texte complet n'est alors affiché qu'une seule fois. */
+.journey-card:has(.journey-more[open]) .journey-summary{display:none}
 .journey-more>div{padding-top:8px}
 .story-copy{margin:12px 0}
 .story-copy>span,.david-costs>span{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--lav-dark);font-size:.68rem;font-weight:850;margin-bottom:6px}
