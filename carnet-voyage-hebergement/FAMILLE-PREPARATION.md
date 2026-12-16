@@ -63,6 +63,17 @@ Les questions pourront être sous forme de QCM, réponse libre, association, obs
 Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePassword`, mais son mécanisme existant ne correspond pas à ces deux nouveaux quiz. Il faudra ajouter des réglages propres au guide familial : date/heure de disponibilité, source des questions (jour précédent ou jours précédents), niveau de difficulté, énoncés, réponses et explications. Le contenu d'une surprise reste absent du guide de Soline avant son heure de révélation.
 
 
+
+### Quiz quotidien facultatif, réglé journée par journée
+
+- Le quiz quotidien n'est pas obligatoire par défaut pour toutes les journées : l'administratrice décide, dans l'édition de chaque journée du carnet privé, si le quiz est nécessaire pour débloquer le lendemain.
+- Un champ de configuration par journée sera prévu : `dailyQuizRequired` (oui/non), avec un contrôle simple dans l'éditeur de journée.
+- Si l'option est activée, la réussite du quiz de cette journée débloque la suivante.
+- Si elle est désactivée, la journée suivante se débloque automatiquement selon le calendrier de publication, sans question intermédiaire.
+- Les journées de transport, d'avion, d'arrivée tardive ou les journées volontairement légères pourront donc rester sans quiz.
+- Ce réglage concerne uniquement le quiz quotidien de passage au lendemain. Le quiz spécial de révélation d'une surprise reste indépendant et peut être configuré même si le quiz quotidien est désactivé.
+- Dans la maquette : le jour 1 est configuré sans quiz (trajet), le jour 2 avec quiz (journée de visite), pour illustrer les deux cas.
+
 ### Règles communes des défis pour David et Soline
 
 - Les quiz quotidiens sont communs aux deux membres de la famille : David peut lui aussi répondre aux questions sur les visites de la veille.
