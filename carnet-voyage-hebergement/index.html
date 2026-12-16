@@ -1939,7 +1939,7 @@ let state = {
 let activeDayId = null;
 let currentView = 'home';
 let activeRegionId = '';
-let dayPresentationMode = 'guide';
+const dayPresentationMode = 'edit';
 let guideOpenActivityId = '';
 let editingActivity = null; // {dayId, activityId} or {dayId} for new
 let unlockedSurprises = new Set();
@@ -2532,11 +2532,6 @@ function guidePlainText(value, maxLength){
   raw=raw.replace(/\s+/g,' ').trim();
   return maxLength && raw.length>maxLength ? raw.slice(0,maxLength-1)+'…' : raw;
 }
-function toggleDayPresentationMode(){
-  dayPresentationMode=dayPresentationMode==='guide'?'edit':'guide';
-  guideOpenActivityId='';
-  render();
-}
 function toggleGuideActivity(dayId, activityId){
   guideOpenActivityId=guideOpenActivityId===activityId?'':activityId;
   render();
@@ -2787,8 +2782,7 @@ function render(){
         <div class="day-title-wrap">
           <div class="day-title-big" style="color:${dc};">${escapeHtml(d.title||'Sans titre')}</div>
           <div class="day-header-actions">
-            <button class="day-mode-btn" type="button" onclick="toggleDayPresentationMode()">${dayPresentationMode==='guide'?'✎ Modifier':'📖 Vue guide'}</button>
-            ${dayPresentationMode==='edit' ? '<button class="icon-btn" onclick="openEditDayModal(\''+d.id+'\')">✎</button><button class="icon-btn trash" onclick="deleteDay(\''+d.id+'\')">🗑</button>' : ''}
+            <button class="icon-btn" title="Modifier la journée" onclick="openEditDayModal('${d.id}')">✎</button><button class="icon-btn trash" title="Supprimer la journée" onclick="deleteDay('${d.id}')">🗑</button>
           </div>
         </div>
       </div>
