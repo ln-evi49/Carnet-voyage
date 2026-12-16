@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#70558f"><title>Atelier du guide familial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#30283b;--muted:#71697d;--primary:#70558f;--accent:#f2b8d5;--paper:#fbf9fd;--card:#fff;--line:#e9e1ef;--radius:22px;--heading:'Fredoka',sans-serif;--body:'DM Sans',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f3eff7;color:var(--ink);font:15px/1.5 var(--body)}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1250px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.top strong{font:700 1.15rem var(--heading);color:var(--primary)}.tag{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff2d9;color:#815b20;padding:7px 10px;border-radius:99px}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}.panel,.preview{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 28px #49335e0d}.panel{padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.panel h2{font:600 1.15rem var(--heading);margin:0 0 12px}.group{border-top:1px solid var(--line);padding:13px 0}.group:first-of-type{border-top:0}.group h3{font-size:.88rem;margin:0 0 10px}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:.8rem;color:var(--muted);font-weight:700}.field input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:3px;background:#fff}.field select,.field input[type=text]{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.range-line{display:flex;align-items:center;gap:8px}.range-line input{width:100%}.blocklist{display:grid;gap:7px}.block{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:11px;background:#fff}.block span{flex:1;min-width:0;font-size:.84rem;font-weight:650}.block button{border:0;background:#f4f0f7;border-radius:8px;padding:5px 8px;color:var(--ink)}.block button:disabled{opacity:.3}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.btn{border:0;background:var(--primary);color:white;border-radius:11px;padding:9px 12px;font-weight:750}.btn.light{background:#f1eafa;color:#5e447c}.btn.danger{background:#fff0f2;color:#a33d55}.hint{font-size:.78rem;color:var(--muted);margin:8px 0}.preview{padding:clamp(14px,3vw,30px);min-height:80vh;background:var(--paper)}.hero{background:linear-gradient(125deg,var(--primary),color-mix(in srgb,var(--primary),white 28%));color:white;border-radius:var(--radius);padding:30px;position:relative;overflow:hidden}.hero small{text-transform:uppercase;letter-spacing:.14em;font-weight:700;opacity:.8}.hero h1{font:600 clamp(2rem,5vw,3rem)/1.08 var(--heading);margin:10px 0}.hero p{max-width:600px;margin:0;color:#ffffffdf}.content{display:grid;gap:13px;margin-top:16px}.module{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative}.module h2{font:600 1.35rem var(--heading);margin:0 0 7px;color:var(--primary)}.module p{margin:4px 0;color:var(--muted)}.module .kicker{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary)}.module.photo{background:linear-gradient(120deg,#f8e9f2,#eee8f8)}.module.timeline{border-left:5px solid var(--accent)}.module.quiz{background:#f5effa}.module[hidden]{display:none}.preview-foot{color:var(--muted);font-size:.78rem;text-align:center;margin:15px}.mobile-note{font-size:.78rem;color:var(--muted);margin:0 0 12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{position:static;max-height:none;order:0}.preview{order:1}.shell{padding:10px}.top{align-items:flex-start}.hero{padding:22px}.block{flex-wrap:wrap}}
+</style></head>
+<body><main class="shell">
+<div class="top"><strong>✦ Atelier du guide familial</strong><span class="tag">Espace de création · maquette</span></div>
+<div class="layout">
+<aside class="panel">
+<h2>Personnaliser le guide</h2>
+<p class="mobile-note">Modifie le style et l'organisation ici ; le résultat apparaît à droite.</p>
+<div class="group"><h3>🎨 Couleurs</h3>
+<div class="two"><div class="field"><label for="primary">Couleur principale</label><input id="primary" type="color" value="#70558f"></div><div class="field"><label for="accent">Couleur secondaire</label><input id="accent" type="color" value="#f2b8d5"></div></div>
+<div class="two"><div class="field"><label for="paper">Fond du guide</label><input id="paper" type="color" value="#fbf9fd"></div><div class="field"><label for="ink">Couleur du texte</label><input id="ink" type="color" value="#30283b"></div></div>
+</div>
+<div class="group"><h3>✍️ Polices et formes</h3>
+<div class="field"><label for="heading">Police des titres</label><select id="heading"><option value="'Fredoka',sans-serif">Fredoka</option><option value="'Playfair Display',serif">Playfair Display</option><option value="'DM Sans',sans-serif">DM Sans</option><option value="Georgia,serif">Georgia</option><option value="Arial,sans-serif">Arial</option></select></div>
+<div class="field"><label for="body">Police du texte</label><select id="body"><option value="'DM Sans',sans-serif">DM Sans</option><option value="'Fredoka',sans-serif">Fredoka</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="Verdana,sans-serif">Verdana</option></select></div>
+<div class="field"><label for="radius">Arrondi des cartes</label><div class="range-line"><input id="radius" type="range" min="4" max="32" value="22"><output id="radius-value">22 px</output></div></div>
+</div>
+<div class="group"><h3>🧩 Contenu et ordre des rubriques</h3>
+<div id="blocks" class="blocklist"></div>
+<div class="actions"><button class="btn light" id="add-text">＋ Texte</button><button class="btn light" id="add-photo">＋ Photo</button><button class="btn light" id="add-map">＋ Carte</button><button class="btn light" id="add-quiz">＋ Quiz</button></div>
+<p class="hint">Déplace les rubriques avec ↑ ↓. Tu peux les masquer ou les supprimer. Le guide final reprendra les informations du carnet privé, selon les droits de chaque destinataire.</p>
+</div>
+<div class="actions"><button class="btn" id="save">Enregistrer mes réglages</button><button class="btn light" id="reset">Réinitialiser</button></div>
+<p class="hint" id="status" aria-live="polite">Maquette : les réglages sont enregistrés sur cet appareil uniquement.</p>
+</aside>
+<section class="preview" aria-label="Aperçu du guide">
+<header class="hero"><small>Votre voyage commence ici</small><h1 id="preview-title">Le programme du voyage</h1><p>Un carnet vivant, personnalisé et facile à consulter, avec toutes les découvertes et informations pratiques.</p></header>
+<div id="preview-content" class="content"></div>
+<div class="preview-foot">Aperçu de personnalisation · contenu d'exemple</div>
+</section>
+</div></main>
+<script>
+const defaults=[
+{id:'overview',type:'text',title:'Le voyage en un coup d’œil',body:'Les grandes étapes, les régions traversées et les repères essentiels.',visible:true},
+{id:'days',type:'timeline',title:'Les journées',body:'Les journées et leurs activités restent alimentées par ton carnet de préparation.',visible:true},
+{id:'photos',type:'photo',title:'Les belles découvertes',body:'Les photos et légendes choisies pour raconter le voyage.',visible:true},
+{id:'practical',type:'text',title:'Informations pratiques',body:'Adresses, horaires, billets, liens utiles et conseils.',visible:true},
+{id:'map',type:'map',title:'Se repérer',body:'Les cartes et les boutons GPS pour rejoindre les étapes.',visible:true}
+];
+let blocks=structuredClone(defaults);
+const $=id=>document.getElementById(id);
+function renderBlocks(){
+ $('blocks').innerHTML='';
+ blocks.forEach((b,i)=>{
+ const row=document.createElement('div');row.className='block';
+ const label=document.createElement('span');label.textContent=(b.visible?'':'◌ ')+b.title;row.append(label);
+ const up=document.createElement('button');up.textContent='↑';up.title='Monter';up.disabled=i===0;up.onclick=()=>move(i,-1);
+ const down=document.createElement('button');down.textContent='↓';down.title='Descendre';down.disabled=i===blocks.length-1;down.onclick=()=>move(i,1);
+ const toggle=document.createElement('button');toggle.textContent=b.visible?'Masquer':'Afficher';toggle.onclick=()=>{b.visible=!b.visible;render()};
+ const edit=document.createElement('button');edit.textContent='✎';edit.title='Renommer';edit.onclick=()=>{const v=prompt('Nom de la rubrique',b.title);if(v&&v.trim()){b.title=v.trim();render()}};
+ const del=document.createElement('button');del.textContent='×';del.title='Supprimer';del.onclick=()=>{if(confirm('Supprimer cette rubrique de la composition du guide ?')){blocks.splice(i,1);render()}};
+ row.append(up,down,toggle,edit,del);$('blocks').append(row);
+ });
+}
+function renderPreview(){
+ const host=$('preview-content');host.innerHTML='';
+ blocks.filter(b=>b.visible).forEach(b=>{
+ const el=document.createElement('article');el.className='module '+b.type;
+ const kicker=document.createElement('div');kicker.className='kicker';kicker.textContent=({text:'À découvrir',timeline:'Programme',photo:'Galerie',map:'Navigation',quiz:'Défi familial'})[b.type]||'Rubrique';
+ const h=document.createElement('h2');h.textContent=b.title;
+ const p=document.createElement('p');p.textContent=b.body;
+ el.append(kicker,h,p);host.append(el);
+ });
+}
+function render(){renderBlocks();renderPreview()}
+function move(i,d){const j=i+d;if(j<0||j>=blocks.length)return;[blocks[i],blocks[j]]=[blocks[j],blocks[i]];render()}
+function add(type,title,body){blocks.push({id:'custom-'+Date.now(),type,title,body,visible:true});render()}
+$('add-text').onclick=()=>add('text','Nouvelle rubrique','Ajoute ici un texte ou une information à présenter dans le guide.');
+$('add-photo').onclick=()=>add('photo','Nouvelle galerie','Une sélection de photos et de légendes.');
+$('add-map').onclick=()=>add('map','Nouvelle carte','Une carte ou un accès GPS.');
+$('add-quiz').onclick=()=>add('quiz','Défi familial','Un quiz ou un challenge à partager en famille.');
+['primary','accent','paper','ink'].forEach(id=>$(id).addEventListener('input',()=>document.documentElement.style.setProperty('--'+id,$(id).value)));
+$('heading').onchange=()=>document.documentElement.style.setProperty('--heading',$('heading').value);
+$('body').onchange=()=>document.documentElement.style.setProperty('--body',$('body').value);
+$('radius').oninput=()=>{document.documentElement.style.setProperty('--radius',$('radius').value+'px');$('radius-value').textContent=$('radius').value+' px'};
+function snapshot(){return {colors:Object.fromEntries(['primary','accent','paper','ink'].map(id=>[id,$(id).value])),heading:$('heading').value,body:$('body').value,radius:$('radius').value,blocks}}
+function apply(data){if(!data)return;Object.entries(data.colors||{}).forEach(([k,v])=>{$(k).value=v;document.documentElement.style.setProperty('--'+k,v)});if(data.heading){$('heading').value=data.heading;document.documentElement.style.setProperty('--heading',data.heading)}if(data.body){$('body').value=data.body;document.documentElement.style.setProperty('--body',data.body)}if(data.radius){$('radius').value=data.radius;document.documentElement.style.setProperty('--radius',data.radius+'px');$('radius-value').textContent=data.radius+' px'}if(data.blocks)blocks=data.blocks;render()}
+$('save').onclick=()=>{localStorage.setItem('familyGuideDesignDraft',JSON.stringify(snapshot()));$('status').textContent='Réglages enregistrés sur cet appareil. Ils ne sont pas encore reliés à ton carnet ni publiés.'};
+$('reset').onclick=()=>{if(!confirm('Revenir à la composition de départ ?'))return;localStorage.removeItem('familyGuideDesignDraft');blocks=structuredClone(defaults);apply({colors:{primary:'#70558f',accent:'#f2b8d5',paper:'#fbf9fd',ink:'#30283b'},heading:"'Fredoka',sans-serif",body:"'DM Sans',sans-serif",radius:22,blocks});$('status').textContent='Composition de départ restaurée.'};
+try{const saved=localStorage.getItem('familyGuideDesignDraft');if(saved)apply(JSON.parse(saved));else render()}catch(e){render()}
+</script></body></html>
