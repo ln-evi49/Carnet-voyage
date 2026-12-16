@@ -3,7 +3,7 @@
    Le document David et le document Soline sont publiés séparément. */
 (function(){
   'use strict';
-  const DAY_FIELDS = ['id','title','date','color','departure','weather','weatherAuto','attention','morningAddress','steps','nextDeparture','nextInfo','region','dailyQuizRequired'];
+  const DAY_FIELDS = ['id','title','date','color','departure','weather','weatherAuto','attention','morningAddress','steps','nextDeparture','nextInfo','region','dailyQuizRequired','dailyQuizQuestions'];
   const ACTIVITY_FIELDS = ['id','category','icon','timeStart','timeEnd','endNextDay','duration','walkLegs','walkFromCustomLabel','walk','walkTransport','title','address','openingHours','meetingAddress','lastEntryTime','hike','hikeElevationGain','hikeElevationLoss','hikeDifficulty','hikeWebsite','ticketLinks','websiteLinks','ticket','website','siteName','phone','bookingPlatform','accommodationRooms','accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi','accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra','accommodationAmenities','accommodationOther','cancellation','attention','info','alert','alertText','alertColor','surprise','image','hikePhoto'];
   const PRICE_FIELDS = ['price','priceCurrency','priceRate','priceRateDate','priceEURMin','priceEURMax','priceTotal','priceParticipants','feeParking','feeGuide','feeOtherLabel','feeOther','priceType','priceInfo','paymentCards','paymentCardOther','paymentMethod','paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount','countInTotals'];
   const STORE_DAVID='family-guide-david-share-id-v1', STORE_SOLINE='family-guide-soline-share-id-v1';
