@@ -341,7 +341,7 @@ function loadSelectedCarnetDay(index){
  stageImages.forEach((card,i)=>{
   const region=regions[i];
   const regionDays=region?liveTrip.days.filter(d=>String(d.region||'').trim()===region):[];
-  const candidate=regionDays.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&typeof a.image==='string'&&/^(https?:\\/\\/|data:image\\/)/i.test(a.image));
+  const candidate=regionDays.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&typeof a.image==='string'&&/^(https?:\/\/|data:image\/)/i.test(a.image));
   let photo=card.querySelector('.stage-image');
   if(candidate){if(!photo){photo=document.createElement('img');photo.className='stage-image';photo.alt='';card.prepend(photo);}photo.src=candidate.image;}
   else if(photo)photo.remove();
