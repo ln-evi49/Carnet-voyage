@@ -9,7 +9,8 @@ Cette branche isole le nouveau guide familial du carnet privé existant.
 - [x] Aperçu des deux présentations : David (tarifs visibles, lecture seule) et Soline (sans tarifs, surprises masquées).
 - [ ] Connecter la publication du carnet privé vers deux documents distincts.
 - [ ] Définir et tester les règles Firestore avant toute donnée réelle.
-- [ ] Ajouter les défis pédagogiques et leur correction consultable dans les journées précédentes.
+- [ ] Ajouter un quiz de révision quotidien pour ouvrir chaque nouvelle journée, basé sur les visites de la veille.
+- [ ] Ajouter un quiz renforcé distinct pour révéler chaque activité surprise.
 - [ ] Ajouter le code commun facultatif pour les adultes, sans service payant.
 - [ ] Définir le partage des photos locales (elles ne sont pas incluses automatiquement dans la synchronisation actuelle).
 - [ ] Tester sur téléphone et ordinateur avant mise en production.
@@ -20,12 +21,14 @@ Cette branche isole le nouveau guide familial du carnet privé existant.
 2. Préparer deux publications explicitement filtrées, sans recopier l'objet complet du carnet :
    - David : itinéraire, informations pratiques, liens, GPS, tarifs et dépenses autorisées ; lecture seule.
    - Soline : itinéraire sans prix, dépenses, notes privées ni secrets ; journées révélées 24 h avant leur début.
-3. Pour Soline, une surprise reste masquée jusqu'à l'heure prévue, puis un défi pédagogique apparaît.
-4. Les questions peuvent porter sur la visite de la veille ou des jours précédents. Soline doit pouvoir rouvrir les explications du guide pour chercher, réviser et apprendre.
-5. La propriétaire accepte explicitement que les réponses et le code adulte ne soient pas considérés comme des secrets inviolables : l'objectif est éducatif, pas d'empêcher Soline de fouiller le code du site.
-6. Après une réponse correcte, la surprise se dévoile. Tentatives illimitées ; les questions peuvent être QCM, réponse libre, observation, logique ou calcul.
-7. David peut répondre au défi ou utiliser le code adulte commun ; Soline n'a pas besoin de ce code pour jouer.
-8. Les règles Firestore existantes ne seront pas modifiées sans validation explicite de la propriétaire.
+3. Chaque nouvelle journée de Soline est précédée d'un quiz de révision portant principalement sur les visites et découvertes de la veille. Une fois ce quiz réussi, la journée se déverrouille.
+4. Le quiz quotidien sert à consolider les connaissances, pas à piéger : difficulté modérée, questions variées, tentatives illimitées et possibilité de retourner consulter les journées précédentes.
+5. Chaque activité marquée comme surprise possède un second quiz, distinct et plus exigeant, qui ne s'ouvre qu'à l'heure choisie. Il porte sur des détails plus précis, des liens entre les découvertes ou une observation faite pendant le voyage. Une bonne réponse révèle la surprise.
+6. Soline doit pouvoir rouvrir les explications des jours déjà visités pour chercher, réviser et apprendre. Les questions peuvent aussi faire des liens avec plusieurs jours précédents.
+7. La propriétaire accepte explicitement que les réponses et le code adulte ne soient pas considérés comme des secrets inviolables : l'objectif est éducatif, pas d'empêcher Soline de fouiller le code du site.
+8. Après réussite du quiz quotidien, la journée se déverrouille. Après réussite du quiz renforcé, la surprise se dévoile. Dans les deux cas, tentatives illimitées.
+9. David peut passer les quiz ou utiliser le code adulte commun ; Soline joue les quiz pour ouvrir ses journées et ses surprises.
+10. Les règles Firestore existantes ne seront pas modifiées sans validation explicite de la propriétaire.
 
 ## Contraintes techniques et coût
 
@@ -48,9 +51,16 @@ Le modèle actuel contient notamment ces champs. La publication devra construire
 
 La liste est une première cartographie basée sur le modèle de départ du fichier actuel ; elle devra être complétée par l'inspection des champs réellement utilisés dans l'éditeur avant d'activer la publication.
 
-## Défis et calendrier des surprises
+## Quiz quotidiens, surprises et calendrier
 
-Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePassword`, mais son déverrouillage actuel repose sur un mot de passe local et un déverrouillage automatique proche de l'heure de l'activité. Cela ne répond pas au nouveau besoin. Le nouveau flux doit avoir ses propres champs privés : heure/date de révélation choisie, type de défi, énoncé et réponse. Ces éléments ne doivent pas être recopiés dans le document public de Soline. Avant l'heure de révélation, même le titre, la photo et l'adresse doivent être absents de ses données.
+Le guide Soline aura deux mécanismes pédagogiques complémentaires :
+
+- **Quiz quotidien de révision :** à l'heure d'ouverture de la journée (24 h avant son début), questions sur les visites de la veille. Réussite = accès à la nouvelle journée. Les journées déjà vécues restent consultables pour réviser. Difficulté modérée, tentatives illimitées.
+- **Quiz de surprise :** à l'heure choisie pour chaque activité surprise, questions plus précises et plus corsées, basées sur les détails culturels ou les observations précédentes. Réussite = révélation de l'activité. Tentatives illimitées.
+
+Les questions pourront être sous forme de QCM, réponse libre, association, observation, logique ou calcul. Pour chaque question, la propriétaire pourra définir la bonne réponse et éventuellement une explication pédagogique affichée après la validation. Le code adulte commun permettra à David (et à la propriétaire) de passer ces étapes.
+
+Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePassword`, mais son mécanisme existant ne correspond pas à ces deux nouveaux quiz. Il faudra ajouter des réglages propres au guide familial : date/heure de disponibilité, source des questions (jour précédent ou jours précédents), niveau de difficulté, énoncés, réponses et explications. Le contenu d'une surprise reste absent du guide de Soline avant son heure de révélation.
 
 ## Maquette
 
