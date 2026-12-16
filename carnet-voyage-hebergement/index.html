@@ -2412,13 +2412,35 @@ function renderFamilyPublicationPreview(){
   if(!day){host.innerHTML='<p>Aucune journée disponible.</p>';return;}
   const money=profile==='david';
   const activities=day.activities||[];
-  const imageCount=activities.filter(a=>a.image||a.hikePhoto).length+(day.photos||[]).length;
+  const plain=value=>{
+    if(value===null||value===undefined||typeof value==='boolean')return '';
+    let str=String(value).trim();
+    if(!str)return '';
+    if(str.startsWith('RICH:')){
+      const doc=new DOMParser().parseFromString(str.slice(5),'text/html');
+      doc.querySelectorAll('script,style').forEach(n=>n.remove());
+      doc.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
+      str=doc.body.textContent||'';
+    }else if(/<\/?(?:p|div|br|strong|b|em|span|ul|ol|li)[\s>]/i.test(str)){
+      const doc=new DOMParser().parseFromString(str,'text/html');
+      doc.querySelectorAll('script,style').forEach(n=>n.remove());
+      doc.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
+      str=doc.body.textContent||'';
+    }
+    return str.replace(/\\u00a0/g,' ').replace(/[ \\t]+\\n/g,'\\n').replace(/\\n{3,}/g,'\\n\\n').trim();
+  };
   const activityHtml=activities.map(a=>{
-    const details=[a.timeStart,a.timeEnd,a.duration,a.address,a.info].filter(Boolean);
+    const details=[
+      ['Horaire',plain(a.timeStart)+(a.timeEnd?' – '+plain(a.timeEnd):'')],
+      ['Durée',plain(a.duration)],
+      ['Adresse',plain(a.address)],
+      ['Informations',plain(a.info)]
+    ].filter(x=>x[1]);
     let price='';
-    if(money && String(a.price ?? '').trim()){
-      const currency=a.priceCurrency||'EUR';
-      price='💶 '+String(a.price)+' '+currency;
+    const amount=plain(a.price);
+    if(money && amount){
+      const currency=plain(a.priceCurrency)||'EUR';
+      price='💶 '+amount+' '+currency;
       if(currency!=='EUR' && Number(a.priceRate)>0){
         const min=Number(a.priceEURMin)||0, max=Number(a.priceEURMax)||min;
         const euro=min===max?formatEuros(min):'de '+formatEuros(min)+' à '+formatEuros(max);
@@ -2430,12 +2452,12 @@ function renderFamilyPublicationPreview(){
         const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
         price+=' · Total estimé : '+total;
         if(a.priceType==='personne') price+=' pour '+n+' participant'+(n>1?'s':'');
-        if(a.feeOtherLabel && a.feeOther) price+=' · '+a.feeOtherLabel+' inclus';
+        if(a.feeOtherLabel && a.feeOther) price+=' · '+plain(a.feeOtherLabel)+' inclus';
       }
     }
     return '<div style="padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);">'
-      +'<strong>'+escapeHtml(a.title||'Activité sans titre')+'</strong>'
-      +(details.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:5px;">'+details.map(escapeHtml).join(' · ')+'</div>':'')
+      +'<strong>'+escapeHtml(plain(a.title)||'Activité sans titre')+'</strong>'
+      +(details.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:5px;">'+details.map(x=>'<div><b>'+escapeHtml(x[0])+' :</b> '+escapeHtml(x[1]).replace(/\\n/g,'<br>')+'</div>').join('')+'</div>':'')
       +(price?'<div style="margin-top:6px;font-weight:700;">Tarifs : '+escapeHtml(price)+'</div>':'')
       +((a.image||a.hikePhoto)?'<div style="font-size:11px;margin-top:5px;">📷 Photo externe disponible</div>':'')
       +'</div>';
@@ -2443,11 +2465,11 @@ function renderFamilyPublicationPreview(){
   const warning=prepared.report.localImagesOmitted
     ?'<p style="color:var(--danger);font-size:12px;">⚠️ '+prepared.report.localImagesOmitted+' photo(s) enregistrée(s) uniquement sur cet appareil ne seront pas partagées. Il faudra les héberger avant publication.</p>':'';
   host.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--theme-paper);border:1px solid var(--line);">'
-    +'<div style="font-weight:700;">'+escapeHtml(dataset.tripName||'Voyage')+' · '+escapeHtml(day.title||'Journée')+'</div>'
-    +'<div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">'+escapeHtml(day.date||'Date non renseignée')+' · '+activities.length+' activité(s) · '+imageCount+' photo(s)/visuel(s) disponible(s)</div>'
-    +(day.departure?'<p style="margin:8px 0 0;">Départ : '+escapeHtml(day.departure)+'</p>':'')
-    +(day.morningAddress?'<p style="margin:5px 0 0;">Adresse de départ : '+escapeHtml(day.morningAddress)+'</p>':'')
-    +(day.attention?'<p style="margin:8px 0 0;">⚠️ '+escapeHtml(day.attention)+'</p>':'')
+    +'<div style="font-weight:700;">'+escapeHtml(plain(dataset.tripName)||'Voyage')+' · '+escapeHtml(plain(day.title)||'Journée')+'</div>'
+    +'<div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">'+escapeHtml(plain(day.date)||'Date non renseignée')+' · '+activities.length+' activité(s)</div>'
+    +(plain(day.departure)?'<p style="margin:8px 0 0;">Départ : '+escapeHtml(plain(day.departure))+'</p>':'')
+    +(plain(day.morningAddress)?'<p style="margin:5px 0 0;">Adresse de départ : '+escapeHtml(plain(day.morningAddress))+'</p>':'')
+    +(plain(day.attention)?'<p style="margin:8px 0 0;">⚠️ '+escapeHtml(plain(day.attention))+'</p>':'')
     +activityHtml
     +(activities.length?'':'<p>Aucune activité renseignée pour cette journée.</p>')
     +warning
