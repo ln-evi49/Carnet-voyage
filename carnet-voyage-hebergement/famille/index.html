@@ -20,7 +20,40 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 @media(min-width:700px){.hero{padding:36px 38px}.day{padding:26px}.activity{grid-template-columns:78px 1fr;gap:16px}}
 
 .access{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}.access p{margin:5px 0;color:var(--muted);font-size:.88rem}.code-row{display:flex;gap:8px;margin-top:12px}.code-row input{min-width:0;flex:1;border:1px solid #d8cde2;border-radius:12px;padding:10px 12px}.code-row button,.quiz button,.secondary{border:1px solid #cbb8df;background:#f3eafa;color:#5e447c;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}.small{font-size:.8rem!important}.daynav button:disabled{opacity:.55;cursor:not-allowed;background:#f3f0f5;color:#8b8292}.gate{margin-top:22px;padding-top:18px;border-top:2px dashed #d9c8e7}.gate h3{margin:0 0 5px}.gate>p,.muted{color:var(--muted);font-size:.9rem}.quiz{margin-top:14px;background:#fbf8fe;border:1px solid #e5d8ef;border-radius:16px;padding:16px}.quiz h3{margin:9px 0}.answers{display:grid;gap:8px;margin-top:12px}.answers button{text-align:left;background:#fff}.feedback{min-height:1.5em;margin:10px 0 0;font-weight:700}.feedback.success{color:#26745f}.review-panel{background:#fff;border-left:4px solid var(--mint);padding:12px;margin:10px 0;border-radius:8px}.surprise-lock{margin-top:18px}.surprise-lock .quiz{background:#fff}
-.visitor-name{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px;text-align:left}.visitor-name label{font-size:13px;font-weight:700;color:var(--ink)}.visitor-name input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}#welcome-name{margin:0;font-weight:700;color:var(--primary)}.local-load{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px}.real-activity{margin-top:12px}.real-activity p{line-height:1.55}.real-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0}.day-meta{color:var(--muted);font-size:13px}.alert-text{color:#8a3a2b;font-weight:700}.real-activity a{color:var(--primary);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}</style>
+.visitor-name{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px;text-align:left}.visitor-name label{font-size:13px;font-weight:700;color:var(--ink)}.visitor-name input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}#welcome-name{margin:0;font-weight:700;color:var(--primary)}.local-load{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px}.real-activity{margin-top:12px}.real-activity p{line-height:1.55}.real-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0}.day-meta{color:var(--muted);font-size:13px}.alert-text{color:#8a3a2b;font-weight:700}.real-activity a{color:var(--primary);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+/* Présentation éditoriale des journées réelles */
+.day-overview{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.day-overview span{background:#f2edf8;border:1px solid #e8def1;color:#625078;border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:650}
+.day-alert{background:#fff7f4;border-left:4px solid #e9a28d;border-radius:12px;padding:12px 15px;margin:16px 0;color:#754638}
+.day-alert p{margin:4px 0 0}
+.activity-card{border:1px solid var(--line);border-radius:18px;background:#fff;margin:14px 0;overflow:hidden;box-shadow:0 5px 18px #49335e0a}
+.activity-card summary{list-style:none;display:grid;grid-template-columns:58px 1fr 22px;gap:12px;align-items:start;padding:17px 15px;cursor:pointer}
+.activity-card summary::-webkit-details-marker{display:none}
+.card-time{font-weight:800;color:var(--lav-dark);font-size:.88rem;padding-top:3px}
+.card-main h3{margin:0;color:var(--ink);font-size:1.04rem;line-height:1.3}
+.card-main p{margin:5px 0 0;color:var(--muted);font-size:.86rem;line-height:1.4}
+.card-duration{display:inline-block;color:var(--muted);font-size:.78rem;margin-top:5px}
+.route-chip{display:inline-block;margin-top:8px;background:#edf6fb;color:#416d82;border-radius:99px;padding:4px 9px;font-size:.76rem;font-weight:700}
+.card-chevron{color:var(--lav-dark);font-size:1.3rem;transition:transform .2s}
+.activity-card[open] .card-chevron{transform:rotate(180deg)}
+.activity-details{padding:0 16px 17px;border-top:1px solid #f0ebf4}
+.detail-block{margin-top:15px}
+.detail-label,.next-step>span{display:block;color:var(--lav-dark);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;margin-bottom:7px}
+.activity-info{color:#51485c;font-size:.91rem;line-height:1.65}
+.activity-info p{margin:6px 0}
+.practical-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.practical-grid>div{background:#faf8fc;border-radius:10px;padding:9px 11px}
+.practical-grid span{display:block;color:var(--muted);font-size:.72rem;margin-bottom:2px}
+.practical-grid strong{font-size:.86rem;font-weight:650;overflow-wrap:anywhere}
+.detail-alert{margin-top:13px;background:#fff6f3;color:#8a4938;border-radius:10px;padding:10px 12px;font-size:.86rem}
+.real-photo{display:block;width:100%;max-height:250px;object-fit:cover;border-radius:12px;margin:15px 0 5px}
+.action-link,.detail-links a{display:inline-flex;margin:14px 8px 0 0;padding:9px 12px;border-radius:10px;background:#f0e9f7;color:#60477c;font-weight:750;font-size:.82rem;text-decoration:none}
+.detail-cost{margin-top:14px;padding:10px 12px;border-radius:10px;background:#f6f0fb;color:#5d4778;font-size:.84rem;font-weight:800}
+.next-step{margin-top:22px;padding:15px 17px;background:#f3eef8;border-radius:14px}
+.next-step strong{font-size:.9rem;font-weight:650;color:#51445f}
+@media(min-width:700px){.activity-card summary{grid-template-columns:78px 1fr 22px;padding:19px 20px}.activity-details{padding:0 20px 20px}.practical-grid{grid-template-columns:1fr 1fr}}
+
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -148,59 +181,58 @@ function loadFirstDayFromCarnet(){
 }
 function renderRealFirstDay(day){
  let out='';
- if(day.weather)out+='<p class="day-meta">☀ Météo : '+esc(day.weather)+'</p>';
- if(day.morningAddress)out+='<p class="day-meta">📍 '+esc(day.morningAddress)+'</p>';
- if(day.attention)out+='<div class="notice"><strong>À retenir</strong><p>'+esc(day.attention)+'</p></div>';
  const activities=Array.isArray(day.activities)?day.activities:[];
+ const overview=[];
+ if(day.weather)overview.push('☀ '+esc(day.weather));
+ if(day.morningAddress)overview.push('📍 '+esc(day.morningAddress));
+ if(overview.length)out+='<div class="day-overview">'+overview.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ if(day.attention)out+='<div class="day-alert"><strong>À retenir</strong><p>'+renderCarnetText(day.attention)+'</p></div>';
  if(!activities.length)out+='<p class="muted">Aucune activité n’est encore renseignée pour cette journée.</p>';
  activities.forEach((a,index)=>{
   if(!a||typeof a!=='object')return;
   const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ');
-  out+='<article class="activity real-activity"><div class="time">'+esc(time||a.duration||'')+'</div><div><h3>'+esc(a.title||('Étape '+(index+1)))+'</h3>';
-  if(a.duration)out+='<p class="day-meta">⏱ '+esc(a.duration)+'</p>';
-  if(a.info)out+='<div class="activity-info">'+renderCarnetText(a.info)+'</div>';
-  if(a.attention||a.alertText)out+='<div class="alert-text">⚠ '+renderCarnetText(a.alertText||a.attention)+'</div>';
-  if(a.address)out+='<p>📍 '+esc(a.address)+'</p>';
-  if(a.meetingAddress)out+='<p>🤝 Rendez-vous : '+esc(a.meetingAddress)+'</p>';
-  if(a.openingHours)out+='<p>🕒 Horaires : '+esc(a.openingHours)+'</p>';
-  if(a.walk)out+='<p>'+transportIcon(a.walkTransport)+' Trajet : '+esc(a.walk)+(a.walkTransport?' · '+esc(a.walkTransport):'')+'</p>';
-  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)out+='<ul>'+a.walkLegs.map(l=>'<li>'+esc([l.transport,l.text||l.duration].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>';
-  const parking=a.parking;
-   if(typeof parking==='string'&&parking.trim())out+='<p>🅿️ Stationnement : '+esc(parking.trim())+'</p>';
-   else if(parking&&typeof parking==='object'){
-    const parkingType=String(parking.type||'').trim();
-    const parkingPrice=String(parking.price||'').trim();
-    const parkingAddresses=String(parking.addresses||parking.address||'').trim();
-    const parkingParts=[];
-    if(parkingType==='gratuit')parkingParts.push('Gratuit');
-    else if(parkingType==='payant')parkingParts.push('Payant'+(parkingPrice?' · '+parkingPrice:''));
-    else if(parkingType==='inconnu')parkingParts.push('Tarif non renseigné');
-    else if(parkingPrice)parkingParts.push(parkingPrice);
-    if(parkingAddresses)parkingParts.push(parkingAddresses.split(String.fromCharCode(10)).join(' · '));
-    if(parkingParts.length)out+='<p>🅿️ Stationnement : '+parkingParts.map(esc).join(' · ')+'</p>';
-   }
-  if(a.phone)out+='<p>☎ '+esc(a.phone)+'</p>';
+  const title=a.title||('Étape '+(index+1));
+  const imageUrl=String(a.image||'');
+  const hasImage=imageUrl.startsWith('https://')||imageUrl.startsWith('http://')||imageUrl.startsWith('data:image/');
+  const route=a.walk?transportIcon(a.walkTransport)+' '+a.walk+(a.walkTransport?' · '+a.walkTransport:''):'';
+  const teaser=String(a.info||'').replace(/^RICH:/,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
   const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
-  if(a.website)links.push({label:a.siteName||'Site internet',url:a.website});
+  if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
   if(a.ticket)links.push({label:'Billets / réservation',url:a.ticket});
   const seen=new Set();
-  links.forEach(l=>{const url=safeUrl(l.url);if(url&&!seen.has(url)){seen.add(url);out+='<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></p>';}});
-  const mapAddress=a.meetingAddress||a.address;
-  if(mapAddress)out+='<p><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapAddress)+'" target="_blank" rel="noopener noreferrer">🧭 Ouvrir dans Google Maps</a></p>';
-  if(a.image){
-   const imageUrl=String(a.image);
-   if(imageUrl.startsWith('https://')||imageUrl.startsWith('http://')||imageUrl.startsWith('data:image/')){
-    out+='<img class="real-photo" src="'+esc(imageUrl)+'" alt="Photo de '+esc(a.title||'l’activité')+'">';
-    if(imageUrl.startsWith('data:image/'))out+='<p class="small">Photo locale : visible dans cet aperçu sur cet appareil uniquement, pas encore publiée dans le guide partagé.</p>';
-   }
+  let details='';
+  if(a.info)details+='<div class="detail-block"><span class="detail-label">À découvrir</span><div class="activity-info">'+renderCarnetText(a.info)+'</div></div>';
+  if(a.attention||a.alertText)details+='<div class="detail-alert">⚠ '+renderCarnetText(a.alertText||a.attention)+'</div>';
+  const practical=[];
+  if(a.address)practical.push('<div><span>Adresse</span><strong>📍 '+esc(a.address)+'</strong></div>');
+  if(a.meetingAddress)practical.push('<div><span>Rendez-vous</span><strong>🤝 '+esc(a.meetingAddress)+'</strong></div>');
+  if(a.openingHours)practical.push('<div><span>Horaires</span><strong>🕒 '+esc(a.openingHours)+'</strong></div>');
+  if(route)practical.push('<div><span>Trajet</span><strong>'+esc(route)+'</strong></div>');
+  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push('<div><span>Étapes du trajet</span><strong>'+a.walkLegs.map(l=>esc([l.transport,l.text||l.duration].filter(Boolean).join(' · '))).join('<br>')+'</strong></div>');
+  const parking=a.parking;
+  let parkingText='';
+  if(typeof parking==='string'&&parking.trim())parkingText=parking.trim();
+  else if(parking&&typeof parking==='object'){
+   const t=String(parking.type||'').trim(),p=String(parking.price||'').trim(),ad=String(parking.addresses||parking.address||'').trim(),parts=[];
+   if(t==='gratuit')parts.push('Gratuit');else if(t==='payant')parts.push('Payant'+(p?' · '+p:''));else if(p)parts.push(p);
+   if(ad)parts.push(ad.split(String.fromCharCode(10)).join(' · '));
+   parkingText=parts.join(' · ');
   }
+  if(parkingText)practical.push('<div><span>Stationnement</span><strong>🅿️ '+esc(parkingText)+'</strong></div>');
+  if(a.phone)practical.push('<div><span>Téléphone</span><strong>☎ '+esc(a.phone)+'</strong></div>');
+  if(practical.length)details+='<div class="detail-block"><span class="detail-label">Infos pratiques</span><div class="practical-grid">'+practical.join('')+'</div></div>';
+  const mapAddress=a.meetingAddress||a.address;
+  if(mapAddress)details+='<a class="action-link" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapAddress)+'" target="_blank" rel="noopener noreferrer">🧭 Ouvrir l’itinéraire</a>';
+  const validLinks=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;seen.add(u);return true;});
+  if(validLinks.length)details+='<div class="detail-links">'+validLinks.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
   if(profile==='david'&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
    const costs=[a.price?('Tarif : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Parking : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
-   out+='<p class="price">'+costs.map(esc).join(' · ')+'</p>';
+   details+='<div class="detail-cost">'+costs.map(esc).join(' · ')+'</div>';
   }
-  out+='</div></article>';
+  if(hasImage)details='<img class="real-photo" src="'+esc(imageUrl)+'" alt="Photo de '+esc(title)+'">'+(imageUrl.startsWith('data:image/')?'<p class="small">Photo locale : visible sur cet appareil uniquement, pas encore publiée dans le guide partagé.</p>':'')+details;
+  out+='<details class="activity-card"><summary><div class="card-time">'+esc(time||a.duration||'')+'</div><div class="card-main"><h3>'+esc(title)+'</h3>'+(a.duration?'<span class="card-duration">⏱ '+esc(a.duration)+'</span>':'')+(teaser?'<p>'+esc(teaser.slice(0,125))+(teaser.length>125?'…':'')+'</p>':'')+(route?'<span class="route-chip">'+esc(route)+'</span>':'')+'</div><span class="card-chevron">⌄</span></summary><div class="activity-details">'+details+'</div></details>';
  });
- if(day.nextDeparture||day.nextInfo)out+='<div class="notice"><strong>Étape suivante</strong><p>'+(day.nextDeparture?'Départ prévu : '+esc(day.nextDeparture)+' · ':'')+esc(day.nextInfo||'')+'</p></div>';
+ if(day.nextDeparture||day.nextInfo)out+='<div class="next-step"><span>Et ensuite</span><strong>'+(day.nextDeparture?'Départ prévu : '+esc(day.nextDeparture)+' · ':'')+renderCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
 }
 function quizMarkup(kind,dayNumber){
