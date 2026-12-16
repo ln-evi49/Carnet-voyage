@@ -259,6 +259,31 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
 </main>
 <script src="../firebase-config.js"></script>
+<script>
+(function(){
+ const status=document.getElementById('guide-status');
+ if(!status)return;
+ status.textContent='Préparation du guide…';
+ let reported=false;
+ function report(message){
+  if(reported)return;reported=true;
+  status.textContent='Erreur de démarrage du guide : '+message;
+ }
+ window.addEventListener('error',function(e){
+  const message=e&&e.message?e.message:'erreur JavaScript (détails indisponibles)';
+  report(message);
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e&&e.reason;
+  report(reason&&(reason.message||String(reason))||'promesse rejetée');
+ });
+ window.setTimeout(function(){
+  if(!reported&&status.textContent==='Préparation du guide…'){
+   report('le script principal ne s’est pas lancé. Vérification nécessaire du chargement de la page.');
+  }
+ },12000);
+})();
+</script>
 <script type="module">
 // Les modules Firebase sont chargés dans loadGuide() pour que toute erreur réseau
 // soit interceptée et affichée à l'écran au lieu de laisser le statut bloqué.
