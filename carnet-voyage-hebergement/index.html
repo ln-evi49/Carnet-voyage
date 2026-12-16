@@ -970,6 +970,18 @@
         <input id="fDayWeather" placeholder="Calcul automatique selon la date et la zone" /><div id="dayWeatherHint" style="font-size:10px;color:var(--ink-soft);margin-top:4px;">Moyenne climatique estimée sur les 10 années précédentes.</div>
       </div>
     </div>
+    <div class="field" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;">
+      <label class="checkbox-line" style="margin:0;">
+        <input type="checkbox" id="fDayDailyQuizRequired" onchange="toggleDayDailyQuizEditor()" />
+        <span>🧠 Quiz souvenir obligatoire pour débloquer le lendemain</span>
+      </label>
+      <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">À activer seulement pour les journées qui s’y prêtent. Si cette case est décochée, le lendemain se débloque sans quiz quotidien. Les quiz de surprise restent indépendants.</div>
+    </div>
+    <div class="field" id="dayDailyQuizEditor" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;">
+      <strong>📝 Questions du quiz souvenir</strong>
+      <p style="font-size:11px;color:var(--ink-soft);margin:5px 0 10px;">Ajoute autant de questions que nécessaire sur ce que vous avez découvert aujourd’hui. Chaque question propose 3 réponses. Les tentatives seront illimitées pour David et Soline.</p>
+      <div id="dayDailyQuizQuestions"></div>
+    </div>
     <div class="field">
       <label>⚠️ Attention (affiché en haut de la journée)</label>
       <input id="fDayAttention" placeholder="Ex. Passeport à ne pas oublier" />
@@ -4313,6 +4325,9 @@ function openNewDayModal(){
   const lastDay = state.days[state.days.length-1];
   document.getElementById('fDayDate').value = (lastDay && lastDay.date) ? addDaysISO(lastDay.date, 1) : '';
   document.getElementById('fDayDeparture').value = '';
+  document.getElementById('fDayDailyQuizRequired').checked = false;
+  renderDayDailyQuizQuestions([]);
+  toggleDayDailyQuizEditor();
   document.getElementById('fDayWeather').value = '';
   const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent='Moyenne climatique estimée sur les 10 années précédentes.';
   document.getElementById('fDayAttention').value = '';
@@ -4333,6 +4348,9 @@ function openEditDayModal(dayId){
   document.getElementById('fDayTitle').value = d.title;
   document.getElementById('fDayDate').value = d.date || '';
   document.getElementById('fDayDeparture').value = d.departure || '';
+  document.getElementById('fDayDailyQuizRequired').checked = d.dailyQuizRequired === true;
+  renderDayDailyQuizQuestions(d.dailyQuizQuestions || []);
+  toggleDayDailyQuizEditor();
   document.getElementById('fDayWeather').value = d.weather || '';
   const weatherHint=document.getElementById('dayWeatherHint');if(weatherHint)weatherHint.textContent=d.weather?'Météo enregistrée · recalcul automatique à partir de la date et de la zone.':'Moyenne climatique estimée sur les 10 années précédentes.';
   if(d.date&&!d.weather)setTimeout(requestDayWeather,0);
@@ -4358,10 +4376,77 @@ function closeDayModal(){
   document.getElementById('dayOverlay').classList.remove('active');
   editingDay = null;
 }
+let dayDailyQuizDraft=[];
+function toggleDayDailyQuizEditor(){
+  const enabled=document.getElementById('fDayDailyQuizRequired')?.checked===true;
+  const editor=document.getElementById('dayDailyQuizEditor');
+  if(editor)editor.style.display=enabled?'block':'none';
+}
+function renderDayDailyQuizQuestions(saved){
+  dayDailyQuizDraft=(Array.isArray(saved)?saved:[]).map(q=>{
+    const choices=Array.isArray(q.choices)?q.choices.slice(0,4):[];
+    while(choices.length<2)choices.push('');
+    return {question:q.question||'',choices,correctIndex:Math.min(Number(q.correctIndex)||0,choices.length-1),explanation:q.explanation||''};
+  });
+  drawDayDailyQuizQuestions();
+}
+function drawDayDailyQuizQuestions(){
+  const host=document.getElementById('dayDailyQuizQuestions');
+  if(!host)return;
+  host.innerHTML=dayDailyQuizDraft.map((q,i)=>{
+    const letters=['A','B','C','D'];
+    const answers=q.choices.map((choice,j)=>'<div class="field" data-answer-wrap="'+j+'" style="'+(j<q.choices.length?'':'display:none;')+'"><label>Réponse '+letters[j]+'</label><input data-answer="'+j+'" value="'+escapeHtml(choice)+'" placeholder="Proposition '+letters[j]+'" /></div>').join('');
+    return '<div data-day-quiz-card="'+i+'" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px;">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Question '+(i+1)+'</strong><button type="button" class="btn ghost" data-remove-question="'+i+'" style="padding:5px 9px;">Supprimer</button></div>'
+      +'<label>Énoncé</label><input data-question value="'+escapeHtml(q.question)+'" placeholder="Ex. Quel monument avons-nous visité ?" />'
+      +'<div class="field" style="margin-top:8px;"><label>Nombre de réponses</label><select data-answer-count><option value="2" '+(q.choices.length===2?'selected':'')+'>2 réponses</option><option value="3" '+(q.choices.length===3?'selected':'')+'>3 réponses</option><option value="4" '+(q.choices.length===4?'selected':'')+'>4 réponses</option></select></div>'
+      +'<div class="field-row" style="margin-top:7px;flex-wrap:wrap;">'+answers+'</div>'
+      +'<div class="field"><label>Bonne réponse</label><select data-correct>'+q.choices.map((v,j)=>'<option value="'+j+'" '+(q.correctIndex===j?'selected':'')+'>'+letters[j]+'</option>').join('')+'</select></div>'
+      +'<label>Petite explication (facultative)</label><input data-explanation value="'+escapeHtml(q.explanation)+'" placeholder="Pourquoi cette réponse est la bonne ?" />'
+      +'</div>';
+  }).join('')+'<button type="button" class="btn secondary" id="addDayQuizQuestion" style="margin-top:12px;">＋ Ajouter une question</button>';
+  host.querySelectorAll('[data-day-quiz-card]').forEach(card=>{
+    const i=Number(card.dataset.dayQuizCard),draft=dayDailyQuizDraft[i];
+    card.querySelector('[data-question]').addEventListener('input',e=>draft.question=e.target.value);
+    card.querySelector('[data-explanation]').addEventListener('input',e=>draft.explanation=e.target.value);
+    card.querySelectorAll('[data-answer]').forEach(input=>input.addEventListener('input',e=>draft.choices[Number(e.target.dataset.answer)]=e.target.value));
+    card.querySelector('[data-answer-count]').addEventListener('change',e=>{
+      const count=Number(e.target.value);
+      draft.choices=draft.choices.slice(0,count);
+      while(draft.choices.length<count)draft.choices.push('');
+      draft.correctIndex=Math.min(draft.correctIndex,count-1);
+      drawDayDailyQuizQuestions();
+    });
+    card.querySelector('[data-correct]').addEventListener('change',e=>draft.correctIndex=Number(e.target.value));
+    card.querySelector('[data-remove-question]').addEventListener('click',()=>{dayDailyQuizDraft.splice(i,1);drawDayDailyQuizQuestions();});
+  });
+  document.getElementById('addDayQuizQuestion').addEventListener('click',()=>{
+    dayDailyQuizDraft.push({question:'',choices:['',''],correctIndex:0,explanation:''});
+    drawDayDailyQuizQuestions();
+  });
+}
+function collectDayDailyQuizQuestions(){
+  const result=[];
+  for(let i=0;i<dayDailyQuizDraft.length;i++){
+    const q=dayDailyQuizDraft[i];
+    const hasAny=q.question.trim()||q.choices.some(v=>v.trim())||q.explanation.trim();
+    if(!hasAny)continue;
+    if(!q.question.trim()||q.choices.length<2||q.choices.some(v=>!v.trim())){
+      alert('Pour la question '+(i+1)+', complète l’énoncé et les '+q.choices.length+' réponses, ou supprime cette question.');
+      return null;
+    }
+    result.push({question:q.question.trim(),choices:q.choices.map(v=>v.trim()),correctIndex:q.correctIndex,explanation:q.explanation.trim()});
+  }
+  return result;
+}
 function saveDay(){
   const title = document.getElementById('fDayTitle').value.trim() || 'Sans titre';
   const date = document.getElementById('fDayDate').value;
   const departure = document.getElementById('fDayDeparture').value;
+  const dailyQuizRequired = document.getElementById('fDayDailyQuizRequired').checked;
+  const dailyQuizQuestions = collectDayDailyQuizQuestions();
+  if(dailyQuizQuestions===null)return;
+  if(dailyQuizRequired&&dailyQuizQuestions.length===0){alert('Ajoute au moins une question pour activer le quiz souvenir.');return;}
   const weather = document.getElementById('fDayWeather').value.trim();
   const attention = document.getElementById('fDayAttention').value.trim();
   const morningAddress = document.getElementById('fDayMorningAddress').value.trim();
@@ -4375,7 +4460,7 @@ function saveDay(){
     const d = state.days.find(x=>x.id===editingDay);
     const oldIndex=state.days.indexOf(d);
     const newIndex=Math.max(0,Math.min(state.days.length-1,Number(document.getElementById('fDayPosition').value)||0));
-    d.title = title; d.date = date; d.color = pickedDayColor;
+    d.title = title; d.date = date; d.color = pickedDayColor; d.dailyQuizRequired = dailyQuizRequired; d.dailyQuizQuestions = dailyQuizQuestions;
     d.departure = departure; d.weather = weather; d.weatherAuto = true; d.attention = attention;
     d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
     d.region = document.getElementById('fDayRegion').value || 'other';
@@ -4386,7 +4471,7 @@ function saveDay(){
     }
     savedDayId = d.id;
   } else {
-    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, activities:[]};
+    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, dailyQuizRequired, dailyQuizQuestions, activities:[]};
     nd.region=document.getElementById('fDayRegion').value || ((currentView==='region' || currentView==='day') && activeRegionId ? activeRegionId : 'other');
     state.days.push(nd);
     activeDayId = nd.id;
