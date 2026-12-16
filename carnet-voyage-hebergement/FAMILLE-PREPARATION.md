@@ -62,6 +62,17 @@ Les questions pourront être sous forme de QCM, réponse libre, association, obs
 
 Le carnet actuel possède déjà un indicateur `surprise` et un `surprisePassword`, mais son mécanisme existant ne correspond pas à ces deux nouveaux quiz. Il faudra ajouter des réglages propres au guide familial : date/heure de disponibilité, source des questions (jour précédent ou jours précédents), niveau de difficulté, énoncés, réponses et explications. Le contenu d'une surprise reste absent du guide de Soline avant son heure de révélation.
 
+
+### Règles communes des défis pour David et Soline
+
+- Les quiz quotidiens sont communs aux deux membres de la famille : David peut lui aussi répondre aux questions sur les visites de la veille.
+- Chaque journée se débloque après réussite du quiz portant sur la journée précédente, avec tentatives illimitées et possibilité de revenir consulter les fiches déjà vues.
+- Le quiz de surprise est distinct du quiz quotidien, plus exigeant, et ne révèle que l'activité surprise concernée.
+- Le même code adulte pourra être utilisé par David ou l'utilisatrice pour passer les quiz et ouvrir directement le programme.
+- Le code adulte reste une facilité d'accès, pas une protection forte contre quelqu'un qui inspecte le site.
+- Les différences entre les deux liens restent limitées aux données affichées : David voit les tarifs et dépenses ; Soline ne les reçoit pas.
+- La maquette interactive illustre maintenant les deux types de quiz, la progression par journée et le partage des défis entre profils. Elle reste une démonstration avec contenu fictif ; le code adulte n'y est volontairement pas configuré.
+
 ## Maquette
 
 La page `famille/index.html` est une maquette visuelle autonome. Les exemples sont fictifs et clairement signalés comme tels. Elle ne lit aucune donnée Firebase et n'expose aucun vrai secret. Elle n'est pas encore publiée sur le site principal.
