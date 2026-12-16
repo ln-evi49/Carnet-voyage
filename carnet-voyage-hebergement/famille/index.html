@@ -82,8 +82,29 @@ const dayData={
   3:{title:'Poursuivre le voyage',date:'Le jour suivant',summary:'La suite du programme.',dailyQuizRequired:false,activities:[['09:30','Nouvelle exploration','La suite du programme et ses informations pratiques.']]}
 };
 function esc(value){
- return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
+  return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ }
+ function renderCarnetText(value){
+  const str=String(value??'');
+  if(!str.startsWith('RICH:'))return esc(str).split(String.fromCharCode(10)).join('<br>');
+  const doc=new DOMParser().parseFromString(str.slice(5),'text/html');
+  const allowed=new Set(['B','STRONG','I','EM','U','BR','DIV','P','SPAN','MARK']);
+  function clean(node){
+   if(node.nodeType===Node.TEXT_NODE)return esc(node.nodeValue).split(String.fromCharCode(10)).join('<br>');
+   if(node.nodeType!==Node.ELEMENT_NODE)return '';
+   const tag=node.tagName;
+   if(!allowed.has(tag))return Array.from(node.childNodes).map(clean).join('');
+   if(tag==='BR')return '<br>';
+   const name=tag.toLowerCase();
+   let attrs='';
+   if((tag==='SPAN'||tag==='MARK')&&node.style){
+    const bg=node.style.backgroundColor||'';
+    if(bg.startsWith('#')||bg.startsWith('rgb('))attrs=' style="background-color:'+esc(bg)+'"';
+   }
+   return '<'+name+attrs+'>'+Array.from(node.childNodes).map(clean).join('')+'</'+name+'>';
+  }
+  return Array.from(doc.body.childNodes).map(clean).join('');
+ }
 function safeUrl(value){
  const v=String(value||'').trim();
  return v.startsWith('https://')||v.startsWith('http://')?v:'';
@@ -126,14 +147,27 @@ function renderRealFirstDay(day){
   const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ');
   out+='<article class="activity real-activity"><div class="time">'+esc(time||a.duration||'')+'</div><div><h3>'+esc(a.title||('Étape '+(index+1)))+'</h3>';
   if(a.duration)out+='<p class="day-meta">⏱ '+esc(a.duration)+'</p>';
-  if(a.info)out+='<p>'+esc(a.info)+'</p>';
-  if(a.attention||a.alertText)out+='<p class="alert-text">⚠ '+esc(a.alertText||a.attention)+'</p>';
+  if(a.info)out+='<div class="activity-info">'+renderCarnetText(a.info)+'</div>';
+  if(a.attention||a.alertText)out+='<div class="alert-text">⚠ '+renderCarnetText(a.alertText||a.attention)+'</div>';
   if(a.address)out+='<p>📍 '+esc(a.address)+'</p>';
   if(a.meetingAddress)out+='<p>🤝 Rendez-vous : '+esc(a.meetingAddress)+'</p>';
   if(a.openingHours)out+='<p>🕒 Horaires : '+esc(a.openingHours)+'</p>';
   if(a.walk)out+='<p>🚶 Trajet : '+esc(a.walk)+(a.walkTransport?' · '+esc(a.walkTransport):'')+'</p>';
   if(Array.isArray(a.walkLegs)&&a.walkLegs.length)out+='<ul>'+a.walkLegs.map(l=>'<li>'+esc([l.transport,l.text||l.duration].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>';
-  if(a.parking)out+='<p>🅿️ Stationnement : '+esc(typeof a.parking==='string'?a.parking:JSON.stringify(a.parking))+'</p>';
+  const parking=a.parking;
+   if(typeof parking==='string'&&parking.trim())out+='<p>🅿️ Stationnement : '+esc(parking.trim())+'</p>';
+   else if(parking&&typeof parking==='object'){
+    const parkingType=String(parking.type||'').trim();
+    const parkingPrice=String(parking.price||'').trim();
+    const parkingAddresses=String(parking.addresses||parking.address||'').trim();
+    const parkingParts=[];
+    if(parkingType==='gratuit')parkingParts.push('Gratuit');
+    else if(parkingType==='payant')parkingParts.push('Payant'+(parkingPrice?' · '+parkingPrice:''));
+    else if(parkingType==='inconnu')parkingParts.push('Tarif non renseigné');
+    else if(parkingPrice)parkingParts.push(parkingPrice);
+    if(parkingAddresses)parkingParts.push(parkingAddresses.split(String.fromCharCode(10)).join(' · '));
+    if(parkingParts.length)out+='<p>🅿️ Stationnement : '+parkingParts.map(esc).join(' · ')+'</p>';
+   }
   if(a.phone)out+='<p>☎ '+esc(a.phone)+'</p>';
   const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
   if(a.website)links.push({label:a.siteName||'Site internet',url:a.website});
