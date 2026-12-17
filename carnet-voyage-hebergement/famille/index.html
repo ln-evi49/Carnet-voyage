@@ -1510,6 +1510,26 @@ function applyGuideDesign(value){
  root.style.setProperty('--guide-radius',Math.max(8,Math.min(32,Number(d.radius)||22))+'px');
  const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=primary;
 }
+function guideImageUrl(value){return typeof value==='string'&&/^(https?:\\/\\/|data:image\\/)/i.test(value)?value:'';}
+function applyGuidePhotos(){
+ const firstDay=trip.days[0]||{};
+ const firstDayPhoto=(Array.isArray(firstDay.photos)?firstDay.photos:[]).find(p=>p&&guideImageUrl(p.url));
+ const firstActivity=(trip.days.flatMap(d=>Array.isArray(d.activities)?d.activities:[])).find(a=>a&&guideImageUrl(a.image||a.hikePhoto));
+ const coverUrl=firstDayPhoto?guideImageUrl(firstDayPhoto.url):(firstActivity?guideImageUrl(firstActivity.image||firstActivity.hikePhoto):'');
+ const cover=document.getElementById('cover-photo');
+ if(coverUrl){cover.src=coverUrl;cover.hidden=false;}else{cover.removeAttribute('src');cover.hidden=true;}
+ document.querySelectorAll('.stage-card[data-region]').forEach(card=>{
+  const region=card.dataset.region;
+  const regionDays=trip.days.filter(d=>regionKey(d.region)===region);
+  const regionPhoto=regionDays.flatMap(d=>Array.isArray(d.photos)?d.photos:[]).find(p=>p&&guideImageUrl(p.url));
+  const activity=regionDays.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&guideImageUrl(a.image||a.hikePhoto));
+  const url=regionPhoto?guideImageUrl(regionPhoto.url):(activity?guideImageUrl(activity.image||activity.hikePhoto):'');
+  if(!url)return;
+  let img=card.querySelector('.stage-image');
+  if(!img){img=document.createElement('img');img.className='stage-image';img.alt='';img.loading='lazy';card.prepend(img);}
+  img.src=url;
+ });
+}
 async function loadGuide(){
  if(!profile||! /^[a-f0-9]{48}$/i.test(shareId)){statusEl.textContent='Lien incomplet ou invalide. Demande à l’organisatrice de te renvoyer le bon lien.';content.innerHTML='';return;}
  try{
@@ -1543,8 +1563,7 @@ async function loadGuide(){
   document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
   document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
-  const coverImage=document.getElementById('cover-photo');coverImage.removeAttribute('src');coverImage.hidden=true;
-  buildOverview();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
+  buildOverview();applyGuidePhotos();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
  }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
