@@ -561,14 +561,14 @@ async function geocodePlace(label,regionLabel){
 }
 function makeGuideMap(containerId,mode){
  const el=document.getElementById(containerId);if(!el) return null;
- const map=L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
+ const map=window.L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
  const tiles=mode==='satellite'
-  ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})
-  : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+  ? window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})
+  : window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
  tiles.addTo(map);return map;
 }
 function markerIcon(number){
- return L.divIcon({className:'',html:'<div class="guide-map-marker"><span>'+String(number)+'</span></div>',iconSize:[30,30],iconAnchor:[15,27]});
+ return window.L.divIcon({className:'',html:'<div class="guide-map-marker"><span>'+String(number)+'</span></div>',iconSize:[30,30],iconAnchor:[15,27]});
 }
 async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
  const status=document.getElementById(containerId+'-status');if(!stops.length){if(status)status.textContent='Les adresses des étapes seront nécessaires pour afficher le parcours.';return;}
@@ -585,9 +585,9 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(!document.getElementById(containerId))return;
   if(!points.length){if(status)status.textContent='Adresses introuvables pour le moment. Vérifie les adresses dans le carnet ou réessaie avec une connexion Internet.';map.remove();return;}
   const latlngs=points.map(p=>[p.lat,p.lng]);
-  if(points.length>1)L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
+  if(points.length>1)window.L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
   points.forEach(p=>{
-   const marker=L.marker([p.lat,p.lng],{icon:markerIcon(p.number)}).addTo(map);
+   const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number)}).addTo(map);
    marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
   });
