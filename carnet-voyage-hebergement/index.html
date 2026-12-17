@@ -4848,7 +4848,7 @@ function removeWalkLeg(idx){
   pickedWalkLegs.splice(idx,1);
   renderWalkLegs();
 }
-function activityIconId(a){const legs=getWalkLegs(a);return (a.category==='transport'&&legs.length?legs[0].transport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
+function activityIconId(a){const legs=getWalkLegs(a);const legTransport=legs.length?legs[0].transport:'';return ((a.category==='transport'||legTransport==='avion'||legTransport==='avion-long-courrier')&&legTransport?legTransport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
 function getWalkLegs(a){
   if(Array.isArray(a.walkLegs) && a.walkLegs.length) return a.walkLegs;
   if(a.walk) return [{transport:a.walkTransport||'voiture', text:a.walk}];
