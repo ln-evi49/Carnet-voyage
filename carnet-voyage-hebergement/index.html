@@ -4689,6 +4689,7 @@ function openEditDayModal(dayId, focusDayQuiz=false){
   document.getElementById('fDayNextInfo').value = d.nextInfo || '';
   renderDayColorPicker();
   document.getElementById('dayOverlay').classList.add('active');
+  if(focusDayQuiz)setTimeout(()=>document.getElementById('dayDailyQuizEditor')?.scrollIntoView({behavior:'smooth',block:'center'}),120);
 }
 function closeDayModal(){
   // En annulant l'édition du départ de demain, rester sur le jour qui était ouvert.
