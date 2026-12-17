@@ -2384,6 +2384,8 @@ function applyRemoteState(json){
   deferredRemote = json;
   tryApplyRemote();
 }
+// sync.js est un module : on expose explicitement ce point d'entrée sur window.
+window.applyRemoteState = applyRemoteState;
 function tryApplyRemote(){
   clearTimeout(deferredTimer);
   if(deferredRemote === null) return;
