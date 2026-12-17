@@ -595,7 +595,7 @@ function renderRealFirstDay(day){
 
 function daySummary(d){return [d.departure?'Départ '+d.departure:'',d.region||''].filter(Boolean).join(' · ')||'Programme de la journée';}
 
-let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0;
+let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0,globalDayMarkers={};
 const geoCacheKey='familyGuideGeoCacheV1';
 function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
@@ -643,6 +643,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(containerId==='day-map'&&dayMapInstance){dayMapInstance.remove();dayMapInstance=map;}
   if(containerId==='global-map')globalMapInstance=map;if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;
   const points=[];
+  if(containerId==='global-map')globalDayMarkers={};
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
    if(point)points.push({...point,stop,number:i+1});
@@ -654,6 +655,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   points.forEach(p=>{
    const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number)}).addTo(map);
    marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
+   if(containerId==='global-map'&&Number.isInteger(p.stop.dayIndex))globalDayMarkers[p.stop.dayIndex]=marker;
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
   });
   if(points.length===1)map.setView(latlngs[0],containerId==='global-map'?6:13);else map.fitBounds(latlngs,{padding:containerId==='global-map'?[42,42]:[28,28],maxZoom:containerId==='global-map'?7:12});
@@ -857,13 +859,19 @@ function renderAirJourney(){
  renderAirMap(rows);
 }
 
-function syncOverviewDaySelection(index){
- const panel=document.getElementById('global-map-panel');if(!panel)return;
- panel.querySelectorAll('[data-overview-day]').forEach(button=>{
+function focusOverviewDay(index){
+ const marker=globalDayMarkers[index],map=globalMapInstance;
+ if(!marker||!map)return;
+ map.flyTo(marker.getLatLng(),Math.max(map.getZoom(),8),{duration:.65});
+ marker.openTooltip();
+}
+function syncOverviewDaySelection(index,focusMap=false){
+ const panel=document.getElementById('global-map-panel');if(panel)panel.querySelectorAll('[data-overview-day]').forEach(button=>{
   const selected=Number(button.dataset.overviewDay)===Number(index);
   button.classList.toggle('is-selected',selected);
   if(selected)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
  });
+ if(focusMap)focusOverviewDay(index);
 }
 function buildOverview(){
  const stageDefs=[
@@ -904,8 +912,8 @@ function buildOverview(){
  overviewStops.sort((a,b)=>a.dayIndex-b.dayIndex);
  overviewPanel.innerHTML='<div class="overview-map-top"><div><span class="overview-map-eyebrow">LE PARCOURS EN UN COUP D’ŒIL</span><h3>Notre itinéraire</h3><p>Les journées et grandes régions reliées dans l’ordre du voyage</p></div><span class="overview-map-badge">✦ SATELLITE</span></div><div id="global-map" class="guide-map overview-map" role="img" aria-label="Carte satellite générale du voyage"></div><p class="guide-map-status" id="global-map-status">'+(overviewStops.length?'Préparation de votre parcours…':'Les points apparaîtront dès que les adresses des journées seront renseignées.')+'</p><div class="overview-map-rail" id="overview-map-rail">'+regions.map((region,i)=>{const days=trip.days.filter(d=>String(d.region||'').trim()===region.id);return '<button type="button" class="overview-map-stop" data-overview-region="'+esc(region.id)+'"><span class="overview-map-stop-number">'+(i+1)+'</span><span><strong>'+esc(region.label)+'</strong><small>'+(days.length?days.length+' journée'+(days.length>1?'s':''):'À compléter')+'</small></span><span class="overview-map-chevron">›</span></button>';}).join('')+'</div><div class="overview-day-rail"><div class="overview-day-rail-heading"><strong>Les journées du voyage</strong><small>Choisis une journée pour ouvrir son programme</small></div>'+trip.days.map((d,i)=>{const hasAddress=!!(d.morningAddress||(Array.isArray(d.activities)&&d.activities.some(a=>a&&(a.meetingAddress||a.address))));return '<button type="button" class="overview-day-stop" data-overview-day="'+i+'"><span class="overview-day-stop-number">'+(i+1)+'</span><span class="overview-day-stop-copy"><strong>'+esc(d.title||('Journée '+(i+1)))+'</strong><small>'+esc(d.date||'')+(d.region?' · '+esc((stageDefs.find(x=>x.id===d.region)||{label:d.region}).label):'')+'</small></span><span class="overview-day-stop-state">'+(hasAddress?'⌖':'À localiser')+'</span></button>';}).join('')+'</div>';
  overviewPanel.querySelectorAll('[data-overview-region]').forEach(button=>button.addEventListener('click',()=>{const target=grid.querySelector('[data-region="'+button.dataset.overviewRegion+'"]');if(target)target.click();}));
- overviewPanel.querySelectorAll('[data-overview-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.overviewDay);if(!Number.isInteger(index))return;syncOverviewDaySelection(index);if(canOpen(index))renderDay(index);else{const day=trip.days[index],date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null,status=document.getElementById('global-map-status');if(status)status.textContent=unlockDate?'Cette journée sera accessible le '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Cette journée est verrouillée par le quiz souvenir de la veille.';}}));
- if(overviewStops.length)renderGuideMap('global-map',overviewStops,'satellite','Indonésie',stop=>{if(Number.isInteger(stop.dayIndex)){syncOverviewDaySelection(stop.dayIndex);if(canOpen(stop.dayIndex))renderDay(stop.dayIndex);else{const status=document.getElementById('global-map-status');if(status)status.textContent='Cette journée est encore verrouillée.';}}});
+ overviewPanel.querySelectorAll('[data-overview-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.overviewDay);if(!Number.isInteger(index))return;syncOverviewDaySelection(index,true);if(canOpen(index))renderDay(index);else{const day=trip.days[index],date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null,status=document.getElementById('global-map-status');if(status)status.textContent=unlockDate?'Cette journée sera accessible le '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Cette journée est verrouillée par le quiz souvenir de la veille.';}}));
+ if(overviewStops.length)renderGuideMap('global-map',overviewStops,'satellite','Indonésie',stop=>{if(Number.isInteger(stop.dayIndex)){syncOverviewDaySelection(stop.dayIndex,true);if(canOpen(stop.dayIndex))renderDay(stop.dayIndex);else{const status=document.getElementById('global-map-status');if(status)status.textContent='Cette journée est encore verrouillée.';}}});
  let panel=document.getElementById('region-map-panel');
  if(!panel){panel=document.createElement('section');panel.id='region-map-panel';panel.className='guide-map-panel';grid.insertAdjacentElement('afterend',panel);}
  grid.querySelectorAll('[data-region]').forEach(button=>button.addEventListener('click',()=>{grid.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('selected',x===button));renderRegionMap(button.dataset.region);}));
@@ -949,7 +957,7 @@ function renderQuiz(d,index){
  return html;
 }
 function renderDay(index){
- activeDay=index;renderNav();
+ activeDay=index;renderNav();syncOverviewDaySelection(index,true);
  const d=trip.days[index];
  if(!canOpen(index)){
   const date=parseDate(d.date);const unlockDate=date?new Date(date.getTime()-86400000):null;
