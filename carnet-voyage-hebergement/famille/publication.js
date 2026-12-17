@@ -16,14 +16,14 @@
       const question=String(q.question??'').trim();
       const rawIndex=Number(q.correctIndex);
       const correctIndex=Number.isInteger(rawIndex)?rawIndex:0;
-      return {question,choices,correctIndex:Math.max(0,Math.min(correctIndex,Math.max(0,choices.length-1))),explanation:String(q.explanation??'').trim()};
+      return {question,choices,correctIndex:Math.max(0,Math.min(correctIndex,Math.max(0,choices.length-1))),theme:String(q.theme??q.category??'').trim(),category:String(q.category??q.theme??'').trim(),explanation:String(q.explanation??'').trim()};
     }).filter(q=>q.question&&q.choices.length>=2&&q.choices.every(Boolean));
   }
   function copyFields(source,fields){const out={};fields.forEach(k=>{if(Object.prototype.hasOwnProperty.call(source,k)&&source[k]!==undefined)out[k]=source[k];});return out;}
   function safeImage(v,report){if(typeof v!=='string'||!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^data:image\//i.test(v))report.localImagesOmitted++;return '';}
   function copyLinks(v){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>copyFields(x,['name','label','title','url'])).filter(x=>x.url):[];}
   function copyPhotos(v,report){return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>{const p=copyFields(x,['title','caption','alt','sourceUrl']);p.url=safeImage(x.url,report);return p;}).filter(p=>p.url):[];}
-  function cleanSurpriseQuiz(value){if(!value||typeof value!=='object')return null;const question=String(value.question||'').trim();const choices=Array.isArray(value.choices)?value.choices.slice(0,4).map(v=>String(v||'').trim()):[];const correctIndex=Number(value.correctIndex);if(!question||choices.length!==4||choices.some(v=>!v)||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3)return null;return {question,choices,correctIndex};}
+  function cleanSurpriseQuiz(value){if(!value||typeof value!=='object')return null;const question=String(value.question||'').trim();const choices=Array.isArray(value.choices)?value.choices.slice(0,4).map(v=>String(v||'').trim()):[];const correctIndex=Number(value.correctIndex);if(!question||choices.length!==4||choices.some(v=>!v)||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3)return null;return {question,choices,correctIndex,theme:String(value.theme??value.category??'').trim(),category:String(value.category??value.theme??'').trim(),explanation:String(value.explanation??'').trim()};}
   function copyActivity(a,prices,report){const o=copyFields(a,ACTIVITY_FIELDS);o.surpriseQuiz=cleanSurpriseQuiz(a.surpriseQuiz);o.image=safeImage(a.image,report);o.hikePhoto=safeImage(a.hikePhoto,report);o.websiteLinks=copyLinks(a.websiteLinks);o.ticketLinks=copyLinks(a.ticketLinks);if(a.parking&&typeof a.parking==='object')o.parking=copyFields(a.parking,prices?['type','price','addresses']:['type','addresses']);if(prices)Object.assign(o,copyFields(a,PRICE_FIELDS));return o;}
   const GUIDE_FONTS=["'Fredoka',sans-serif","'Playfair Display',serif","'DM Sans',sans-serif","Georgia,serif","Arial,sans-serif","Verdana,sans-serif"];
   function cleanGuideDesign(value){
