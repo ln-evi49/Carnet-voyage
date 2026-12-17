@@ -1028,7 +1028,7 @@ function collectAirJourney(){
   if(!toMatch)return {timeStart:'',timeEnd:'',duration:'',info:''};
   const chunk=clean.slice(fromMatch.index,toMatch.index+segment.to.length);
   const times=[...chunk.matchAll(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
-  const durationMatch=chunk.match(/\\b(\d+\s*h(?:\s*\d{1,2}\s*(?:min|m)?)?|\d+\s*(?:min|minutes?))\\b/i);
+  const durationMatch=chunk.match(/\b(\d+\s*h(?:\s*\d{1,2}\s*(?:min|m)?)?|\d+\s*(?:min|minutes?))\b/i);
   return {timeStart:times[0]||'',timeEnd:times[1]||'',duration:durationMatch?durationMatch[1]:'',info:chunk.trim()};
  }
  return segments.map(segment=>{
