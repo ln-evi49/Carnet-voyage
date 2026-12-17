@@ -4299,7 +4299,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const alertTextVisible = (alertTextValue.startsWith('RICH:')
     ? new DOMParser().parseFromString(alertTextValue.slice(5), 'text/html').body.textContent
     : new DOMParser().parseFromString(alertTextValue, 'text/html').body.textContent || alertTextValue)
-    .replace(/[\\u00a0\\u200b-\\u200d\\ufeff]/g, ' ').trim();
+    .replace(/[\u00a0\u200b-\u200d\ufeff]/g, ' ').trim();
   const hasTodoText = alertTextVisible.length > 0;
   const hasTodoFlag = hasTodoText && (a.alert === true || a.alert === 1 || a.alert === 'true');
   const todoColor = ['green','yellow','orange','red'].includes(a.alertColor) ? a.alertColor : 'red';
