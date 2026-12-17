@@ -4173,8 +4173,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     </div>`);
   };
   const hasActualAddress = !!(addressBlock || parkingBlock);
-  addSec('lieu', hasActualAddress ? '📍' : '🚗', hasActualAddress ? 'Adresse' : 'Trajet', [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
-    trunc(legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · '), 40));
+  const planeLegForSection=legsForGap.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));
+  const travelSectionIcon=hasActualAddress ? '📍' : (planeLegForSection ? '✈️' : '🚗');
+  const travelSectionPreview=legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · ');
+  addSec('lieu', travelSectionIcon, hasActualAddress ? 'Adresse' : (planeLegForSection && travelSectionPreview ? 'Trajet · '+travelSectionPreview : 'Trajet'), [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
+    trunc(travelSectionPreview, 40));
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
@@ -4916,7 +4919,7 @@ function removeWalkLeg(idx){
   pickedWalkLegs.splice(idx,1);
   renderWalkLegs();
 }
-function activityIconId(a){const legs=getWalkLegs(a);const legTransport=legs.length?legs[0].transport:'';return ((a.category==='transport'||legTransport==='avion'||legTransport==='avion-long-courrier')&&legTransport?legTransport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
+function activityIconId(a){const legs=getWalkLegs(a);const planeLeg=legs.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));const legTransport=planeLeg?planeLeg.transport:(legs.length?legs[0].transport:'');return ((a.category==='transport'||planeLeg)&&legTransport?legTransport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
 function getWalkLegs(a){
   if(Array.isArray(a.walkLegs) && a.walkLegs.length) return a.walkLegs;
   if(a.walk) return [{transport:a.walkTransport||'voiture', text:a.walk}];
