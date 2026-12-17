@@ -595,7 +595,7 @@ function parseDate(value){
 function quizRequired(d){return d&&d.dailyQuizRequired===true&&Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0;}
 function dateUnlocked(d,index){
  // Le premier jour sert de porte d'entrée au guide : il est toujours consultable.
- if(index===0||profile==='david')return true;
+ if(index===0||profile==='david'||profile==='family')return true;
  const date=parseDate(d.date);if(!date)return false;
  return Date.now()>=date.getTime()-86400000;
 }
@@ -604,8 +604,10 @@ function canOpen(index){
  if(!dateUnlocked(trip.days[index],index))return false;
  // Tous les quiz obligatoires des journées précédentes doivent être validés.
  // Un jour verrouillé ne peut donc jamais être contourné en ouvrant un jour ultérieur.
- for(let i=0;i<index;i++){
-  if(quizRequired(trip.days[i])&&!dailyPassed.has(i))return false;
+ if(profile==='soline'){
+  for(let i=0;i<index;i++){
+   if(quizRequired(trip.days[i])&&!dailyPassed.has(i))return false;
+  }
  }
  return true;
 }
@@ -1310,9 +1312,10 @@ function renderNav(){
  });
 }
 function renderQuiz(d,index){
- const qs=d.dailyQuizQuestions||[];
- if(!quizRequired(d)||dailyPassed.has(index))return '';
- let html='<div class="gate"><h3>✨ DAY&#39;FI — Le défi du jour</h3><p>Teste ta mémoire, relève le défi et débloque la prochaine étape ! Marque plus de points que les autres participants. Pour chaque question, choisis ton niveau avant de découvrir la question.</p><form id="daily-quiz-form" class="quiz">';
+ const qs=Array.isArray(d.dailyQuizQuestions)?d.dailyQuizQuestions:[];
+ if(!qs.length||dailyPassed.has(index))return '';
+ const familyOptional=profile==='family';
+ let html='<div class="gate"><h3>✨ DAY&#39;FI — Le défi du jour</h3><p>'+(familyOptional?'Envie de jouer ? Relève le défi, gagne des points et grimpe dans le classement familial. La participation est entièrement facultative : toutes les journées restent accessibles.':'Teste ta mémoire, relève le défi et débloque la prochaine étape ! Marque plus de points que les autres participants. Pour chaque question, choisis ton niveau avant de découvrir la question.')+'</p><form id="daily-quiz-form" class="quiz">';
  qs.forEach((q,qi)=>{
   const theme=esc(q.theme||q.category||'Culture et découvertes');
   html+='<div class="quiz-question" data-question-index="'+qi+'"><span class="quiz-theme">'+theme+'</span>'+difficultySelect('daily-difficulty-'+qi)+'<div class="quiz-question-prompt" id="daily-prompt-'+qi+'" hidden><h4>'+ (qi+1)+'. '+esc(q.question)+'</h4><div class="quiz-answer-list">';
@@ -1321,7 +1324,7 @@ function renderQuiz(d,index){
   });
   html+='</div></div></div>';
  });
- html+='<p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points. Les points sont gagnés si toutes les réponses du quiz sont justes.</p><button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form>'+(profile!=='soline'?'<form id="adult-day-code-form" class="quiz" style="margin-top:14px"><h4>Ou utiliser le code adulte</h4><p>Pas envie de faire le quiz ? Le même code adulte permet de débloquer la journée suivante.</p><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Débloquer la journée suivante</button><p class="quiz-feedback" id="adult-day-code-feedback" aria-live="polite"></p></form>':'')+'</div>';
+ html+='<p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points. Les points sont gagnés si toutes les réponses du quiz sont justes.</p><button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form></div>';
  return html;
 }
 function renderDay(index){
@@ -1337,7 +1340,7 @@ function renderDay(index){
  let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
  html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
- if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
+ if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
  content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
  content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
@@ -1370,7 +1373,7 @@ function renderDay(index){
   }
   const feedback=document.getElementById('quiz-feedback');
   if(!allCorrect){if(missing){feedback.textContent='Choisis une difficulté et une réponse pour chaque question.';return;}quizAttempts[index]=(quizAttempts[index]||0)+1;saveProgress();feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;recordQuizScore(earned,'daily',index);dailyPassed.add(index);saveProgress();const explanations=d.dailyQuizQuestions.map((q,i)=>q.explanation?'Q'+(i+1)+' : '+q.explanation:'').filter(Boolean);feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). La journée suivante est débloquée.'+(explanations.length?' À retenir : '+explanations.join(' · '):'');feedback.classList.add('success');celebrateQuizSuccess(firstTry);
+  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;recordQuizScore(earned,'daily',index);dailyPassed.add(index);saveProgress();const explanations=d.dailyQuizQuestions.map((q,i)=>q.explanation?'Q'+(i+1)+' : '+q.explanation:'').filter(Boolean);feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). '+(profile==='family'?'Tes points sont ajoutés au classement familial.':'La journée suivante est débloquée.')+(explanations.length?' À retenir : '+explanations.join(' · '):'');feedback.classList.add('success');celebrateQuizSuccess(firstTry);
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},2300);
  });
 }
@@ -1433,9 +1436,9 @@ async function loadGuide(){
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage en famille';
   document.getElementById('trip-place').textContent=trip.tripPlace||'VOTRE VOYAGE';
   document.getElementById('hero-subtitle').textContent=trip.tripPlace||'Votre itinéraire et ses découvertes';
-  document.getElementById('profile-badge').textContent=profile==='david'?'Guide David · tarifs inclus':'Guide Soline · sans tarifs';
-  document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':'Sans tarifs ni dépenses · lecture seule';
-  document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':'Soline'))+' !';
+  document.getElementById('profile-badge').textContent=profile==='david'?'Guide David · tarifs inclus':profile==='family'?'Guide Famille · sans tarifs':'Guide Soline · sans tarifs';
+  document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
+  document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   const coverImage=document.getElementById('cover-photo');coverImage.removeAttribute('src');coverImage.hidden=true;
   buildOverview();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
