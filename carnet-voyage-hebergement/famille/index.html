@@ -588,7 +588,7 @@ function plainCarnetText(value){
 function surpriseUnlockAt(day,activity){
  if(!day||!day.date||!activity||!activity.timeStart)return null;
  const date=String(day.date).trim(),time=String(activity.timeStart).trim();
- if(!/^\\d{4}-\\d{1,2}-\\d{1,2}$/.test(date)||!/^\\d{1,2}:\\d{2}$/.test(time))return null;
+ if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(date)||!/^\d{1,2}:\d{2}$/.test(time))return null;
  const target=new Date(date+'T'+time.padStart(5,'0')+':00');
  if(Number.isNaN(target.getTime()))return null;
  return target.getTime()-10*60*1000;
