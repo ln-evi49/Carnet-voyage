@@ -36,7 +36,7 @@
       radius:Math.max(8,Math.min(32,Number(d.radius)||22))
     };
   }
-  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);const titleInput=document.getElementById('tripName');if(titleInput&&titleInput.value.trim())o.tripName=titleInput.value.trim();o.design=cleanGuideDesign(src.familyGuideDesign);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);if(typeof window.getDayRegion==='function')x.region=window.getDayRegion(d);x.dailyQuizQuestions=cleanDailyQuizQuestions(d.dailyQuizQuestions);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
+  function build(state,prices,report){const src=state&&typeof state==='object'?state:{};const o=copyFields(src,['tripName','tripPlace','travelers','startDate','endDate']);const titleInput=document.getElementById('tripName');if(titleInput&&titleInput.value.trim())o.tripName=titleInput.value.trim();o.design=cleanGuideDesign(src.familyGuideDesign);o.adultCode=String(src.familyGuideAdultCode||'').trim().slice(0,40);o.days=(Array.isArray(src.days)?src.days:[]).filter(Boolean).map(d=>{const x=copyFields(d,DAY_FIELDS);if(typeof window.getDayRegion==='function')x.region=window.getDayRegion(d);x.dailyQuizQuestions=cleanDailyQuizQuestions(d.dailyQuizQuestions);x.photos=copyPhotos(d.photos,report);x.activities=(Array.isArray(d.activities)?d.activities:[]).filter(Boolean).map(a=>copyActivity(a,prices,report));return x;});return o;}
   function prepare(state){const dr={localImagesOmitted:0},sr={localImagesOmitted:0};const david=build(state,true,dr),soline=build(state,false,sr);return {david,soline,report:{days:david.days.length,activities:david.days.reduce((n,d)=>n+d.activities.length,0),localImagesOmitted:dr.localImagesOmitted,privateNotesExcluded:true,solinePriceFieldsExcluded:true}};}
   function randomId(){const b=new Uint8Array(24);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
   function getId(key){let id=localStorage.getItem(key);if(!id){id=randomId();localStorage.setItem(key,id);}return id;}
@@ -58,7 +58,7 @@
   function showSavedShareLinks(){
     try{const d=localStorage.getItem(STORE_DAVID),s=localStorage.getItem(STORE_SOLINE);if(d&&s)renderShareLinks(d,s);}catch(e){}
   }
-  window.FamilyPublication={version:4,prepare,login,logout,publish,showSavedShareLinks};
+  window.FamilyPublication={version:5,prepare,login,logout,publish,showSavedShareLinks};
   window.familyPublicationLogin=login;window.familyPublicationLogout=logout;window.familyPublicationPublish=publish;
   showSavedShareLinks();
 })();
