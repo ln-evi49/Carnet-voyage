@@ -4406,7 +4406,7 @@ function richSanitize(html){
     const children=Array.from(node.childNodes).map(clean).join('');
     // Les éditeurs contenteditable créent souvent des DIV/P lors d'un retour à la ligne.
     // Les convertir en vrais sauts de ligne garantit le même rendu après enregistrement.
-    if(tag==='DIV'||tag==='P') return children + '<br>';
+    if(tag==='DIV'||tag==='P') return '<br>' + children;
     return '<'+name+attrs+'>'+children+'</'+name+'>';
   }
   return Array.from(doc.body.childNodes).map(clean).join('').replace(/(?:<br>){2,}$/,'<br>').replace(/^(?:<br>)+/,'');
