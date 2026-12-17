@@ -4290,7 +4290,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const planeLegForSection=legsForGap.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));
   const travelSectionIcon=hasActualAddress ? '📍' : (planeLegForSection ? '✈️' : '➜');
   const travelSectionPreview=legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · ');
-  const addressSectionPreview = [a.address, a.meetingAddress].map(guidePlainText).filter(Boolean).join(' · ') || (a.parking && a.parking.addresses ? guidePlainText(a.parking.addresses) : '');
+  const addressSectionPreview = [a.address, a.meetingAddress].map(value=>guidePlainText(value)).filter(Boolean).join(' · ') || (a.parking && a.parking.addresses ? guidePlainText(a.parking.addresses) : '');
   addSec('lieu', travelSectionIcon, hasActualAddress ? 'Adresse' : (planeLegForSection && travelSectionPreview ? 'Trajet · '+travelSectionPreview : 'Trajet'), [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc([legsForGap.length ? '➜ '+travelSectionPreview : '', addressSectionPreview].filter(Boolean).join(' · ') || travelSectionPreview, 64));
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
