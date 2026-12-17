@@ -54,7 +54,8 @@
     const base=new URL('famille/index.html',window.location.href);
     const davidUrl=new URL(base.href);davidUrl.searchParams.set('role','david');davidUrl.searchParams.set('id',davidId);
     const solineUrl=new URL(base.href);solineUrl.searchParams.set('role','soline');solineUrl.searchParams.set('id',solineId);
-    box.innerHTML='<strong>Liens de consultation à partager</strong><p style="margin:7px 0"><a href="'+davidUrl.href+'" target="_blank" rel="noopener noreferrer">Ouvrir le guide de David · avec tarifs</a></p><p style="margin:7px 0"><a href="'+solineUrl.href+'" target="_blank" rel="noopener noreferrer">Ouvrir le guide de Soline · sans tarifs</a></p><p style="margin:7px 0 0;color:var(--ink-soft)">Ces liens sont personnels : partage chacun uniquement avec son destinataire.</p>';
+    const familyUrl=new URL(base.href);familyUrl.searchParams.set('role','family');familyUrl.searchParams.set('id',solineId);
+    box.innerHTML='<strong>Liens de consultation à partager</strong><p style="margin:7px 0"><a href="'+davidUrl.href+'" target="_blank" rel="noopener noreferrer">Ouvrir le guide de David · avec tarifs</a></p><p style="margin:7px 0"><a href="'+solineUrl.href+'" target="_blank" rel="noopener noreferrer">Ouvrir le guide de Soline · sans tarifs · DAY\'FI obligatoires</a></p><p style="margin:7px 0"><a href="'+familyUrl.href+'" target="_blank" rel="noopener noreferrer">Ouvrir le Guide Famille · sans tarifs · DAY\'FI facultatifs</a></p><p style="margin:7px 0 0;color:var(--ink-soft)">Le guide Famille partage le contenu sans tarifs de Soline, mais les journées restent toutes accessibles et les défis sont facultatifs.</p>';
   }
   function showSavedShareLinks(){
     try{const d=localStorage.getItem(STORE_DAVID),s=localStorage.getItem(STORE_SOLINE);if(d&&s)renderShareLinks(d,s);}catch(e){}
