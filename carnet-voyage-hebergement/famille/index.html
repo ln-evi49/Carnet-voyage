@@ -366,6 +366,15 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .quiz-submit{margin-top:12px;border:0;border-radius:12px;padding:11px 16px;background:#70558f;color:white;font-weight:800;cursor:pointer}
 .quiz-feedback{min-height:1.5em;font-weight:750;margin:10px 0 0}
 .quiz-feedback.success{color:#26745f}
+.quiz-celebration{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none;overflow:hidden;animation:quiz-celebration-fade 2.15s ease forwards}
+.quiz-celebration-card{position:relative;z-index:2;padding:22px 30px;border:2px solid #fff;border-radius:26px;background:linear-gradient(135deg,#fff8d9,#ffe0ef 55%,#e7e0ff);box-shadow:0 16px 55px #3c285755;text-align:center;animation:quiz-pop .55s cubic-bezier(.2,1.5,.5,1) both}
+.quiz-celebration-card strong{display:block;color:#62417f;font:900 clamp(2rem,8vw,3rem)/1.1 var(--font-heading)}
+.quiz-celebration-card span{display:block;margin-top:6px;color:#604c70;font-weight:800}
+.quiz-confetti{position:absolute;top:-12vh;left:var(--x);width:9px;height:15px;border-radius:3px;background:hsl(var(--hue) 85% 62%);opacity:0;animation:quiz-confetti-fall var(--fall) cubic-bezier(.2,.7,.5,1) var(--delay) forwards;transform:rotate(var(--turn))}
+@keyframes quiz-pop{0%{opacity:0;transform:scale(.45) rotate(-8deg)}75%{transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes quiz-confetti-fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),115vh,0) rotate(780deg)}}
+@keyframes quiz-celebration-fade{0%,78%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.quiz-celebration,.quiz-celebration-card,.quiz-confetti{animation:none!important}.quiz-celebration{display:none!important}}
 .locked-day{margin-top:18px;padding:20px;border:1px dashed #cbb8df;border-radius:18px;background:#f8f2fc}
 :root[data-theme="dark"] .guide-status,:root[data-theme="dark"] .locked-day{background:#211c29;border-color:#51445f;color:var(--ink)}
 :root[data-theme="dark"] .quiz-question{border-color:var(--line)}
@@ -1046,9 +1055,16 @@ function renderDay(index){
   }
   const feedback=document.getElementById('quiz-feedback');
   if(!allCorrect){quizAttempts[index]=(quizAttempts[index]||0)+1;feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  dailyPassed.add(index);saveProgress();feedback.textContent='Bravo ! La journée suivante est débloquée.';feedback.classList.add('success');
-  setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},650);
+  dailyPassed.add(index);saveProgress();feedback.textContent='Bravo ! La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess();
+  setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},2300);
  });
+}
+function celebrateQuizSuccess(){
+ if(profile!=='soline'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layer=document.createElement('div');layer.className='quiz-celebration';layer.setAttribute('role','status');layer.setAttribute('aria-live','polite');
+ const card=document.createElement('div');card.className='quiz-celebration-card';card.innerHTML='<strong>BRAVO ! 🎉</strong><span>Tout juste ! La suite de l’aventure est débloquée.</span>';layer.appendChild(card);
+ for(let i=0;i<42;i++){const bit=document.createElement('i');bit.className='quiz-confetti';bit.style.setProperty('--x',(i*37%100)+'%');bit.style.setProperty('--hue',String(i*47%360));bit.style.setProperty('--delay',(i%9*.045)+'s');bit.style.setProperty('--fall',(1.35+(i%6)*.12)+'s');bit.style.setProperty('--drift',((i%2?1:-1)*(18+i%7*9))+'vw');bit.style.setProperty('--turn',(i*31)+'deg');layer.appendChild(bit);}
+ document.body.appendChild(layer);setTimeout(()=>layer.remove(),2400);
 }
 function applyGuideDesign(value){
  const d=value&&typeof value==='object'?value:{};
