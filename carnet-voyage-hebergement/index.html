@@ -4871,7 +4871,9 @@ function setAccommodationFields(a){
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
   const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities.map(accommodationPlainText) : [];
   document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
-  const other = accommodationPlainText(a && a.accommodationOther);
+  // Conserver le HTML RICH complet pour que le surlignage et les autres styles
+  // soient restaurés par l'éditeur enrichi à la réouverture.
+  const other = String((a && a.accommodationOther) ?? '');
   const otherInput=document.getElementById('fAccommodationOther');
   const otherCheck=document.getElementById('fAccommodationOtherCheck');
   if(otherInput){otherInput.value=other;}
