@@ -780,6 +780,10 @@
   .day-photo-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
   .day-photo-dialog-title{font-size:17px;font-weight:800;}
   .day-photo-close{border:0;background:transparent;color:var(--ink-soft);font-size:25px;line-height:1;cursor:pointer;padding:2px 6px;}
+  .day-photo-local{padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--paper-raised);margin:8px 0 12px;}
+  .day-photo-local-btn{display:block;width:100%;border:0;border-radius:9px;padding:11px;background:var(--theme-button,var(--ink));color:#fff;font:700 14px var(--body-font);cursor:pointer;}
+  #dayPhotoFileInput{display:none;}
+  .day-photo-divider{text-align:center;font-size:11px;color:var(--ink-soft);margin:10px 0;}
   .day-photo-search-row{display:flex;gap:7px;margin-bottom:10px;}
   .day-photo-search-row input{min-width:0;flex:1;border:1.5px solid var(--line);border-radius:9px;padding:10px;font:14px var(--body-font);background:#fff;color:var(--ink);}
   .day-photo-search-row button{border:0;border-radius:9px;background:var(--ink);color:#fff;padding:0 12px;font:700 13px var(--body-font);cursor:pointer;}
@@ -3676,6 +3680,12 @@ function openDayPhotoSearch(dayId){
   overlay.className='day-photo-overlay';
   overlay.innerHTML=`<div class="day-photo-dialog" role="dialog" aria-modal="true" aria-label="Rechercher une photo">
     <div class="day-photo-dialog-head"><div class="day-photo-dialog-title">Rechercher une photo</div><button class="day-photo-close" type="button" aria-label="Fermer" onclick="closeDayPhotoSearch()">×</button></div>
+    <div class="day-photo-local">
+      <button type="button" class="day-photo-local-btn" onclick="document.getElementById('dayPhotoFileInput').click()">📁 Choisir une photo sur cet appareil</button>
+      <input id="dayPhotoFileInput" type="file" accept="image/*" onchange="handleDayPhotoFile(this.files && this.files[0]);this.value=''">
+      <div class="day-photo-status">Depuis ton ordinateur, ta galerie ou tes fichiers. La photo sera automatiquement allégée.</div>
+    </div>
+    <div class="day-photo-divider">ou chercher une image libre sur Internet</div>
     <div class="day-photo-search-row"><input id="dayPhotoSearchInput" type="search" placeholder="Ex. temple de Borobudur" value="${escapeAttr(day.title||'')}" onkeydown="if(event.key==='Enter')searchDayPhotos()"><button type="button" onclick="searchDayPhotos()">Rechercher</button></div>
     <div id="dayPhotoSearchStatus" class="day-photo-status">Recherche des photos libres directement dans Wikimedia Commons.</div>
     <div id="dayPhotoSearchResults" class="day-photo-results"></div>
@@ -3683,6 +3693,48 @@ function openDayPhotoSearch(dayId){
   </div>`;
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeDayPhotoSearch();});
   document.body.appendChild(overlay);
+}
+async function handleDayPhotoFile(file){
+  const dayId=dayPhotoSearchDayId;
+  const day=state.days.find(d=>d.id===dayId);
+  if(!day||!file) return;
+  if((day.photos||[]).length>=2){alert('Cette journée contient déjà deux photos.');return;}
+  if(!/^image\\//i.test(file.type||'')){alert('Choisis un fichier image (JPG, PNG, HEIC si ton navigateur le prend en charge…).');return;}
+  if(file.size>20*1024*1024){alert('Cette photo dépasse 20 Mo. Choisis une image plus légère.');return;}
+  const status=document.getElementById('dayPhotoSearchStatus');
+  if(status) status.textContent='Préparation et compression de la photo…';
+  try{
+    const source=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Format d’image non pris en charge'));img.src=reader.result;};
+      reader.onerror=()=>reject(new Error('Lecture du fichier impossible'));
+      reader.readAsDataURL(file);
+    });
+    const maxSide=1400,scale=Math.min(1,maxSide/Math.max(source.naturalWidth||source.width,source.naturalHeight||source.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round((source.naturalWidth||source.width)*scale));
+    canvas.height=Math.max(1,Math.round((source.naturalHeight||source.height)*scale));
+    const ctx=canvas.getContext('2d');
+    if(!ctx) throw new Error('Compression indisponible sur cet appareil');
+    ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    let dataUrl='',quality=.78;
+    do{dataUrl=canvas.toDataURL('image/jpeg',quality);quality-=.08;}while(dataUrl.length>125000&&quality>=.38);
+    if(dataUrl.length>145000) throw new Error('La photo reste trop volumineuse après compression. Essaie une autre image.');
+    const photo={url:dataUrl,title:file.name||'Photo personnelle',sourceUrl:'',caption:''};
+    day.photos=Array.isArray(day.photos)?day.photos:[];
+    const previous=day.photos;
+    day.photos=previous.concat(photo);
+    const localSize=JSON.stringify(state).length;
+    const syncSize=getSyncPayload().length;
+    if(localSize>4200000){day.photos=previous;throw new Error('Le carnet approche de la limite de stockage local. Supprime une ancienne photo avant d’en ajouter une autre.');}
+    if(localStorage.getItem('trip-sync-code')&&syncSize>640000){day.photos=previous;throw new Error('La synchronisation approche de sa limite de taille. Supprime une photo ou choisis une image plus légère.');}
+    saveState();
+    closeDayPhotoSearch();
+    render();
+  }catch(error){
+    if(status&&status.isConnected) status.textContent=error&&error.message?error.message:'Impossible d’ajouter cette photo.';
+    else alert(error&&error.message?error.message:'Impossible d’ajouter cette photo.');
+  }
 }
 async function searchDayPhotos(){
   const input=document.getElementById('dayPhotoSearchInput');
