@@ -4268,7 +4268,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const summaryHtml = sumParts.length ? `<div class="activity-quickmeta act-summary">${sumParts.map(x=>`<span>${x}</span>`).join('')}</div>` : '';
 
   // Rubriques repliables (touche sur le titre de la rubrique pour la déplier)
-  const trunc = (t, n)=>{ let raw=String(t || '').replace(/\r\n?/g,'\n'); if(raw.startsWith('RICH:')){const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');doc.body.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));raw=doc.body.textContent||'';} const f=raw.split('\n').map(line=>line.replace(/[ \t]+/g,' ').trim()).join('\n').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
+  const trunc = (t, n)=>{ const f=guidePlainText(t); return f.length > n ? f.slice(0, n-1) + '…' : f; };
   const secsHtml = [];
   const addSec = (key, ico, label, body, preview, cls, actionHtml, forceShow)=>{
     // N'afficher une rubrique que si son contenu contient réellement du texte ou un élément utile.
