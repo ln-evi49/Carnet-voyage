@@ -620,9 +620,9 @@ function esc(value){
   return '📍';
  }
  function renderCarnetText(value){
-  const str=String(value??'');
-  if(!str.startsWith('RICH:'))return esc(str).split(String.fromCharCode(10)).join('<br>');
-  const doc=new DOMParser().parseFromString(str.slice(5),'text/html');
+  const str=richContentSource(value);
+  if(!/<[a-z][^>]*>/i.test(str))return esc(str).split(String.fromCharCode(10)).join('<br>');
+  const doc=new DOMParser().parseFromString(str,'text/html');
   const allowed=new Set(['B','STRONG','I','EM','U','BR','DIV','P','SPAN','MARK']);
   function clean(node){
    if(node.nodeType===Node.TEXT_NODE)return esc(node.nodeValue).split(String.fromCharCode(10)).join('<br>');
@@ -695,10 +695,15 @@ function loadSelectedCarnetDay(index){
  localLoadStatus.textContent='Jour '+(index+1)+' chargé : '+(day.title||'Sans titre')+' · '+(day.activities||[]).length+' activité(s).';
  renderDay(1);return true;
 }
+function richContentSource(value){
+ let str=String(value??'').replace(/^\\uFEFF/,'').trim();
+ str=str.replace(/^RICH:\\s*/i,'');
+ return str;
+}
 function plainCarnetText(value){
- const str=String(value??'');
- if(!str.startsWith('RICH:'))return str.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
- try{return new DOMParser().parseFromString(str.slice(5),'text/html').body.textContent.replace(/\s+/g,' ').trim();}catch(e){return str.slice(5).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+ const str=richContentSource(value);
+ if(!/<[a-z][^>]*>/i.test(str))return str.replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim();
+ try{return new DOMParser().parseFromString(str,'text/html').body.textContent.replace(/\\s+/g,' ').trim();}catch(e){return str.replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim();}
 }
 function surpriseUnlockAt(day,activity){
  if(!day||!day.date||!activity||!activity.timeStart)return null;
