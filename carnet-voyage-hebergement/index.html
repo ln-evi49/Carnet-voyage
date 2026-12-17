@@ -1401,6 +1401,13 @@
         <button class="btn primary" type="button" onclick="saveFamilyGuideDesign()">Enregistrer l'apparence</button>
         <button class="btn ghost" type="button" onclick="resetFamilyGuideDesign()">Réinitialiser</button>
       </div>
+      <div class="field" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+        <label for="familyGuideAdultCode">🔐 Code adulte commun aux deux guides</label>
+        <input id="familyGuideAdultCode" type="password" autocomplete="new-password" maxlength="40" placeholder="Choisis ton code adulte">
+        <small style="display:block;color:var(--ink-soft);margin-top:5px;">Le même code permettra de révéler chaque surprise ou de passer le quiz pour débloquer la journée suivante.</small>
+        <button class="btn primary" type="button" style="margin-top:8px;" onclick="saveFamilyGuideAdultCode()">Enregistrer le code adulte</button>
+        <p id="familyGuideAdultCodeStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Le code sera transmis à David et Soline à la prochaine publication des guides.</p>
+      </div>
       <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les deux guides ».</p>
     </div>
     <div class="field"><label for="familyPreviewProfile">Destinataire</label>
@@ -2464,6 +2471,7 @@ function getFamilyGuideDesign(){
  };
 }
 function loadFamilyGuideDesignControls(){
+ const adultCode=document.getElementById('familyGuideAdultCode');if(adultCode)adultCode.value=String(state.familyGuideAdultCode||'');
  const d=getFamilyGuideDesign();
  Object.entries({Primary:d.primary,Accent:d.accent,Paper:d.paper,Card:d.card,Ink:d.ink}).forEach(([k,v])=>{const el=document.getElementById('familyDesign'+k);if(el)el.value=v;});
  document.getElementById('familyDesignHeading').value=d.heading;
@@ -2487,6 +2495,12 @@ function applyFamilyGuidePreset(name){
  const p=FAMILY_GUIDE_PRESETS[name];if(!p)return;
  Object.entries({Primary:p.primary,Accent:p.accent,Paper:p.paper,Card:p.card,Ink:p.ink}).forEach(([k,v])=>document.getElementById('familyDesign'+k).value=v);
  updateFamilyGuideDesignPreview();
+}
+function saveFamilyGuideAdultCode(){
+ const value=String(document.getElementById('familyGuideAdultCode').value||'').trim();
+ if(value.length<4){const el=document.getElementById('familyGuideAdultCodeStatus');if(el)el.textContent='Choisis un code d’au moins 4 caractères.';return;}
+ state.familyGuideAdultCode=value;saveState();
+ const el=document.getElementById('familyGuideAdultCodeStatus');if(el)el.textContent='Code adulte enregistré. Il sera appliqué aux deux guides lors de leur prochaine publication.';
 }
 function saveFamilyGuideDesign(){
  state.familyGuideDesign=readFamilyGuideDesignControls();saveState();
