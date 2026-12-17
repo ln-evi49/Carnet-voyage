@@ -493,7 +493,7 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 @keyframes guideWalker{from{right:0}to{right:calc(100% - 13px)}}
 @media(prefers-reduced-motion:reduce){.guide-cloud-frieze:before,.guide-walk-frieze:before,.guide-cloud-frieze:after,.guide-walk-frieze:after{animation:none}.guide-cloud-frieze:after{left:50%;transform:translateX(-50%)}.guide-walk-frieze:after{right:50%;transform:translateX(50%)}}
 
-\n/* Palette pastel du carnet, activable dans la configuration du guide */\n:root[data-palette="carnet"] .daynav{padding:7px 5px 13px;border-radius:16px;background:linear-gradient(90deg,#F2B8D5 0%,#D8BDF0 20%,#B8C9F4 40%,#A9D8F0 60%,#A7E4D4 80%,#C4E7B8 100%)}\n:root[data-palette="carnet"] .daynav button{border:1.5px solid var(--day-chip-color,#D8BDF0);background:var(--day-chip-color,#D8BDF0);color:#40364e;box-shadow:0 2px 5px #51466e18}\n:root[data-palette="carnet"] .daynav button.active{background:linear-gradient(135deg,#F2B8D5,#D8BDF0,#B8C9F4)!important;border:2px solid #70558f;color:#352747;box-shadow:0 3px 9px #51466e35;transform:translateY(-2px)}\n:root[data-palette="carnet"] .daynav button:disabled{opacity:.55;filter:saturate(.7)}\n:root[data-palette="carnet"] .section-title h2{background:linear-gradient(90deg,#70558f,#c078a6,#648cb8,#579b8b);-webkit-background-clip:text;background-clip:text;color:transparent}\n:root[data-palette="carnet"] .hero{background:linear-gradient(110deg,#70558f 0%,#b47ca9 28%,#8297c7 58%,#69a9bd 78%,#6cae9c 100%)}\n:root[data-palette="carnet"] .hero:after{border-color:#ffffff55}\n</style>
+\n/* Palette pastel du carnet, activable dans la configuration du guide */\n:root[data-palette="carnet"] .daynav{padding:7px 5px 13px;border-radius:16px;background:linear-gradient(90deg,#D778A3 0%,#568F9B 10%,#B8C9F4 20%,#F6BD60 30%,#F3A58A 40%,#C4E7B8 50%,#D8BDF0 60%,#A7E4D4 70%,#F2B8D5 80%,#A9D8F0 90%,#9C7BB5 100%)}\n:root[data-palette="carnet"] .daynav button{border:1.5px solid var(--day-chip-color,#D8BDF0);background:var(--day-chip-color,#D8BDF0);color:#40364e;box-shadow:0 2px 5px #51466e18}\n:root[data-palette="carnet"] .daynav button.active{background:linear-gradient(135deg,#F2B8D5,#D8BDF0,#B8C9F4)!important;border:2px solid #70558f;color:#352747;box-shadow:0 3px 9px #51466e35;transform:translateY(-2px)}\n:root[data-palette="carnet"] .daynav button:disabled{opacity:.55;filter:saturate(.7)}\n:root[data-palette="carnet"] .programme-dayhead h2{color:var(--day-title-color,#d8bdf0)!important;text-decoration-color:var(--day-title-color,#d8bdf0)}\n:root[data-palette="carnet"] .programme-dayhead{border-left:5px solid var(--day-title-color,#d8bdf0);padding-left:14px}\n:root[data-palette="carnet"] .section-title h2{background:linear-gradient(90deg,#70558f,#c078a6,#648cb8,#579b8b);-webkit-background-clip:text;background-clip:text;color:transparent}\n:root[data-palette="carnet"] .hero{background:linear-gradient(110deg,#70558f 0%,#b47ca9 28%,#8297c7 58%,#69a9bd 78%,#6cae9c 100%)}\n:root[data-palette="carnet"] .hero:after{border-color:#ffffff55}\n</style>
 </head>
 <body>
 <main class="wrap">
@@ -552,7 +552,8 @@ const nav=document.getElementById('day-nav');
 const themeChoice=document.getElementById('theme-choice');
 const paletteChoice=document.getElementById('palette-choice');
 const THEME_KEY='familyGuideTheme',PALETTE_KEY='familyGuidePalette';
-const carnetPalette=['#F2B8D5','#D8BDF0','#B8C9F4','#A9D8F0','#A7E4D4','#C4E7B8'];
+const carnetPalette=['#D778A3','#568F9B','#B8C9F4','#F6BD60','#F3A58A','#C4E7B8','#D8BDF0','#A7E4D4','#F2B8D5','#A9D8F0','#9C7BB5'];
+const carnetDayColor=(day,index)=>{const color=String(day&&day.color||'');return /^#[0-9a-f]{6}$/i.test(color)?color:carnetPalette[index%carnetPalette.length];};
 let savedTheme='system',savedPalette='guide';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'guide';}catch(e){}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
 function applyPalette(mode){const v=mode==='carnet'?'carnet':'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}
@@ -1327,7 +1328,9 @@ function renderNav(){
  trip.days.forEach((d,i)=>{
   const b=document.createElement('button');b.type='button';b.disabled=!canOpen(i);
   b.className=i===activeDay?'active':'';
-  if(document.documentElement.dataset.palette==='carnet'){b.style.setProperty('--day-chip-color',carnetPalette[i%carnetPalette.length]);b.style.backgroundColor=carnetPalette[i%carnetPalette.length];}
+  const dayColor=carnetDayColor(d,i);
+  b.style.setProperty('--day-chip-color',dayColor);
+  if(document.documentElement.dataset.palette==='carnet'){b.style.backgroundColor=dayColor;b.style.borderColor=dayColor;}
   b.textContent='Jour '+(i+1)+(b.disabled?' · verrouillé':'');
   b.addEventListener('click',()=>{if(canOpen(i))renderDay(i);});
   nav.appendChild(b);dayButtons.push(b);
@@ -1359,7 +1362,7 @@ function renderDay(index){
   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(profile==='soline'&&unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
  }
  const day={...d,sourceDay:d};
- const dayTitleColor=/^#[0-9a-f]{6}$/i.test(String(d.color||''))?String(d.color):'#d8bdf0';
+ const dayTitleColor=carnetDayColor(d,index);
  let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
  html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
