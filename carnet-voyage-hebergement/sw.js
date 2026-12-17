@@ -1,5 +1,5 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v274';;
+const CACHE = 'carnet-voyage-v275';;
 const IMAGE_CACHE = 'carnet-images-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
 
