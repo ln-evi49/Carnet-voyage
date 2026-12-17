@@ -936,6 +936,16 @@
     color:#25283A!important;-webkit-text-fill-color:#25283A!important;
   }
   html[data-color-mode="dark"] .activity .activity-number{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;}
+  /* Les journées listées dans une page de zone gardent un texte sombre sur leur fond pastel. */
+  html[data-color-mode="dark"] .region-day-button{
+    background:color-mix(in srgb,var(--day-color) 28%,#FFFFFF)!important;
+    color:#25283A!important;-webkit-text-fill-color:#25283A!important;
+    border-color:color-mix(in srgb,var(--day-color) 65%,#55596D)!important;
+  }
+  html[data-color-mode="dark"] .region-day-button strong,
+  html[data-color-mode="dark"] .region-day-button small{
+    color:#25283A!important;-webkit-text-fill-color:#25283A!important;
+  }
 </style>
 </head>
 <body>
