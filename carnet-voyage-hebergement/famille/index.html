@@ -251,6 +251,9 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .air-leg-copy strong{display:block;font-size:.9rem;color:var(--ink)}
 .air-leg-copy small{display:block;margin-top:3px;color:var(--muted);font-size:.72rem}
 .air-leg-copy p{margin:7px 0 0;color:var(--muted);font-size:.76rem}
+.air-leg-replay{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--lav-dark) 35%,var(--line));border-radius:99px;background:var(--card);color:var(--lav-dark);font-size:.7rem;font-weight:800;cursor:pointer}
+.air-leg-replay:active{transform:scale(.97)}
+
 .air-route-line{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink);font-size:.76rem;font-weight:750}
 .air-route-line b{color:var(--lav-dark);font-size:1rem}
 @media(max-width:520px){.air-journey-heading{padding:14px}.air-leg-list{padding:9px}}
@@ -776,19 +779,25 @@ async function renderAirMap(rows){
   else if(upcomingIndex>=0){initialLabel='Prochain vol · départ prévu '+new Date(plotted[upcomingIndex].start).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
   else if(plotted.every(leg=>leg.end&&leg.end<now)){selectedIndex=plotted.length-1;initialProgress=1;initialLabel='Trajet terminé · arrivée estimée';}
   show(plotted[selectedIndex],initialProgress,initialLabel);
-  if(play)play.onclick=()=>{
+  function replayLeg(startIndex,endIndex){
    cancelAnimationFrame(airAnimationFrame);
-   let legIndex=0,frameStart=null;const legDuration=4500;
+   let legIndex=startIndex,frameStart=null;const legDuration=4500;
    const step=stamp=>{
     if(!frameStart)frameStart=stamp;
     const p=Math.min(1,(stamp-frameStart)/legDuration);
     show(plotted[legIndex],p,'Simulation · vol '+(legIndex+1)+'/'+plotted.length+' · '+Math.round(p*100)+' %');
     if(p<1)airAnimationFrame=requestAnimationFrame(step);
-    else if(legIndex<plotted.length-1){legIndex++;frameStart=null;airAnimationFrame=requestAnimationFrame(step);}
-    else if(progressText)progressText.textContent='Arrivée · '+unique[unique.length-1].label;
+    else if(legIndex<endIndex){legIndex++;frameStart=null;airAnimationFrame=requestAnimationFrame(step);}
+    else if(progressText)progressText.textContent='Arrivée · '+plotted[legIndex].row.pair.to;
    };
    airAnimationFrame=requestAnimationFrame(step);
-  };
+  }
+  if(play)play.onclick=()=>replayLeg(0,plotted.length-1);
+  document.querySelectorAll('[data-air-leg]').forEach(button=>button.addEventListener('click',()=>{
+   const rowIndex=Number(button.dataset.airLeg);
+   const target=plotted.findIndex(leg=>leg.row===flights[rowIndex]);
+   if(target>=0)replayLeg(target,target);
+  }));
   if(status)status.textContent=unique.length+' points d’aéroport reliés dans l’ordre des vols. Tracé indicatif, sans suivi GPS.';
  }catch(error){if(status)status.textContent='La carte des vols n’a pas pu être chargée. Réessaie avec une connexion Internet.';}
 }
@@ -798,12 +807,13 @@ function renderAirJourney(){
  const rows=collectAirJourney();
  if(!rows.length){panel.hidden=true;return;}
  panel.hidden=false;
- const cards=rows.map(row=>{
+ const cards=rows.map((row,index)=>{
   const time=[row.timeStart,row.timeEnd?('→ '+row.timeEnd):''].filter(Boolean).join(' ');
   const details=[row.dayDate,time,row.duration].filter(Boolean).join(' · ');
   const route=row.pair?'<div class="air-route-line"><span>'+esc(row.pair.from)+'</span><b>✈</b><span>'+esc(row.pair.to)+'</span></div>':'';
   const info=row.info?'<p>'+esc(row.info)+'</p>':'';
-  return '<article class="air-leg-card"><div class="air-leg-icon">✈</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+'</div></article>';
+  const replay=row.pair?'<button type="button" class="air-leg-replay" data-air-leg="'+index+'">▶ Rejouer ce vol</button>':'';
+  return '<article class="air-leg-card"><div class="air-leg-icon">✈</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+replay+'</div></article>';
  }).join('');
  panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Vols et escales repris de vos deux premières journées</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte satellite des vols et escales"></div><p class="guide-map-status" id="air-map-status">Repérage des aéroports…</p><div class="air-animation-controls"><button type="button" id="air-play" class="air-play-button">▶ Rejouer le trajet</button><div class="air-progress-wrap"><input id="air-progress" type="range" min="0" max="100" value="0" disabled><small id="air-progress-text">Préparation de l’animation…</small></div></div><div class="air-leg-list">'+cards+'</div>';
  renderAirMap(rows);
