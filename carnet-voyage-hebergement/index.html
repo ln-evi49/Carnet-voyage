@@ -4782,7 +4782,7 @@ function saveDay(){
   const dailyQuizRequired = document.getElementById('fDayDailyQuizRequired').checked;
   const dailyQuizQuestions = collectDayDailyQuizQuestions();
   if(dailyQuizQuestions===null)return;
-  if(dailyQuizRequired&&dailyQuizQuestions.length===0){alert('Ajoute au moins une question pour activer le DAY'FI obligatoire.');return;}
+  if(dailyQuizRequired&&dailyQuizQuestions.length===0){alert("Ajoute au moins une question pour activer le DAY'FI obligatoire.");return;}
   const weather = document.getElementById('fDayWeather').value.trim();
   const attention = document.getElementById('fDayAttention').value.trim();
   const morningAddress = document.getElementById('fDayMorningAddress').value.trim();
