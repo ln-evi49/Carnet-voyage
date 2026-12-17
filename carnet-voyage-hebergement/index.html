@@ -3381,7 +3381,7 @@ function downloadDayPdf(dayId, mode){
   oldUnlocked.forEach(id=>unlockedSurprises.add(id));
 
   const photoMarkup=(Array.isArray(day.photos)?day.photos:[]).map(photo=>
-    '<figure class="pdf-photo"><img src="'+escapeAttr(photo.url||'')+'" alt="'+escapeAttr(photo.title||day.title||'Photo')+'">'+(photo.caption?'<figcaption>'+escapeHtml(photo.caption)+'</figcaption>':'')+'</figure>'
+    '<figure class="pdf-photo"><img src="'+escapeAttr(photo.url||'')+'" alt="'+escapeAttr(guidePlainText(photo.title||day.title||'Photo'))+'">'+(photo.caption?'<figcaption>'+renderRichText(photo.caption)+'</figcaption>':'')+'</figure>'
   ).join('');
   const statsMarkup=renderDayStatsBar(day,dayColor);
   const morningMarkup=day.morningAddress?'<div class="pdf-meta">🛏️ Départ ce matin : '+escapeHtml(guidePlainText(day.morningAddress))+'</div>':'';
