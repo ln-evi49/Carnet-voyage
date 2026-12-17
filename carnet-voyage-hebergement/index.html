@@ -4259,12 +4259,15 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   // Rubriques repliables (touche sur le titre de la rubrique pour la déplier)
   const trunc = (t, n)=>{ let raw=String(t || ''); if(raw.startsWith('RICH:')){const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');raw=doc.body.textContent||'';} const f=raw.replace(/\s+/g, ' ').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
   const secsHtml = [];
-  const addSec = (key, ico, label, body, preview, cls, actionHtml)=>{
+  const addSec = (key, ico, label, body, preview, cls, actionHtml, forceShow)=>{
     // N'afficher une rubrique que si son contenu contient réellement du texte ou un élément utile.
-    const contentDoc = new DOMParser().parseFromString(String(body || ''), 'text/html');
-    const hasText = (contentDoc.body.textContent || '').replace(/\u00a0/g, ' ').trim().length > 0;
-    const hasMediaOrControl = !!contentDoc.body.querySelector('img, video, audio, iframe, canvas, svg, a[href], button, input');
-    if(!hasText && !hasMediaOrControl) return;
+    // Les rappels "À faire" sont décidés à partir des champs de données, pas d'une analyse HTML.
+    if(!forceShow){
+      const contentDoc = new DOMParser().parseFromString(String(body || ''), 'text/html');
+      const hasText = (contentDoc.body.textContent || '').replace(/\u00a0/g, ' ').trim().length > 0;
+      const hasMediaOrControl = !!contentDoc.body.querySelector('img, video, audio, iframe, canvas, svg, a[href], button, input');
+      if(!hasText && !hasMediaOrControl) return;
+    }
     const open = isSecOpen(a.id, key);
     const sectionIcon = key === 'info' ? '<span class="sec-ico sec-ico-info">i</span>' : `<span class="sec-ico">${ico}</span>`;
     secsHtml.push(`<div class="sec${open ? ' open' : ''}${cls ? ' ' + cls : ''}" data-key="${key}">
@@ -4288,9 +4291,13 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const visibleTariffText = tariffBody.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
   if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
-  const hasTodoText = !!String(a.alertText || '').trim();
-  const todoBlock = (a.alert || hasTodoText) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${hasTodoText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
-  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
+  const alertTextValue = String(a.alertText ?? '').trim();
+  const hasTodoText = alertTextValue.length > 0;
+  const hasTodoFlag = a.alert === true || a.alert === 1 || a.alert === 'true';
+  const todoColor = ['green','yellow','orange','red'].includes(a.alertColor) ? a.alertColor : 'red';
+  const todoBlock = (hasTodoFlag || hasTodoText) ? `<div class="activity-attention attention-${todoColor}">🚨 À faire : ${hasTodoText ? renderRichText(alertTextValue) : 'quelque chose reste à prévoir'}</div>` : '';
+  const hasAttentionContent = !!attentionBlock || hasTodoFlag || hasTodoText;
+  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(alertTextValue || a.attention || '', 40), 'sec-warn', '', hasAttentionContent);
   if(a.category === 'hebergement'){
     const accommodationItems = [];
     if(a.accommodationRooms) accommodationItems.push(escapeHtml(accommodationPlainText(a.accommodationRooms)));
