@@ -1111,8 +1111,8 @@
       <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">À activer seulement pour les journées qui s’y prêtent. Si cette case est décochée, le lendemain se débloque sans quiz quotidien. Les quiz de surprise restent indépendants.</div>
     </div>
     <div class="field" id="dayDailyQuizEditor" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;">
-      <strong>📝 Questions du quiz souvenir</strong>
-      <p style="font-size:11px;color:var(--ink-soft);margin:5px 0 10px;">Ajoute autant de questions que nécessaire sur ce que vous avez découvert aujourd’hui. Chaque question propose 3 réponses. Les tentatives seront illimitées pour David et Soline.</p>
+      <strong>✨ Questions DAY'FI — Le défi du jour</strong>
+      <p style="font-size:11px;color:var(--ink-soft);margin:5px 0 10px;">Prépare ici les questions de cette journée, même si tu ne souhaites pas encore rendre le quiz obligatoire. Coche l’option ci-dessus uniquement si le DAY'FI doit débloquer le lendemain.</p>
       <div id="dayDailyQuizQuestions"></div>
     </div>
     <div class="field">
@@ -3658,12 +3658,14 @@ function renderMorningAddress(addr, firstActivityAddress){
 
 
 function renderDayDailyQuizCard(d, dc){
-  if(!d || d.dailyQuizRequired !== true || !Array.isArray(d.dailyQuizQuestions) || !d.dailyQuizQuestions.length) return '';
-  const count=d.dailyQuizQuestions.length;
-  return `<section class="day-daily-quiz" style="margin:12px 0 4px;padding:15px 17px;border:1px solid #c9b8ed;border-radius:16px;background:linear-gradient(135deg,#f3eefe,#fdf5fb);box-shadow:0 4px 14px rgba(92,65,130,.09);">
-    <div style="font-weight:800;color:#59417e;font-size:1.04rem;">✨ DAY&#39;FI — Le défi du jour</div>
+  if(!d)return '';
+  const count=Array.isArray(d.dailyQuizQuestions)?d.dailyQuizQuestions.length:0;
+  const active=d.dailyQuizRequired===true;
+  const status=active?'Quiz obligatoire activé':(count?'Quiz en préparation':'Clique ici pour préparer les questions');
+  return `<section class="day-daily-quiz" role="button" tabindex="0" aria-label="Modifier DAY'FI pour cette journée" title="Cliquer pour modifier DAY'FI" onclick="openEditDayModal('${d.id}',true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEditDayModal('${d.id}',true);}" style="cursor:pointer;margin:12px 0 4px;padding:15px 17px;border:1px solid #c9b8ed;border-radius:16px;background:linear-gradient(135deg,#f3eefe,#fdf5fb);box-shadow:0 4px 14px rgba(92,65,130,.09);">
+    <div style="font-weight:800;color:#59417e;font-size:1.04rem;">✨ DAY&#39;FI — Le défi du jour <span style="font-size:.78rem;font-weight:600;">✎ Modifier</span></div>
     <div style="margin-top:5px;color:#554b63;">Teste ta mémoire, relève le défi et débloque la prochaine étape !</div>
-    <div style="margin-top:7px;color:#75658d;font-size:.9rem;">${count} question${count>1?'s':''} · Marque plus de points que les autres participants !</div>
+    <div style="margin-top:7px;color:#75658d;font-size:.9rem;">${count} question${count>1?'s':''} · ${status} · Marque plus de points que les autres participants !</div>
   </section>`;
 }
 
@@ -4662,8 +4664,9 @@ function openNewDayModal(){
   document.getElementById('fDayNextInfo').value = '';
   renderDayColorPicker();
   document.getElementById('dayOverlay').classList.add('active');
+  if(focusDayQuiz)setTimeout(()=>document.getElementById('dayDailyQuizEditor')?.scrollIntoView({behavior:'smooth',block:'center'}),120);
 }
-function openEditDayModal(dayId){
+function openEditDayModal(dayId, focusDayQuiz=false){
   pushCarnetBackState();
   editingDay = dayId;
   const d = state.days.find(x=>x.id===dayId);
@@ -4703,9 +4706,9 @@ function closeDayModal(){
 }
 let dayDailyQuizDraft=[];
 function toggleDayDailyQuizEditor(){
-  const enabled=document.getElementById('fDayDailyQuizRequired')?.checked===true;
+  // Les questions DAY'FI peuvent être préparées même si le quiz n'est pas obligatoire.
   const editor=document.getElementById('dayDailyQuizEditor');
-  if(editor)editor.style.display=enabled?'block':'none';
+  if(editor)editor.style.display='block';
 }
 function renderDayDailyQuizQuestions(saved){
   dayDailyQuizDraft=(Array.isArray(saved)?saved:[]).map(q=>{
