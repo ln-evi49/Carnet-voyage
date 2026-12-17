@@ -1167,14 +1167,9 @@
               </label>
         
               <label class="checkbox-line">
-                <input type="checkbox" id="fSurprise" onchange="toggleSurprisePasswordField()" />
-                <span>🎁 Effet surprise (contenu secret dans le guide familial, mais adresses et horaires toujours visibles)</span>
+                <input type="checkbox" id="fSurprise" />
+                <span>🎁 Effet surprise (contenu masqué dans les guides jusqu'à son dévoilement)</span>
               </label>
-              <div class="field" id="surprisePasswordField" style="display:none;">
-                <label>Mot de passe privé (aperçu du carnet)</label>
-                <input id="fSurprisePassword" placeholder="Facultatif" />
-                <p class="muted">Dans le guide familial, les adultes utilisent le code commun. Soline n'a jamais accès à ce code.</p>
-              </div>
         
               <div class="field">
                 <label>Catégorie</label>
@@ -5105,23 +5100,12 @@ document.addEventListener('input', function(e){
   if(e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
 });
 
-function toggleSurprisePasswordField(){
-  const enabled=document.getElementById('fSurprise').checked;
-  document.getElementById('surprisePasswordField').style.display=enabled?'block':'none';
-}
 function unlockSurprise(dayId, activityId){
   const d = state.days.find(x=>x.id===dayId);
   const modal = document.querySelector('#actOverlay .modal');
   if(modal) modal.style.setProperty('--activity-day-color', savedDayColor(d,state.days.indexOf(d)));
-  const a = d.activities.find(x=>x.id===activityId);
-  const pwd = prompt('Mot de passe pour révéler la surprise :');
-  if(pwd === null) return;
-  if(pwd === (a.surprisePassword || '')){
-    unlockedSurprises.add(activityId);
-    render();
-  } else {
-    alert('Mot de passe incorrect.');
-  }
+  unlockedSurprises.add(activityId);
+  render();
 }
 function lockSurprise(activityId){
   unlockedSurprises.delete(activityId);
@@ -5159,8 +5143,6 @@ function openNewActivityModal(dayId){
   document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
   document.getElementById('fSurprise').checked = false;
-  document.getElementById('fSurprisePassword').value='';
-  toggleSurprisePasswordField();
   renderCatPicker();
   renderIconSelect();
   renderWalkLegs();
@@ -5260,8 +5242,6 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fEndNextDay').checked = !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
   document.getElementById('fSurprise').checked = !!a.surprise;
-  document.getElementById('fSurprisePassword').value=a.surprisePassword||'';
-  toggleSurprisePasswordField();
   const p = a.parking || {};
   document.getElementById('fParkingType').value = p.type||'';
   document.getElementById('fParkingPrice').value = p.price||'';
@@ -5372,7 +5352,6 @@ function saveActivity(){
     alertColor: document.getElementById('fAlertColor').value,
     countInTotals: document.getElementById('fCountInTotals').checked,
     surprise: document.getElementById('fSurprise').checked,
-    surprisePassword: document.getElementById('fSurprisePassword').value,
     parking: {
       type: document.getElementById('fParkingType').value,
       price: document.getElementById('fParkingPrice').value.trim(),
