@@ -1180,6 +1180,7 @@
                 <p class="muted">Une question facultative avec quatre propositions. Les informations pratiques restent visibles.</p>
                 <div class="field"><label>Thème affiché avant la question</label><input id="fSurpriseQuizTheme" placeholder="Ex. Animaux marins, nature, culture…" /></div>
                 <div class="field"><label>Question</label><input id="fSurpriseQuizQuestion" placeholder="Ex. Quel animal espère-t-on observer ?" /></div>
+                <div class="field"><label>Difficulté de cette question</label><select id="fSurpriseQuizDifficulty"><option value="facile">Facile</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select></div>
                 <div class="field"><label>Réponse A</label><input id="fSurpriseQuizA" /></div>
                 <div class="field"><label>Réponse B</label><input id="fSurpriseQuizB" /></div>
                 <div class="field"><label>Réponse C</label><input id="fSurpriseQuizC" /></div>
@@ -5142,6 +5143,7 @@ function openNewActivityModal(dayId){
   document.getElementById('fSurprise').checked = false;
   document.getElementById('fSurprisePassword').value='';
   ['fSurpriseQuizTheme','fSurpriseQuizQuestion','fSurpriseQuizA','fSurpriseQuizB','fSurpriseQuizC','fSurpriseQuizD'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fSurpriseQuizDifficulty').value='normal';
   document.getElementById('fSurpriseQuizCorrect').value='0';
   toggleSurprisePasswordField();
   renderCatPicker();
@@ -5247,6 +5249,7 @@ function openEditActivityModal(dayId, activityId){
   const sq=a.surpriseQuiz||{};
   document.getElementById('fSurpriseQuizTheme').value=sq.theme||'';
   document.getElementById('fSurpriseQuizQuestion').value=sq.question||'';
+  document.getElementById('fSurpriseQuizDifficulty').value=['facile','normal','expert'].includes(sq.difficulty)?sq.difficulty:'normal';
   ['A','B','C','D'].forEach((letter,i)=>document.getElementById('fSurpriseQuiz'+letter).value=(sq.choices||[])[i]||'');
   document.getElementById('fSurpriseQuizCorrect').value=String(Math.max(0,Math.min(3,Number(sq.correctIndex)||0)));
   toggleSurprisePasswordField();
@@ -5364,7 +5367,7 @@ function saveActivity(){
     countInTotals: document.getElementById('fCountInTotals').checked,
     surprise: document.getElementById('fSurprise').checked,
     surprisePassword: document.getElementById('fSurprisePassword').value,
-    surpriseQuiz: surpriseQuestion?{theme:document.getElementById('fSurpriseQuizTheme').value.trim(),question:surpriseQuestion,choices:surpriseChoices,correctIndex:Number(document.getElementById('fSurpriseQuizCorrect').value)||0}:null,
+    surpriseQuiz: surpriseQuestion?{theme:document.getElementById('fSurpriseQuizTheme').value.trim(),question:surpriseQuestion,difficulty:document.getElementById('fSurpriseQuizDifficulty').value,choices:surpriseChoices,correctIndex:Number(document.getElementById('fSurpriseQuizCorrect').value)||0}:null,
     parking: {
       type: document.getElementById('fParkingType').value,
       price: document.getElementById('fParkingPrice').value.trim(),
