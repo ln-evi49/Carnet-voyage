@@ -1419,9 +1419,9 @@ async function loadGuide(){
   const {getFirestore,doc,getDoc}=firestoreMod;
   const {getAuth,signInAnonymously}=authMod;
   quizFirestore=firestoreMod;
-  const app=getApps().length?getApp():initializeApp(config);const db=getFirestore(app);quizDb=db;
-  const auth=getAuth(app);
-  try{const credential=await signInAnonymously(auth);quizUid=credential.user.uid;}catch(authError){console.warn('Connexion anonyme indisponible :',authError);}
+  const quizApp=getApps().find(a=>a.name==='familyGuideLeaderboard')||initializeApp(config,'familyGuideLeaderboard');const db=getFirestore(quizApp);quizDb=db;
+  const auth=getAuth(quizApp);
+  try{if(auth.currentUser){quizUid=auth.currentUser.uid;}else{const credential=await signInAnonymously(auth);quizUid=credential.user.uid;}}catch(authError){console.warn('Connexion anonyme indisponible :',authError);}
   setupLeaderboard();
   statusEl.textContent='Lecture de votre programme…';
   const snap=await getDoc(doc(db,collection,shareId));
