@@ -1331,7 +1331,7 @@
             <div class="field"><label>Stationnement (précisions)</label><input id="fAccommodationParking" placeholder="Ex. privé et gratuit"></div>
             <div class="field"><label>Machine à café (précisions)</label><input id="fAccommodationCoffee" placeholder="Ex. cafetière filtre"></div>
             <div class="field"><label>Autres équipements</label><textarea id="fAccommodationExtra" placeholder="Autres équipements ou services"></textarea></div>
-            <div class="field"><label class="checkbox-line"><input type="checkbox" id="fAccommodationOtherCheck"><span>Autre précision</span></label><input id="fAccommodationOther" placeholder="Préciser" style="display:none"></div>
+            <div class="field"><label class="checkbox-line"><input type="checkbox" id="fAccommodationOtherCheck"><span>Autre précision</span></label><textarea id="fAccommodationOther" placeholder="Préciser" style="display:none"></textarea></div>
           </div>
         </details>
       </div>
@@ -4184,7 +4184,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       if(a.accommodationParking) items.push('Stationnement : ' + escapeHtml(a.accommodationParking));
       if(a.accommodationCoffee) items.push('Machine à café : ' + escapeHtml(a.accommodationCoffee));
       if(a.accommodationExtra) items.push('Autres équipements : ' + escapeHtml(a.accommodationExtra).replace(/\n/g,'<br>'));
-      if(a.accommodationOther) items.push('Autre : ' + escapeHtml(a.accommodationOther));
+      if(a.accommodationOther) items.push('Autre : ' + renderRichText(a.accommodationOther));
       if(items.length) infoBlock += `<div class="activity-block-label">🏡 Équipements et services du logement</div><div class="activity-notes">${items.map(item=>'• '+item).join('<br>')}</div>`;
     }
     notesBlock = a.notes ? `<div class="activity-block-label">Un peu de culture...</div><div class="activity-notes activity-notes-alt">${renderRichText(a.notes)}</div>` : '';
@@ -4286,7 +4286,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(a.accommodationParking) accommodationItems.push('Stationnement : ' + escapeHtml(accommodationPlainText(a.accommodationParking)));
     if(a.accommodationCoffee) accommodationItems.push('Machine à café : ' + escapeHtml(accommodationPlainText(a.accommodationCoffee)));
     if(a.accommodationExtra) accommodationItems.push('Autres équipements : ' + escapeHtml(accommodationPlainText(a.accommodationExtra)).replace(/\n/g,'<br>'));
-    if(a.accommodationOther) accommodationItems.push('Autre : ' + escapeHtml(accommodationPlainText(a.accommodationOther)));
+    if(a.accommodationOther) accommodationItems.push('Autre : ' + renderRichText(a.accommodationOther));
     if(accommodationItems.length){
       const accommodationBody = accommodationItems.map(item=>'• '+item).join('<br>');
       addSec('logement', '🏡', 'Équipements', `<div class="activity-notes">${accommodationBody}</div>`, trunc(accommodationItems.join(' · '), 46));
@@ -4863,7 +4863,7 @@ function setAccommodationFields(a){
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
   const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities.map(accommodationPlainText) : [];
   document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
-  const other = accommodationPlainText(a && a.accommodationOther);
+  const other = String(a && a.accommodationOther || '');
   const otherInput=document.getElementById('fAccommodationOther');
   const otherCheck=document.getElementById('fAccommodationOtherCheck');
   if(otherInput){otherInput.value=other;otherInput.style.display=other?'block':'none';}
