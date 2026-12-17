@@ -700,14 +700,13 @@ function loadSelectedCarnetDay(index){
 }
 function richContentSource(value){
  let str=String(value??'').replace(/^\uFEFF/,'').trim();
- str=str.replace(/^RICH:\s*/i,'');
- // Le carnet peut transmettre des balises HTML précédées d'antislashs.
- str=str.replace(/\\<br✈\\<br>/gi,'<br>✈<br>');
- str=str.replace(/\\+<br\s*\/?\s*>/gi,'<br>');
- str=str.replace(/\\+(?=<[a-z][^>]*>)/gi,'');
- // Certains contenus enrichis arrivent avec les balises de saut encodées.
- str=str.replace(/&lt;br\s*\/?&gt;/gi,'<br>');
- // Retire l'antislash de protection devant les apostrophes HTML.
+ while(/^RICH:\s*/i.test(str))str=str.replace(/^RICH:\s*/i,'');
+ for(let i=0;i<3;i++){
+  str=str.replace(/&amp;lt;/gi,'&lt;').replace(/&amp;gt;/gi,'&gt;');
+  str=str.replace(/\\+\s*(?=<br\s*\/?\s*>)/gi,'');
+  str=str.replace(/&lt;\s*br\s*\/?\s*&gt;/gi,'<br>');
+ }
+ str=str.replace(/\\+(?=<\/?[a-z][^>]*>)/gi,'');
  str=str.replace(/\\+(?=&#(?:0*39|x0*27);|&apos;)/gi,'');
  return str;
 }
