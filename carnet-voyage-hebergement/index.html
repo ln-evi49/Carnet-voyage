@@ -4513,7 +4513,8 @@ function drawDayDailyQuizQuestions(){
     const answers=q.choices.map((choice,j)=>'<div class="field" data-answer-wrap="'+j+'" style="'+(j<q.choices.length?'':'display:none;')+'"><label>Réponse '+letters[j]+'</label><input data-answer="'+j+'" value="'+escapeHtml(choice)+'" placeholder="Proposition '+letters[j]+'" /></div>').join('');
     return '<div data-day-quiz-card="'+i+'" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px;">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Question '+(i+1)+'</strong><button type="button" class="btn ghost" data-remove-question="'+i+'" style="padding:5px 9px;">Supprimer</button></div>'
-      +'<label>Thème affiché avant la question</label><input data-theme value="'+escapeHtml(q.theme)+'" placeholder="Ex. Volcans, animaux, histoire, géographie…" />'\n      +'<label>Énoncé</label><input data-question value="'+escapeHtml(q.question)+'" placeholder="Ex. Quel monument avons-nous visité ?" />'
+      +'<label>Thème affiché avant la question</label><input data-theme value="'+escapeHtml(q.theme)+'" placeholder="Ex. Volcans, animaux, histoire, géographie…" />'
+      +'<label>Énoncé</label><input data-question value="'+escapeHtml(q.question)+'" placeholder="Ex. Quel monument avons-nous visité ?" />'
       +'<div class="field" style="margin-top:8px;"><label>Nombre de réponses</label><select data-answer-count><option value="2" '+(q.choices.length===2?'selected':'')+'>2 réponses</option><option value="3" '+(q.choices.length===3?'selected':'')+'>3 réponses</option><option value="4" '+(q.choices.length===4?'selected':'')+'>4 réponses</option></select></div>'
       +'<div class="field-row" style="margin-top:7px;flex-wrap:wrap;">'+answers+'</div>'
       +'<div class="field"><label>Bonne réponse</label><select data-correct>'+q.choices.map((v,j)=>'<option value="'+j+'" '+(q.correctIndex===j?'selected':'')+'>'+letters[j]+'</option>').join('')+'</select></div>'
@@ -4522,7 +4523,8 @@ function drawDayDailyQuizQuestions(){
   }).join('')+'<button type="button" class="btn secondary" id="addDayQuizQuestion" style="margin-top:12px;">＋ Ajouter une question</button>';
   host.querySelectorAll('[data-day-quiz-card]').forEach(card=>{
     const i=Number(card.dataset.dayQuizCard),draft=dayDailyQuizDraft[i];
-    card.querySelector('[data-theme]').addEventListener('input',e=>draft.theme=e.target.value);\n    card.querySelector('[data-question]').addEventListener('input',e=>draft.question=e.target.value);
+    card.querySelector('[data-theme]').addEventListener('input',e=>draft.theme=e.target.value);
+    card.querySelector('[data-question]').addEventListener('input',e=>draft.question=e.target.value);
     card.querySelector('[data-explanation]').addEventListener('input',e=>draft.explanation=e.target.value);
     card.querySelectorAll('[data-answer]').forEach(input=>input.addEventListener('input',e=>draft.choices[Number(e.target.dataset.answer)]=e.target.value));
     card.querySelector('[data-answer-count]').addEventListener('change',e=>{
@@ -5083,7 +5085,8 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fSurprise').checked = !!a.surprise;
   document.getElementById('fSurprisePassword').value=a.surprisePassword||'';
   const sq=a.surpriseQuiz||{};
-  document.getElementById('fSurpriseQuizTheme').value=sq.theme||'';\n  document.getElementById('fSurpriseQuizQuestion').value=sq.question||'';
+  document.getElementById('fSurpriseQuizTheme').value=sq.theme||'';
+  document.getElementById('fSurpriseQuizQuestion').value=sq.question||'';
   ['A','B','C','D'].forEach((letter,i)=>document.getElementById('fSurpriseQuiz'+letter).value=(sq.choices||[])[i]||'');
   document.getElementById('fSurpriseQuizCorrect').value=String(Math.max(0,Math.min(3,Number(sq.correctIndex)||0)));
   toggleSurprisePasswordField();
