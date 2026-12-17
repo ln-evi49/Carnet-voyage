@@ -4416,13 +4416,14 @@ function renderRichText(value){
   return str.startsWith('RICH:')?richSanitize(str.slice(5)):escapeHtml(str).replace(/\n/g,'<br>');
 }
 function initRichEditors(){
-  document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses):not(#fAccommodationOther)').forEach(source=>{
+  document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses)').forEach(source=>{
     if(source.dataset.richReady) return;
     source.dataset.richReady='1';
-    const wrap=document.createElement('div'); wrap.className='rich-editor';
+    const wrap=document.createElement('div'); wrap.className='rich-editor'+(source.id==='fAccommodationOther'?' rich-accommodation-other':'');
     const toolbar=document.createElement('div'); toolbar.className='rich-toolbar';
     const editor=document.createElement('div'); editor.className='rich-content'; editor.contentEditable='true';
     editor.dataset.placeholder=source.getAttribute('placeholder')||'';
+     if(source.id==='fAccommodationOther') editor.style.minHeight='110px';
     const actions=[['B','Gras','bold'],['U','Souligné','underline'],['Jaune','Surligner en jaune','yellow'],['Rouge','Surligner en rouge','red'],['Jour','Couleur du jour','day']];
     actions.forEach(([label,title,cmd])=>{
       const b=document.createElement('button'); b.type='button'; b.title=title; b.textContent=label;
@@ -4873,14 +4874,17 @@ function setAccommodationFields(a){
   const other = accommodationPlainText(a && a.accommodationOther);
   const otherInput=document.getElementById('fAccommodationOther');
   const otherCheck=document.getElementById('fAccommodationOtherCheck');
-  if(otherInput){otherInput.value=other;otherInput.style.display=other?'block':'none';}
+  if(otherInput){otherInput.value=other;}
+   const otherWrap=otherInput&&otherInput.nextElementSibling;
+   if(otherWrap&&otherWrap.classList.contains('rich-editor'))otherWrap.style.display=other?'block':'none';
   if(otherCheck)otherCheck.checked=!!other;
 }
 document.addEventListener('change', function(e){
   if(e.target && e.target.id === 'fAccommodationOtherCheck'){
     const field = document.getElementById('fAccommodationOther');
-    field.style.display = e.target.checked ? 'block' : 'none';
-    if(!e.target.checked) field.value = '';
+    const wrap=field&&field.nextElementSibling;
+    if(wrap&&wrap.classList.contains('rich-editor'))wrap.style.display=e.target.checked?'block':'none';
+    if(!e.target.checked){field.value='';if(field._richEditor)field._richEditor.innerHTML='';}
   }
 });
 
