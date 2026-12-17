@@ -728,11 +728,29 @@ function collectAirJourney(){
 }
 function flightTimestamp(row,which){
  const date=parseDate(row.dayDate);const time=which==='start'?row.timeStart:row.timeEnd;
- if(!date||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time||'')))return null;
- const parts=time.split(':').map(Number);
+ if(!date||!/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(time||'')))return null;
+ const parts=String(time).split(':').map(Number);
  let stamp=new Date(date.getFullYear(),date.getMonth(),date.getDate(),parts[0],parts[1]).getTime();
  if(which==='end'&&row.endNextDay)stamp+=86400000;
  return stamp;
+}
+function flightDurationMinutes(value){
+ const raw=String(value||'').toLowerCase().trim();
+ if(!raw)return null;
+ let m=raw.match(/(\d+)\s*h(?:\s*(\d{1,2})\s*(?:min|m)?)?/);
+ if(m)return Number(m[1])*60+Number(m[2]||0);
+ m=raw.match(/(\d+)\s*(?:min|minutes?)\b/);
+ if(m)return Number(m[1]);
+ m=raw.match(/^(\d{1,2}):(\d{2})$/);
+ if(m)return Number(m[1])*60+Number(m[2]);
+ return null;
+}
+function flightTimes(row){
+ const start=flightTimestamp(row,'start');
+ let end=flightTimestamp(row,'end');
+ if(start&&end&&end<=start)end+=86400000;
+ if(start&&!end){const minutes=flightDurationMinutes(row.duration);if(minutes)end=start+minutes*60000;}
+ return {start,end};
 }
 let airAnimationFrame=0;
 async function renderAirMap(rows){
@@ -746,7 +764,7 @@ async function renderAirMap(rows){
   for(const row of flights){
    const from=await geocodePlace(row.pair.from,'trajet aérien France Indonésie');
    const to=await geocodePlace(row.pair.to,'trajet aérien France Indonésie');
-   if(from&&to)plotted.push({row,from,to,start:flightTimestamp(row,'start'),end:flightTimestamp(row,'end')});
+   if(from&&to){const times=flightTimes(row);plotted.push({row,from,to,start:times.start,end:times.end});}
   }
   if(!plotted.length){if(status)status.textContent='Les vols sont repérés dans le programme, mais les noms d’aéroports n’ont pas pu être localisés automatiquement.';map.remove();return;}
   const points=[],unique=[];
@@ -826,12 +844,13 @@ function renderAirJourney(){
  const rows=collectAirJourney();
  if(!rows.length){panel.hidden=true;return;}
  panel.hidden=false;
- const cards=rows.map((row,index)=>{
+ let plottedCardIndex=0;
+ const cards=rows.map(row=>{
   const time=[row.timeStart,row.timeEnd?('→ '+row.timeEnd):''].filter(Boolean).join(' ');
   const details=[row.dayDate,time,row.duration].filter(Boolean).join(' · ');
   const route=row.pair?'<div class="air-route-line"><span>'+esc(row.pair.from)+'</span><b>✈</b><span>'+esc(row.pair.to)+'</span></div>':'';
   const info=row.info?'<p>'+esc(row.info)+'</p>':'';
-  const replay=row.pair?'<button type="button" class="air-leg-replay" data-air-leg="'+index+'">▶ Rejouer ce vol</button>':'';
+  const replay=row.pair?'<button type="button" class="air-leg-replay" data-air-leg="'+(plottedCardIndex++)+'">▶ Rejouer ce vol</button>':'';
   return '<article class="air-leg-card"><div class="air-leg-icon">✈</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+replay+'</div></article>';
  }).join('');
  panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Vols et escales repris de vos deux premières journées</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte satellite des vols et escales"></div><p class="guide-map-status" id="air-map-status">Repérage des aéroports…</p><div class="air-animation-controls"><button type="button" id="air-play" class="air-play-button">▶ Rejouer le trajet</button><div class="air-progress-wrap"><input id="air-progress" type="range" min="0" max="100" value="0" disabled><small id="air-progress-text">Préparation de l’animation…</small></div></div><div class="air-leg-list">'+cards+'</div>';
