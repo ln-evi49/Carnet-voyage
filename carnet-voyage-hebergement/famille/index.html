@@ -853,8 +853,8 @@ function renderRealFirstDay(day){
   if(a.attention||a.alertText)practical.push('⚠️ '+plainCarnetText(a.alertText||a.attention));
   if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+plainCarnetText(a.parking.addresses));
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
-  const codeHtml=profile!=='soline'?'<form class="surprise-code-form quiz" data-surprise-id="'+esc(a.id)+'"><p>Le code familial permet de révéler la surprise en avance.</p><label>Code familial</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code familial" required><button class="quiz-submit" type="submit">Révéler la surprise</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
-  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée au moment prévu !':'La surprise reste secrète, mais les informations utiles restent visibles.')+'</p>'+practicalHtml+codeHtml+'</div>';
+  const revealHtml=profile!=='soline'?'<button type="button" class="quiz-submit reveal-surprise-now" data-surprise-id="'+esc(a.id)+'">🎁 Dévoiler la surprise</button>':'';
+  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
  if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
@@ -1356,12 +1356,8 @@ function renderDay(index){
   dailyPassed.add(index);saveProgress();feedback.textContent='Code accepté ! La journée suivante est débloquée.';feedback.classList.add('success');
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},450);
  });
- content.querySelectorAll('.surprise-code-form').forEach(surpriseForm=>surpriseForm.addEventListener('submit',event=>{
-  event.preventDefault();const entered=String(new FormData(surpriseForm).get('adultCode')||'').trim();
-  const feedback=surpriseForm.querySelector('.quiz-feedback');
-  if(!trip.adultCode){feedback.textContent='Le code familial n’a pas encore été défini dans le carnet.';return;}
-  if(entered!==String(trip.adultCode)){feedback.textContent='Code incorrect. Réessaie.';return;}
-  unlockedSurprises.add(String(surpriseForm.dataset.surpriseId));saveProgress();renderDay(index);
+ content.querySelectorAll('.reveal-surprise-now').forEach(revealButton=>revealButton.addEventListener('click',()=>{
+  unlockedSurprises.add(String(revealButton.dataset.surpriseId));saveProgress();renderDay(index);
  }));
  const form=document.getElementById('daily-quiz-form');
  if(form)form.addEventListener('submit',event=>{
