@@ -1085,8 +1085,9 @@ async function renderAirMap(rows){
   const now=Date.now();
   let activeIndex=plotted.findIndex(leg=>leg.start&&leg.end&&leg.end>leg.start&&now>=leg.start&&now<=leg.end);
   let upcomingIndex=plotted.findIndex(leg=>leg.start&&leg.start>now);
-  let selectedIndex=activeIndex>=0?activeIndex:(upcomingIndex>=0?upcomingIndex:0);
-  let initialProgress=0,initialLabel='Départ du premier vol';
+  let selectedIndex=activeIndex>=0?activeIndex:(upcomingIndex>=0?upcomingIndex:1);
+  if(selectedIndex===0)map.fitBounds([[plotted[0].from.lat,plotted[0].from.lng],[plotted[0].to.lat,plotted[0].to.lng]],{padding:[42,42],maxZoom:4});
+  let initialProgress=0,initialLabel=selectedIndex===1?'Escale à Kuala Lumpur · prochain vol vers Jakarta':'Départ du premier vol';
   if(activeIndex>=0){const leg=plotted[activeIndex];initialProgress=(now-leg.start)/(leg.end-leg.start);const remaining=Math.max(0,Math.round((leg.end-now)/60000));initialLabel='En vol · environ '+remaining+' min restantes';}
   else if(upcomingIndex>=0){initialLabel='Prochain vol · départ prévu '+new Date(plotted[upcomingIndex].start).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
   else if(plotted.every(leg=>leg.end&&leg.end<now)){selectedIndex=plotted.length-1;initialProgress=1;initialLabel='Trajet terminé · arrivée estimée';}
