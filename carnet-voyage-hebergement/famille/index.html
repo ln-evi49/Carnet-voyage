@@ -229,6 +229,23 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  .journey-card:has(.journey-more[open]) .story-copy>div{max-width:100%}
 }
 
+/* Carte générale immersive, inspirée des planificateurs de voyage. */
+.overview-map-shell{margin:18px 0 20px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 18px 42px rgba(35,42,55,.12)}
+.overview-map-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:17px 18px 12px}
+.overview-map-eyebrow{font-size:.64rem;letter-spacing:.15em;font-weight:900;color:var(--muted)}
+.overview-map-top h3{margin:4px 0 0;font:700 1.35rem/1.2 var(--font-heading);color:var(--ink)}
+.overview-map-top p{margin:4px 0 0;color:var(--muted);font-size:.78rem}
+.overview-map-badge{flex:none;padding:7px 10px;border-radius:99px;background:#123d3a;color:white;font-size:.65rem;font-weight:850;letter-spacing:.06em}
+.guide-map.overview-map{height:clamp(290px,55vw,490px);border-radius:0;background:#183c42}
+.overview-map-rail{display:flex;gap:9px;overflow-x:auto;padding:13px 14px 16px;scroll-snap-type:x mandatory;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--lav) 9%,var(--card)))}
+.overview-map-stop{flex:0 0 190px;display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 5px 16px #211a3010;scroll-snap-align:start;cursor:pointer}
+.overview-map-stop-number{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#164f5c;color:white;font-weight:900}
+.overview-map-stop strong,.overview-map-stop small{display:block}
+.overview-map-stop strong{font-size:.85rem;line-height:1.15}
+.overview-map-stop small{margin-top:4px;color:var(--muted);font-size:.7rem}
+.overview-map-chevron{margin-left:auto;font-size:1.35rem;color:var(--muted)}
+@media(max-width:520px){.overview-map-top{padding:14px}.guide-map.overview-map{height:320px}.overview-map-stop{flex-basis:174px}}
+
 /* Cartes éditoriales du guide : satellite pour les régions, plan classique pour les journées. */
 .guide-map-panel{margin:18px 0 24px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 30px rgba(45,35,60,.07)}
 .guide-map-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -531,7 +548,7 @@ function renderRealFirstDay(day){
 
 function daySummary(d){return [d.departure?'Départ '+d.departure:'',d.region||''].filter(Boolean).join(' · ')||'Programme de la journée';}
 
-let regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0;
+let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0;
 const geoCacheKey='familyGuideGeoCacheV1';
 function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
@@ -574,9 +591,10 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
  const status=document.getElementById(containerId+'-status');if(!stops.length){if(status)status.textContent='Les adresses des étapes seront nécessaires pour afficher le parcours.';return;}
  try{
   const L=await loadLeaflet();const map=makeGuideMap(containerId,mode);if(!map)return;
+  if(containerId==='global-map'&&globalMapInstance){globalMapInstance.remove();globalMapInstance=map;}
   if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}
   if(containerId==='day-map'&&dayMapInstance){dayMapInstance.remove();dayMapInstance=map;}
-  if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;
+  if(containerId==='global-map')globalMapInstance=map;if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;
   const points=[];
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
@@ -591,7 +609,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
    marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
   });
-  if(points.length===1)map.setView(latlngs[0],13);else map.fitBounds(latlngs,{padding:[28,28],maxZoom:12});
+  if(points.length===1)map.setView(latlngs[0],containerId==='global-map'?6:13);else map.fitBounds(latlngs,{padding:containerId==='global-map'?[42,42]:[28,28],maxZoom:containerId==='global-map'?7:12});
   if(status)status.textContent=points.length+' repère'+(points.length>1?'s':'')+' affiché'+(points.length>1?'s':'')+' · tracé indicatif entre les étapes. '+(mode==='satellite'?'Vue satellite.':'Plan classique.');
  }catch(error){if(status)status.textContent=error.message||'Carte indisponible.';}
 }
@@ -630,6 +648,20 @@ function buildOverview(){
   return '<button type="button" class="stage-card'+(i===0?' selected':'')+'" data-region="'+esc(region.id)+'"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></button>';
  }).join('')||'<p class="muted">Votre itinéraire détaillé est présenté journée par journée ci-dessous.</p>';
  const grid=document.getElementById('stage-grid');
+ // Carte générale immersive : une première position par journée, dans l'ordre du voyage.
+ let overviewPanel=document.getElementById('global-map-panel');
+ if(!overviewPanel){overviewPanel=document.createElement('section');overviewPanel.id='global-map-panel';overviewPanel.className='overview-map-shell';grid.insertAdjacentElement('beforebegin',overviewPanel);}
+ const overviewStops=trip.days.map((d,i)=>{
+  const activities=Array.isArray(d.activities)?d.activities:[];
+  const activity=activities.find(a=>a&&(a.meetingAddress||a.address));
+  const address=d.morningAddress||(activity&&(activity.meetingAddress||activity.address));
+  if(!address)return null;
+  const region=stageDefs.find(x=>x.id===d.region);
+  return {address,label:(region?region.label+' · ':'')+'Jour '+(i+1)+(d.title?' · '+d.title:''),dayIndex:i};
+ }).filter(Boolean);
+ overviewPanel.innerHTML='<div class="overview-map-top"><div><span class="overview-map-eyebrow">LE PARCOURS EN UN COUP D’ŒIL</span><h3>Notre itinéraire</h3><p>Les journées reliées dans l’ordre du voyage</p></div><span class="overview-map-badge">✦ SATELLITE</span></div><div id="global-map" class="guide-map overview-map" role="img" aria-label="Carte satellite générale du voyage"></div><p class="guide-map-status" id="global-map-status">'+(overviewStops.length?'Préparation de votre parcours…':'Les points apparaîtront dès que les adresses des journées seront renseignées.')+'</p><div class="overview-map-rail" id="overview-map-rail">'+regions.map((region,i)=>{const days=trip.days.filter(d=>String(d.region||'').trim()===region.id);return '<button type="button" class="overview-map-stop" data-overview-region="'+esc(region.id)+'"><span class="overview-map-stop-number">'+(i+1)+'</span><span><strong>'+esc(region.label)+'</strong><small>'+(days.length?days.length+' journée'+(days.length>1?'s':''):'À compléter')+'</small></span><span class="overview-map-chevron">›</span></button>';}).join('')+'</div>';
+ overviewPanel.querySelectorAll('[data-overview-region]').forEach(button=>button.addEventListener('click',()=>{const target=grid.querySelector('[data-region="'+button.dataset.overviewRegion+'"]');if(target)target.click();}));
+ if(overviewStops.length)renderGuideMap('global-map',overviewStops,'satellite','Indonésie',stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex))renderDay(stop.dayIndex);});
  let panel=document.getElementById('region-map-panel');
  if(!panel){panel=document.createElement('section');panel.id='region-map-panel';panel.className='guide-map-panel';grid.insertAdjacentElement('afterend',panel);}
  grid.querySelectorAll('[data-region]').forEach(button=>button.addEventListener('click',()=>{grid.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('selected',x===button));renderRegionMap(button.dataset.region);}));
