@@ -366,10 +366,10 @@
     display:flex;gap:10px;align-items:center;margin-top:8px;
   }
   .activity-gap{
-    display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;
+    display:flex;align-items:center;flex-wrap:nowrap;gap:7px 12px;
     font-size:12.5px;color:var(--ink-soft);margin-top:8px;
   }
-  .activity-gap-leg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .activity-gap-leg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto;}
   .activity-gap-origin{width:100%;}
   .activity-gap b{color:var(--ink);}
   .activity-quickmeta{
@@ -2933,7 +2933,7 @@ function renderGuideDayActivities(day, dayColor, container){
       }else{
         const placeholder=document.createElement('span');
         placeholder.className='guide-activity-placeholder';
-        placeholder.innerHTML=renderIconSvg(a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape');
+        placeholder.innerHTML=renderIconSvg(activityIconId(a));
         button.appendChild(placeholder);
       }
       const copy=document.createElement('span');
@@ -3860,9 +3860,7 @@ function toggleActivitySections(btn, actId){
 
 function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
   const cat = catById(a.category);
-  const routeLegsForIcon = getWalkLegs(a);
-  const transportActivityIcon = a.category === 'transport' && routeLegsForIcon.length ? routeLegsForIcon[0].transport : '';
-  const icon = iconById(transportActivityIcon || a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
+  const icon = iconById(activityIconId(a));
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
   const dayIndex = state.days.findIndex(day=>day.id===dayId);
@@ -4847,6 +4845,7 @@ function removeWalkLeg(idx){
   pickedWalkLegs.splice(idx,1);
   renderWalkLegs();
 }
+function activityIconId(a){const legs=getWalkLegs(a);return (a.category==='transport'&&legs.length?legs[0].transport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
 function getWalkLegs(a){
   if(Array.isArray(a.walkLegs) && a.walkLegs.length) return a.walkLegs;
   if(a.walk) return [{transport:a.walkTransport||'voiture', text:a.walk}];
