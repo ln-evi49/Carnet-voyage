@@ -493,11 +493,11 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 @keyframes guideWalker{from{right:0}to{right:calc(100% - 13px)}}
 @media(prefers-reduced-motion:reduce){.guide-cloud-frieze:before,.guide-walk-frieze:before,.guide-cloud-frieze:after,.guide-walk-frieze:after{animation:none}.guide-cloud-frieze:after{left:50%;transform:translateX(-50%)}.guide-walk-frieze:after{right:50%;transform:translateX(50%)}}
 
-</style>
+\n/* Palette pastel du carnet, activable dans la configuration du guide */\n:root[data-palette="carnet"] .daynav{padding:7px 5px 13px;border-radius:16px;background:linear-gradient(90deg,#F2B8D5 0%,#D8BDF0 20%,#B8C9F4 40%,#A9D8F0 60%,#A7E4D4 80%,#C4E7B8 100%)}\n:root[data-palette="carnet"] .daynav button{border:1.5px solid var(--day-chip-color,#D8BDF0);background:var(--day-chip-color,#D8BDF0);color:#40364e;box-shadow:0 2px 5px #51466e18}\n:root[data-palette="carnet"] .daynav button.active{background:linear-gradient(135deg,#F2B8D5,#D8BDF0,#B8C9F4)!important;border:2px solid #70558f;color:#352747;box-shadow:0 3px 9px #51466e35;transform:translateY(-2px)}\n:root[data-palette="carnet"] .daynav button:disabled{opacity:.55;filter:saturate(.7)}\n:root[data-palette="carnet"] .section-title h2{background:linear-gradient(90deg,#70558f,#c078a6,#648cb8,#579b8b);-webkit-background-clip:text;background-clip:text;color:transparent}\n:root[data-palette="carnet"] .hero{background:linear-gradient(110deg,#70558f 0%,#b47ca9 28%,#8297c7 58%,#69a9bd 78%,#6cae9c 100%)}\n:root[data-palette="carnet"] .hero:after{border-color:#ffffff55}\n</style>
 </head>
 <body>
 <main class="wrap">
- <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
+ <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Couleurs</span><select id="palette-choice" aria-label="Choisir les couleurs du guide"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs du carnet</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <div class="guide-cloud-frieze" aria-hidden="true"></div>
@@ -550,10 +550,14 @@ const statusEl=document.getElementById('guide-status');
 const content=document.getElementById('day-content');
 const nav=document.getElementById('day-nav');
 const themeChoice=document.getElementById('theme-choice');
-const THEME_KEY='familyGuideTheme';
-let savedTheme='system';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';}catch(e){}
+const paletteChoice=document.getElementById('palette-choice');
+const THEME_KEY='familyGuideTheme',PALETTE_KEY='familyGuidePalette';
+const carnetPalette=['#F2B8D5','#D8BDF0','#B8C9F4','#A9D8F0','#A7E4D4','#C4E7B8'];
+let savedTheme='system',savedPalette='guide';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'guide';}catch(e){}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
-applyTheme(savedTheme);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
+function applyPalette(mode){const v=mode==='carnet'?'carnet':'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}renderNavIfReady();}
+function renderNavIfReady(){if(trip&&Array.isArray(trip.days)&&nav)renderNav();}
+applyTheme(savedTheme);applyPalette(savedPalette);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));paletteChoice.addEventListener('change',()=>applyPalette(paletteChoice.value));
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
@@ -1323,7 +1327,9 @@ function renderNav(){
  nav.innerHTML='';dayButtons=[];
  trip.days.forEach((d,i)=>{
   const b=document.createElement('button');b.type='button';b.disabled=!canOpen(i);
-  b.className=i===activeDay?'active':'';b.textContent='Jour '+(i+1)+(b.disabled?' · verrouillé':'');
+  b.className=i===activeDay?'active':'';
+  if(document.documentElement.dataset.palette==='carnet'){b.style.setProperty('--day-chip-color',carnetPalette[i%carnetPalette.length]);b.style.backgroundColor=carnetPalette[i%carnetPalette.length];}
+  b.textContent='Jour '+(i+1)+(b.disabled?' · verrouillé':'');
   b.addEventListener('click',()=>{if(canOpen(i))renderDay(i);});
   nav.appendChild(b);dayButtons.push(b);
  });
