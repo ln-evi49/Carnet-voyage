@@ -696,14 +696,14 @@ function loadSelectedCarnetDay(index){
  renderDay(1);return true;
 }
 function richContentSource(value){
- let str=String(value??'').replace(/^\\uFEFF/,'').trim();
- str=str.replace(/^RICH:\\s*/i,'');
+ let str=String(value??'').replace(/^\uFEFF/,'').trim();
+ str=str.replace(/^RICH:\s*/i,'');
  return str;
 }
 function plainCarnetText(value){
  const str=richContentSource(value);
- if(!/<[a-z][^>]*>/i.test(str))return str.replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim();
- try{return new DOMParser().parseFromString(str,'text/html').body.textContent.replace(/\\s+/g,' ').trim();}catch(e){return str.replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim();}
+ if(!/<[a-z][^>]*>/i.test(str))return str.replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();
+ try{return new DOMParser().parseFromString(str,'text/html').body.textContent.replace(/\s+/g,' ').trim();}catch(e){return str.replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();}
 }
 function surpriseUnlockAt(day,activity){
  if(!day||!day.date||!activity||!activity.timeStart)return null;
