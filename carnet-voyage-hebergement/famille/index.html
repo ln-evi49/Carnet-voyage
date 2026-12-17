@@ -675,20 +675,22 @@ function collectAirJourney(){
  const rows=[];
  trip.days.slice(0,2).forEach((day,dayIndex)=>{
   (Array.isArray(day.activities)?day.activities:[]).forEach((a,activityIndex)=>{
-   const combined=[a.title,a.address,a.meetingAddress,a.info,a.siteName,...(Array.isArray(a.walkLegs)?a.walkLegs.map(x=>x.text):[])].filter(Boolean).join(' · ');
+   const legs=Array.isArray(a.walkLegs)&&a.walkLegs.length?a.walkLegs:(a.walk?[{transport:a.walkTransport||'',text:a.walk}]:[]);
+   const legText=legs.map(x=>x.text).filter(Boolean);
+   const combined=[a.title,a.address,a.meetingAddress,a.info,a.siteName,...legText].filter(Boolean).join(' · ');
    const icon=String(a.icon||'').toLowerCase();
-   const isPlane=['avion','depart','arrivee'].includes(icon)||/avion|flight|✈|🛫|🛬/i.test(icon);
+   const isPlane=['avion','depart','arrivee','flight'].includes(icon)||/avion|flight|✈|🛫|🛬/i.test(icon);
+   const isAirLeg=legs.some(x=>/avion|a[eé]rien|flight|plane/i.test(String(x.transport||'')));
    const isAirText=/(vol|flight|escale|aéroport|airport|terminal|boarding|embarquement|correspondance)/i.test(combined);
-   if(!isPlane&&!isAirText)return;
-   const candidates=[a.title,a.address,a.meetingAddress,a.info,...(Array.isArray(a.walkLegs)?a.walkLegs.map(x=>x.text):[])];
+   if(!isPlane&&!isAirLeg&&!isAirText)return;
+   const candidates=[a.title,a.address,a.meetingAddress,a.info,...legText];
    let pair=null;
    for(const candidate of candidates){pair=airportPairFromText(candidate);if(pair)break;}
-   const address=a.meetingAddress||a.address||'';
    rows.push({
     dayIndex,activityIndex,dayDate:day.date||'',title:a.title||'Vol / escale',
     icon:a.icon||'avion',timeStart:a.timeStart||'',timeEnd:a.timeEnd||'',
     endNextDay:!!a.endNextDay,duration:a.duration||'',info:a.info||'',
-    address,meetingAddress:a.meetingAddress||'',pair
+    address:a.address||'',meetingAddress:a.meetingAddress||'',pair,walkLegs:legs
    });
   });
  });
