@@ -228,6 +228,25 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  .journey-card:has(.journey-more[open]) .editorial-practical{grid-template-columns:repeat(2,minmax(0,1fr))}
  .journey-card:has(.journey-more[open]) .story-copy>div{max-width:100%}
 }
+
+/* Cartes éditoriales du guide : satellite pour les régions, plan classique pour les journées. */
+.guide-map-panel{margin:18px 0 24px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 30px rgba(45,35,60,.07)}
+.guide-map-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.guide-map-heading strong{display:block;font-family:var(--font-heading);font-size:1.08rem;color:var(--ink)}
+.guide-map-heading small{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+.guide-map-chip{flex:none;border-radius:99px;padding:6px 10px;background:color-mix(in srgb,var(--lav) 30%,var(--card));color:var(--lav-dark);font-size:.68rem;font-weight:800}
+.guide-map{width:100%;height:300px;border-radius:17px;overflow:hidden;background:linear-gradient(135deg,#dcebe5,#e8e4ef)}
+.guide-map.daily{height:270px}
+.guide-map-status{margin:9px 2px 0;color:var(--muted);font-size:.72rem;line-height:1.4}
+.guide-map-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.guide-map-legend span{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted)}
+.guide-map-dot{width:10px;height:10px;border-radius:50%;background:var(--lav-dark);display:inline-block}
+.stage-card{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stage-card.selected{outline:2px solid var(--lav-dark);outline-offset:2px}
+.guide-map-marker{display:grid;place-items:center;width:30px;height:30px;border:2px solid white;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--marker-color,#72558f);box-shadow:0 3px 10px #241b3b55;color:white;font-size:12px;font-weight:900}
+.guide-map-marker span{transform:rotate(45deg)}
+@media(max-width:520px){.guide-map-panel{padding:11px}.guide-map{height:260px}.guide-map.daily{height:245px}}
+
 </style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
@@ -265,6 +284,8 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 .editorial-image img{display:block;width:100%;height:100%!important;min-height:0!important;max-height:none!important;object-fit:cover;object-position:center}
 .journey-card-body{align-self:auto}
 </style>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
 <main class="wrap">
@@ -509,6 +530,85 @@ function renderRealFirstDay(day){
 }
 
 function daySummary(d){return [d.departure?'Départ '+d.departure:'',d.region||''].filter(Boolean).join(' · ')||'Programme de la journée';}
+
+let regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0;
+const geoCacheKey='familyGuideGeoCacheV1';
+function loadLeaflet(){
+ if(window.L)return Promise.resolve(window.L);
+ if(leafletPromise)return leafletPromise;
+ leafletPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';script.crossOrigin='';
+  script.onload=()=>window.L?resolve(window.L):reject(new Error('Bibliothèque cartographique indisponible.'));
+  script.onerror=()=>reject(new Error('La carte nécessite une connexion Internet.'));
+  document.head.appendChild(script);
+ });
+ return leafletPromise;
+}
+function readGeoCache(){try{return JSON.parse(localStorage.getItem(geoCacheKey)||'{}')}catch(e){return {};}}
+async function geocodePlace(label,regionLabel){
+ const query=[label,regionLabel,trip.tripPlace||'Indonésie'].filter(Boolean).join(', ');
+ const cache=readGeoCache();if(cache[query])return cache[query];
+ const wait=Math.max(0,1150-(Date.now()-geoLastRequest));if(wait)await new Promise(r=>setTimeout(r,wait));
+ geoLastRequest=Date.now();
+ try{
+  const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(query),{headers:{'Accept':'application/json'}});
+  if(!response.ok)return null;const rows=await response.json();if(!rows.length)return null;
+  const point={lat:Number(rows[0].lat),lng:Number(rows[0].lon)};
+  if(!Number.isFinite(point.lat)||!Number.isFinite(point.lng))return null;
+  cache[query]=point;try{localStorage.setItem(geoCacheKey,JSON.stringify(cache));}catch(e){}
+  return point;
+ }catch(e){return null;}
+}
+function makeGuideMap(containerId,mode){
+ const el=document.getElementById(containerId);if(!el) return null;
+ const map=L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
+ const tiles=mode==='satellite'
+  ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})
+  : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+ tiles.addTo(map);return map;
+}
+function markerIcon(number){
+ return L.divIcon({className:'',html:'<div class="guide-map-marker"><span>'+String(number)+'</span></div>',iconSize:[30,30],iconAnchor:[15,27]});
+}
+async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
+ const status=document.getElementById(containerId+'-status');if(!stops.length){if(status)status.textContent='Les adresses des étapes seront nécessaires pour afficher le parcours.';return;}
+ try{
+  const L=await loadLeaflet();const map=makeGuideMap(containerId,mode);if(!map)return;
+  if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}
+  if(containerId==='day-map'&&dayMapInstance){dayMapInstance.remove();dayMapInstance=map;}
+  if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;
+  const points=[];
+  for(let i=0;i<stops.length;i++){
+   const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
+   if(point)points.push({...point,stop,number:i+1});
+  }
+  if(!document.getElementById(containerId))return;
+  if(!points.length){if(status)status.textContent='Adresses introuvables pour le moment. Vérifie les adresses dans le carnet ou réessaie avec une connexion Internet.';map.remove();return;}
+  const latlngs=points.map(p=>[p.lat,p.lng]);
+  if(points.length>1)L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
+  points.forEach(p=>{
+   const marker=L.marker([p.lat,p.lng],{icon:markerIcon(p.number)}).addTo(map);
+   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
+   if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
+  });
+  if(points.length===1)map.setView(latlngs[0],13);else map.fitBounds(latlngs,{padding:[28,28],maxZoom:12});
+  if(status)status.textContent=points.length+' repère'+(points.length>1?'s':'')+' affiché'+(points.length>1?'s':'')+' · tracé indicatif entre les étapes. '+(mode==='satellite'?'Vue satellite.':'Plan classique.');
+ }catch(error){if(status)status.textContent=error.message||'Carte indisponible.';}
+}
+function dayMapStops(day){
+ const stops=[];
+ if(day.morningAddress)stops.push({address:day.morningAddress,label:'Départ · '+(day.title||'Hébergement'),kind:'start'});
+ (Array.isArray(day.activities)?day.activities:[]).forEach((a,i)=>{
+  const address=a.meetingAddress||a.address;
+  if(address)stops.push({address,label:a.title||('Étape '+(i+1)),kind:'activity'});
+ });
+ return stops;
+}
+function renderDayMap(day){
+ const stops=dayMapStops(day);if(!stops.length)return '';
+ return '<section class="guide-map-panel"><div class="guide-map-heading"><div><strong>Le parcours de votre journée</strong><small>Du départ aux visites, dans l’ordre prévu</small></div><span class="guide-map-chip">PLAN DU JOUR</span></div><div id="day-map" class="guide-map daily" role="img" aria-label="Carte du parcours de la journée"></div><p class="guide-map-status" id="day-map-status">Préparation de la carte…</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Étapes du programme</span><span>Tracé indicatif, sans géolocalisation</span></div></section>';
+}
+
 function buildOverview(){
  const stageDefs=[
   {id:'java',label:'Île de Java'},
@@ -524,8 +624,22 @@ function buildOverview(){
   const days=trip.days.filter(d=>String(d.region||'').trim()===region.id);
   const dates=days.map(d=>d.date).filter(Boolean);
   const count=days.length?days.length+' journée'+(days.length>1?'s':''):'Journées à compléter';
-  return '<div class="stage-card"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></div>';
+  return '<button type="button" class="stage-card'+(i===0?' selected':'')+'" data-region="'+esc(region.id)+'"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></button>';
  }).join('')||'<p class="muted">Votre itinéraire détaillé est présenté journée par journée ci-dessous.</p>';
+ const grid=document.getElementById('stage-grid');
+ let panel=document.getElementById('region-map-panel');
+ if(!panel){panel=document.createElement('section');panel.id='region-map-panel';panel.className='guide-map-panel';grid.insertAdjacentElement('afterend',panel);}
+ grid.querySelectorAll('[data-region]').forEach(button=>button.addEventListener('click',()=>{grid.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('selected',x===button));renderRegionMap(button.dataset.region);}));
+ renderRegionMap(stageDefs[0].id);
+}
+function renderRegionMap(regionId){
+ const labels={java:'Île de Java',ubud:'Ubud',penida:'Nusa Penida',gili:'Îles Gili',bali:'Bali'};
+ const label=labels[regionId]||regionId;
+ const days=trip.days.map((d,i)=>({d,i})).filter(x=>String(x.d.region||'').trim()===regionId);
+ const stops=days.map(x=>{const a=(Array.isArray(x.d.activities)?x.d.activities:[]).find(v=>v&&(v.meetingAddress||v.address));return a?{address:a.meetingAddress||a.address,label:'Jour '+(x.i+1)+' · '+(x.d.title||a.title||'Étape'),dayIndex:x.i}:x.d.morningAddress?{address:x.d.morningAddress,label:'Jour '+(x.i+1)+' · '+(x.d.title||'Étape'),dayIndex:x.i}:null;}).filter(Boolean);
+ const panel=document.getElementById('region-map-panel');if(!panel)return;
+ panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les grandes étapes du séjour, reliées dans l’ordre du voyage</small></div><span class="guide-map-chip">VUE SATELLITE</span></div><div id="region-map" class="guide-map" role="img" aria-label="Carte satellite de '+esc(label)+'"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées du voyage</span><span>Tracé indicatif entre les étapes</span></div>';
+ if(stops.length)renderGuideMap('region-map',stops,'satellite',label,stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex))renderDay(stop.dayIndex);});
 }
 function renderNav(){
  nav.innerHTML='';dayButtons=[];
@@ -559,9 +673,11 @@ function renderDay(index){
  }
  const day={...d,sourceDay:d};
  let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
+ html+=renderDayMap(day);
  html+=renderRealFirstDay(day);
  if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
+ const dailyStops=dayMapStops(day);if(dailyStops.length)renderGuideMap('day-map',dailyStops,'street',day.region||trip.tripPlace||'Indonésie');
  const adultForm=document.getElementById('adult-day-code-form');
  if(adultForm)adultForm.addEventListener('submit',event=>{
   event.preventDefault();const entered=String(new FormData(adultForm).get('adultCode')||'').trim();
