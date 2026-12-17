@@ -1496,6 +1496,8 @@ function renderDay(index){
  const day={...d,sourceDay:d};
  const selectedPalette=document.documentElement.dataset.palette||'guide';
  const dayTitleColor=selectedPalette==='carnet'?carnetDayColor(d,index):(palettePresets[selectedPalette]||palettePresets.guide)[index%(palettePresets[selectedPalette]||palettePresets.guide).length];
+ // La couleur doit être héritée par tout le contenu de la journée, notamment le DAY'FI.
+ content.style.setProperty('--day-title-color',dayTitleColor);
  let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
  html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
