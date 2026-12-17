@@ -665,7 +665,18 @@ function renderRealFirstDay(day){
   out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
  allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a)).forEach(a=>{
-  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Cette surprise reste cachée pour le moment.':'Cette surprise est encore secrète. Entre le code adulte pour la révéler.')+'</p>'+(profile!=='soline'?'<form class="surprise-code-form" data-surprise-id="'+esc(a.id)+'"><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Révéler la surprise</button><p class="quiz-feedback" aria-live="polite"></p></form>':'')+'</div>';
+  const practical=[];
+  if(a.timeStart||a.timeEnd)practical.push('🕒 '+[a.timeStart,a.timeEnd].filter(Boolean).join(' – '));
+  if(a.address)practical.push('📍 '+a.address);
+  if(a.meetingAddress)practical.push('🤝 Rendez-vous : '+a.meetingAddress);
+  if(a.openingHours)practical.push('Horaires : '+a.openingHours);
+  if(a.walk)practical.push(transportIcon(a.walkTransport)+' '+a.walk);
+  if(a.phone)practical.push('☎ '+a.phone);
+  const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
+  const q=a.surpriseQuiz&&a.surpriseQuiz.question&&Array.isArray(a.surpriseQuiz.choices)&&a.surpriseQuiz.choices.length===4?a.surpriseQuiz:null;
+  const quizHtml=q?'<form class="surprise-quiz-form quiz" data-surprise-id="'+esc(a.id)+'"><h4>🧩 Le petit quiz pour découvrir la surprise</h4><p>'+esc(q.question)+'</p>'+q.choices.map((choice,ci)=>'<label class="quiz-choice"><input type="radio" name="surpriseAnswer" value="'+ci+'"> <span>'+esc(choice)+'</span></label>').join('')+'<button class="quiz-submit" type="submit">Valider ma réponse</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
+  const codeHtml=profile!=='soline'?'<form class="surprise-code-form quiz" data-surprise-id="'+esc(a.id)+'"><p>Pas envie de faire le quiz ? Le code familial permet aussi de découvrir la surprise.</p><label>Code familial</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code familial" required><button class="quiz-submit" type="submit">Révéler avec le code</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
+  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Réussis le petit quiz pour la découvrir en avance !':'La surprise reste secrète, mais les informations utiles restent visibles.')+'</p>'+practicalHtml+quizHtml+codeHtml+'</div>';
  });
  if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
@@ -1071,9 +1082,18 @@ function renderDay(index){
  content.querySelectorAll('.surprise-code-form').forEach(surpriseForm=>surpriseForm.addEventListener('submit',event=>{
   event.preventDefault();const entered=String(new FormData(surpriseForm).get('adultCode')||'').trim();
   const feedback=surpriseForm.querySelector('.quiz-feedback');
-  if(!trip.adultCode){feedback.textContent='Le code adulte n’a pas encore été défini dans le carnet.';return;}
+  if(!trip.adultCode){feedback.textContent='Le code familial n’a pas encore été défini dans le carnet.';return;}
   if(entered!==String(trip.adultCode)){feedback.textContent='Code incorrect. Réessaie.';return;}
   unlockedSurprises.add(String(surpriseForm.dataset.surpriseId));saveProgress();renderDay(index);
+ }));
+ content.querySelectorAll('.surprise-quiz-form').forEach(surpriseForm=>surpriseForm.addEventListener('submit',event=>{
+  event.preventDefault();const activityId=String(surpriseForm.dataset.surpriseId);
+  const activity=(d.activities||[]).find(a=>String(a.id)===activityId),q=activity&&activity.surpriseQuiz;
+  const feedback=surpriseForm.querySelector('.quiz-feedback'),answer=new FormData(surpriseForm).get('surpriseAnswer');
+  if(!q||answer===null){feedback.textContent='Choisis une réponse avant de valider.';return;}
+  if(Number(answer)!==Number(q.correctIndex)){feedback.textContent='Pas encore ! Réessaie, tu peux retenter autant de fois que nécessaire.';feedback.classList.remove('success');return;}
+  unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! La surprise est dévoilée 🎉';feedback.classList.add('success');celebrateQuizSuccess(false);
+  setTimeout(()=>renderDay(index),900);
  }));
  const form=document.getElementById('daily-quiz-form');
  if(form)form.addEventListener('submit',event=>{
