@@ -3273,6 +3273,7 @@ function render(){
       ${d.morningAddress ? renderMorningAddress(d.morningAddress, (d.activities[0]||{}).meetingAddress || (d.activities[0]||{}).address) : ''}
       <div id="acts-${d.id}"></div>
       ${renderDayEveningBlock(d, dc)}
+      ${renderDayDailyQuizCard(d, dc)}
     `;
     panels.appendChild(panel);
 
@@ -3653,6 +3654,17 @@ function renderMorningAddress(addr, firstActivityAddress){
       ${dirLink}
     </div>
   </div>`;
+}
+
+
+function renderDayDailyQuizCard(d, dc){
+  if(!d || d.dailyQuizRequired !== true || !Array.isArray(d.dailyQuizQuestions) || !d.dailyQuizQuestions.length) return '';
+  const count=d.dailyQuizQuestions.length;
+  return `<section class="day-daily-quiz" style="margin:12px 0 4px;padding:15px 17px;border:1px solid #c9b8ed;border-radius:16px;background:linear-gradient(135deg,#f3eefe,#fdf5fb);box-shadow:0 4px 14px rgba(92,65,130,.09);">
+    <div style="font-weight:800;color:#59417e;font-size:1.04rem;">✨ DAY&#39;FI — Le défi du jour</div>
+    <div style="margin-top:5px;color:#554b63;">Teste ta mémoire, relève le défi et débloque la prochaine étape !</div>
+    <div style="margin-top:7px;color:#75658d;font-size:.9rem;">${count} question${count>1?'s':''} · Marque plus de points que les autres participants !</div>
+  </section>`;
 }
 
 function renderDayEveningBlock(d, dc){
