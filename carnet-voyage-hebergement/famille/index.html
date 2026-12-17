@@ -230,6 +230,14 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 }
 
 
+
+.air-animation-controls{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--lav) 7%,var(--card))}
+.air-play-button{flex:none;border:0;border-radius:99px;padding:10px 15px;background:#164f5c;color:#fff;font-weight:800;font-size:.78rem;cursor:pointer}
+.air-progress-wrap{min-width:0;flex:1}
+.air-progress-wrap input{width:100%;accent-color:#765b98}
+.air-progress-wrap small{display:block;color:var(--muted);font-size:.68rem}
+.airplane-map-icon{font-size:27px;text-align:center;filter:drop-shadow(0 2px 3px #1119)}
+
 .air-journey-panel{margin:18px 0 22px;overflow:hidden;border:1px solid var(--line);border-radius:25px;background:var(--card);box-shadow:0 16px 38px rgba(35,42,55,.10)}
 .air-journey-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 18px 12px}
 .air-journey-heading h3{margin:4px 0 0;font:700 1.32rem/1.2 var(--font-heading);color:var(--ink)}
@@ -653,7 +661,13 @@ function renderDayMap(day,index){
 function airportPairFromText(value){
  const text=String(value||'').replace(/\s+/g,' ').trim();
  if(!text)return null;
- const patterns=[/(.+?)\s*(?:→|➜|->|—>|⟶)\s*(.+)/i,/^de\s+(.+?)\s+à\s+(.+)$/i,/^from\s+(.+?)\s+to\s+(.+)$/i,/^(.+?)\s+vers\s+(.+)$/i];
+ const patterns=[
+  /(.+?)\s*(?:→|➜|->|—>|⟶)\s*(.+)/i,
+  /^de\s+(.+?)\s+à\s+(.+)$/i,
+  /^from\s+(.+?)\s+to\s+(.+)$/i,
+  /^(.+?)\s+vers\s+(.+)$/i,
+  /^(.+?)\s+[–-]\s+(.+)$/
+ ];
  for(const re of patterns){const m=text.match(re);if(m&&m[1].trim().length>2&&m[2].trim().length>2)return {from:m[1].trim(),to:m[2].trim()};}
  return null;
 }
@@ -661,38 +675,103 @@ function collectAirJourney(){
  const rows=[];
  trip.days.slice(0,2).forEach((day,dayIndex)=>{
   (Array.isArray(day.activities)?day.activities:[]).forEach((a,activityIndex)=>{
-   const combined=[a.title,a.address,a.meetingAddress,a.info,a.siteName].filter(Boolean).join(' · ');
-   const isPlane=['avion','depart','arrivee'].includes(String(a.icon||'').toLowerCase());
-   const isAirText=/(vol|flight|escale|aéroport|airport|terminal|boarding|embarquement)/i.test(combined);
-   if(a.category!=='transport'&&!isPlane&&!isAirText)return;
-   const pair=airportPairFromText(a.title)||airportPairFromText(a.address)||airportPairFromText(a.meetingAddress);
-   const routePoints=[];
-   if(pair){routePoints.push({address:pair.from,label:pair.from,kind:'airport'},{address:pair.to,label:pair.to,kind:'airport'});}
-   else{
-    const address=a.meetingAddress||a.address;
-    if(address)routePoints.push({address:address,label:a.title||address,kind:'airport'});
-   }
-   rows.push({dayIndex,activityIndex,dayDate:day.date||'',title:a.title||'Étape de transport',icon:a.icon||'avion',timeStart:a.timeStart||'',timeEnd:a.timeEnd||'',duration:a.duration||'',info:a.info||'',pair:pair,routePoints:routePoints});
+   const combined=[a.title,a.address,a.meetingAddress,a.info,a.siteName,...(Array.isArray(a.walkLegs)?a.walkLegs.map(x=>x.text):[])].filter(Boolean).join(' · ');
+   const icon=String(a.icon||'').toLowerCase();
+   const isPlane=['avion','depart','arrivee'].includes(icon)||/avion|flight|✈|🛫|🛬/i.test(icon);
+   const isAirText=/(vol|flight|escale|aéroport|airport|terminal|boarding|embarquement|correspondance)/i.test(combined);
+   if(!isPlane&&!isAirText)return;
+   const candidates=[a.title,a.address,a.meetingAddress,a.info,...(Array.isArray(a.walkLegs)?a.walkLegs.map(x=>x.text):[])];
+   let pair=null;
+   for(const candidate of candidates){pair=airportPairFromText(candidate);if(pair)break;}
+   const address=a.meetingAddress||a.address||'';
+   rows.push({
+    dayIndex,activityIndex,dayDate:day.date||'',title:a.title||'Vol / escale',
+    icon:a.icon||'avion',timeStart:a.timeStart||'',timeEnd:a.timeEnd||'',
+    endNextDay:!!a.endNextDay,duration:a.duration||'',info:a.info||'',
+    address,meetingAddress:a.meetingAddress||'',pair
+   });
   });
  });
  return rows;
 }
+function flightTimestamp(row,which){
+ const date=parseDate(row.dayDate);const time=which==='start'?row.timeStart:row.timeEnd;
+ if(!date||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time||'')))return null;
+ const parts=time.split(':').map(Number);
+ let stamp=new Date(date.getFullYear(),date.getMonth(),date.getDate(),parts[0],parts[1]).getTime();
+ if(which==='end'&&row.endNextDay)stamp+=86400000;
+ return stamp;
+}
+let airAnimationFrame=0;
+async function renderAirMap(rows){
+ const status=document.getElementById('air-map-status');
+ const flights=rows.filter(row=>row.pair);
+ if(!flights.length){if(status)status.textContent='Les étapes aériennes sont listées. Pour tracer les vols, il faut que les deux aéroports soient identifiables dans l’intitulé ou les informations de chaque vol.';return;}
+ try{
+  const L=await loadLeaflet();const map=makeGuideMap('air-map','satellite');if(!map)return;
+  if(airMapInstance)airMapInstance.remove();airMapInstance=map;
+  const plotted=[];
+  for(const row of flights){
+   const from=await geocodePlace(row.pair.from,'trajet aérien France Indonésie');
+   const to=await geocodePlace(row.pair.to,'trajet aérien France Indonésie');
+   if(from&&to)plotted.push({row,from,to});
+  }
+  if(!plotted.length){if(status)status.textContent='Je n’ai pas réussi à localiser les aéroports à partir des libellés disponibles. Vérifie que les noms des aéroports ou leurs villes figurent dans les activités.';map.remove();return;}
+  const all=[];
+  plotted.forEach((leg,i)=>{
+   const a=[leg.from.lat,leg.from.lng],b=[leg.to.lat,leg.to.lng];all.push(a,b);
+   L.polyline([a,b],{color:'#f5f2ff',weight:5,opacity:.95,dashArray:'5 8'}).addTo(map);
+   L.marker(a,{icon:markerIcon(i+1)}).addTo(map).bindTooltip(leg.row.pair.from,{direction:'top'});
+   L.marker(b,{icon:markerIcon(i+2)}).addTo(map).bindTooltip(leg.row.pair.to,{direction:'top'});
+  });
+  map.fitBounds(all,{padding:[34,34],maxZoom:5});
+  const plane=L.marker(all[0],{icon:L.divIcon({className:'airplane-map-icon',html:'✈️',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
+  const play=document.getElementById('air-play');
+  const progress=document.getElementById('air-progress');
+  const progressText=document.getElementById('air-progress-text');
+  function pointAt(leg,p){return [leg.from.lat+(leg.to.lat-leg.from.lat)*p,leg.from.lng+(leg.to.lng-leg.from.lng)*p];}
+  function show(leg,p,label){
+   plane.setLatLng(pointAt(leg,p));
+   if(progress)progress.value=String(Math.round(p*100));
+   if(progressText)progressText.textContent=label||Math.round(p*100)+' % du vol';
+  }
+  const now=Date.now();
+  let active=plotted.find(leg=>{const a=flightTimestamp(leg.row,'start'),b=flightTimestamp(leg.row,'end');return a&&b&&b>a&&now>=a&&now<=b;});
+  if(active){
+   const a=flightTimestamp(active.row,'start'),b=flightTimestamp(active.row,'end');
+   show(active,(now-a)/(b-a),'Progression estimée selon les horaires saisis');
+  }else show(plotted[0],0,'Départ du premier vol');
+  if(play)play.onclick=()=>{
+   cancelAnimationFrame(airAnimationFrame);
+   let legIndex=0,start=null;const duration=9000;
+   const step=stamp=>{
+    if(!start)start=stamp;
+    const p=Math.min(1,(stamp-start)/duration);
+    show(plotted[legIndex],p,'Simulation du trajet · '+Math.round(p*100)+' %');
+    if(p<1)airAnimationFrame=requestAnimationFrame(step);
+    else if(legIndex<plotted.length-1){legIndex++;start=null;airAnimationFrame=requestAnimationFrame(step);}
+    else if(progressText)progressText.textContent='Arrivée · trajet terminé';
+   };
+   airAnimationFrame=requestAnimationFrame(step);
+  };
+  if(status)status.textContent='Parcours aérien indicatif : les lignes relient les aéroports identifiés. L’avion représente une estimation, pas un suivi réel.';
+ }catch(error){if(status)status.textContent='La carte des vols n’a pas pu être chargée. Réessaie avec une connexion Internet.';}
+}
+let airMapInstance=null;
 function renderAirJourney(){
  const panel=document.getElementById('air-journey-panel');if(!panel)return;
  const rows=collectAirJourney();
  if(!rows.length){panel.hidden=true;return;}
  panel.hidden=false;
- const stops=[];rows.forEach(row=>row.routePoints.forEach(point=>stops.push({...point,label:point.label+' · '+row.title,flightTitle:row.title,dayIndex:row.dayIndex})));
  const cards=rows.map(row=>{
   const time=[row.timeStart,row.timeEnd?('→ '+row.timeEnd):''].filter(Boolean).join(' ');
   const details=[row.dayDate,time,row.duration].filter(Boolean).join(' · ');
   const route=row.pair?'<div class="air-route-line"><span>'+esc(row.pair.from)+'</span><b>✈</b><span>'+esc(row.pair.to)+'</span></div>':'';
   const info=row.info?'<p>'+esc(row.info)+'</p>':'';
-  const icon=['avion','depart','arrivee'].includes(row.icon)?'✈':'🛫';
-  return '<article class="air-leg-card"><div class="air-leg-icon">'+icon+'</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+'</div></article>';
+  return '<article class="air-leg-card"><div class="air-leg-icon">✈</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+'</div></article>';
  }).join('');
- panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Vols et escales repris de vos deux premières journées</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte des vols et escales"></div><p class="guide-map-status" id="air-map-status">'+(stops.length?'Repérage des aéroports et des escales…':'Les aéroports seront placés dès que leurs adresses seront disponibles.')+'</p><div class="air-leg-list">'+cards+'</div>';
- if(stops.length)renderGuideMap('air-map',stops,'satellite','trajet aérien France Indonésie',null);
+ panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Vols et escales repris de vos deux premières journées</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte satellite des vols et escales"></div><p class="guide-map-status" id="air-map-status">Repérage des aéroports…</p><div class="air-animation-controls"><button type="button" id="air-play" class="air-play-button">▶ Rejouer le trajet</button><div class="air-progress-wrap"><input id="air-progress" type="range" min="0" max="100" value="0" disabled><small id="air-progress-text">Préparation de l’animation…</small></div></div><div class="air-leg-list">'+cards+'</div>';
+ renderAirMap(rows);
 }
 
 function buildOverview(){
