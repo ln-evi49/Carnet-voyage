@@ -4070,7 +4070,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   }
 
   const navLinks = (addr)=>{
-    const q = encodeURIComponent(addr);
+    const q = encodeURIComponent(guidePlainText(addr));
     return `<div class="link-row">
         <a class="link-btn waze" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>
         <a class="link-btn maps" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">🗺️ Maps</a>
@@ -4216,7 +4216,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     imageBlock = a.image ? `<img src="${a.image}" class="activity-image" />` : '';
   }
 
-  const displayTitle = isLocked ? '🎁 Surprise ??? ???' : escapeHtml(a.title || 'Sans titre');
+  const displayTitle = isLocked ? '🎁 Surprise ??? ???' : escapeHtml(guidePlainText(a.title) || 'Sans titre');
   const displayIcon = isLocked ? renderIconSvg('surprise') : renderIconSvg(icon.id);
   const surpriseToggleBtn = a.surprise
     ? (isLocked
@@ -4290,11 +4290,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const planeLegForSection=legsForGap.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));
   const travelSectionIcon=hasActualAddress ? '📍' : (planeLegForSection ? '✈️' : '➜');
   const travelSectionPreview=legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · ');
-  const addressSectionPreview = [a.address, a.meetingAddress].filter(Boolean).join(' · ') || (a.parking && a.parking.addresses ? a.parking.addresses : '');
+  const addressSectionPreview = [a.address, a.meetingAddress].map(guidePlainText).filter(Boolean).join(' · ') || (a.parking && a.parking.addresses ? guidePlainText(a.parking.addresses) : '');
   addSec('lieu', travelSectionIcon, hasActualAddress ? 'Adresse' : (planeLegForSection && travelSectionPreview ? 'Trajet · '+travelSectionPreview : 'Trajet'), [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc([legsForGap.length ? '➜ '+travelSectionPreview : '', addressSectionPreview].filter(Boolean).join(' · ') || travelSectionPreview, 64));
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
-  const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
+  const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].map(guidePlainText).filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
   const payPreview = [a.paymentStatus ? (PAYMENT_STATUS_LABELS[a.paymentStatus] || '') : ''].filter(Boolean).join(' · ');
   const tariffBody = [priceLine, priceInfoBlock, paymentBlock, cancellationBlock].filter(Boolean).join('');
@@ -4302,11 +4302,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const visibleTariffText = tariffBody.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
   if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
-  const alertTextValue = String(a.alertText ?? '').trim();
-  const alertTextVisible = (alertTextValue.startsWith('RICH:')
-    ? new DOMParser().parseFromString(alertTextValue.slice(5), 'text/html').body.textContent
-    : new DOMParser().parseFromString(alertTextValue, 'text/html').body.textContent || alertTextValue)
-    .replace(/[\u00a0\u200b-\u200d\ufeff]/g, ' ').trim();
+  const alertTextVisible = guidePlainText(a.alertText);
   const hasTodoText = alertTextVisible.length > 0;
   const hasTodoFlag = hasTodoText && (a.alert === true || a.alert === 1 || a.alert === 'true');
   const todoColor = ['green','yellow','orange','red'].includes(a.alertColor) ? a.alertColor : 'red';
