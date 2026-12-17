@@ -3338,7 +3338,7 @@ function downloadDayPdf(dayId, mode){
   const dayIndex=state.days.indexOf(day);
   const dayColor=savedDayColor(day,dayIndex);
   const region=REGION_DEFS.find(item=>item.id===getDayRegion(day));
-  const title=(day.title||'Jour '+(dayIndex+1)).replace(/[\/:*?"<>|]+/g,'-').trim();
+  const title=(guidePlainText(day.title)||'Jour '+(dayIndex+1)).replace(/[\/:*?"<>|]+/g,'-').trim();
   const fileTitle=(personal?'Personnel - ':'Famille - ')+title;
   const printWindow=window.open('','_blank');
   if(!printWindow){alert('Le navigateur a bloqué la fenêtre PDF. Autorise les fenêtres pop-up pour ce carnet puis réessaie.');return;}
@@ -3384,13 +3384,13 @@ function downloadDayPdf(dayId, mode){
     '<figure class="pdf-photo"><img src="'+escapeAttr(photo.url||'')+'" alt="'+escapeAttr(photo.title||day.title||'Photo')+'">'+(photo.caption?'<figcaption>'+escapeHtml(photo.caption)+'</figcaption>':'')+'</figure>'
   ).join('');
   const statsMarkup=renderDayStatsBar(day,dayColor);
-  const morningMarkup=day.morningAddress?'<div class="pdf-meta">🛏️ Départ ce matin : '+escapeHtml(day.morningAddress)+'</div>':'';
-  const departureMarkup=day.departure?'<div class="pdf-meta">🕖 Départ vers '+escapeHtml(day.departure)+'</div>':'';
-  const eveningMarkup=(day.nextDeparture||day.nextInfo)?'<section class="pdf-extra"><h2>🏠 Pour demain</h2>'+(day.nextDeparture?'<p>Départ : <b>'+escapeHtml(day.nextDeparture)+'</b></p>':'')+(day.nextInfo?'<p>'+escapeHtml(day.nextInfo)+'</p>':'')+'</section>':'';
-  const weatherMarkup=day.weather?'<div class="pdf-meta">🌤️ '+escapeHtml(day.weather)+'</div>':'';
+  const morningMarkup=day.morningAddress?'<div class="pdf-meta">🛏️ Départ ce matin : '+escapeHtml(guidePlainText(day.morningAddress))+'</div>':'';
+  const departureMarkup=day.departure?'<div class="pdf-meta">🕖 Départ vers '+escapeHtml(guidePlainText(day.departure))+'</div>':'';
+  const eveningMarkup=(day.nextDeparture||day.nextInfo)?'<section class="pdf-extra"><h2>🏠 Pour demain</h2>'+(day.nextDeparture?'<p>Départ : <b>'+escapeHtml(guidePlainText(day.nextDeparture))+'</b></p>':'')+(day.nextInfo?'<p>'+renderRichText(day.nextInfo)+'</p>':'')+'</section>':'';
+  const weatherMarkup=day.weather?'<div class="pdf-meta">🌤️ '+escapeHtml(guidePlainText(day.weather))+'</div>':'';
   const stepsMarkup=Number(day.steps)>0?'<div class="pdf-meta">🐼 '+Number(day.steps).toLocaleString('fr-FR')+' pas</div>':'';
-  const attentionMarkup=day.attention?'<div class="pdf-attention">⚠️ '+escapeHtml(day.attention)+'</div>':'';
-  const tripName=escapeHtml(state.tripName||'Carnet de voyage');
+  const attentionMarkup=day.attention?'<div class="pdf-attention">⚠️ '+renderRichText(day.attention)+'</div>':'';
+  const tripName=escapeHtml(guidePlainText(state.tripName)||'Carnet de voyage');
   const css=document.querySelector('style')?.textContent||'';
   const extraCss=`
     @page{size:80mm 200mm;margin:5mm;}
