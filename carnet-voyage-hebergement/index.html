@@ -5069,7 +5069,7 @@ function isLockedSurprise(a, dayDate){
 }
 function updateEndNextDay(){
   const st = document.getElementById('fTimeStart').value, en = document.getElementById('fTimeEnd').value;
-  if(st && en && en < st) document.getElementById('fEndNextDay').checked = true;
+  document.getElementById('fEndNextDay').checked = !!(st && en && en < st);
 }
 function autoGrow(el){
   if(!el || !el.style) return;
@@ -5240,7 +5240,7 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fAlertText').value = a.alertText || '';
   document.getElementById('fAlertColor').value = alertColorClass(a.alertColor);
   toggleAlertText();
-  document.getElementById('fEndNextDay').checked = !!a.endNextDay || !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
+  document.getElementById('fEndNextDay').checked = !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
   document.getElementById('fSurprise').checked = !!a.surprise;
   document.getElementById('fSurprisePassword').value=a.surprisePassword||'';
@@ -5299,7 +5299,7 @@ function saveActivity(){
     icon: pickedIcon,
     timeStart: document.getElementById('fTimeStart').value,
     timeEnd: document.getElementById('fTimeEnd').value,
-    endNextDay: document.getElementById('fEndNextDay').checked || !!(document.getElementById('fTimeStart').value && document.getElementById('fTimeEnd').value && document.getElementById('fTimeEnd').value < document.getElementById('fTimeStart').value),
+    endNextDay: !!(document.getElementById('fTimeStart').value && document.getElementById('fTimeEnd').value && document.getElementById('fTimeEnd').value < document.getElementById('fTimeStart').value),
     duration: pickedCat==='transport' ? '' : document.getElementById('fDuration').value.trim(),
     walkLegs: pickedWalkLegs.filter(l=>l.text && l.text.trim()).map(l=>({transport:l.transport, text:l.text.trim()})),
     walkFromCustomLabel: document.getElementById('fWalkFromCustomLabel').value.trim(),
