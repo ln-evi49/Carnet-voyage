@@ -377,13 +377,6 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 @media(max-width:520px){.guide-map-panel{padding:11px}.guide-map{height:260px}.guide-map.daily{height:245px}}
 
 
-/* Typographies du carnet : les choix de design sont appliqués à tout le guide */
-body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sans-serif)}
-.hero-cover h1,.trip-welcome h2,.overview-heading h2,.section-title h2,
-.programme-dayhead h2,.journey-heading h3,.culture-story-heading h3,
-.overview-map-top h3,.air-journey-heading h3{
- font-family:var(--font-heading,'Fredoka',sans-serif);
-}
 </style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
@@ -567,7 +560,14 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 :root[data-theme="dark"][data-palette="carnet"] .hero,:root[data-theme="system"][data-palette="carnet"] .hero{color:#fff}
 :root[data-theme="dark"] .programme-dayhead h2,:root[data-theme="system"] .programme-dayhead h2{ text-shadow:0 1px 5px #0005}
 
-/* Palette pastel du carnet, activable dans la configuration du guide */\n:root[data-palette="carnet"] .daynav{padding:7px 5px 13px;border-radius:16px;background:linear-gradient(90deg,#D778A3 0%,#568F9B 10%,#B8C9F4 20%,#F6BD60 30%,#F3A58A 40%,#C4E7B8 50%,#D8BDF0 60%,#A7E4D4 70%,#F2B8D5 80%,#A9D8F0 90%,#9C7BB5 100%)}\n:root[data-palette="carnet"] .daynav button{border:1.5px solid var(--day-chip-color,#D8BDF0);background:var(--day-chip-color,#D8BDF0);color:#40364e;box-shadow:0 2px 5px #51466e18}\n:root[data-palette="carnet"] .daynav button.active{background:linear-gradient(135deg,#F2B8D5,#D8BDF0,#B8C9F4)!important;border:2px solid #70558f;color:#352747;box-shadow:0 3px 9px #51466e35;transform:translateY(-2px)}\n:root[data-palette="carnet"] .daynav button:disabled{opacity:.55;filter:saturate(.7)}\n:root[data-palette="carnet"] .programme-dayhead h2{color:var(--day-title-color,#d8bdf0)!important;text-decoration-color:var(--day-title-color,#d8bdf0)}\n:root[data-palette="carnet"] .programme-dayhead{border-left:5px solid var(--day-title-color,#d8bdf0);padding-left:14px}\n:root[data-palette="carnet"] .section-title h2{background:linear-gradient(90deg,#70558f,#c078a6,#648cb8,#579b8b);-webkit-background-clip:text;background-clip:text;color:transparent}\n:root[data-palette="carnet"] .hero{background:linear-gradient(110deg,#70558f 0%,#b47ca9 28%,#8297c7 58%,#69a9bd 78%,#6cae9c 100%)}\n:root[data-palette="carnet"] .hero:after{border-color:#ffffff55}\n</style>
+/* Palette pastel du carnet, activable dans la configuration du guide */\n:root[data-palette="carnet"] .daynav{padding:7px 5px 13px;border-radius:16px;background:linear-gradient(90deg,#D778A3 0%,#568F9B 10%,#B8C9F4 20%,#F6BD60 30%,#F3A58A 40%,#C4E7B8 50%,#D8BDF0 60%,#A7E4D4 70%,#F2B8D5 80%,#A9D8F0 90%,#9C7BB5 100%)}\n:root[data-palette="carnet"] .daynav button{border:1.5px solid var(--day-chip-color,#D8BDF0);background:var(--day-chip-color,#D8BDF0);color:#40364e;box-shadow:0 2px 5px #51466e18}\n:root[data-palette="carnet"] .daynav button.active{background:linear-gradient(135deg,#F2B8D5,#D8BDF0,#B8C9F4)!important;border:2px solid #70558f;color:#352747;box-shadow:0 3px 9px #51466e35;transform:translateY(-2px)}\n:root[data-palette="carnet"] .daynav button:disabled{opacity:.55;filter:saturate(.7)}\n:root[data-palette="carnet"] .programme-dayhead h2{color:var(--day-title-color,#d8bdf0)!important;text-decoration-color:var(--day-title-color,#d8bdf0)}\n:root[data-palette="carnet"] .programme-dayhead{border-left:5px solid var(--day-title-color,#d8bdf0);padding-left:14px}\n:root[data-palette="carnet"] .section-title h2{background:linear-gradient(90deg,#70558f,#c078a6,#648cb8,#579b8b);-webkit-background-clip:text;background-clip:text;color:transparent}\n:root[data-palette="carnet"] .hero{background:linear-gradient(110deg,#70558f 0%,#b47ca9 28%,#8297c7 58%,#69a9bd 78%,#6cae9c 100%)}\n:root[data-palette="carnet"] .hero:after{border-color:#ffffff55}\n/* Typographies du carnet : les choix de design sont appliqués à tout le guide */
+body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sans-serif)}
+.hero-cover h1,.trip-welcome h2,.overview-heading h2,.section-title h2,
+.programme-dayhead h2,.journey-heading h3,.culture-story-heading h3,
+.overview-map-top h3,.air-journey-heading h3{
+ font-family:var(--font-heading,'Fredoka',sans-serif);
+}
+</style>
 </head>
 <body>
 <main class="wrap">
