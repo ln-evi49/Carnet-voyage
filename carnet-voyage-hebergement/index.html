@@ -4159,7 +4159,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     ].filter(Boolean).join('');
     hikeBlock = hikeDetails ? `<div class="activity-annulation hike-activity-details">${hikeDetails}</div>` : '';
     cancellationBlock = String(a.cancellation ?? '').trim() ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
-    attentionBlock = a.attention ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
+    const attentionRaw = String(a.attention ?? '').trim();
+    const attentionVisibleText = attentionRaw.startsWith('RICH:')
+      ? (new DOMParser().parseFromString(attentionRaw.slice(5), 'text/html').body.textContent || '').replace(/\\u00a0/g, ' ').trim()
+      : attentionRaw;
+    attentionBlock = attentionVisibleText ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
     if(ticketLinks.length){
       ticketBlock=`<div class="link-row">${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}</div>`;
     }
