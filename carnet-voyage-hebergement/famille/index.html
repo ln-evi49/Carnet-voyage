@@ -595,17 +595,20 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(status)status.textContent=points.length+' repère'+(points.length>1?'s':'')+' affiché'+(points.length>1?'s':'')+' · tracé indicatif entre les étapes. '+(mode==='satellite'?'Vue satellite.':'Plan classique.');
  }catch(error){if(status)status.textContent=error.message||'Carte indisponible.';}
 }
-function dayMapStops(day){
+function dayMapStops(day,index){
  const stops=[];
- if(day.morningAddress)stops.push({address:day.morningAddress,label:'Départ · '+(day.title||'Hébergement'),kind:'start'});
+ if(day.morningAddress)stops.push({address:day.morningAddress,label:'Départ · hébergement du matin',kind:'start'});
  (Array.isArray(day.activities)?day.activities:[]).forEach((a,i)=>{
   const address=a.meetingAddress||a.address;
   if(address)stops.push({address,label:a.title||('Étape '+(i+1)),kind:'activity'});
  });
+ const nextDay=Number.isInteger(index)&&trip.days[index+1];
+ const eveningAddress=nextDay&&nextDay.morningAddress;
+ if(eveningAddress&&String(eveningAddress).trim()&&String(eveningAddress).trim()!==String(day.morningAddress||'').trim())stops.push({address:eveningAddress,label:'Arrivée · hébergement du soir',kind:'end'});
  return stops;
 }
-function renderDayMap(day){
- const stops=dayMapStops(day);if(!stops.length)return '';
+function renderDayMap(day,index){
+ const stops=dayMapStops(day,index);if(!stops.length)return '';
  return '<section class="guide-map-panel"><div class="guide-map-heading"><div><strong>Le parcours de votre journée</strong><small>Du départ aux visites, dans l’ordre prévu</small></div><span class="guide-map-chip">PLAN DU JOUR</span></div><div id="day-map" class="guide-map daily" role="img" aria-label="Carte du parcours de la journée"></div><p class="guide-map-status" id="day-map-status">Préparation de la carte…</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Étapes du programme</span><span>Tracé indicatif, sans géolocalisation</span></div></section>';
 }
 
@@ -673,11 +676,11 @@ function renderDay(index){
  }
  const day={...d,sourceDay:d};
  let html='<header class="programme-dayhead"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
- html+=renderDayMap(day);
+ html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
  if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
- const dailyStops=dayMapStops(day);if(dailyStops.length)renderGuideMap('day-map',dailyStops,'street',day.region||trip.tripPlace||'Indonésie');
+ const dailyStops=dayMapStops(day,index);if(dailyStops.length)renderGuideMap('day-map',dailyStops,'street',day.region||trip.tripPlace||'Indonésie');
  const adultForm=document.getElementById('adult-day-code-form');
  if(adultForm)adultForm.addEventListener('submit',event=>{
   event.preventDefault();const entered=String(new FormData(adultForm).get('adultCode')||'').trim();
