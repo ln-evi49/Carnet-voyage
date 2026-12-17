@@ -468,12 +468,13 @@ const THEME_KEY='familyGuideTheme';
 let savedTheme='system';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';}catch(e){}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
 applyTheme(savedTheme);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
-let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0;
+let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let surpriseRevealTimer=null;
 let dayButtons=[];
 const progressKey=()=> 'familyGuideProgress:'+profile+':'+shareId;
-function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);quizAttempts=p.quizAttempts&&typeof p.quizAttempts==='object'?p.quizAttempts:{};totalPoints=Number.isFinite(Number(p.totalPoints))?Number(p.totalPoints):0;}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();quizAttempts={};totalPoints=0;}updateScoreDisplay();}
-function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises],quizAttempts,totalPoints}));}catch(e){}updateScoreDisplay();}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);quizAttempts=p.quizAttempts&&typeof p.quizAttempts==='object'?p.quizAttempts:{};totalPoints=Number.isFinite(Number(p.totalPoints))?Number(p.totalPoints):0;scoreEntries=Array.isArray(p.scoreEntries)?p.scoreEntries.filter(x=>x&&Number.isFinite(Number(x.points))):[];}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();quizAttempts={};totalPoints=0;scoreEntries=[];}updateScoreDisplay();}
+function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises],quizAttempts,totalPoints,scoreEntries}));}catch(e){}updateScoreDisplay();}
+function recordQuizScore(points,kind,dayIndex){const amount=Number(points)||0;if(amount<=0)return;const day=trip&&trip.days&&trip.days[dayIndex];scoreEntries.push({id:kind+':'+dayIndex+':'+Date.now(),kind,dayIndex,dayTitle:day&&day.title?String(day.title):'Jour '+(dayIndex+1),points:amount,at:new Date().toISOString()});if(scoreEntries.length>500)scoreEntries=scoreEntries.slice(-500);}
 function updateScoreDisplay(){const el=document.getElementById('score-total');if(el)el.textContent='⭐ '+(Number.isInteger(totalPoints)?totalPoints:totalPoints.toFixed(1))+' '+(totalPoints===1?'point':'points');}
 function difficultyPoints(value){return value==='hard'?2:value==='normal'?1.5:1;}
 function difficultySelect(name){return '<label class="quiz-difficulty-label" for="'+name+'">Choisis ton niveau pour cette question</label><select class="quiz-difficulty" id="'+name+'" name="'+name+'" required><option value="">Choisir la difficulté…</option><option value="easy">Facile · 1 point</option><option value="normal">Normal · 1,5 point</option><option value="hard">Expert · 2 points</option></select>';}
@@ -1107,7 +1108,7 @@ function renderDay(index){
   const difficulty=surpriseForm.querySelector('.quiz-difficulty')?.value;
   if(!q||answer===null||!difficulty){feedback.textContent='Choisis une difficulté et une réponse avant de valider.';return;}
   if(Number(answer)!==Number(q.correctIndex)){feedback.textContent='Pas encore ! Réessaie, tu peux retenter autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  totalPoints+=difficultyPoints(difficulty);unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! +'+difficultyPoints(difficulty)+' point(s). La surprise est dévoilée 🎉';feedback.classList.add('success');celebrateQuizSuccess(false);
+  const earned=difficultyPoints(difficulty);totalPoints+=earned;recordQuizScore(earned,'surprise',index);unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! +'+difficultyPoints(difficulty)+' point(s). La surprise est dévoilée 🎉';feedback.classList.add('success');celebrateQuizSuccess(false);
   setTimeout(()=>renderDay(index),900);
  }));
  const form=document.getElementById('daily-quiz-form');
@@ -1121,7 +1122,7 @@ function renderDay(index){
   }
   const feedback=document.getElementById('quiz-feedback');
   if(!allCorrect){if(missing){feedback.textContent='Choisis une difficulté et une réponse pour chaque question.';return;}quizAttempts[index]=(quizAttempts[index]||0)+1;saveProgress();feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;dailyPassed.add(index);saveProgress();feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess(firstTry);
+  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;recordQuizScore(earned,'daily',index);dailyPassed.add(index);saveProgress();feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess(firstTry);
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},2300);
  });
 }
