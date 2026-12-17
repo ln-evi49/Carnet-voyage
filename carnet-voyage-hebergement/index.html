@@ -4076,7 +4076,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   let timeParts = [];
   if(timeStr) timeParts.push(`🕐 ${timeStr}`);
-  if(!isLocked && a.duration) timeParts.push(`⏳ ${escapeHtml(a.duration)}`);
+  if(!isLocked && a.category!=='transport' && a.duration) timeParts.push(`⏳ ${escapeHtml(a.duration)}`);
   let quickMeta = timeParts.length ? `<div class="activity-quickmeta">${timeParts.map(p=>`<span>${p}</span>`).join('')}</div>` : '';
 
   let priceLine = '';
@@ -4211,7 +4211,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   // Résumé toujours visible : horaires, durée, prix
   const sumParts = [];
   if(timeStr) sumParts.push(`🕐 ${timeStr}`);
-  if(!isLocked && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
+  if(!isLocked && a.category!=='transport' && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
   if(!isLocked && a.price){
     const pr=parseActivityPrice(a);
     const isPerPerson=a.priceType==='personne';
@@ -4799,6 +4799,8 @@ function updateInfoActivityMode(){
   const modal=document.querySelector('#actOverlay .modal');
   if(modal) modal.classList.toggle('info-mode', pickedCat==='info');
   updateCategorySections();
+  const durationField=document.getElementById('fDuration')?.closest('.field');
+  if(durationField) durationField.style.display=pickedCat==='transport'?'none':'';
 }
 function categoryHasSection(category, section){
   const visible = {
@@ -5002,6 +5004,9 @@ function getWalkLegs(a){
   // ligne walkLegs existe mais est vide, on conserve la valeur historique.
   if(Array.isArray(a.walkLegs) && a.walkLegs.some(l=>String(l?.text||'').trim())) return a.walkLegs;
   if(a.walk && String(a.walk).trim()) return [{transport:a.walkTransport||'voiture', text:a.walk}];
+  // Anciennes fiches de transport : le temps/la distance avaient été saisis
+  // dans le champ Durée avant son retrait de cette catégorie.
+  if(a.category==='transport' && String(a.duration||'').trim()) return [{transport:a.walkTransport||'voiture', text:String(a.duration).trim()}];
   if(Array.isArray(a.walkLegs) && a.walkLegs.length) return a.walkLegs;
   return [];
 }
@@ -5302,7 +5307,7 @@ function saveActivity(){
     timeStart: document.getElementById('fTimeStart').value,
     timeEnd: document.getElementById('fTimeEnd').value,
     endNextDay: document.getElementById('fEndNextDay').checked || !!(document.getElementById('fTimeStart').value && document.getElementById('fTimeEnd').value && document.getElementById('fTimeEnd').value < document.getElementById('fTimeStart').value),
-    duration: document.getElementById('fDuration').value.trim(),
+    duration: pickedCat==='transport' ? '' : document.getElementById('fDuration').value.trim(),
     walkLegs: pickedWalkLegs.filter(l=>l.text && l.text.trim()).map(l=>({transport:l.transport, text:l.text.trim()})),
     walkFromCustomLabel: document.getElementById('fWalkFromCustomLabel').value.trim(),
     walk: (pickedWalkLegs[0] && pickedWalkLegs[0].text ? pickedWalkLegs[0].text.trim() : ''),
