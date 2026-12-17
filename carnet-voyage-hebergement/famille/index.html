@@ -411,6 +411,9 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 .leaderboard-panel{display:none;margin:12px 0 18px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
 .leaderboard-panel.open{display:block}
 .leaderboard-panel h2{margin:0 0 8px;font-size:1.05rem}
+.leaderboard-name-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.leaderboard-name-row input{min-width:0;flex:1;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit}
+.leaderboard-name-row button{padding:9px 12px;border:0;border-radius:11px;background:var(--lav);color:var(--ink);font:inherit;font-weight:850;cursor:pointer}
 .leaderboard-list{display:grid;gap:7px;margin:10px 0 0;padding:0;list-style:none}
 .leaderboard-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--lav) 18%,var(--card));font-weight:800}
 .leaderboard-note{font-size:.78rem;color:var(--muted);margin:7px 0 0}
@@ -479,7 +482,7 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 <body>
 <main class="wrap">
  <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
- <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
+ <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2 id="welcome-title">Bienvenue dans votre voyage !</h2><p id="welcome-copy">Retrouvez les étapes, les journées et toutes les informations utiles.</p></section>
  <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
@@ -569,6 +572,11 @@ async function refreshLeaderboard(){
 function setupLeaderboard(){
  const toggle=document.getElementById('leaderboard-toggle'),panel=document.getElementById('leaderboard-panel');
  if(!toggle||!panel)return;
+ const input=document.getElementById('leaderboard-player-name'),save=document.getElementById('leaderboard-save-name');
+ const nameKey='familyQuizPlayerName:'+profile+':'+shareId;
+ try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='david'?'David':'Soline')).trim().slice(0,30)||'Participant';}catch(e){quizDisplayName=profile==='david'?'David':'Soline';}
+ if(input)input.value=quizDisplayName;
+ if(save)save.addEventListener('click',()=>{const value=String(input&&input.value||'').trim().replace(/\\s+/g,' ').slice(0,30);if(!value){if(input)input.focus();return;}quizDisplayName=value;try{localStorage.setItem(nameKey,value);}catch(e){}const welcome=document.getElementById('welcome-title');if(welcome)welcome.textContent='Bienvenue '+value+' !';const status=document.getElementById('leaderboard-status');if(status)status.textContent='Prénom enregistré. Tes prochains points seront attribués à '+value+'.';});
  toggle.addEventListener('click',()=>{const open=!panel.classList.contains('open');panel.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)refreshLeaderboard();});
 }
 function updateScoreDisplay(){const el=document.getElementById('score-total');if(el)el.textContent='⭐ '+(Number.isInteger(totalPoints)?totalPoints:totalPoints.toFixed(1))+' '+(totalPoints===1?'point':'points');}
@@ -1269,8 +1277,7 @@ async function loadGuide(){
   quizFirestore=firestoreMod;
   const app=getApps().length?getApp():initializeApp(config);const db=getFirestore(app);quizDb=db;
   const auth=getAuth(app);
-  const credential=await signInAnonymously(auth);quizUid=credential.user.uid;
-  quizDisplayName=profile==='david'?'David':'Soline';
+  try{const credential=await signInAnonymously(auth);quizUid=credential.user.uid;}catch(authError){console.warn('Connexion anonyme indisponible :',authError);}
   setupLeaderboard();
   statusEl.textContent='Lecture de votre programme…';
   const snap=await getDoc(doc(db,collection,shareId));
