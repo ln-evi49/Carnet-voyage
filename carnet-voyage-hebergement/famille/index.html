@@ -555,9 +555,8 @@ const THEME_KEY='familyGuideTheme',PALETTE_KEY='familyGuidePalette';
 const carnetPalette=['#F2B8D5','#D8BDF0','#B8C9F4','#A9D8F0','#A7E4D4','#C4E7B8'];
 let savedTheme='system',savedPalette='guide';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'guide';}catch(e){}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
-function applyPalette(mode){const v=mode==='carnet'?'carnet':'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}renderNavIfReady();}
-function renderNavIfReady(){if(trip&&Array.isArray(trip.days)&&nav)renderNav();}
-applyTheme(savedTheme);applyPalette(savedPalette);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));paletteChoice.addEventListener('change',()=>applyPalette(paletteChoice.value));
+function applyPalette(mode){const v=mode==='carnet'?'carnet':'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}
+applyTheme(savedTheme);applyPalette(savedPalette);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));paletteChoice.addEventListener('change',()=>{applyPalette(paletteChoice.value);if(trip&&Array.isArray(trip.days))renderNav();});
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
