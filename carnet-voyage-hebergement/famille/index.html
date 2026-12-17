@@ -629,7 +629,7 @@ function renderRealFirstDay(day){
   out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
  allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))).forEach(a=>{
-  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>Cette surprise est encore secrète. Entre le code adulte pour la révéler.</p><form class="surprise-code-form" data-surprise-id="'+esc(a.id)+'"><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Révéler la surprise</button><p class="quiz-feedback" aria-live="polite"></p></form></div>';
+  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Cette surprise sera révélée au moment prévu.':'Cette surprise est encore secrète. Entre le code adulte pour la révéler.')+'</p>'+(profile!=='soline'?'<form class="surprise-code-form" data-surprise-id="'+esc(a.id)+'"><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Révéler la surprise</button><p class="quiz-feedback" aria-live="polite"></p></form>':'')+'</div>';
  });
  if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
@@ -1004,7 +1004,7 @@ function renderQuiz(d,index){
   });
   html+='</div>';
  });
- html+='<button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form><form id="adult-day-code-form" class="quiz" style="margin-top:14px"><h4>Ou utiliser le code adulte</h4><p>Pas envie de faire le quiz ? Le même code adulte permet de débloquer la journée suivante.</p><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Débloquer la journée suivante</button><p class="quiz-feedback" id="adult-day-code-feedback" aria-live="polite"></p></form></div>';
+ html+='<button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form>'+(profile!=='soline'?'<form id="adult-day-code-form" class="quiz" style="margin-top:14px"><h4>Ou utiliser le code adulte</h4><p>Pas envie de faire le quiz ? Le même code adulte permet de débloquer la journée suivante.</p><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Débloquer la journée suivante</button><p class="quiz-feedback" id="adult-day-code-feedback" aria-live="polite"></p></form>':'')+'</div>';
  return html;
 }
 function renderDay(index){
