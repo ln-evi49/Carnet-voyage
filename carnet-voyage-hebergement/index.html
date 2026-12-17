@@ -732,6 +732,7 @@
   .option-pick{width:100%;margin-top:8px;padding:7px 8px;border-radius:9px;border:1.5px dashed var(--cat-color,var(--ink-soft));background:transparent;color:var(--cat-color,var(--ink));font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
   .option-pick.on{background:var(--cat-color,var(--ink));color:#fff;border-style:solid;}
   .option-pick-label{display:block;}
+  .walk-leg-arrow{flex:0 0 30px;display:flex;align-items:center;justify-content:center;align-self:stretch;color:var(--ink-soft);font-size:21px;font-weight:800;}
   .option-pick-details{display:flex;flex-direction:column;gap:3px;margin-top:5px;font-size:12px;font-weight:600;line-height:1.35;}
   .option-pick-route,.option-pick-price{display:block;}
   .option-pick-route .icon-svg{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:2px;}
@@ -4018,7 +4019,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(legsForGap.length){
     const customFrom = (a.walkFromCustomLabel || '').trim();
     const legsLines = legsForGap.map(leg=>{
-      const legIcon = `<span class="gap-icon">${renderIconSvg(leg.transport || 'marche')}</span>`;
+      const legIcon = '<span class="gap-icon route-arrow" aria-hidden="true">➜</span>';
       return `<span class="activity-gap-leg">${legIcon}<b>${escapeHtml(leg.text)}</b></span>`;
     }).join('');
     gapLine = `<div class="activity-gap">${customFrom ? `<span class="activity-gap-origin">${escapeHtml(customFrom)} :</span>` : ''}${legsLines}</div>`;
@@ -4240,7 +4241,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   };
   const hasActualAddress = !!(addressBlock || parkingBlock);
   const planeLegForSection=legsForGap.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));
-  const travelSectionIcon=hasActualAddress ? '📍' : (planeLegForSection ? '✈️' : '🚗');
+  const travelSectionIcon=hasActualAddress ? '📍' : (planeLegForSection ? '✈️' : '➜');
   const travelSectionPreview=legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · ');
   addSec('lieu', travelSectionIcon, hasActualAddress ? 'Adresse' : (planeLegForSection && travelSectionPreview ? 'Trajet · '+travelSectionPreview : 'Trajet'), [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
     trunc(travelSectionPreview, 40));
@@ -4297,7 +4298,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       </div>
       ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
     </div>
-    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')"><span class="option-pick-label">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</span>${!isLocked ? `<span class="option-pick-details">${legsForGap.length ? `<span class="option-pick-route">${legsForGap.map(leg=>`${renderIconSvg(leg.transport || 'marche')} ${escapeHtml(leg.text || '')}`).join(' · ')}</span>` : ''}${optionPriceSummary ? `<span class="option-pick-price">${optionPriceSummary}</span>` : ''}</span>` : ''}</button>` : ''}
+    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')"><span class="option-pick-label">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</span>${!isLocked ? `<span class="option-pick-details">${legsForGap.length ? `<span class="option-pick-route">${legsForGap.map(leg=>`➜ ${escapeHtml(leg.text || '')}`).join(' · ')}</span>` : ''}${optionPriceSummary ? `<span class="option-pick-price">${optionPriceSummary}</span>` : ''}</span>` : ''}</button>` : ''}
     ${summaryHtml}
     ${secsHtml.length ? `<div class="secs">${secsHtml.join('')}</div>` : ''}
   `;
@@ -4956,24 +4957,13 @@ function renderWalkLegs(){
     if(idx>0) row.style.marginTop = '14px';
     row.innerHTML = `
       ${idx>0 ? '<div class="walk-leg-plus">+</div>' : ''}
-      <div class="field" style="flex:0 0 108px;">
-        <select class="walkLegTransport"></select>
-      </div>
+      <div class="walk-leg-arrow" aria-hidden="true">➜</div>
       <div class="field">
         <input class="walkLegText" placeholder="Ex. 3' - 100m" value="${escapeAttr(leg.text||'')}" />
       </div>
       ${pickedWalkLegs.length>1 ? '<button type="button" class="icon-btn trash" title="Retirer">🗑</button>' : ''}
     `;
     c.appendChild(row);
-    const sel = row.querySelector('.walkLegTransport');
-    TRANSPORT_ICONS.forEach(i=>{
-      const opt = document.createElement('option');
-      opt.value = i.id;
-      opt.textContent = i.symbol + ' ' + i.label;
-      sel.appendChild(opt);
-    });
-    sel.value = leg.transport;
-    sel.onchange = ()=>{ pickedWalkLegs[idx].transport = sel.value; };
     row.querySelector('.walkLegText').oninput = (e)=>{ pickedWalkLegs[idx].text = e.target.value; };
     const trashBtn = row.querySelector('.icon-btn.trash');
     if(trashBtn) trashBtn.onclick = ()=>removeWalkLeg(idx);
@@ -4987,7 +4977,7 @@ function removeWalkLeg(idx){
   pickedWalkLegs.splice(idx,1);
   renderWalkLegs();
 }
-function activityIconId(a){const legs=getWalkLegs(a);const planeLeg=legs.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));const legTransport=planeLeg?planeLeg.transport:(legs.length?legs[0].transport:'');return ((a.category==='transport'||planeLeg)&&legTransport?legTransport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
+function activityIconId(a){return a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
 function getWalkLegs(a){
   // Les anciennes fiches stockaient le trajet dans "walk". Si une nouvelle
   // ligne walkLegs existe mais est vide, on conserve la valeur historique.
