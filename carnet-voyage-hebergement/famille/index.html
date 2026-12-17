@@ -819,11 +819,11 @@ function syncOverviewDaySelection(index){
 }
 function buildOverview(){
  const stageDefs=[
-  {id:'java',label:'Île de Java'},
-  {id:'ubud',label:'Ubud'},
-  {id:'penida',label:'Nusa Penida'},
-  {id:'gili',label:'Îles Gili'},
-  {id:'bali',label:'Bali'}
+  {id:'java',label:'Île de Java',mapAddress:'Yogyakarta, Java, Indonesia'},
+  {id:'ubud',label:'Ubud',mapAddress:'Ubud, Bali, Indonesia'},
+  {id:'penida',label:'Nusa Penida',mapAddress:'Nusa Penida, Bali, Indonesia'},
+  {id:'gili',label:'Îles Gili',mapAddress:'Gili Trawangan, Indonesia'},
+  {id:'bali',label:'Bali',mapAddress:'Denpasar, Bali, Indonesia'}
  ];
  const knownIds=stageDefs.map(stage=>stage.id);
  const extraIds=[...new Set(trip.days.map(d=>String(d.region||'').trim()).filter(id=>id&&!knownIds.includes(id)))];
@@ -845,9 +845,16 @@ function buildOverview(){
   const address=d.morningAddress||(activity&&(activity.meetingAddress||activity.address));
   if(!address)return null;
   const region=stageDefs.find(x=>x.id===d.region);
-  return {address,label:(region?region.label+' · ':'')+'Jour '+(i+1)+(d.title?' · '+d.title:''),dayIndex:i};
+  return {address,label:(region?region.label+' · ':'')+'Jour '+(i+1)+(d.title?' · '+d.title:''),dayIndex:i,regional:false};
  }).filter(Boolean);
- overviewPanel.innerHTML='<div class="overview-map-top"><div><span class="overview-map-eyebrow">LE PARCOURS EN UN COUP D’ŒIL</span><h3>Notre itinéraire</h3><p>Les journées reliées dans l’ordre du voyage</p></div><span class="overview-map-badge">✦ SATELLITE</span></div><div id="global-map" class="guide-map overview-map" role="img" aria-label="Carte satellite générale du voyage"></div><p class="guide-map-status" id="global-map-status">'+(overviewStops.length?'Préparation de votre parcours…':'Les points apparaîtront dès que les adresses des journées seront renseignées.')+'</p><div class="overview-map-rail" id="overview-map-rail">'+regions.map((region,i)=>{const days=trip.days.filter(d=>String(d.region||'').trim()===region.id);return '<button type="button" class="overview-map-stop" data-overview-region="'+esc(region.id)+'"><span class="overview-map-stop-number">'+(i+1)+'</span><span><strong>'+esc(region.label)+'</strong><small>'+(days.length?days.length+' journée'+(days.length>1?'s':''):'À compléter')+'</small></span><span class="overview-map-chevron">›</span></button>';}).join('')+'</div><div class="overview-day-rail"><div class="overview-day-rail-heading"><strong>Les journées du voyage</strong><small>Choisis une journée pour ouvrir son programme</small></div>'+trip.days.map((d,i)=>{const hasAddress=!!(d.morningAddress||(Array.isArray(d.activities)&&d.activities.some(a=>a&&(a.meetingAddress||a.address))));return '<button type="button" class="overview-day-stop" data-overview-day="'+i+'"><span class="overview-day-stop-number">'+(i+1)+'</span><span class="overview-day-stop-copy"><strong>'+esc(d.title||('Journée '+(i+1)))+'</strong><small>'+esc(d.date||'')+(d.region?' · '+esc((stageDefs.find(x=>x.id===d.region)||{label:d.region}).label):'')+'</small></span><span class="overview-day-stop-state">'+(hasAddress?'⌖':'À localiser')+'</span></button>';}).join('')+'</div>';
+ // Si une grande région n'a encore aucune adresse détaillée, on ajoute un repère géographique indicatif.
+ stageDefs.forEach(region=>{
+  const days=trip.days.map((d,i)=>({d,i})).filter(x=>String(x.d.region||'').trim()===region.id);
+  if(!days.length||overviewStops.some(stop=>days.some(x=>x.i===stop.dayIndex)))return;
+  overviewStops.push({address:region.mapAddress,label:region.label+' · grande étape',dayIndex:days[0].i,regional:true});
+ });
+ overviewStops.sort((a,b)=>a.dayIndex-b.dayIndex);
+ overviewPanel.innerHTML='<div class="overview-map-top"><div><span class="overview-map-eyebrow">LE PARCOURS EN UN COUP D’ŒIL</span><h3>Notre itinéraire</h3><p>Les journées et grandes régions reliées dans l’ordre du voyage</p></div><span class="overview-map-badge">✦ SATELLITE</span></div><div id="global-map" class="guide-map overview-map" role="img" aria-label="Carte satellite générale du voyage"></div><p class="guide-map-status" id="global-map-status">'+(overviewStops.length?'Préparation de votre parcours…':'Les points apparaîtront dès que les adresses des journées seront renseignées.')+'</p><div class="overview-map-rail" id="overview-map-rail">'+regions.map((region,i)=>{const days=trip.days.filter(d=>String(d.region||'').trim()===region.id);return '<button type="button" class="overview-map-stop" data-overview-region="'+esc(region.id)+'"><span class="overview-map-stop-number">'+(i+1)+'</span><span><strong>'+esc(region.label)+'</strong><small>'+(days.length?days.length+' journée'+(days.length>1?'s':''):'À compléter')+'</small></span><span class="overview-map-chevron">›</span></button>';}).join('')+'</div><div class="overview-day-rail"><div class="overview-day-rail-heading"><strong>Les journées du voyage</strong><small>Choisis une journée pour ouvrir son programme</small></div>'+trip.days.map((d,i)=>{const hasAddress=!!(d.morningAddress||(Array.isArray(d.activities)&&d.activities.some(a=>a&&(a.meetingAddress||a.address))));return '<button type="button" class="overview-day-stop" data-overview-day="'+i+'"><span class="overview-day-stop-number">'+(i+1)+'</span><span class="overview-day-stop-copy"><strong>'+esc(d.title||('Journée '+(i+1)))+'</strong><small>'+esc(d.date||'')+(d.region?' · '+esc((stageDefs.find(x=>x.id===d.region)||{label:d.region}).label):'')+'</small></span><span class="overview-day-stop-state">'+(hasAddress?'⌖':'À localiser')+'</span></button>';}).join('')+'</div>';
  overviewPanel.querySelectorAll('[data-overview-region]').forEach(button=>button.addEventListener('click',()=>{const target=grid.querySelector('[data-region="'+button.dataset.overviewRegion+'"]');if(target)target.click();}));
  overviewPanel.querySelectorAll('[data-overview-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.overviewDay);if(!Number.isInteger(index))return;syncOverviewDaySelection(index);if(canOpen(index))renderDay(index);else{const day=trip.days[index],date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null,status=document.getElementById('global-map-status');if(status)status.textContent=unlockDate?'Cette journée sera accessible le '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Cette journée est verrouillée par le quiz souvenir de la veille.';}}));
  if(overviewStops.length)renderGuideMap('global-map',overviewStops,'satellite','Indonésie',stop=>{if(Number.isInteger(stop.dayIndex)){syncOverviewDaySelection(stop.dayIndex);if(canOpen(stop.dayIndex))renderDay(stop.dayIndex);else{const status=document.getElementById('global-map-status');if(status)status.textContent='Cette journée est encore verrouillée.';}}});
@@ -863,6 +870,11 @@ function renderRegionMap(regionId){
  const stops=days.map(x=>{const a=(Array.isArray(x.d.activities)?x.d.activities:[]).find(v=>v&&(v.meetingAddress||v.address));return a?{address:a.meetingAddress||a.address,label:'Jour '+(x.i+1)+' · '+(x.d.title||a.title||'Étape'),dayIndex:x.i}:x.d.morningAddress?{address:x.d.morningAddress,label:'Jour '+(x.i+1)+' · '+(x.d.title||'Étape'),dayIndex:x.i}:null;}).filter(Boolean);
  const panel=document.getElementById('region-map-panel');if(!panel)return;
  panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les grandes étapes du séjour, reliées dans l’ordre du voyage</small></div><span class="guide-map-chip">VUE SATELLITE</span></div><div id="region-map" class="guide-map" role="img" aria-label="Carte satellite de '+esc(label)+'"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées du voyage</span><span>Tracé indicatif entre les étapes</span></div>';
+ if(!stops.length){
+  const fallback={java:'Yogyakarta, Java, Indonesia',ubud:'Ubud, Bali, Indonesia',penida:'Nusa Penida, Bali, Indonesia',gili:'Gili Trawangan, Indonesia',bali:'Denpasar, Bali, Indonesia'};
+  const firstDay=days[0];
+  if(firstDay&&fallback[regionId])stops.push({address:fallback[regionId],label:label+' · grande étape',dayIndex:firstDay.i,regional:true});
+ }
  if(stops.length)renderGuideMap('region-map',stops,'satellite',label,stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex))renderDay(stop.dayIndex);});
 }
 function renderNav(){
