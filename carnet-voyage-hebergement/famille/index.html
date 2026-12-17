@@ -1163,7 +1163,7 @@ function renderDay(index){
   const difficulty=surpriseForm.querySelector('.quiz-difficulty')?.value;
   if(!q||answer===null||!difficulty){feedback.textContent='Choisis une difficulté et une réponse avant de valider.';return;}
   if(Number(answer)!==Number(q.correctIndex)){feedback.textContent='Pas encore ! Réessaie, tu peux retenter autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  const earned=difficultyPoints(difficulty);totalPoints+=earned;recordQuizScore(earned,'surprise',index);unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! +'+difficultyPoints(difficulty)+' point(s). La surprise est dévoilée 🎉';feedback.classList.add('success');celebrateQuizSuccess(false);
+  const earned=difficultyPoints(difficulty);totalPoints+=earned;recordQuizScore(earned,'surprise',index);unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! +'+difficultyPoints(difficulty)+' point(s). La surprise est dévoilée 🎉'+(q.explanation?' · '+q.explanation:'');feedback.classList.add('success');celebrateQuizSuccess(false);
   setTimeout(()=>renderDay(index),900);
  }));
  const form=document.getElementById('daily-quiz-form');
@@ -1177,7 +1177,7 @@ function renderDay(index){
   }
   const feedback=document.getElementById('quiz-feedback');
   if(!allCorrect){if(missing){feedback.textContent='Choisis une difficulté et une réponse pour chaque question.';return;}quizAttempts[index]=(quizAttempts[index]||0)+1;saveProgress();feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;recordQuizScore(earned,'daily',index);dailyPassed.add(index);saveProgress();feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess(firstTry);
+  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;recordQuizScore(earned,'daily',index);dailyPassed.add(index);saveProgress();const explanations=d.dailyQuizQuestions.map((q,i)=>q.explanation?'Q'+(i+1)+' : '+q.explanation:'').filter(Boolean);feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). La journée suivante est débloquée.'+(explanations.length?' À retenir : '+explanations.join(' · '):'');feedback.classList.add('success');celebrateQuizSuccess(firstTry);
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},2300);
  });
 }
