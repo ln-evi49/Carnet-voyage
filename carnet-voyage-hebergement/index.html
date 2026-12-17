@@ -725,6 +725,11 @@
   .activity.not-chosen{opacity:.88;}
   .option-pick{width:100%;margin-top:8px;padding:7px 8px;border-radius:9px;border:1.5px dashed var(--cat-color,var(--ink-soft));background:transparent;color:var(--cat-color,var(--ink));font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
   .option-pick.on{background:var(--cat-color,var(--ink));color:#fff;border-style:solid;}
+  .option-pick-label{display:block;}
+  .option-pick-details{display:flex;flex-direction:column;gap:3px;margin-top:5px;font-size:12px;font-weight:600;line-height:1.35;}
+  .option-pick-route,.option-pick-price{display:block;}
+  .option-pick-route .icon-svg{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:2px;}
+  .option-pick-price{font-weight:700;}
   .cover-cashbacks{display:flex;flex-direction:column;gap:6px;}
   .cover-cashback-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;background:#EAF7EE;border:1px solid #BFE0CB;color:#1E6E4B;border-radius:8px;padding:6px 9px;}
   .cover-cashback-item small{display:block;font-weight:400;opacity:.8;}
@@ -4210,6 +4215,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   // Résumé toujours visible : horaires, durée, prix
   const sumParts = [];
+  let optionPriceSummary = '';
   if(timeStr) sumParts.push(`🕐 ${timeStr}`);
   if(!isLocked && a.category!=='transport' && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
   if(!isLocked && a.price){
@@ -4230,6 +4236,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       if(extras.length) priceSummary += ' (dont '+extras.join(', ')+')';
     }
     sumParts.push(priceSummary);
+    optionPriceSummary = priceSummary;
   }
   const summaryHtml = sumParts.length ? `<div class="activity-quickmeta act-summary">${sumParts.map(x=>`<span>${x}</span>`).join('')}</div>` : '';
 
@@ -4308,7 +4315,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       </div>
       ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
     </div>
-    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}` : ''}
+    ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')"><span class="option-pick-label">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</span>${!isLocked ? `<span class="option-pick-details">${legsForGap.length ? `<span class="option-pick-route">${legsForGap.map(leg=>`${renderIconSvg(leg.transport || 'marche')} ${escapeHtml(leg.text || '')}`).join(' · ')}</span>` : ''}${optionPriceSummary ? `<span class="option-pick-price">${optionPriceSummary}</span>` : ''}</span>` : ''}</button>` : ''}
     ${summaryHtml}
     ${secsHtml.length ? `<div class="secs">${secsHtml.join('')}</div>` : ''}
   `;
