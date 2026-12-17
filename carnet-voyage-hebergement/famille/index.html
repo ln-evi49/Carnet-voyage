@@ -582,7 +582,7 @@ function loadLeaflet(){
 }
 function readGeoCache(){try{return JSON.parse(localStorage.getItem(geoCacheKey)||'{}')}catch(e){return {};}}
 async function geocodePlace(label,regionLabel){
- const query=[label,regionLabel,trip.tripPlace||'Indonésie'].filter(Boolean).join(', ');
+ const query=regionLabel==='trajet aérien France Indonésie'?[label].filter(Boolean).join(', '):[label,regionLabel,trip.tripPlace||'Indonésie'].filter(Boolean).join(', ');
  const cache=readGeoCache();if(cache[query])return cache[query];
  const wait=Math.max(0,1150-(Date.now()-geoLastRequest));if(wait)await new Promise(r=>setTimeout(r,wait));
  geoLastRequest=Date.now();
