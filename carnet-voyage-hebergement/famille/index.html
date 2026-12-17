@@ -53,7 +53,30 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 @media(min-width:700px){.activity-card summary{grid-template-columns:78px 1fr 22px;padding:19px 20px}.activity-details{padding:0 20px 20px}.practical-grid{grid-template-columns:1fr 1fr}}
 
 
-/* Choix du thème : clair, sombre ou réglage du système */
+/* Réglages personnels du guide */
+.settings-wrap{position:relative;z-index:30}
+.settings-toggle{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--surface,#fff);color:var(--ink);font-size:1.2rem;cursor:pointer;box-shadow:0 3px 12px #30283b12}
+.settings-toggle[aria-expanded="true"]{background:var(--palette-soft,#f3eafa);border-color:var(--palette-accent,#9277b2)}
+.settings-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(310px,calc(100vw - 32px));padding:17px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 42px #211a2b30}
+.settings-panel[hidden]{display:none}
+.settings-panel h2{font-size:1rem;margin:0 0 14px;color:var(--palette-accent,#70558f)}
+.settings-panel .theme-control{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0}
+.settings-panel .theme-control select{max-width:none;width:100%;background:var(--surface,#fff);color:var(--ink)}
+.settings-panel p{font-size:.75rem;color:var(--muted);margin:12px 0 0}
+.palette-swatches{display:flex;gap:5px;margin-top:12px}
+.palette-swatches span{height:13px;flex:1;border-radius:20px;background:var(--swatch)}
+:root{--palette-accent:#70558f;--palette-soft:#f3eafa;--palette-gradient:linear-gradient(110deg,#70558f,#b47ca9,#8297c7,#69a9bd,#6cae9c)}
+:root[data-palette="blue"]{--palette-accent:#397da8;--palette-soft:#e4f3fc;--palette-gradient:linear-gradient(110deg,#245b86,#438db7,#78b7d5,#b6dce9,#dceff5)}
+:root[data-palette="pink"]{--palette-accent:#bd668f;--palette-soft:#fff0f6;--palette-gradient:linear-gradient(110deg,#a84f7d,#d778a3,#efabc6,#f6d4e2,#fff0f6)}
+:root[data-palette="lavender"]{--palette-accent:#8063a8;--palette-soft:#f1eafb;--palette-gradient:linear-gradient(110deg,#594078,#8063a8,#aa91ca,#d4c5e8,#eee7f8)}
+:root[data-palette="sunset"]{--palette-accent:#bd7655;--palette-soft:#fff1e8;--palette-gradient:linear-gradient(110deg,#b65e55,#e58b70,#f3b18d,#f6c875,#f9e3b2)}
+:root[data-palette="nature"]{--palette-accent:#4e8a70;--palette-soft:#eaf6ef;--palette-gradient:linear-gradient(110deg,#356b58,#579779,#8cbd9b,#c3dcae,#e5edc8)}
+:root[data-palette="carnet"]{--palette-accent:#70558f;--palette-soft:#f3eafa}
+:root[data-palette="blue"] .hero,:root[data-palette="pink"] .hero,:root[data-palette="lavender"] .hero,:root[data-palette="sunset"] .hero,:root[data-palette="nature"] .hero{background:var(--palette-gradient)}
+:root[data-palette="blue"] .section-title h2,:root[data-palette="pink"] .section-title h2,:root[data-palette="lavender"] .section-title h2,:root[data-palette="sunset"] .section-title h2,:root[data-palette="nature"] .section-title h2{color:var(--palette-accent)}
+:root[data-palette="blue"] .daynav button.active,:root[data-palette="pink"] .daynav button.active,:root[data-palette="lavender"] .daynav button.active,:root[data-palette="sunset"] .daynav button.active,:root[data-palette="nature"] .daynav button.active{background:var(--palette-soft);border-color:var(--palette-accent);color:var(--palette-accent)}
+:root[data-palette="blue"] .programme-dayhead h2,:root[data-palette="pink"] .programme-dayhead h2,:root[data-palette="lavender"] .programme-dayhead h2,:root[data-palette="sunset"] .programme-dayhead h2,:root[data-palette="nature"] .programme-dayhead h2{color:var(--palette-accent)!important}
+\n/* Choix du thème : clair, sombre ou réglage du système */
 .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .theme-control{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.78rem;font-weight:700}
 .theme-control select{max-width:145px;border:1px solid var(--line);border-radius:11px;padding:8px 9px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
@@ -497,7 +520,7 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 </head>
 <body>
 <main class="wrap">
- <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Couleurs</span><select id="palette-choice" aria-label="Choisir les couleurs du guide"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs du carnet</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
+ <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div><p>Ces réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <div class="guide-cloud-frieze" aria-hidden="true"></div>
@@ -551,12 +574,25 @@ const content=document.getElementById('day-content');
 const nav=document.getElementById('day-nav');
 const themeChoice=document.getElementById('theme-choice');
 const paletteChoice=document.getElementById('palette-choice');
+const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
 const THEME_KEY='familyGuideTheme',PALETTE_KEY='familyGuidePalette';
 const carnetPalette=['#D778A3','#568F9B','#B8C9F4','#F6BD60','#F3A58A','#C4E7B8','#D8BDF0','#A7E4D4','#F2B8D5','#A9D8F0','#9C7BB5'];
+const palettePresets={
+ guide:['#6e5791','#d8bdf0','#f3ecfa','#b99bd7','#9277b2'],
+ carnet:carnetPalette,
+ blue:['#245B86','#438DB7','#78B7D5','#B6DCE9','#DCEFF5'],
+ pink:['#A84F7D','#D778A3','#EFABC6','#F6D4E2','#FFF0F6'],
+ lavender:['#594078','#8063A8','#AA91CA','#D4C5E8','#EEE7F8'],
+ sunset:['#B65E55','#E58B70','#F3B18D','#F6C875','#F9E3B2'],
+ nature:['#356B58','#579779','#8CBD9B','#C3DCAE','#E5EDC8']
+};
 const carnetDayColor=(day,index)=>{const color=String(day&&day.color||'');return /^#[0-9a-f]{6}$/i.test(color)?color:carnetPalette[index%carnetPalette.length];};
 let savedTheme='system',savedPalette='guide';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'guide';}catch(e){}
+function paintPaletteSwatches(mode){const colors=palettePresets[mode]||palettePresets.guide;paletteSwatches.innerHTML=colors.map(color=>'<span style="--swatch:'+color+'"></span>').join('');}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
-function applyPalette(mode){const v=mode==='carnet'?'carnet':'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}
+function applyPalette(mode){const v=palettePresets[mode]?mode:'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;paintPaletteSwatches(v);try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}
+settingsToggle.addEventListener('click',()=>{const open=settingsToggle.getAttribute('aria-expanded')!=='true';settingsToggle.setAttribute('aria-expanded',String(open));settingsPanel.hidden=!open;});
+document.addEventListener('click',event=>{if(!event.target.closest('.settings-wrap')){settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;}});
 applyTheme(savedTheme);applyPalette(savedPalette);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));paletteChoice.addEventListener('change',()=>{applyPalette(paletteChoice.value);if(trip&&Array.isArray(trip.days))renderNav();});
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
@@ -1328,9 +1364,10 @@ function renderNav(){
  trip.days.forEach((d,i)=>{
   const b=document.createElement('button');b.type='button';b.disabled=!canOpen(i);
   b.className=i===activeDay?'active':'';
-  const dayColor=carnetDayColor(d,i);
+  const activePalette=document.documentElement.dataset.palette||'guide';
+  const dayColor=activePalette==='carnet'?carnetDayColor(d,i):(palettePresets[activePalette]||palettePresets.guide)[i%(palettePresets[activePalette]||palettePresets.guide).length];
   b.style.setProperty('--day-chip-color',dayColor);
-  if(document.documentElement.dataset.palette==='carnet'){b.style.backgroundColor=dayColor;b.style.borderColor=dayColor;}
+  if(activePalette!=='guide'){b.style.backgroundColor=dayColor;b.style.borderColor=dayColor;}
   b.textContent='Jour '+(i+1)+(b.disabled?' · verrouillé':'');
   b.addEventListener('click',()=>{if(canOpen(i))renderDay(i);});
   nav.appendChild(b);dayButtons.push(b);
@@ -1362,7 +1399,8 @@ function renderDay(index){
   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(profile==='soline'&&unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
  }
  const day={...d,sourceDay:d};
- const dayTitleColor=carnetDayColor(d,index);
+ const selectedPalette=document.documentElement.dataset.palette||'guide';
+ const dayTitleColor=selectedPalette==='carnet'?carnetDayColor(d,index):(palettePresets[selectedPalette]||palettePresets.guide)[index%(palettePresets[selectedPalette]||palettePresets.guide).length];
  let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(d.date||'')+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
  html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
