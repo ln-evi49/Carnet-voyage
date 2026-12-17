@@ -1202,7 +1202,7 @@ function renderNav(){
 function renderQuiz(d,index){
  const qs=d.dailyQuizQuestions||[];
  if(!quizRequired(d)||dailyPassed.has(index))return '';
- let html='<div class="gate"><h3>✨ DAY'FI — Le défi du jour</h3><p>Teste ta mémoire, relève le défi et débloque la prochaine étape ! Marque plus de points que les autres participants. Pour chaque question, choisis ton niveau avant de découvrir la question.</p><form id="daily-quiz-form" class="quiz">';
+ let html='<div class="gate"><h3>✨ DAY&#39;FI — Le défi du jour</h3><p>Teste ta mémoire, relève le défi et débloque la prochaine étape ! Marque plus de points que les autres participants. Pour chaque question, choisis ton niveau avant de découvrir la question.</p><form id="daily-quiz-form" class="quiz">';
  qs.forEach((q,qi)=>{
   const theme=esc(q.theme||q.category||'Culture et découvertes');
   html+='<div class="quiz-question" data-question-index="'+qi+'"><span class="quiz-theme">'+theme+'</span>'+difficultySelect('daily-difficulty-'+qi)+'<div class="quiz-question-prompt" id="daily-prompt-'+qi+'" hidden><h4>'+ (qi+1)+'. '+esc(q.question)+'</h4><div class="quiz-answer-list">';
