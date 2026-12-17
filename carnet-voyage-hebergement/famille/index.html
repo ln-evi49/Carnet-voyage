@@ -651,10 +651,10 @@ function linkItems(value){
  if(!value)return [];
  const arr=Array.isArray(value)?value:[value];
  return arr.map(item=>{
-  if(typeof item==='string')return {label:item,url:item};
-  if(item&&typeof item==='object')return {label:item.label||item.title||item.name||item.text||item.url||item.href||'Lien utile',url:item.url||item.href||item.link||''};
+  if(typeof item==='string')return {label:plainCarnetText(item),url:safeUrl(item)};
+  if(item&&typeof item==='object')return {label:plainCarnetText(item.label||item.title||item.name||item.text||item.url||item.href||'Lien utile'),url:safeUrl(item.url||item.href||item.link||'')};
   return null;
- }).filter(Boolean);
+ }).filter(item=>item&&item.label);
 }
 function formatDayDate(value){return value?String(value):'';}
 function loadFirstDayFromCarnet(){
