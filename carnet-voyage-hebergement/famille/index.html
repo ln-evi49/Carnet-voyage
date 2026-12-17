@@ -835,7 +835,19 @@ function makeGuideMap(containerId,mode){
  const tiles=mode==='satellite'
   ? window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})
   : window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
- tiles.addTo(map);return map;
+ tiles.addTo(map);
+ if(mode==='satellite'){
+  let fallbackUsed=false;
+  tiles.on('tileerror',()=>{
+   if(fallbackUsed)return;fallbackUsed=true;
+   const fallback=window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+   fallback.addTo(map);tiles.remove();
+   const status=document.getElementById(containerId+'-status');
+   if(status)status.textContent='La vue satellite ne répond pas sur cet appareil : affichage du plan de secours pour garder le parcours visible.';
+  });
+ }
+ setTimeout(()=>{try{map.invalidateSize(true);}catch(e){}},180);
+ return map;
 }
 function markerIcon(number){
  return window.L.divIcon({className:'',html:'<div class="guide-map-marker"><span>'+String(number)+'</span></div>',iconSize:[30,30],iconAnchor:[15,27]});
@@ -1057,7 +1069,7 @@ function renderAirJourney(){
   const time=[row.timeStart,row.timeEnd?('→ '+row.timeEnd):''].filter(Boolean).join(' ');
   const details=[row.dayDate,time,row.duration].filter(Boolean).join(' · ');
   const route=row.pair?'<div class="air-route-line"><span>'+esc(row.pair.from)+'</span><b>✈</b><span>'+esc(row.pair.to)+'</span></div>':'';
-  const info=row.info?'<p>'+esc(row.info)+'</p>':'';
+  const info=row.info?'<p>'+renderCarnetText(row.info)+'</p>':'';
   const replay=row.pair?'<button type="button" class="air-leg-replay" data-air-leg="'+(plottedCardIndex++)+'">▶ Rejouer ce vol</button>':'';
   return '<article class="air-leg-card"><div class="air-leg-icon">✈</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+replay+'</div></article>';
  }).join('');
