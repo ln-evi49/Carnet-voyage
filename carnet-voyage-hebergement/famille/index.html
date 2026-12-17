@@ -967,6 +967,16 @@ function airportLocationName(code){
  };
  return names[String(code||'').toUpperCase()]||String(code||'');
 }
+function airportCoordinates(code){
+ const points={
+  CDG:{lat:49.0097,lng:2.5479},
+  KUL:{lat:2.7456,lng:101.7072},
+  CGK:{lat:-6.1256,lng:106.6559},
+  YIA:{lat:-7.9053,lng:110.0579}
+ };
+ const point=points[String(code||'').toUpperCase()];
+ return point?{...point}:null;
+}
 function collectAirJourney(){
  // Les trois tronçons confirmés dans le carnet : conserver chaque vol comme une étape distincte.
  const segments=[
@@ -1030,10 +1040,12 @@ async function renderAirMap(rows){
   if(airMapInstance)airMapInstance.remove();airMapInstance=map;
   const plotted=[];
   for(const row of flights){
-   const from=await geocodePlace(airportLocationName(row.pair.from),'trajet aérien France Indonésie');
-   const to=await geocodePlace(airportLocationName(row.pair.to),'trajet aérien France Indonésie');
+   // Coordonnées officielles des quatre aéroports : pas de géocodage approximatif.
+   const from=airportCoordinates(row.pair.from);
+   const to=airportCoordinates(row.pair.to);
    if(from&&to){const times=flightTimes(row);plotted.push({row,from,to,start:times.start,end:times.end});}
   }
+  if(plotted.length!==3)throw new Error('Les trois tronçons aériens ne sont pas disponibles.');
   if(!plotted.length){if(status)status.textContent='Les vols sont repérés dans le programme, mais les noms d’aéroports n’ont pas pu être localisés automatiquement.';map.remove();return;}
   const points=[],unique=[];
   const samePoint=(a,b)=>Math.abs(a.lat-b.lat)<.015&&Math.abs(a.lng-b.lng)<.015;
@@ -1063,7 +1075,7 @@ async function renderAirMap(rows){
   function show(leg,p,label){
    plane.setLatLng(pointAt(leg,p));
    const glyph=plane.getElement()?.querySelector('.airplane-glyph');
-   if(glyph)glyph.style.transform='rotate('+routeBearing(leg)+'deg)';
+   if(glyph){glyph.style.transformOrigin='50% 50%';glyph.style.transform='rotate('+routeBearing(leg)+'deg)';}
    if(progress)progress.value=String(Math.round(p*100));if(progressText)progressText.textContent=label;
   }
   const now=Date.now();
@@ -1113,7 +1125,7 @@ async function renderAirMap(rows){
    const target=plotted.findIndex(leg=>leg.row===flights[rowIndex]);
    if(target>=0)replayLeg(target,target);
   }));
-  if(status)status.textContent=unique.length+' points d’aéroport reliés dans l’ordre des vols. Tracé indicatif, sans suivi GPS.';
+  if(status)status.textContent=plotted.length+' vols tracés : CDG → KUL → CGK → YIA. Tracé indicatif, sans suivi GPS.';
  }catch(error){if(status)status.textContent='La carte des vols n’a pas pu être chargée. Réessaie avec une connexion Internet.';}
 }
 let airMapInstance=null;
