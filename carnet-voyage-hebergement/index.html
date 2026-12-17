@@ -906,6 +906,17 @@
   html[data-color-mode="dark"] .overlay{background:rgba(5,6,12,.82)!important;}
   html[data-color-mode="dark"] .trip-name{color:transparent!important;-webkit-text-fill-color:transparent!important;background:#39334F!important;}
   html[data-color-mode="dark"] .day-header-row .day-date-big,html[data-color-mode="dark"] .day-header-row .day-title-big{color:var(--day-accent)!important;-webkit-text-fill-color:var(--day-accent)!important;}
+  /* Contraste des titres en mode sombre */
+  html[data-color-mode="dark"] .day-header-row{background:#303447!important;border-color:var(--day-accent)!important;}
+  html[data-color-mode="dark"] .day-header-row .day-date-big,
+  html[data-color-mode="dark"] .day-header-row .day-title-big{
+    color:color-mix(in srgb,var(--day-accent) 72%,#FFFFFF)!important;
+    -webkit-text-fill-color:color-mix(in srgb,var(--day-accent) 72%,#FFFFFF)!important;
+    text-shadow:none!important;
+  }
+  html[data-color-mode="dark"] .activity .activity-title{
+    color:#25283A!important;-webkit-text-fill-color:#25283A!important;text-shadow:none!important;
+  }
 </style>
 </head>
 <body>
