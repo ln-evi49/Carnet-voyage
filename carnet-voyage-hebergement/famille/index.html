@@ -310,6 +310,9 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .region-day-link>span:first-child{display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:9px;background:var(--lav);font-size:.7rem;font-weight:850}
 .region-day-link>span:nth-child(2){font-size:.74rem;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .region-day-link small{font-size:.63rem;color:var(--muted);white-space:nowrap}
+.region-day-link.is-selected{border-color:var(--lav-dark);background:color-mix(in srgb,var(--lav) 24%,var(--card));box-shadow:inset 0 0 0 1px var(--lav-dark)}
+.region-day-link.is-selected>span:first-child{background:var(--lav-dark);color:#fff}
+.region-day-link.is-selected small{color:var(--lav-dark);font-weight:850}
 .daily-map-disclosure{padding:0;overflow:hidden}
 .daily-map-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;list-style:none}
 .daily-map-summary::-webkit-details-marker{display:none}
@@ -943,6 +946,14 @@ function buildOverview(){
  panel.hidden=true;
  grid.querySelectorAll('[data-region]').forEach(button=>button.addEventListener('click',()=>{grid.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('selected',x===button));panel.hidden=false;renderRegionMap(button.dataset.region);panel.scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
+function syncRegionDaySelection(index){
+ const panel=document.getElementById('region-map-panel');if(!panel)return;
+ panel.querySelectorAll('[data-region-day]').forEach(button=>{
+  const selected=Number(button.dataset.regionDay)===Number(index);
+  button.classList.toggle('is-selected',selected);
+  if(selected)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+ });
+}
 function renderRegionMap(regionId){
  const labels={java:'Île de Java',ubud:'Ubud',penida:'Nusa Penida',gili:'Îles Gili',bali:'Bali'};
  const label=labels[regionId]||regionId;
@@ -982,7 +993,7 @@ function renderQuiz(d,index){
  return html;
 }
 function renderDay(index){
- activeDay=index;renderNav();syncOverviewDaySelection(index,true);
+ activeDay=index;renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
  const d=trip.days[index];
  if(!canOpen(index)){
   const date=parseDate(d.date);const unlockDate=date?new Date(date.getTime()-86400000):null;
