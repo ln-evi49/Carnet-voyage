@@ -4402,9 +4402,13 @@ function richSanitize(html){
     }
     const name=tag.toLowerCase();
     if(tag==='BR') return '<br>';
-    return '<'+name+attrs+'>'+Array.from(node.childNodes).map(clean).join('')+'</'+name+'>';
+    const children=Array.from(node.childNodes).map(clean).join('');
+    // Les éditeurs contenteditable créent souvent des DIV/P lors d'un retour à la ligne.
+    // Les convertir en vrais sauts de ligne garantit le même rendu après enregistrement.
+    if(tag==='DIV'||tag==='P') return children + '<br>';
+    return '<'+name+attrs+'>'+children+'</'+name+'>';
   }
-  return Array.from(doc.body.childNodes).map(clean).join('');
+  return Array.from(doc.body.childNodes).map(clean).join('').replace(/(?:<br>){2,}$/,'<br>').replace(/^(?:<br>)+/,'');
 }
 function renderRichText(value){
   const str=String(value||'');
