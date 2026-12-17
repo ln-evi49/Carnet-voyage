@@ -4998,8 +4998,11 @@ function removeWalkLeg(idx){
 }
 function activityIconId(a){const legs=getWalkLegs(a);const planeLeg=legs.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));const legTransport=planeLeg?planeLeg.transport:(legs.length?legs[0].transport:'');return ((a.category==='transport'||planeLeg)&&legTransport?legTransport:'')||a.icon||DEFAULT_ICON_FOR_CAT[a.category]||'etape';}
 function getWalkLegs(a){
+  // Les anciennes fiches stockaient le trajet dans "walk". Si une nouvelle
+  // ligne walkLegs existe mais est vide, on conserve la valeur historique.
+  if(Array.isArray(a.walkLegs) && a.walkLegs.some(l=>String(l?.text||'').trim())) return a.walkLegs;
+  if(a.walk && String(a.walk).trim()) return [{transport:a.walkTransport||'voiture', text:a.walk}];
   if(Array.isArray(a.walkLegs) && a.walkLegs.length) return a.walkLegs;
-  if(a.walk) return [{transport:a.walkTransport||'voiture', text:a.walk}];
   return [];
 }
 
