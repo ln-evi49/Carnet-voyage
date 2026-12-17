@@ -405,10 +405,17 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 </style>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+.score-chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:7px 11px;background:color-mix(in srgb,var(--peach,#ffd6c2) 38%,var(--card));border:1px solid var(--line);font-size:.78rem;font-weight:900;color:var(--ink);white-space:nowrap}
+.quiz-theme{display:inline-flex;margin:0 0 7px;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--lav) 24%,var(--card));color:var(--ink);font-size:.72rem;font-weight:850}
+.quiz-difficulty{display:block;width:100%;max-width:230px;margin:7px 0 10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit}
+.quiz-question-prompt[hidden],.quiz-answer-list[hidden]{display:none!important}
+.quiz-points-note{font-size:.78rem;color:var(--muted);margin:7px 0}
+</style>
 </head>
 <body>
 <main class="wrap">
- <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
+ <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2 id="welcome-title">Bienvenue dans votre voyage !</h2><p id="welcome-copy">Retrouvez les étapes, les journées et toutes les informations utiles.</p></section>
  <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
@@ -461,12 +468,15 @@ const THEME_KEY='familyGuideTheme';
 let savedTheme='system';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';}catch(e){}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
 applyTheme(savedTheme);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
-let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={};
+let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0;
 let surpriseRevealTimer=null;
 let dayButtons=[];
 const progressKey=()=> 'familyGuideProgress:'+profile+':'+shareId;
-function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);quizAttempts=p.quizAttempts&&typeof p.quizAttempts==='object'?p.quizAttempts:{};}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();quizAttempts={};}}
-function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises],quizAttempts}));}catch(e){}}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);quizAttempts=p.quizAttempts&&typeof p.quizAttempts==='object'?p.quizAttempts:{};totalPoints=Number.isFinite(Number(p.totalPoints))?Number(p.totalPoints):0;}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();quizAttempts={};totalPoints=0;}updateScoreDisplay();}
+function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises],quizAttempts,totalPoints}));}catch(e){}updateScoreDisplay();}
+function updateScoreDisplay(){const el=document.getElementById('score-total');if(el)el.textContent='⭐ '+(Number.isInteger(totalPoints)?totalPoints:totalPoints.toFixed(1))+' '+(totalPoints===1?'point':'points');}
+function difficultyPoints(value){return value==='hard'?2:value==='normal'?1.5:1;}
+function difficultySelect(name){return '<label class="quiz-difficulty-label" for="'+name+'">Choisis ton niveau pour cette question</label><select class="quiz-difficulty" id="'+name+'" name="'+name+'" required><option value="">Choisir la difficulté…</option><option value="easy">Facile · 1 point</option><option value="normal">Normal · 1,5 point</option><option value="hard">Expert · 2 points</option></select>';}
 function parseDate(value){
  if(!value)return null;const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
  if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
@@ -676,7 +686,7 @@ function renderRealFirstDay(day){
   if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+a.parking.addresses);
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
   const q=a.surpriseQuiz&&a.surpriseQuiz.question&&Array.isArray(a.surpriseQuiz.choices)&&a.surpriseQuiz.choices.length===4?a.surpriseQuiz:null;
-  const quizHtml=q?'<form class="surprise-quiz-form quiz" data-surprise-id="'+esc(a.id)+'"><h4>🧩 Le petit quiz pour découvrir la surprise</h4><p>'+esc(q.question)+'</p>'+q.choices.map((choice,ci)=>'<label class="quiz-choice"><input type="radio" name="surpriseAnswer" value="'+ci+'"> <span>'+esc(choice)+'</span></label>').join('')+'<button class="quiz-submit" type="submit">Valider ma réponse</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
+  const quizHtml=q?'<form class="surprise-quiz-form quiz" data-surprise-id="'+esc(a.id)+'"><h4>🧩 Le petit quiz pour découvrir la surprise</h4><span class="quiz-theme">'+esc(q.theme||q.category||'Culture et découvertes')+'</span>'+difficultySelect('surprise-difficulty-'+esc(a.id))+'<div class="quiz-question-prompt" hidden><p>'+esc(q.question)+'</p><div class="quiz-answer-list">'+q.choices.map((choice,ci)=>'<label class="quiz-choice"><input type="radio" name="surpriseAnswer" value="'+ci+'"> <span>'+esc(choice)+'</span></label>').join('')+'</div></div><p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points.</p><button class="quiz-submit" type="submit">Valider ma réponse</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
   const codeHtml=profile!=='soline'?'<form class="surprise-code-form quiz" data-surprise-id="'+esc(a.id)+'"><p>Pas envie de faire le quiz ? Le code familial permet aussi de découvrir la surprise.</p><label>Code familial</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code familial" required><button class="quiz-submit" type="submit">Révéler avec le code</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Réussis le petit quiz pour la découvrir en avance !':'La surprise reste secrète, mais les informations utiles restent visibles.')+'</p>'+practicalHtml+quizHtml+codeHtml+'</div>';
  });
@@ -1045,15 +1055,16 @@ function renderNav(){
 function renderQuiz(d,index){
  const qs=d.dailyQuizQuestions||[];
  if(!quizRequired(d)||dailyPassed.has(index))return '';
- let html='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz permet de débloquer la journée suivante. Tu peux relire les étapes de cette journée avant de répondre. Les tentatives sont illimitées.</p><form id="daily-quiz-form" class="quiz">';
+ let html='<div class="gate"><h3>🌙 Quiz souvenir du soir</h3><p>Ce quiz permet de débloquer la journée suivante. Pour chaque question, découvre son thème puis choisis ton niveau avant de voir la question. Les tentatives sont illimitées.</p><form id="daily-quiz-form" class="quiz">';
  qs.forEach((q,qi)=>{
-  html+='<div class="quiz-question"><h4>'+ (qi+1)+'. '+esc(q.question)+'</h4>';
+  const theme=esc(q.theme||q.category||'Culture et découvertes');
+  html+='<div class="quiz-question" data-question-index="'+qi+'"><span class="quiz-theme">'+theme+'</span>'+difficultySelect('daily-difficulty-'+qi)+'<div class="quiz-question-prompt" id="daily-prompt-'+qi+'" hidden><h4>'+ (qi+1)+'. '+esc(q.question)+'</h4><div class="quiz-answer-list">';
   (q.choices||[]).forEach((choice,ci)=>{
    html+='<label class="quiz-choice"><input type="radio" name="q'+qi+'" value="'+ci+'"> <span>'+esc(choice)+'</span></label>';
   });
-  html+='</div>';
+  html+='</div></div></div>';
  });
- html+='<button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form>'+(profile!=='soline'?'<form id="adult-day-code-form" class="quiz" style="margin-top:14px"><h4>Ou utiliser le code adulte</h4><p>Pas envie de faire le quiz ? Le même code adulte permet de débloquer la journée suivante.</p><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Débloquer la journée suivante</button><p class="quiz-feedback" id="adult-day-code-feedback" aria-live="polite"></p></form>':'')+'</div>';
+ html+='<p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points. Les points sont gagnés si toutes les réponses du quiz sont justes.</p><button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form>'+(profile!=='soline'?'<form id="adult-day-code-form" class="quiz" style="margin-top:14px"><h4>Ou utiliser le code adulte</h4><p>Pas envie de faire le quiz ? Le même code adulte permet de débloquer la journée suivante.</p><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Débloquer la journée suivante</button><p class="quiz-feedback" id="adult-day-code-feedback" aria-live="polite"></p></form>':'')+'</div>';
  return html;
 }
 function renderDay(index){
@@ -1070,6 +1081,7 @@ function renderDay(index){
  html+=renderRealFirstDay(day);
  if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
+ content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
  scheduleSurpriseReveal(day,index);
  const dailyStops=dayMapStops(day,index);const dailyMap=document.querySelector('.daily-map-disclosure');if(dailyStops.length&&dailyMap){dailyMap.addEventListener('toggle',()=>{if(dailyMap.open){if(!dailyMap.dataset.loaded){dailyMap.dataset.loaded='1';renderGuideMap('day-map',dailyStops,'street',day.region||trip.tripPlace||'Indonésie');}else if(dayMapInstance)dayMapInstance.invalidateSize();}});}
  const adultForm=document.getElementById('adult-day-code-form');
@@ -1092,21 +1104,24 @@ function renderDay(index){
   event.preventDefault();const activityId=String(surpriseForm.dataset.surpriseId);
   const activity=(d.activities||[]).find(a=>String(a.id)===activityId),q=activity&&activity.surpriseQuiz;
   const feedback=surpriseForm.querySelector('.quiz-feedback'),answer=new FormData(surpriseForm).get('surpriseAnswer');
-  if(!q||answer===null){feedback.textContent='Choisis une réponse avant de valider.';return;}
+  const difficulty=surpriseForm.querySelector('.quiz-difficulty')?.value;
+  if(!q||answer===null||!difficulty){feedback.textContent='Choisis une difficulté et une réponse avant de valider.';return;}
   if(Number(answer)!==Number(q.correctIndex)){feedback.textContent='Pas encore ! Réessaie, tu peux retenter autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! La surprise est dévoilée 🎉';feedback.classList.add('success');celebrateQuizSuccess(false);
+  totalPoints+=difficultyPoints(difficulty);unlockedSurprises.add(activityId);saveProgress();feedback.textContent='Bravo ! +'+difficultyPoints(difficulty)+' point(s). La surprise est dévoilée 🎉';feedback.classList.add('success');celebrateQuizSuccess(false);
   setTimeout(()=>renderDay(index),900);
  }));
  const form=document.getElementById('daily-quiz-form');
  if(form)form.addEventListener('submit',event=>{
-  event.preventDefault();const data=new FormData(form);let allCorrect=true;
+  event.preventDefault();const data=new FormData(form);let allCorrect=true,earned=0,missing=false;
   qsLoop: for(let qi=0;qi<d.dailyQuizQuestions.length;qi++){
-   const answer=data.get('q'+qi);const q=d.dailyQuizQuestions[qi];
-   if(answer===null||Number(answer)!==Number(q.correctIndex)){allCorrect=false;break qsLoop;}
+   const answer=data.get('q'+qi),difficulty=data.get('daily-difficulty-'+qi),q=d.dailyQuizQuestions[qi];
+   if(answer===null||!difficulty){missing=true;allCorrect=false;break qsLoop;}
+   if(Number(answer)!==Number(q.correctIndex)){allCorrect=false;break qsLoop;}
+   earned+=difficultyPoints(difficulty);
   }
   const feedback=document.getElementById('quiz-feedback');
-  if(!allCorrect){quizAttempts[index]=(quizAttempts[index]||0)+1;saveProgress();feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
-  const firstTry=(quizAttempts[index]||0)===0;dailyPassed.add(index);saveProgress();feedback.textContent=firstTry?'Bravo, du premier coup ! La journée suivante est débloquée.':'Bravo ! La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess(firstTry);
+  if(!allCorrect){if(missing){feedback.textContent='Choisis une difficulté et une réponse pour chaque question.';return;}quizAttempts[index]=(quizAttempts[index]||0)+1;saveProgress();feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
+  const firstTry=(quizAttempts[index]||0)===0;totalPoints+=earned;dailyPassed.add(index);saveProgress();feedback.textContent=(firstTry?'Bravo, du premier coup ! ':'Bravo ! ')+'+'+earned+' point(s). La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess(firstTry);
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},2300);
  });
 }
