@@ -618,7 +618,14 @@
     display:flex;align-items:center;gap:7px;
     margin:0 0 12px;font-size:15px;font-weight:400;color:#000;
   }
-  .activity-editor-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px;}
+  .activity-editor-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;align-items:stretch;}
+  .activity-editor-sections .hike-editor-box{min-height:68px;}
+  @media(max-width:420px){
+    .activity-editor-sections{gap:7px;}
+    .activity-editor-sections .hike-editor-summary{min-height:64px;padding:7px 2px;}
+    .activity-editor-sections .editor-summary-emoji{font-size:21px;}
+    .activity-editor-sections .editor-summary-label{font-size:11.5px;}
+  }
   .activity-editor-primary,.activity-editor-secondary{display:contents;}
   .activity-editor-sections .hike-editor-box{margin:0;min-width:0;box-sizing:border-box;padding:0 5px 2px;border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
   .activity-editor-sections .hike-editor-summary{min-height:62px;padding:8px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;font-size:12px;font-weight:650;line-height:1.15;white-space:normal;}
@@ -628,7 +635,6 @@
   .activity-editor-sections .hike-editor-summary::after{display:none;}
   /* Couleurs pastel réparties sur toutes les rubriques, sans changer leur ordre. */
   .activity-editor-sections .editor-title{background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#A99ACF;}
-  .activity-editor-sections .editor-photo{background:color-mix(in srgb,#F2B8D5 28%,white);border-color:#D98DB5;}
   .activity-editor-sections .editor-address{background:color-mix(in srgb,#A7E4D4 28%,white);border-color:#79BFAE;}
   .activity-editor-sections .editor-tariff{background:color-mix(in srgb,#A9D8F0 30%,white);border-color:#83B8DC;}
   .activity-editor-secondary .hike-editor-box:nth-child(6n+2){background:color-mix(in srgb,#D8BDF0 28%,white);border-color:#B9A5D7;}
@@ -871,11 +877,7 @@
   .photo-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
   .photo-source-actions .btn{flex:1 1 145px;padding:10px 9px;font-size:13px;border-color:#D8BDF0;background:color-mix(in srgb,#D8BDF0 23%,white);color:#51416c;}
   .photo-source-actions .btn:active{background:color-mix(in srgb,#F2B8D5 35%,white);}
-  .activity-main-photo-preview{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;}
-  .activity-main-photo-preview img{display:block;width:100%;max-height:210px;object-fit:cover;border-radius:12px;border:1px solid var(--line);}
-  .activity-main-photo-preview .btn{width:auto;}
   .activity-main-photo-preview .danger{color:#a43b59;}
-  .editor-photo .field-hint{font-size:11px;line-height:1.4;color:var(--ink-soft);margin:7px 0 0;}
 
   /* Mode sombre : palette complète prioritaire sur les variables de thème personnalisées en ligne. */
   html[data-color-mode="dark"]{
@@ -1190,26 +1192,7 @@
               </div>
               </div>
             </details>
-        <details class="hike-editor-box modal-box editor-primary editor-photo" open>
-          <summary class="hike-editor-summary"><span class="editor-summary-emoji">📷</span><span class="editor-summary-label">Photo</span></summary>
-          <div class="hike-editor-content">
-            <div class="field">
-              <label>Choisir une image</label>
-              <div class="photo-source-actions">
-                <button type="button" class="btn ghost" onclick="document.getElementById('fImageInput').click()">🖼️ Choisir dans ma galerie</button>
-                <button type="button" class="btn ghost" onclick="searchActivityImage()">🔎 Chercher sur Google</button>
-              </div>
-              <input id="fImageInput" type="file" accept="image/*" onchange="handleImageFile(this.files && this.files[0])" />
-              <p class="field-hint">Sur Google, télécharge l’image choisie, puis reviens ici et sélectionne-la dans ta galerie.</p>
-              <div id="fImagePreviewWrap" class="activity-main-photo-preview" style="display:none;">
-                <img id="fImagePreview" alt="Aperçu de la photo principale" />
-                <button type="button" class="btn ghost" onclick="document.getElementById('fImageInput').click()">↻ Remplacer la photo</button>
-                <button type="button" class="btn ghost danger" onclick="removePickedImage()">Supprimer la photo</button>
-              </div>
-              <p class="field-hint">Choisis une photo dans la galerie de ton téléphone. Elle sera recadrée automatiquement pour rester légère.</p>
-            </div>
-          </div>
-        </details>
+        
         <details class="hike-editor-box modal-box editor-primary editor-address">
               <summary class="hike-editor-summary"><span class="editor-summary-emoji">📍</span><span class="editor-summary-label">Adresse</span></summary>
               <div class="hike-editor-content">
@@ -2193,7 +2176,6 @@ let editingDay = null; // dayId or null for new
 let pickedCat = 'visite';
 let pickedIcon = 'visite';
 let pickedWalkLegs = [{transport:'voiture', text:''}];
-let pickedImage = '';
 let pickedCashbackManual = false;
 let currentPriceRate = 1;
 let currentPriceRateDate = '';
@@ -5046,51 +5028,6 @@ document.addEventListener('input', function(e){
   if(e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
 });
 
-function searchActivityImage(){
-  const title = (document.getElementById('fTitle')?.value || '').trim();
-  const query = title || 'image';
-  const url = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(query);
-  window.open(url, '_blank', 'noopener');
-}
-function handleImageFile(file){
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e){
-    const img = new Image();
-    img.onload = function(){
-      const maxW = 1000;
-      const scale = Math.min(1, maxW / img.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      pickedImage = canvas.toDataURL('image/jpeg', 0.72);
-      renderImagePreview();
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-function removePickedImage(){
-  pickedImage = '';
-  const imageInput = document.getElementById('fImageInput');
-  if(imageInput) imageInput.value = '';
-  renderImagePreview();
-}
-function renderImagePreview(){
-  const wrap = document.getElementById('fImagePreviewWrap');
-  const img = document.getElementById('fImagePreview');
-  if(!wrap || !img) return;
-  if(pickedImage){
-    img.src = pickedImage;
-    wrap.style.display = 'block';
-  } else {
-    img.src = '';
-    wrap.style.display = 'none';
-  }
-}
-
 function toggleSurprisePasswordField(){
   const enabled=document.getElementById('fSurprise').checked;
   document.getElementById('surprisePasswordField').style.display=enabled?'block':'none';
@@ -5122,7 +5059,6 @@ function openNewActivityModal(dayId){
   pickedCat = 'visite';
   pickedIcon = DEFAULT_ICON_FOR_CAT[pickedCat];
   pickedWalkLegs = [{transport:'voiture', text:''}];
-  pickedImage = '';
   pickedCashbackManual = false;
   document.getElementById('cashbackPreviewLine').textContent = '';
   document.getElementById('actModalTitle').textContent = 'Nouvelle activité';
@@ -5152,8 +5088,6 @@ function openNewActivityModal(dayId){
   ['fSurpriseQuizTheme','fSurpriseQuizQuestion','fSurpriseQuizA','fSurpriseQuizB','fSurpriseQuizC','fSurpriseQuizD'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fSurpriseQuizCorrect').value='0';
   toggleSurprisePasswordField();
-  document.getElementById('fImageInput').value = '';
-  renderImagePreview();
   renderCatPicker();
   renderIconSelect();
   renderWalkLegs();
@@ -5195,7 +5129,6 @@ function openEditActivityModal(dayId, activityId){
   pickedCat = a.category || 'visite';
   pickedIcon = a.icon || DEFAULT_ICON_FOR_CAT[pickedCat] || 'etape';
   pickedWalkLegs = getWalkLegs(a).length ? getWalkLegs(a).map(l=>({transport:l.transport, text:l.text})) : [{transport:'voiture', text:''}];
-  pickedImage = a.image || '';
   document.getElementById('actModalTitle').textContent = 'Modifier l’activité';
   document.getElementById('actDeleteBtn').style.display = 'block';
   document.getElementById('fTimeStart').value = a.timeStart||'';
@@ -5261,9 +5194,6 @@ function openEditActivityModal(dayId, activityId){
   ['A','B','C','D'].forEach((letter,i)=>document.getElementById('fSurpriseQuiz'+letter).value=(sq.choices||[])[i]||'');
   document.getElementById('fSurpriseQuizCorrect').value=String(Math.max(0,Math.min(3,Number(sq.correctIndex)||0)));
   toggleSurprisePasswordField();
-  const imageInput = document.getElementById('fImageInput');
-  if(imageInput) imageInput.value = '';
-  renderImagePreview();
   const p = a.parking || {};
   document.getElementById('fParkingType').value = p.type||'';
   document.getElementById('fParkingPrice').value = p.price||'';
@@ -5379,7 +5309,6 @@ function saveActivity(){
     surprise: document.getElementById('fSurprise').checked,
     surprisePassword: document.getElementById('fSurprisePassword').value,
     surpriseQuiz: surpriseQuestion?{theme:document.getElementById('fSurpriseQuizTheme').value.trim(),question:surpriseQuestion,choices:surpriseChoices,correctIndex:Number(document.getElementById('fSurpriseQuizCorrect').value)||0}:null,
-    image: pickedImage,
     parking: {
       type: document.getElementById('fParkingType').value,
       price: document.getElementById('fParkingPrice').value.trim(),
