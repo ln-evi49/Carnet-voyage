@@ -465,8 +465,8 @@ let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quiz
 let surpriseRevealTimer=null;
 let dayButtons=[];
 const progressKey=()=> 'familyGuideProgress:'+profile+':'+shareId;
-function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();}}
-function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises]}));}catch(e){}}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);quizAttempts=p.quizAttempts&&typeof p.quizAttempts==='object'?p.quizAttempts:{};}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();quizAttempts={};}}
+function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises],quizAttempts}));}catch(e){}}
 function parseDate(value){
  if(!value)return null;const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
  if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
@@ -1083,7 +1083,7 @@ function renderDay(index){
    if(answer===null||Number(answer)!==Number(q.correctIndex)){allCorrect=false;break qsLoop;}
   }
   const feedback=document.getElementById('quiz-feedback');
-  if(!allCorrect){quizAttempts[index]=(quizAttempts[index]||0)+1;feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
+  if(!allCorrect){quizAttempts[index]=(quizAttempts[index]||0)+1;saveProgress();feedback.textContent='Pas encore tout à fait. Relis les fiches et réessaie : tu peux recommencer autant de fois que nécessaire.';feedback.classList.remove('success');return;}
   const firstTry=(quizAttempts[index]||0)===0;dailyPassed.add(index);saveProgress();feedback.textContent=firstTry?'Bravo, du premier coup ! La journée suivante est débloquée.':'Bravo ! La journée suivante est débloquée.';feedback.classList.add('success');celebrateQuizSuccess(firstTry);
   setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},2300);
  });
