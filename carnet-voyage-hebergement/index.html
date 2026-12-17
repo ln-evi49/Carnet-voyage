@@ -4844,7 +4844,13 @@ function toggleBookingPlatformField(){
 function accommodationPlainText(value){
   const raw=String(value ?? '');
   if(!raw.startsWith('RICH:')) return raw;
-  return new DOMParser().parseFromString(raw.slice(5),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+  const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');
+  doc.querySelectorAll('br').forEach(node=>node.replaceWith(doc.createTextNode('\n')));
+  doc.querySelectorAll('div,p').forEach(node=>{
+    node.insertBefore(doc.createTextNode('\n'),node.firstChild);
+    node.appendChild(doc.createTextNode('\n'));
+  });
+  return (doc.body.textContent||'').replace(/\u00a0/g,' ').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 function setAccommodationFields(a){
   const roomsText = accommodationPlainText(a && a.accommodationRooms);
