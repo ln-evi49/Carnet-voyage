@@ -526,7 +526,8 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 // soit interceptée et affichée à l'écran au lieu de laisser le statut bloqué.
 const config=window.FIREBASE_CONFIG;
 const params=new URLSearchParams(location.search);
-const profile=params.get('role')==='david'?'david':params.get('role')==='soline'?'soline':'';
+const requestedProfile=params.get('role');
+const profile=requestedProfile==='david'?'david':requestedProfile==='family'?'family':requestedProfile==='soline'?'soline':'';
 const shareId=params.get('id')||'';
 const collection=profile==='david'?'familyGuidesDavid':'familyGuidesSoline';
 const statusEl=document.getElementById('guide-status');
