@@ -708,7 +708,7 @@ let airAnimationFrame=0;
 async function renderAirMap(rows){
  const status=document.getElementById('air-map-status');
  const flights=rows.filter(row=>row.pair);
- if(!flights.length){if(status)status.textContent='Les étapes aériennes sont listées. Pour tracer les vols, il faut que les deux aéroports soient identifiables dans l’intitulé ou les informations de chaque vol.';return;}
+ if(!flights.length){if(status)status.textContent='Les étapes aériennes sont listées. Pour tracer le parcours, il faut identifier les deux aéroports de chaque vol.';return;}
  try{
   const L=await loadLeaflet();const map=makeGuideMap('air-map','satellite');if(!map)return;
   if(airMapInstance)airMapInstance.remove();airMapInstance=map;
@@ -716,47 +716,53 @@ async function renderAirMap(rows){
   for(const row of flights){
    const from=await geocodePlace(row.pair.from,'trajet aérien France Indonésie');
    const to=await geocodePlace(row.pair.to,'trajet aérien France Indonésie');
-   if(from&&to)plotted.push({row,from,to});
+   if(from&&to)plotted.push({row,from,to,start:flightTimestamp(row,'start'),end:flightTimestamp(row,'end')});
   }
-  if(!plotted.length){if(status)status.textContent='Je n’ai pas réussi à localiser les aéroports à partir des libellés disponibles. Vérifie que les noms des aéroports ou leurs villes figurent dans les activités.';map.remove();return;}
-  const all=[];
-  plotted.forEach((leg,i)=>{
-   const a=[leg.from.lat,leg.from.lng],b=[leg.to.lat,leg.to.lng];all.push(a,b);
-   L.polyline([a,b],{color:'#f5f2ff',weight:5,opacity:.95,dashArray:'5 8'}).addTo(map);
-   L.marker(a,{icon:markerIcon(i+1)}).addTo(map).bindTooltip(leg.row.pair.from,{direction:'top'});
-   L.marker(b,{icon:markerIcon(i+2)}).addTo(map).bindTooltip(leg.row.pair.to,{direction:'top'});
+  if(!plotted.length){if(status)status.textContent='Les vols sont repérés dans le programme, mais les noms d’aéroports n’ont pas pu être localisés automatiquement.';map.remove();return;}
+  const points=[],unique=[];
+  const samePoint=(a,b)=>Math.abs(a.lat-b.lat)<.015&&Math.abs(a.lng-b.lng)<.015;
+  plotted.forEach((leg,index)=>{
+   [leg.from,leg.to].forEach((point,side)=>{
+    let marker=unique.find(x=>samePoint(x.point,point));
+    if(!marker){marker={point,label:side===0?leg.row.pair.from:leg.row.pair.to,number:unique.length+1};unique.push(marker);}
+    points.push([point.lat,point.lng]);
+   });
   });
-  map.fitBounds(all,{padding:[34,34],maxZoom:5});
-  const plane=L.marker(all[0],{icon:L.divIcon({className:'airplane-map-icon',html:'✈️',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
-  const play=document.getElementById('air-play');
-  const progress=document.getElementById('air-progress');
-  const progressText=document.getElementById('air-progress-text');
+  const route=[];
+  plotted.forEach((leg,index)=>{
+   const a=[leg.from.lat,leg.from.lng],b=[leg.to.lat,leg.to.lng];
+   if(!route.length)route.push(a);route.push(b);
+   L.polyline([a,b],{color:'#f8f4ff',weight:5,opacity:.96,dashArray:'7 7'}).addTo(map);
+  });
+  unique.forEach(item=>L.marker([item.point.lat,item.point.lng],{icon:markerIcon(item.number)}).addTo(map).bindTooltip(item.label,{direction:'top'}));
+  map.fitBounds(route,{padding:[38,38],maxZoom:5});
+  const plane=L.marker(route[0],{icon:L.divIcon({className:'airplane-map-icon',html:'✈️',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
+  const play=document.getElementById('air-play'),progress=document.getElementById('air-progress'),progressText=document.getElementById('air-progress-text');
   function pointAt(leg,p){return [leg.from.lat+(leg.to.lat-leg.from.lat)*p,leg.from.lng+(leg.to.lng-leg.from.lng)*p];}
-  function show(leg,p,label){
-   plane.setLatLng(pointAt(leg,p));
-   if(progress)progress.value=String(Math.round(p*100));
-   if(progressText)progressText.textContent=label||Math.round(p*100)+' % du vol';
-  }
+  function show(leg,p,label){plane.setLatLng(pointAt(leg,p));if(progress)progress.value=String(Math.round(p*100));if(progressText)progressText.textContent=label;}
   const now=Date.now();
-  let active=plotted.find(leg=>{const a=flightTimestamp(leg.row,'start'),b=flightTimestamp(leg.row,'end');return a&&b&&b>a&&now>=a&&now<=b;});
-  if(active){
-   const a=flightTimestamp(active.row,'start'),b=flightTimestamp(active.row,'end');
-   show(active,(now-a)/(b-a),'Progression estimée selon les horaires saisis');
-  }else show(plotted[0],0,'Départ du premier vol');
+  let activeIndex=plotted.findIndex(leg=>leg.start&&leg.end&&leg.end>leg.start&&now>=leg.start&&now<=leg.end);
+  let upcomingIndex=plotted.findIndex(leg=>leg.start&&leg.start>now);
+  let selectedIndex=activeIndex>=0?activeIndex:(upcomingIndex>=0?upcomingIndex:0);
+  let initialProgress=0,initialLabel='Départ du premier vol';
+  if(activeIndex>=0){const leg=plotted[activeIndex];initialProgress=(now-leg.start)/(leg.end-leg.start);const remaining=Math.max(0,Math.round((leg.end-now)/60000));initialLabel='En vol · environ '+remaining+' min restantes';}
+  else if(upcomingIndex>=0){initialLabel='Prochain vol · départ prévu '+new Date(plotted[upcomingIndex].start).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
+  else if(plotted.every(leg=>leg.end&&leg.end<now)){selectedIndex=plotted.length-1;initialProgress=1;initialLabel='Trajet terminé · arrivée estimée';}
+  show(plotted[selectedIndex],initialProgress,initialLabel);
   if(play)play.onclick=()=>{
    cancelAnimationFrame(airAnimationFrame);
-   let legIndex=0,start=null;const duration=9000;
+   let legIndex=0,frameStart=null;const legDuration=4500;
    const step=stamp=>{
-    if(!start)start=stamp;
-    const p=Math.min(1,(stamp-start)/duration);
-    show(plotted[legIndex],p,'Simulation du trajet · '+Math.round(p*100)+' %');
+    if(!frameStart)frameStart=stamp;
+    const p=Math.min(1,(stamp-frameStart)/legDuration);
+    show(plotted[legIndex],p,'Simulation · vol '+(legIndex+1)+'/'+plotted.length+' · '+Math.round(p*100)+' %');
     if(p<1)airAnimationFrame=requestAnimationFrame(step);
-    else if(legIndex<plotted.length-1){legIndex++;start=null;airAnimationFrame=requestAnimationFrame(step);}
-    else if(progressText)progressText.textContent='Arrivée · trajet terminé';
+    else if(legIndex<plotted.length-1){legIndex++;frameStart=null;airAnimationFrame=requestAnimationFrame(step);}
+    else if(progressText)progressText.textContent='Arrivée · '+unique[unique.length-1].label;
    };
    airAnimationFrame=requestAnimationFrame(step);
   };
-  if(status)status.textContent='Parcours aérien indicatif : les lignes relient les aéroports identifiés. L’avion représente une estimation, pas un suivi réel.';
+  if(status)status.textContent=unique.length+' points d’aéroport reliés dans l’ordre des vols. Tracé indicatif, sans suivi GPS.';
  }catch(error){if(status)status.textContent='La carte des vols n’a pas pu être chargée. Réessaie avec une connexion Internet.';}
 }
 let airMapInstance=null;
