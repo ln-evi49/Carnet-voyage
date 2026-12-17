@@ -589,6 +589,7 @@
     font-size:14.5px;color:var(--ink);font-family:inherit;outline:none;
   }
   .field textarea{resize:vertical;min-height:56px;}
+  #fAccommodationOther{min-height:110px;line-height:1.4;}
   #fInfo,#fNotes{min-height:150px;line-height:1.45;}
   .link-edit-row{display:flex;gap:7px;align-items:center;margin:0 0 8px;}
   .link-edit-row input{min-width:0;flex:1;}
@@ -4415,7 +4416,7 @@ function renderRichText(value){
   return str.startsWith('RICH:')?richSanitize(str.slice(5)):escapeHtml(str).replace(/\n/g,'<br>');
 }
 function initRichEditors(){
-  document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses)').forEach(source=>{
+  document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses):not(#fAccommodationOther)').forEach(source=>{
     if(source.dataset.richReady) return;
     source.dataset.richReady='1';
     const wrap=document.createElement('div'); wrap.className='rich-editor';
@@ -4863,7 +4864,7 @@ function setAccommodationFields(a){
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
   const selected = Array.isArray(a && a.accommodationAmenities) ? a.accommodationAmenities.map(accommodationPlainText) : [];
   document.querySelectorAll('#fAccommodationAmenities input[type="checkbox"]').forEach(input=>{ input.checked = selected.includes(input.value); });
-  const other = String(a && a.accommodationOther || '');
+  const other = accommodationPlainText(a && a.accommodationOther);
   const otherInput=document.getElementById('fAccommodationOther');
   const otherCheck=document.getElementById('fAccommodationOtherCheck');
   if(otherInput){otherInput.value=other;otherInput.style.display=other?'block':'none';}
