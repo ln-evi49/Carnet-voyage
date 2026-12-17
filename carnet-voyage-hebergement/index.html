@@ -757,7 +757,7 @@
   .sec-ico{flex:0 0 22px;text-align:center;font-size:15px;}
   .sec-ico-info{flex:0 0 22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cat-color,var(--ink-soft));color:#fff;font-size:14px;font-weight:700;}
   .sec-label{flex:0 0 auto;}
-  .sec-preview{flex:1;min-width:0;font-weight:400;font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sec-preview{flex:1;min-width:0;font-weight:400;font-size:12px;color:var(--ink-soft);white-space:pre-line;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-height:1.35;}
   .sec-chev{flex:0 0 auto;margin-left:auto;font-size:18px;line-height:1;color:var(--cat-color,var(--ink-soft));transition:transform .2s;}
   .sec.open .sec-chev{transform:rotate(90deg);}
   .sec.open .sec-preview{display:none;}
@@ -4261,7 +4261,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const summaryHtml = sumParts.length ? `<div class="activity-quickmeta act-summary">${sumParts.map(x=>`<span>${x}</span>`).join('')}</div>` : '';
 
   // Rubriques repliables (touche sur le titre de la rubrique pour la déplier)
-  const trunc = (t, n)=>{ let raw=String(t || ''); if(raw.startsWith('RICH:')){const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');raw=doc.body.textContent||'';} const f=raw.replace(/\s+/g, ' ').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
+  const trunc = (t, n)=>{ let raw=String(t || '').replace(/\r\n?/g,'\n'); if(raw.startsWith('RICH:')){const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');doc.body.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));raw=doc.body.textContent||'';} const f=raw.split('\n').map(line=>line.replace(/[ \t]+/g,' ').trim()).join('\n').trim(); return f.length > n ? f.slice(0, n-1) + '…' : f; };
   const secsHtml = [];
   const addSec = (key, ico, label, body, preview, cls, actionHtml, forceShow)=>{
     // N'afficher une rubrique que si son contenu contient réellement du texte ou un élément utile.
