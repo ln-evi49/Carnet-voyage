@@ -741,9 +741,9 @@ function renderRealFirstDay(day){
  const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
  let out='';
  const intro=[];
- if(day.weather)intro.push('<span>☀️ '+esc(day.weather)+'</span>');
- if(day.departure)intro.push('<span>✈️ Départ : '+esc(day.departure)+'</span>');
- if(day.region)intro.push('<span>📍 '+esc(day.region)+'</span>');
+ if(day.weather)intro.push('<span>☀️ '+esc(plainCarnetText(day.weather))+'</span>');
+ if(day.departure)intro.push('<span>✈️ Départ : '+esc(plainCarnetText(day.departure))+'</span>');
+ if(day.region)intro.push('<span>📍 '+esc(regionLabel(day.region))+'</span>');
  if(intro.length)out+='<div class="editorial-facts">'+intro.join('')+'</div>';
  const dayPhotos=(Array.isArray(day.sourceDay&&day.sourceDay.photos)?day.sourceDay.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^(https?:\/\/|data:image\/)/i.test(p.url));
  if(day.morningAddress)out+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(day.morningAddress)+'" target="_blank" rel="noopener noreferrer">📍 Adresse de départ : '+esc(day.morningAddress)+' · Ouvrir la carte</a>';
@@ -766,21 +766,21 @@ function renderRealFirstDay(day){
   if(a.notes)details+='<section class="story-copy"><span>Un peu de culture...</span><div>'+renderCarnetText(a.notes)+'</div></section>';
   if(a.attention||a.alertText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
   const practical=[];
-  if(a.address)practical.push(['Adresse','📍 '+a.address]);
-  if(a.meetingAddress)practical.push(['Rendez-vous','🤝 '+a.meetingAddress]);
-  if(a.openingHours)practical.push(['Horaires','🕒 '+a.openingHours]);
+  if(a.address)practical.push(['Adresse','📍 '+plainCarnetText(a.address)]);
+  if(a.meetingAddress)practical.push(['Rendez-vous','🤝 '+plainCarnetText(a.meetingAddress)]);
+  if(a.openingHours)practical.push(['Horaires','🕒 '+plainCarnetText(a.openingHours)]);
   if(route)practical.push(['Déplacement',route]);
   if(Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push(['Parcours',a.walkLegs.map(l=>[plainCarnetText(l.transport),plainCarnetText(l.text||l.duration)].filter(Boolean).join(' · ')).join(' → ')]);
   let parkingText='';
-  if(typeof a.parking==='string')parkingText=a.parking.trim();
+  if(typeof a.parking==='string')parkingText=plainCarnetText(a.parking);
   else if(a.parking&&typeof a.parking==='object'){
-   const p=a.parking,t=String(p.type||'').trim(),price=String(p.price||'').trim(),addr=String(p.addresses||p.address||'').trim(),parts=[];
+   const p=a.parking,t=plainCarnetText(p.type),price=plainCarnetText(p.price),addr=plainCarnetText(p.addresses||p.address),parts=[];
    if(t==='gratuit')parts.push('Gratuit');else if(t==='payant')parts.push('Payant'+(price?' · '+price:''));else if(price)parts.push(price);
    if(addr)parts.push(addr.split(String.fromCharCode(10)).join(' · '));
    parkingText=parts.join(' · ');
   }
   if(parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
-  if(a.phone)practical.push(['Téléphone','☎ '+a.phone]);
+  if(a.phone)practical.push(['Téléphone','☎ '+plainCarnetText(a.phone)]);
   if(practical.length)details+='<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
   if(a.category==='hebergement'){
    const lodging=[];
@@ -807,7 +807,7 @@ function renderRealFirstDay(day){
   if(a.ticket)links.push({label:'Billets et réservation',url:a.ticket});
   const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;if(profile==='soline'){const label=String(l.label||'').toLowerCase(),host=(()=>{try{return new URL(u).hostname.toLowerCase();}catch(e){return '';}})();if(/waze|osmand|osm\s*and/.test(label)||/(^|\.)waze\.(com|to)$/.test(host)||/(^|\.)osmand\.(net|app|com)$/.test(host))return false;}seen.add(u);return true;});
   if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
-  const map=a.meetingAddress||a.address;
+  const map=plainCarnetText(a.meetingAddress||a.address);
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
   if(profile==='david'&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
    const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
@@ -818,14 +818,14 @@ function renderRealFirstDay(day){
  });
  allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a)).forEach(a=>{
   const practical=[];
-  if(a.timeStart||a.timeEnd)practical.push('🕒 '+[a.timeStart,a.timeEnd].filter(Boolean).join(' – '));
-  if(a.address)practical.push('📍 '+a.address);
-  if(a.meetingAddress)practical.push('🤝 Rendez-vous : '+a.meetingAddress);
-  if(a.openingHours)practical.push('Horaires : '+a.openingHours);
-  if(a.walk)practical.push(transportIcon(a.walkTransport)+' '+a.walk);
-  if(a.phone)practical.push('☎ '+a.phone);
+  if(a.timeStart||a.timeEnd)practical.push('🕒 '+[a.timeStart,a.timeEnd].map(plainCarnetText).filter(Boolean).join(' – '));
+  if(a.address)practical.push('📍 '+plainCarnetText(a.address));
+  if(a.meetingAddress)practical.push('🤝 Rendez-vous : '+plainCarnetText(a.meetingAddress));
+  if(a.openingHours)practical.push('Horaires : '+plainCarnetText(a.openingHours));
+  if(a.walk)practical.push(transportIcon(plainCarnetText(a.walkTransport))+' '+plainCarnetText(a.walk));
+  if(a.phone)practical.push('☎ '+plainCarnetText(a.phone));
   if(a.attention||a.alertText)practical.push('⚠️ '+plainCarnetText(a.alertText||a.attention));
-  if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+a.parking.addresses);
+  if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+plainCarnetText(a.parking.addresses));
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
   const codeHtml=profile!=='soline'?'<form class="surprise-code-form quiz" data-surprise-id="'+esc(a.id)+'"><p>Le code familial permet de révéler la surprise en avance.</p><label>Code familial</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code familial" required><button class="quiz-submit" type="submit">Révéler la surprise</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée au moment prévu !':'La surprise reste secrète, mais les informations utiles restent visibles.')+'</p>'+practicalHtml+codeHtml+'</div>';
