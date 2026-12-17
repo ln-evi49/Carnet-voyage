@@ -139,7 +139,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .journey-more[open]>summary span{transform:rotate(45deg)}
 /* Les informations détaillées ne s'affichent qu'à l'ouverture de l'étape. */
 .journey-more>div{padding-top:8px}
-.story-copy{margin:12px 0}
+.story-copy{margin:12px 0}.culture-story-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.culture-story-heading>span{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--lav-dark);font-size:.68rem;font-weight:850;margin-bottom:6px}.culture-speak{flex:0 0 auto;width:32px;height:32px;border:1px solid #d8c6e8;border-radius:50%;background:#f2eaf8;color:#654982;font-size:16px;cursor:pointer;display:grid;place-items:center}.culture-speak.is-speaking{background:#70558f;color:white;border-color:#70558f}.culture-speak:focus-visible{outline:2px solid #70558f;outline-offset:3px}
 .story-copy>span,.david-costs>span{display:block;text-transform:uppercase;letter-spacing:.1em;color:var(--lav-dark);font-size:.68rem;font-weight:850;margin-bottom:6px}
 .story-copy>div{font-size:.88rem;line-height:1.65;color:var(--ink)}
 .editorial-practical{display:grid;gap:8px}
@@ -736,6 +736,28 @@ function scheduleSurpriseReveal(day,index){
  const delay=Math.min(upcoming[0]-Date.now(),12*60*60*1000);
  surpriseRevealTimer=setTimeout(()=>{if(activeDay===index)renderDay(index);else scheduleSurpriseReveal(day,index);},Math.max(1000,delay));
 }
+let guideSpeakingActivity=null;
+function stopGuideSpeech(){
+ if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(e){}}
+ guideSpeakingActivity=null;
+ document.querySelectorAll('.culture-speak').forEach(button=>{button.classList.remove('is-speaking');button.textContent='🔊';button.setAttribute('aria-label','Écouter Un peu de culture');button.title='Écouter ce texte';});
+}
+function toggleGuideSpeech(activityId){
+ if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){alert("La lecture à voix haute n'est pas disponible sur cet appareil.");return;}
+ if(guideSpeakingActivity===String(activityId)){stopGuideSpeech();return;}
+ stopGuideSpeech();
+ let activity=null;
+ for(const day of (trip.days||[])){activity=(day.activities||[]).find(item=>String(item.id)===String(activityId));if(activity)break;}
+ const text=plainCarnetText(activity&&activity.notes);
+ if(!text)return;
+ guideSpeakingActivity=String(activityId);
+ const button=document.querySelector('.culture-speak[data-speak-activity="'+CSS.escape(String(activityId))+'"]');
+ if(button){button.classList.add('is-speaking');button.textContent='⏹';button.setAttribute('aria-label','Arrêter la lecture');button.title='Arrêter la lecture';}
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=.95;
+ const voices=window.speechSynthesis.getVoices()||[];const voice=voices.find(v=>/^fr[-_]FR/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));if(voice)utterance.voice=voice;
+ const finish=()=>{if(guideSpeakingActivity===String(activityId))stopGuideSpeech();};
+ utterance.onend=finish;utterance.onerror=finish;window.speechSynthesis.speak(utterance);
+}
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
  const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
@@ -763,7 +785,7 @@ function renderRealFirstDay(day){
   const route=walkText?transportIcon(walkTransport)+' '+walkText+(walkTransport?' · '+walkTransport:''):'';
   let details='';
   if(description)details+='<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
-  if(a.notes)details+='<section class="story-copy"><span>Un peu de culture...</span><div>'+renderCarnetText(a.notes)+'</div></section>';
+  if(a.notes)details+='<section class="story-copy culture-story"><div class="culture-story-heading"><span>Un peu de culture...</span><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></section>';
   if(a.attention||a.alertText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
   const practical=[];
   if(a.address)practical.push(['Adresse','📍 '+plainCarnetText(a.address)]);
@@ -1292,6 +1314,7 @@ function renderDay(index){
  html+=renderRealFirstDay(day);
  if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
+ content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
  content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
  scheduleSurpriseReveal(day,index);
  const dailyStops=dayMapStops(day,index);const dailyMap=document.querySelector('.daily-map-disclosure');if(dailyStops.length&&dailyMap){dailyMap.addEventListener('toggle',()=>{if(dailyMap.open){if(!dailyMap.dataset.loaded){dailyMap.dataset.loaded='1';renderGuideMap('day-map',dailyStops,'street',day.region||trip.tripPlace||'Indonésie');}else if(dayMapInstance)dayMapInstance.invalidateSize();}});}
