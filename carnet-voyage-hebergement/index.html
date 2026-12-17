@@ -4295,7 +4295,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
   const alertTextValue = String(a.alertText ?? '').trim();
   const hasTodoText = alertTextValue.length > 0;
-  const hasTodoFlag = a.alert === true || a.alert === 1 || a.alert === 'true';
+  const hasTodoFlag = hasTodoText && (a.alert === true || a.alert === 1 || a.alert === 'true');
   const todoColor = ['green','yellow','orange','red'].includes(a.alertColor) ? a.alertColor : 'red';
   const todoBlock = (hasTodoFlag || hasTodoText) ? `<div class="activity-attention attention-${todoColor}">🚨 À faire : ${hasTodoText ? renderRichText(alertTextValue) : 'quelque chose reste à prévoir'}</div>` : '';
   const hasAttentionContent = !!attentionBlock || hasTodoFlag || hasTodoText;
