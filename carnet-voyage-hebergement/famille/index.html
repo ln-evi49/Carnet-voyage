@@ -591,8 +591,9 @@ function parseDate(value){
 }
 function quizRequired(d){return d&&d.dailyQuizRequired===true&&Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0;}
 function dateUnlocked(d,index){
- if(profile==='david')return true;
- const date=parseDate(d.date);if(!date)return index===0;
+ // Le premier jour sert de porte d'entrée au guide : il est toujours consultable.
+ if(index===0||profile==='david')return true;
+ const date=parseDate(d.date);if(!date)return false;
  return Date.now()>=date.getTime()-86400000;
 }
 function canOpen(index){
@@ -752,6 +753,7 @@ function renderRealFirstDay(day){
   const route=a.walk?transportIcon(a.walkTransport)+' '+a.walk+(a.walkTransport?' · '+a.walkTransport:''):'';
   let details='';
   if(description)details+='<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
+  if(a.notes)details+='<section class="story-copy"><span>Un peu de culture...</span><div>'+renderCarnetText(a.notes)+'</div></section>';
   if(a.attention||a.alertText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
   const practical=[];
   if(a.address)practical.push(['Adresse','📍 '+a.address]);
@@ -770,6 +772,26 @@ function renderRealFirstDay(day){
   if(parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
   if(a.phone)practical.push(['Téléphone','☎ '+a.phone]);
   if(practical.length)details+='<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  if(a.category==='hebergement'){
+   const lodging=[];
+   const addLodging=(label,value)=>{const text=plainCarnetText(value);if(text)lodging.push([label,text]);};
+   addLodging('Établissement',a.siteName);
+   addLodging('Plateforme de réservation',a.bookingPlatform);
+   addLodging('Chambres',a.accommodationRooms);
+   if(Number(a.accommodationNights)>0)lodging.push(['Nombre de nuits',String(a.accommodationNights)]);
+   addLodging('Couchages',a.accommodationBeds);
+   if(Array.isArray(a.accommodationAmenities)&&a.accommodationAmenities.length)lodging.push(['Équipements',a.accommodationAmenities.map(plainCarnetText).filter(Boolean).join(' · ')]);
+   addLodging('Petit-déjeuner',a.accommodationBreakfast);
+   addLodging('Wi-Fi',a.accommodationWifi);
+   addLodging('Ménage',a.accommodationCleaning);
+   addLodging('Stationnement',a.accommodationParking);
+   addLodging('Machine à café',a.accommodationCoffee);
+   addLodging('Autres équipements',a.accommodationExtra);
+   addLodging('Autre précision',a.accommodationOther);
+   addLodging('Conditions d’annulation',a.cancellation);
+   addLodging('Heure limite d’arrivée',a.lastEntryTime);
+   if(lodging.length)details+='<section class="story-copy"><span>Hébergement · détails du logement</span><div class="editorial-practical">'+lodging.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  }
   const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)];
   if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
   if(a.ticket)links.push({label:'Billets et réservation',url:a.ticket});
