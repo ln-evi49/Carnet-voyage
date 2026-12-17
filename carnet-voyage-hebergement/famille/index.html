@@ -419,6 +419,7 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 .leaderboard-note{font-size:.78rem;color:var(--muted);margin:7px 0 0}
 
 .quiz-theme{display:inline-flex;margin:0 0 7px;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--lav) 24%,var(--card));color:var(--ink);font-size:.72rem;font-weight:850}
+.quiz-authored-level{display:inline-flex;margin:0 0 7px 5px;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--mint) 30%,var(--card));color:var(--ink);font-size:.72rem;font-weight:800}
 .quiz-difficulty{display:block;width:100%;max-width:230px;margin:7px 0 10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit}
 .quiz-question-prompt[hidden],.quiz-answer-list[hidden]{display:none!important}
 .quiz-points-note{font-size:.78rem;color:var(--muted);margin:7px 0}
@@ -581,6 +582,7 @@ function setupLeaderboard(){
 }
 function updateScoreDisplay(){const el=document.getElementById('score-total');if(el)el.textContent='⭐ '+(Number.isInteger(totalPoints)?totalPoints:totalPoints.toFixed(1))+' '+(totalPoints===1?'point':'points');}
 function difficultyPoints(value){return value==='hard'?2:value==='normal'?1.5:1;}
+function authoredDifficultyLabel(value){return ({facile:'Facile',easy:'Facile',normal:'Normal',expert:'Expert',hard:'Expert'})[String(value||'').toLowerCase()]||'';}
 function difficultySelect(name){return '<label class="quiz-difficulty-label" for="'+name+'">Choisis ton niveau pour cette question</label><select class="quiz-difficulty" id="'+name+'" name="'+name+'" required><option value="">Choisir la difficulté…</option><option value="easy">Facile · 1 point</option><option value="normal">Normal · 1,5 point</option><option value="hard">Expert · 2 points</option></select>';}
 function parseDate(value){
  if(!value)return null;const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -818,7 +820,8 @@ function renderRealFirstDay(day){
   if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+a.parking.addresses);
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
   const q=a.surpriseQuiz&&a.surpriseQuiz.question&&Array.isArray(a.surpriseQuiz.choices)&&a.surpriseQuiz.choices.length===4?a.surpriseQuiz:null;
-  const quizHtml=q?'<form class="surprise-quiz-form quiz" data-surprise-id="'+esc(a.id)+'"><h4>🧩 Le petit quiz pour découvrir la surprise</h4><span class="quiz-theme">'+esc(q.theme||q.category||'Culture et découvertes')+'</span>'+difficultySelect('surprise-difficulty-'+esc(a.id))+'<div class="quiz-question-prompt" hidden><p>'+esc(q.question)+'</p><div class="quiz-answer-list">'+q.choices.map((choice,ci)=>'<label class="quiz-choice"><input type="radio" name="surpriseAnswer" value="'+ci+'"> <span>'+esc(choice)+'</span></label>').join('')+'</div></div><p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points.</p><button class="quiz-submit" type="submit">Valider ma réponse</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
+  const authoredLevel=q?authoredDifficultyLabel(q.difficulty):'';
+  const quizHtml=q?'<form class="surprise-quiz-form quiz" data-surprise-id="'+esc(a.id)+'"><h4>🧩 Le petit quiz pour découvrir la surprise</h4><span class="quiz-theme">'+esc(q.theme||q.category||'Culture et découvertes')+'</span>'+(authoredLevel?'<span class="quiz-authored-level">Niveau conseillé : '+esc(authoredLevel)+'</span>':'')+difficultySelect('surprise-difficulty-'+esc(a.id))+'<div class="quiz-question-prompt" hidden><p>'+esc(q.question)+'</p><div class="quiz-answer-list">'+q.choices.map((choice,ci)=>'<label class="quiz-choice"><input type="radio" name="surpriseAnswer" value="'+ci+'"> <span>'+esc(choice)+'</span></label>').join('')+'</div></div><p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points.</p><button class="quiz-submit" type="submit">Valider ma réponse</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
   const codeHtml=profile!=='soline'?'<form class="surprise-code-form quiz" data-surprise-id="'+esc(a.id)+'"><p>Pas envie de faire le quiz ? Le code familial permet aussi de découvrir la surprise.</p><label>Code familial</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code familial" required><button class="quiz-submit" type="submit">Révéler avec le code</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Réussis le petit quiz pour la découvrir en avance !':'La surprise reste secrète, mais les informations utiles restent visibles.')+'</p>'+practicalHtml+quizHtml+codeHtml+'</div>';
  });
