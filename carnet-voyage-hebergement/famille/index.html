@@ -613,6 +613,19 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
  color:var(--day-title-color);
 }
 
+
+
+/* Palette du carnet : la couleur réelle de chaque journée pilote tous ses repères */
+:root[data-palette="carnet"] .daynav button{background:var(--day-chip-color)!important;border-color:var(--day-chip-color)!important;color:#30283b!important}
+:root[data-palette="carnet"] .daynav button.active{background:var(--day-chip-color)!important;border:2px solid color-mix(in srgb,var(--day-chip-color) 72%,#30283b)!important;color:#30283b!important;box-shadow:0 3px 9px color-mix(in srgb,var(--day-chip-color) 45%,transparent)!important}
+:root[data-palette="carnet"] .gate{border-color:color-mix(in srgb,var(--day-title-color) 58%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--day-title-color) 22%,var(--paper)),color-mix(in srgb,var(--day-title-color) 7%,var(--paper)))}
+:root[data-palette="carnet"] .gate h3,:root[data-palette="carnet"] .quiz-submit,:root[data-palette="carnet"] .quiz-choice input{accent-color:var(--day-title-color);color:var(--day-title-color)}
+:root[data-palette="carnet"] .quiz{border-color:color-mix(in srgb,var(--day-title-color) 45%,var(--line));background:color-mix(in srgb,var(--day-title-color) 8%,var(--paper))}
+:root[data-palette="carnet"] .quiz-submit{background:var(--day-title-color);color:#fff}
+:root[data-palette="carnet"] .editorial-facts span{background:color-mix(in srgb,var(--day-title-color) 15%,var(--paper));border-color:color-mix(in srgb,var(--day-title-color) 48%,var(--line));color:var(--ink)}
+:root[data-palette="carnet"] .activity-card,:root[data-palette="carnet"] .journey-card{border-left-color:var(--day-title-color)}
+:root[data-theme="dark"][data-palette="carnet"] .daynav button,:root[data-theme="system"][data-palette="carnet"] .daynav button{color:#30283b!important}
+:root[data-theme="dark"][data-palette="carnet"] .gate,:root[data-theme="system"][data-palette="carnet"] .gate{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1626,14 +1639,3 @@ async function loadGuide(){
 loadGuide();
 </script>
 </body></html>
-/* Palette du carnet : la couleur réelle de chaque journée pilote tous ses repères */
-:root[data-palette="carnet"] .daynav button{background:var(--day-chip-color)!important;border-color:var(--day-chip-color)!important;color:#30283b!important}
-:root[data-palette="carnet"] .daynav button.active{background:var(--day-chip-color)!important;border:2px solid color-mix(in srgb,var(--day-chip-color) 72%,#30283b)!important;color:#30283b!important;box-shadow:0 3px 9px color-mix(in srgb,var(--day-chip-color) 45%,transparent)!important}
-:root[data-palette="carnet"] .gate{border-color:color-mix(in srgb,var(--day-title-color) 58%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--day-title-color) 22%,var(--paper)),color-mix(in srgb,var(--day-title-color) 7%,var(--paper)))}
-:root[data-palette="carnet"] .gate h3,:root[data-palette="carnet"] .quiz-submit,:root[data-palette="carnet"] .quiz-choice input{accent-color:var(--day-title-color);color:var(--day-title-color)}
-:root[data-palette="carnet"] .quiz{border-color:color-mix(in srgb,var(--day-title-color) 45%,var(--line));background:color-mix(in srgb,var(--day-title-color) 8%,var(--paper))}
-:root[data-palette="carnet"] .quiz-submit{background:var(--day-title-color);color:#fff}
-:root[data-palette="carnet"] .editorial-facts span{background:color-mix(in srgb,var(--day-title-color) 15%,var(--paper));border-color:color-mix(in srgb,var(--day-title-color) 48%,var(--line));color:var(--ink)}
-:root[data-palette="carnet"] .activity-card,:root[data-palette="carnet"] .journey-card{border-left-color:var(--day-title-color)}
-:root[data-theme="dark"][data-palette="carnet"] .daynav button,:root[data-theme="system"][data-palette="carnet"] .daynav button{color:#30283b!important}
-:root[data-theme="dark"][data-palette="carnet"] .gate,:root[data-theme="system"][data-palette="carnet"] .gate{color:var(--ink)}
