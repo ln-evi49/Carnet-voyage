@@ -1175,18 +1175,6 @@
                 <input id="fSurprisePassword" placeholder="Facultatif" />
                 <p class="muted">Dans le guide familial, les adultes utilisent le code commun. Soline n'a jamais accès à ce code.</p>
               </div>
-              <div id="surpriseQuizEditor" style="display:none;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;">
-                <strong>🧩 Petit quiz pour découvrir la surprise en avance</strong>
-                <p class="muted">Une question facultative avec quatre propositions. Les informations pratiques restent visibles.</p>
-                <div class="field"><label>Thème affiché avant la question</label><input id="fSurpriseQuizTheme" placeholder="Ex. Animaux marins, nature, culture…" /></div>
-                <div class="field"><label>Question</label><input id="fSurpriseQuizQuestion" placeholder="Ex. Quel animal espère-t-on observer ?" /></div>
-                <div class="field"><label>Difficulté de cette question</label><select id="fSurpriseQuizDifficulty"><option value="facile">Facile</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select></div>
-                <div class="field"><label>Réponse A</label><input id="fSurpriseQuizA" /></div>
-                <div class="field"><label>Réponse B</label><input id="fSurpriseQuizB" /></div>
-                <div class="field"><label>Réponse C</label><input id="fSurpriseQuizC" /></div>
-                <div class="field"><label>Réponse D</label><input id="fSurpriseQuizD" /></div>
-                <div class="field"><label>Bonne réponse</label><select id="fSurpriseQuizCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
-              </div>
         
               <div class="field">
                 <label>Catégorie</label>
@@ -2356,7 +2344,13 @@ function switchTrip(id){
   localStorage.removeItem('trip-sync-dirty');location.reload();
 }
 
+function removeLegacySurpriseQuizzes(){
+  (state.days||[]).forEach(day=>(day.activities||[]).forEach(activity=>{
+    if(Object.prototype.hasOwnProperty.call(activity,'surpriseQuiz'))delete activity.surpriseQuiz;
+  }));
+}
 function saveState(){
+  removeLegacySurpriseQuizzes();
   deferredRemote = null; // une modification locale l'emporte sur une mise à jour distante en attente
   try{
     localStorage.setItem('trip-data-v2', JSON.stringify(state));
@@ -2399,8 +2393,11 @@ function tryApplyRemote(){
   state.days.forEach(d=>(d.activities||[]).forEach(a=>{ if(a.image) imgs[a.id] = a.image; }));
   remote.days.forEach(d=>(d.activities||[]).forEach(a=>{ if(imgs[a.id] && !a.image) a.image = imgs[a.id]; }));
   state = remote;
+  removeLegacySurpriseQuizzes();
   try{ localStorage.setItem('trip-data-v2', JSON.stringify(state)); }catch(e){}
   persistTripLibrary();
+  try{if(localStorage.getItem('trip-sync-code'))localStorage.setItem('trip-sync-dirty',String(Date.now()));}catch(e){}
+  if(typeof window.__syncSchedule==='function')window.__syncSchedule();
   if(activeDayId !== '__cover__' && !state.days.find(d=>d.id === activeDayId)){ activeDayId='__cover__'; currentView='home'; }
   render();
 }
@@ -5112,8 +5109,6 @@ document.addEventListener('input', function(e){
 function toggleSurprisePasswordField(){
   const enabled=document.getElementById('fSurprise').checked;
   document.getElementById('surprisePasswordField').style.display=enabled?'block':'none';
-  const editor=document.getElementById('surpriseQuizEditor');
-  if(editor)editor.style.display=enabled?'block':'none';
 }
 function unlockSurprise(dayId, activityId){
   const d = state.days.find(x=>x.id===dayId);
@@ -5166,9 +5161,6 @@ function openNewActivityModal(dayId){
   document.getElementById('fCountInTotals').checked = true;
   document.getElementById('fSurprise').checked = false;
   document.getElementById('fSurprisePassword').value='';
-  ['fSurpriseQuizTheme','fSurpriseQuizQuestion','fSurpriseQuizA','fSurpriseQuizB','fSurpriseQuizC','fSurpriseQuizD'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('fSurpriseQuizDifficulty').value='normal';
-  document.getElementById('fSurpriseQuizCorrect').value='0';
   toggleSurprisePasswordField();
   renderCatPicker();
   renderIconSelect();
@@ -5270,12 +5262,6 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
   document.getElementById('fSurprise').checked = !!a.surprise;
   document.getElementById('fSurprisePassword').value=a.surprisePassword||'';
-  const sq=a.surpriseQuiz||{};
-  document.getElementById('fSurpriseQuizTheme').value=sq.theme||'';
-  document.getElementById('fSurpriseQuizQuestion').value=sq.question||'';
-  document.getElementById('fSurpriseQuizDifficulty').value=['facile','normal','expert'].includes(sq.difficulty)?sq.difficulty:'normal';
-  ['A','B','C','D'].forEach((letter,i)=>document.getElementById('fSurpriseQuiz'+letter).value=(sq.choices||[])[i]||'');
-  document.getElementById('fSurpriseQuizCorrect').value=String(Math.max(0,Math.min(3,Number(sq.correctIndex)||0)));
   toggleSurprisePasswordField();
   const p = a.parking || {};
   document.getElementById('fParkingType').value = p.type||'';
@@ -5318,9 +5304,6 @@ function saveActivity(){
   syncRichEditorsToSources();
   const d = state.days.find(x=>x.id===editingActivity.dayId);
   const existingActivity = editingActivity.activityId ? d.activities.find(x=>x.id===editingActivity.activityId) : null;
-  const surpriseQuestion=document.getElementById('fSurpriseQuizQuestion').value.trim();
-  const surpriseChoices=['A','B','C','D'].map(letter=>document.getElementById('fSurpriseQuiz'+letter).value.trim());
-  if(document.getElementById('fSurprise').checked&&(!surpriseQuestion||surpriseChoices.some(v=>!v))){alert('Pour une surprise, ajoute la question et ses quatre réponses afin que Soline puisse la découvrir en réussissant le quiz.');return;}
   const payload = {
     category: pickedCat,
     icon: pickedIcon,
@@ -5391,7 +5374,6 @@ function saveActivity(){
     countInTotals: document.getElementById('fCountInTotals').checked,
     surprise: document.getElementById('fSurprise').checked,
     surprisePassword: document.getElementById('fSurprisePassword').value,
-    surpriseQuiz: surpriseQuestion?{theme:document.getElementById('fSurpriseQuizTheme').value.trim(),question:surpriseQuestion,difficulty:document.getElementById('fSurpriseQuizDifficulty').value,choices:surpriseChoices,correctIndex:Number(document.getElementById('fSurpriseQuizCorrect').value)||0}:null,
     parking: {
       type: document.getElementById('fParkingType').value,
       price: document.getElementById('fParkingPrice').value.trim(),
