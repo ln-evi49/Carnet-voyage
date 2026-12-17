@@ -4289,7 +4289,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
   const hasTodoText = !!String(a.alertText || '').trim();
-  const todoBlock = (!isLocked && (a.alert || hasTodoText)) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${hasTodoText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
+  const todoBlock = (a.alert || hasTodoText) ? `<div class="activity-attention attention-${['green','yellow','orange','red'].includes(a.alertColor)?a.alertColor:'red'}">🚨 À faire : ${hasTodoText ? renderRichText(a.alertText) : 'quelque chose reste à prévoir'}</div>` : '';
   addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(a.attention || a.alertText || '', 40), 'sec-warn');
   if(a.category === 'hebergement'){
     const accommodationItems = [];
