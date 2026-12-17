@@ -568,6 +568,50 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
  font-family:var(--font-heading,'Fredoka',sans-serif);
 }
 .settings-apply{display:block;width:100%;margin-top:15px;padding:11px 16px;border:0;border-radius:12px;background:var(--palette-gradient);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #30283b20}.settings-apply:active{transform:translateY(1px)}
+
+/* Palette du carnet : chaque journée diffuse sa vraie couleur dans tout son programme */
+:root[data-palette="carnet"] .programme-dayhead{
+ padding:16px 18px 18px;
+ border-left:6px solid var(--day-title-color);
+ border-radius:0 16px 16px 0;
+ background:color-mix(in srgb,var(--day-title-color) 13%,var(--paper));
+}
+:root[data-palette="carnet"] .programme-dayhead .programme-kicker{color:var(--day-title-color)}
+:root[data-palette="carnet"] .editorial-facts span{
+ background:color-mix(in srgb,var(--day-title-color) 12%,var(--paper));
+ border-color:color-mix(in srgb,var(--day-title-color) 38%,var(--line));
+}
+:root[data-palette="carnet"] .activity-card{
+ border-left:4px solid var(--day-title-color);
+ background:color-mix(in srgb,var(--day-title-color) 5%,var(--card,#fff));
+}
+:root[data-palette="carnet"] .activity-card summary{background:transparent}
+:root[data-palette="carnet"] .activity-card .card-time,
+:root[data-palette="carnet"] .activity-card .card-chevron{color:var(--day-title-color)}
+:root[data-palette="carnet"] .journey-card{
+ border-left:4px solid var(--day-title-color);
+ background:color-mix(in srgb,var(--day-title-color) 6%,var(--paper));
+}
+:root[data-palette="carnet"] .journey-time,
+:root[data-palette="carnet"] .journey-more>summary{color:var(--day-title-color)}
+:root[data-palette="carnet"] .journey-rail:before,
+:root[data-palette="carnet"] .journey-rail:after{background-color:var(--day-title-color)}
+:root[data-palette="carnet"] .gate{
+ border-color:color-mix(in srgb,var(--day-title-color) 48%,var(--line));
+ background:linear-gradient(135deg,color-mix(in srgb,var(--day-title-color) 17%,var(--paper)),var(--paper));
+}
+:root[data-palette="carnet"] .gate h3,
+:root[data-palette="carnet"] .quiz-submit{color:var(--day-title-color)}
+:root[data-palette="carnet"] .quiz{border-color:color-mix(in srgb,var(--day-title-color) 38%,var(--line))}
+:root[data-palette="carnet"] .daily-map-disclosure{
+ border-color:color-mix(in srgb,var(--day-title-color) 42%,var(--line));
+ border-left:4px solid var(--day-title-color);
+}
+:root[data-palette="carnet"] .guide-map-chip{
+ background:color-mix(in srgb,var(--day-title-color) 18%,var(--paper));
+ color:var(--day-title-color);
+}
+
 </style>
 </head>
 <body>
