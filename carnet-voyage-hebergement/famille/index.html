@@ -270,6 +270,19 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .overview-map-stop strong{font-size:.85rem;line-height:1.15}
 .overview-map-stop small{margin-top:4px;color:var(--muted);font-size:.7rem}
 .overview-map-chevron{margin-left:auto;font-size:1.35rem;color:var(--muted)}
+.overview-day-rail{padding:0 14px 15px;background:color-mix(in srgb,var(--lav) 9%,var(--card))}
+.overview-day-rail-heading{display:flex;flex-direction:column;gap:3px;padding:4px 2px 10px}
+.overview-day-rail-heading strong{font-size:.9rem;color:var(--ink)}
+.overview-day-rail-heading small{font-size:.72rem;color:var(--muted)}
+.overview-day-stop{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:9px 10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.overview-day-stop-number{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:50%;background:var(--lav-dark);color:#fff;font-size:.78rem;font-weight:900}
+.overview-day-stop-copy{min-width:0;flex:1}
+.overview-day-stop-copy strong,.overview-day-stop-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.overview-day-stop-copy strong{font-size:.83rem}
+.overview-day-stop-copy small{margin-top:3px;color:var(--muted);font-size:.7rem}
+.overview-day-stop-state{flex:none;color:var(--muted);font-size:.68rem;font-weight:750}
+.overview-day-stop:active{background:color-mix(in srgb,var(--lav) 14%,transparent)}
+
 @media(max-width:520px){.overview-map-top{padding:14px}.guide-map.overview-map{height:320px}.overview-map-stop{flex-basis:174px}}
 
 /* Cartes éditoriales du guide : satellite pour les régions, plan classique pour les journées. */
