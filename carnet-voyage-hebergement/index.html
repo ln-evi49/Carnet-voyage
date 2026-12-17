@@ -731,6 +731,9 @@
   .activity.is-chosen{box-shadow:0 0 0 2px var(--cat-color,var(--ink));}
   .activity.not-chosen{opacity:.88;}
   .option-pick{width:100%;margin-top:8px;padding:7px 8px;border-radius:9px;border:1.5px dashed var(--cat-color,var(--ink-soft));background:transparent;color:var(--cat-color,var(--ink));font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  /* Options non retenues : conserver la couleur du jour pour le contour, mais un texte lisible en mode clair. */
+  .option-pick:not(.on){color:var(--ink);}
+  .option-pick:not(.on) .option-pick-details{color:var(--ink-soft);}
   .option-pick.on{background:var(--cat-color,var(--ink));color:#fff;border-style:solid;}
   .option-pick-label{display:block;}
   .walk-leg-arrow{flex:0 0 30px;display:flex;align-items:center;justify-content:center;align-self:stretch;color:var(--ink-soft);font-size:21px;font-weight:800;}
