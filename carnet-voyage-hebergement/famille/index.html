@@ -1510,7 +1510,7 @@ function applyGuideDesign(value){
  root.style.setProperty('--guide-radius',Math.max(8,Math.min(32,Number(d.radius)||22))+'px');
  const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=primary;
 }
-function guideImageUrl(value){return typeof value==='string'&&/^(https?:\\/\\/|data:image\\/)/i.test(value)?value:'';}
+function guideImageUrl(value){return typeof value==='string'&&(value.startsWith('https://')||value.startsWith('http://')||value.startsWith('data:image/'))?value:'';}
 function applyGuidePhotos(){
  const firstDay=trip.days[0]||{};
  const firstDayPhoto=(Array.isArray(firstDay.photos)?firstDay.photos:[]).find(p=>p&&guideImageUrl(p.url));
