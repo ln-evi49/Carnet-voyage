@@ -963,7 +963,6 @@ function renderRealFirstDay(day){
   const revealHtml=profile!=='soline'?'<button type="button" class="quiz-submit reveal-surprise-now" data-surprise-id="'+esc(a.id)+'">🎁 Dévoiler la surprise</button>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
- if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
 }
 
