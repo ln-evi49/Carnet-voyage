@@ -672,6 +672,8 @@ function renderRealFirstDay(day){
   if(a.openingHours)practical.push('Horaires : '+a.openingHours);
   if(a.walk)practical.push(transportIcon(a.walkTransport)+' '+a.walk);
   if(a.phone)practical.push('☎ '+a.phone);
+  if(a.attention||a.alertText)practical.push('⚠️ '+plainCarnetText(a.alertText||a.attention));
+  if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+a.parking.addresses);
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
   const q=a.surpriseQuiz&&a.surpriseQuiz.question&&Array.isArray(a.surpriseQuiz.choices)&&a.surpriseQuiz.choices.length===4?a.surpriseQuiz:null;
   const quizHtml=q?'<form class="surprise-quiz-form quiz" data-surprise-id="'+esc(a.id)+'"><h4>🧩 Le petit quiz pour découvrir la surprise</h4><p>'+esc(q.question)+'</p>'+q.choices.map((choice,ci)=>'<label class="quiz-choice"><input type="radio" name="surpriseAnswer" value="'+ci+'"> <span>'+esc(choice)+'</span></label>').join('')+'<button class="quiz-submit" type="submit">Valider ma réponse</button><p class="quiz-feedback" aria-live="polite"></p></form>':'';
