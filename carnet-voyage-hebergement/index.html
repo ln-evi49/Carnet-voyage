@@ -4858,7 +4858,7 @@ function setAccommodationFields(a){
     fAccommodationParking: accommodationPlainText(a && a.accommodationParking),
     fAccommodationCoffee: accommodationPlainText(a && a.accommodationCoffee),
     fAccommodationCleaning: accommodationPlainText(a && a.accommodationCleaning),
-    fAccommodationExtra: accommodationPlainText(a && a.accommodationExtra)
+    fAccommodationExtra: String(a && a.accommodationExtra || '')
   };
   Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value;});
   document.querySelectorAll('input[name="accommodationRooms"]').forEach(input=>{ input.checked = input.value === rooms; });
