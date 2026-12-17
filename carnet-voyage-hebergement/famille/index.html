@@ -411,6 +411,61 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 .quiz-difficulty{display:block;width:100%;max-width:230px;margin:7px 0 10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit}
 .quiz-question-prompt[hidden],.quiz-answer-list[hidden]{display:none!important}
 .quiz-points-note{font-size:.78rem;color:var(--muted);margin:7px 0}
+
+/* Contraste renforcé : les blocs éditoriaux restent pastel en thème sombre, avec une typographie foncée. */
+:root[data-theme="dark"] .editorial-practical>div,
+:root[data-theme="dark"] .story-copy,
+:root[data-theme="dark"] .editorial-alert,
+:root[data-theme="dark"] .david-costs,
+:root[data-theme="dark"] .editorial-next,
+:root[data-theme="dark"] .detail-cost,
+:root[data-theme="dark"] .next-step{
+  background:#eee6f7!important;
+  color:#292438!important;
+  border-color:#d6c4e8!important;
+}
+:root[data-theme="dark"] .editorial-practical small,
+:root[data-theme="dark"] .editorial-practical strong,
+:root[data-theme="dark"] .story-copy>span,
+:root[data-theme="dark"] .story-copy>div,
+:root[data-theme="dark"] .david-costs>span,
+:root[data-theme="dark"] .david-costs strong,
+:root[data-theme="dark"] .editorial-alert *,
+:root[data-theme="dark"] .editorial-next *,
+:root[data-theme="dark"] .detail-cost *,
+:root[data-theme="dark"] .next-step *,
+:root[data-theme="dark"] .activity-info{
+  color:#292438!important;
+}
+:root[data-theme="dark"] .editorial-alert{border-left-color:#e6a18c!important}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] .editorial-practical>div,
+  :root[data-theme="system"] .story-copy,
+  :root[data-theme="system"] .editorial-alert,
+  :root[data-theme="system"] .david-costs,
+  :root[data-theme="system"] .editorial-next,
+  :root[data-theme="system"] .detail-cost,
+  :root[data-theme="system"] .next-step{
+    background:#eee6f7!important;
+    color:#292438!important;
+    border-color:#d6c4e8!important;
+  }
+  :root[data-theme="system"] .editorial-practical small,
+  :root[data-theme="system"] .editorial-practical strong,
+  :root[data-theme="system"] .story-copy>span,
+  :root[data-theme="system"] .story-copy>div,
+  :root[data-theme="system"] .david-costs>span,
+  :root[data-theme="system"] .david-costs strong,
+  :root[data-theme="system"] .editorial-alert *,
+  :root[data-theme="system"] .editorial-next *,
+  :root[data-theme="system"] .detail-cost *,
+  :root[data-theme="system"] .next-step *,
+  :root[data-theme="system"] .activity-info{
+    color:#292438!important;
+  }
+  :root[data-theme="system"] .editorial-alert{border-left-color:#e6a18c!important}
+}
+
 </style>
 </head>
 <body>
