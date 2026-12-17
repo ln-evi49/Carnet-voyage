@@ -899,6 +899,7 @@
   html[data-color-mode="dark"] .sync-inline{background:#303447!important;color:#F0EFF7!important;border-color:#55596D!important;}
   html[data-color-mode="dark"] .overlay{background:rgba(5,6,12,.82)!important;}
   html[data-color-mode="dark"] .trip-name{color:transparent!important;-webkit-text-fill-color:transparent!important;background:#39334F!important;}
+  html[data-color-mode="dark"] .day-header-row .day-date-big,html[data-color-mode="dark"] .day-header-row .day-title-big{color:var(--day-accent)!important;-webkit-text-fill-color:var(--day-accent)!important;}
 </style>
 </head>
 <body>
@@ -3118,7 +3119,7 @@ function render(){
       <div class="day-top-nav">${dayNavHtml(
         i === 0 ? '__cover__' : state.days[i-1].id, i === 0 ? "Récap'" : 'Jour ' + i,
         i < state.days.length - 1 ? state.days[i+1].id : '', 'Jour ' + (i + 2), false)}</div>
-      <div class="day-header-row" style="background:color-mix(in srgb, ${dc} 26%, white);">
+      <div class="day-header-row" style="--day-accent:${dc};background:color-mix(in srgb, ${dc} 26%, white);">
         <div class="day-date-big" style="color:${dc};">${dateLabel}</div>
         <div class="day-title-wrap">
           <div class="day-title-big" style="color:${dc};">${escapeHtml(d.title||'Sans titre')}</div>
