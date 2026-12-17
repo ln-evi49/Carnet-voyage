@@ -1005,7 +1005,7 @@ function collectAirJourney(){
   {from:'CGK',to:'YIA',title:'Jakarta → Yogyakarta'}
  ];
  let sourceDay=null,sourceActivity=null,dayIndex=0,activityIndex=0;
- for(let di=0;di<Math.min(2,trip.days.length)&&!sourceDay;di++){
+ for(let di=0;di<Math.min(3,trip.days.length)&&!sourceDay;di++){
   const day=trip.days[di],activities=Array.isArray(day.activities)?day.activities:[];
   const found=activities.findIndex(a=>{
    if(!a)return false;
@@ -1015,14 +1015,33 @@ function collectAirJourney(){
   });
   if(found>=0){sourceDay=day;sourceActivity=activities[found];dayIndex=di;activityIndex=found;}
  }
- return segments.map((segment,index)=>({
-  dayIndex,activityIndex,dayDate:sourceDay?.date||'',
-  title:segment.title,icon:'avion',timeStart:'',timeEnd:'',
-  endNextDay:false,duration:'',info:'',
-  address:'',meetingAddress:'',
-  pair:{from:segment.from,to:segment.to},
-  walkLegs:sourceActivity?.walkLegs||[]
- }));
+ const info=String(sourceActivity?.info||'');
+ const clean=info.replace(/\\r/g,'\n');
+ function detailsFor(segment){
+  const upper=clean.toUpperCase();
+  const fromRe=new RegExp('\\b'+segment.from+'\\b','g');
+  const toRe=new RegExp('\\b'+segment.to+'\\b','g');
+  const fromMatch=fromRe.exec(upper);
+  if(!fromMatch)return {timeStart:'',timeEnd:'',duration:'',info:''};
+  toRe.lastIndex=fromMatch.index+segment.from.length;
+  const toMatch=toRe.exec(upper);
+  if(!toMatch)return {timeStart:'',timeEnd:'',duration:'',info:''};
+  const chunk=clean.slice(fromMatch.index,toMatch.index+segment.to.length);
+  const times=[...chunk.matchAll(/(?:^|\\D)([01]?\\d|2[0-3]):([0-5]\\d)(?!\\d)/g)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
+  const durationMatch=chunk.match(/\\b(\\d+\\s*h(?:\\s*\\d{1,2}\\s*(?:min|m)?)?|\\d+\\s*(?:min|minutes?))\\b/i);
+  return {timeStart:times[0]||'',timeEnd:times[1]||'',duration:durationMatch?durationMatch[1]:'',info:chunk.trim()};
+ }
+ return segments.map(segment=>{
+  const details=detailsFor(segment);
+  return {
+   dayIndex,activityIndex,dayDate:sourceDay?.date||'',
+   title:segment.title,icon:'avion',...details,
+   endNextDay:!!(details.timeStart&&details.timeEnd&&details.timeEnd<details.timeStart),
+   address:'',meetingAddress:'',
+   pair:{from:segment.from,to:segment.to},
+   walkLegs:sourceActivity?.walkLegs||[]
+  };
+ });
 }
 function flightTimestamp(row,which){
  const date=parseDate(row.dayDate);const time=which==='start'?row.timeStart:row.timeEnd;
