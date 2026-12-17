@@ -127,6 +127,9 @@
   .side-menu-item:active,.side-menu-item:hover{background:#EDE7F7}
   .side-menu-item.current{background:#E5DDF3;color:#51466E;font-weight:800}
   .side-menu-item .side-menu-count{margin-left:auto;font-size:11px;color:#82769C}
+  .side-menu-mode{display:flex;flex-direction:column;align-items:stretch;gap:7px;cursor:default;}
+  .side-menu-mode label{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .side-menu-mode select{width:100%;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--surface);color:var(--ink);font:inherit;}
   .side-menu-regions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 3px 4px;}
   .side-region-tile{aspect-ratio:1/1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:5px;border:2px solid #9C7BB5;border-radius:10px;background:#51466E;color:#fff;font:800 12px var(--body-font);text-align:center;cursor:pointer;isolation:isolate;}
   .side-region-tile img{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
@@ -913,10 +916,19 @@
       <div class="side-menu-divider"></div>
       <div class="side-menu-section">Voyage ouvert</div>
       <div id="sideMenuCurrent"></div>
+      <div class="side-menu-section">Affichage</div>
+      <div class="side-menu-item side-menu-mode">
+        <label for="colorModeQuickSelect">🌗 Thème du carnet</label>
+        <select id="colorModeQuickSelect" onchange="setColorMode(this.value)">
+          <option value="auto">Automatique</option>
+          <option value="light">Clair</option>
+          <option value="dark">Sombre</option>
+        </select>
+      </div>
+      <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">👨‍👩‍👧 Aperçu du guide familial</button>
       <div class="side-menu-section">Zones géographiques</div>
       <div id="sideMenuRegions"></div>
       <div class="side-menu-divider"></div>
-      <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">👨‍👩‍👧 Aperçu du guide familial</button>
       <button class="side-menu-item" onclick="exportData();toggleSideMenu(false)">⬇️ Sauvegarder une copie</button>
       <button class="side-menu-item" onclick="document.getElementById('importFileInput').click();toggleSideMenu(false)">⬆️ Restaurer une copie</button>
       <button class="side-menu-item side-menu-settings" type="button" onclick="toggleSideMenu(false);openFontModal()" aria-label="Ouvrir les paramètres de polices et de couleurs"><span aria-hidden="true">⚙️</span><span>Paramètres</span></button>
@@ -1461,15 +1473,6 @@
     <p style="font-size:13px;color:var(--ink-soft);">Personnalise les polices et les couleurs de ton carnet. Les réglages restent propres à cet appareil.</p>
     <div class="theme-settings-heading">🖋️ Polices d’écriture</div>
     <div id="fontSettingsFields"></div>
-    <div class="theme-settings-heading">🌗 Apparence</div>
-    <div class="field"><label for="colorModeSelect">Mode d'affichage</label>
-      <select id="colorModeSelect" onchange="setColorMode(this.value)">
-        <option value="auto">Automatique (selon l'appareil)</option>
-        <option value="light">Clair</option>
-        <option value="dark">Sombre</option>
-      </select>
-      <p style="font-size:12px;color:var(--ink-soft);margin:6px 0;">Le choix est enregistré sur cet appareil. En automatique, le carnet suit le réglage clair/sombre de ton téléphone ou de ton ordinateur.</p>
-    </div>
     <div class="theme-settings-heading">🎨 Thèmes et couleurs</div>
     <div class="field"><label for="themePreset">Choisir un thème prédéfini</label>
       <select id="themePreset" onchange="applyThemePreset(this.value)">
