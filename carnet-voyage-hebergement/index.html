@@ -366,8 +366,11 @@
     display:flex;gap:10px;align-items:center;margin-top:8px;
   }
   .activity-gap{
+    display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;
     font-size:12.5px;color:var(--ink-soft);margin-top:8px;
   }
+  .activity-gap-leg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .activity-gap-origin{width:100%;}
   .activity-gap b{color:var(--ink);}
   .activity-quickmeta{
     display:flex;gap:14px;flex-wrap:wrap;
@@ -3857,7 +3860,9 @@ function toggleActivitySections(btn, actId){
 
 function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
   const cat = catById(a.category);
-  const icon = iconById(a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
+  const routeLegsForIcon = getWalkLegs(a);
+  const transportActivityIcon = a.category === 'transport' && routeLegsForIcon.length ? routeLegsForIcon[0].transport : '';
+  const icon = iconById(transportActivityIcon || a.icon || DEFAULT_ICON_FOR_CAT[a.category] || 'etape');
   const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
   const dayIndex = state.days.findIndex(day=>day.id===dayId);
@@ -3881,9 +3886,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     const customFrom = (a.walkFromCustomLabel || '').trim();
     const legsLines = legsForGap.map(leg=>{
       const legIcon = `<span class="gap-icon">${renderIconSvg(leg.transport || 'marche')}</span>`;
-      return `<div>${legIcon}<b>${escapeHtml(leg.text)}</b></div>`;
+      return `<span class="activity-gap-leg">${legIcon}<b>${escapeHtml(leg.text)}</b></span>`;
     }).join('');
-    gapLine = `<div class="activity-gap">${customFrom ? `<div>${escapeHtml(customFrom)} :</div>` : ''}${legsLines}</div>`;
+    gapLine = `<div class="activity-gap">${customFrom ? `<span class="activity-gap-origin">${escapeHtml(customFrom)} :</span>` : ''}${legsLines}</div>`;
   }
 
   const navLinks = (addr)=>{
