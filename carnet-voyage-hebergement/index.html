@@ -3005,8 +3005,7 @@ function updateAppChromeColor(){
 
 
 function guidePlainText(value, maxLength){
-  let raw=String(value||'');
-  if(raw.startsWith('RICH:')) raw=raw.slice(5);
+  let raw=normalizeRichMarkup(value);
   try{raw=new DOMParser().parseFromString(raw,'text/html').body.textContent||'';}catch(e){raw=raw.replace(/<[^>]*>/g,' ');}
   raw=raw.replace(/\s+/g,' ').trim();
   return maxLength && raw.length>maxLength ? raw.slice(0,maxLength-1)+'…' : raw;
@@ -4433,8 +4432,18 @@ function syncTripDatesFromDays(){
   if(dated.length){ state.startDate = dated[0]; state.endDate = dated[dated.length-1]; }
 }
 
+function normalizeRichMarkup(value){
+  let raw=String(value??'').replace(/^\uFEFF/,'').trim();
+  while(/^RICH:\s*/i.test(raw))raw=raw.replace(/^RICH:\s*/i,'');
+  for(let i=0;i<3;i++){
+    raw=raw.replace(/&amp;lt;/gi,'&lt;').replace(/&amp;gt;/gi,'&gt;');
+    raw=raw.replace(/\\+\s*(?=<br\s*\/?\s*>)/gi,'');
+    raw=raw.replace(/&lt;\s*br\s*\/?\s*&gt;/gi,'<br>');
+  }
+  return raw.replace(/\\+(?=<\/?[a-z][^>]*>)/gi,'');
+}
 function richSanitize(html){
-  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+  const doc=new DOMParser().parseFromString(normalizeRichMarkup(html),'text/html');
   const allowed=new Set(['B','STRONG','I','EM','U','BR','DIV','P','SPAN','MARK']);
   function clean(node){
     if(node.nodeType===Node.TEXT_NODE) return escapeHtml(node.nodeValue).replace(/\n/g,'<br>');
@@ -4457,8 +4466,8 @@ function richSanitize(html){
   return Array.from(doc.body.childNodes).map(clean).join('').replace(/(?:<br>){2,}$/,'<br>').replace(/^(?:<br>)+/,'');
 }
 function renderRichText(value){
-  const str=String(value||'');
-  return str.startsWith('RICH:')?richSanitize(str.slice(5)):escapeHtml(str).replace(/\n/g,'<br>');
+  const str=normalizeRichMarkup(value);
+  return /<[a-z][^>]*>/i.test(str)?richSanitize(str):escapeHtml(str).replace(/\n/g,'<br>');
 }
 function initRichEditors(){
   document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses)').forEach(source=>{
@@ -4890,9 +4899,8 @@ function toggleBookingPlatformField(){
   updateCategorySections();
 }
 function accommodationPlainText(value){
-  const raw=String(value ?? '');
-  if(!raw.startsWith('RICH:')) return raw;
-  const doc=new DOMParser().parseFromString(raw.slice(5),'text/html');
+  const raw=normalizeRichMarkup(value);
+  const doc=new DOMParser().parseFromString(raw,'text/html');
   doc.querySelectorAll('br').forEach(node=>node.replaceWith(doc.createTextNode('\n')));
   doc.querySelectorAll('div,p').forEach(node=>{
     node.insertBefore(doc.createTextNode('\n'),node.firstChild);
