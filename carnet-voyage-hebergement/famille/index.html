@@ -533,7 +533,7 @@ let savedTheme='system';try{savedTheme=localStorage.getItem(THEME_KEY)||'system'
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
 applyTheme(savedTheme);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
-let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='';
+let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
 let dayButtons=[];
 const progressKey=()=> 'familyGuideProgress:'+profile+':'+shareId;
@@ -545,7 +545,7 @@ async function publishQuizScore(points,kind,dayIndex){
  const day=trip&&trip.days&&trip.days[dayIndex];
  try{
   const {collection,addDoc,serverTimestamp}=quizFirestore;
-  await addDoc(collection(quizDb,'familyQuizScores',shareId,'entries'),{
+  await addDoc(collection(quizDb,'familyQuizScores',leaderboardId||shareId,'entries'),{
    uid:quizUid,name:quizDisplayName,points:Number(points),kind,
    dayIndex,dayTitle:day&&day.title?String(day.title):'Jour '+(dayIndex+1),
    createdAt:serverTimestamp()
@@ -1276,7 +1276,7 @@ async function loadGuide(){
   const snap=await getDoc(doc(db,collection,shareId));
   if(!snap.exists()){statusEl.textContent='Ce guide n’existe plus ou le lien est incorrect.';return;}
   const payload=snap.data().payload;if(typeof payload!=='string')throw new Error('Données du guide illisibles.');
-  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');applyGuideDesign(trip.design);
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
   loadProgress();
   document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage en famille';
