@@ -998,48 +998,47 @@ function airportCoordinates(code){
  return point?{...point}:null;
 }
 function collectAirJourney(){
- // Les trois tronçons confirmés dans le carnet : conserver chaque vol comme une étape distincte.
  const segments=[
   {from:'CDG',to:'KUL',title:'Paris → Kuala Lumpur'},
   {from:'KUL',to:'CGK',title:'Kuala Lumpur → Jakarta'},
   {from:'CGK',to:'YIA',title:'Jakarta → Yogyakarta'}
  ];
- let sourceDay=null,sourceActivity=null,dayIndex=0,activityIndex=0;
- for(let di=0;di<Math.min(3,trip.days.length)&&!sourceDay;di++){
-  const day=trip.days[di],activities=Array.isArray(day.activities)?day.activities:[];
-  const found=activities.findIndex(a=>{
-   if(!a)return false;
-   const legs=Array.isArray(a.walkLegs)?a.walkLegs:[];
-   const text=[a.title,a.info,a.address,a.meetingAddress,...legs.map(x=>x&&x.text)].filter(Boolean).join(' ');
-   return /avion|flight|✈|aéroport|airport|vol|escale/i.test(text)||String(a.icon||'').toLowerCase()==='avion';
+ const candidates=[];
+ (trip.days||[]).forEach((day,di)=>{
+  (Array.isArray(day.activities)?day.activities:[]).forEach((activity,ai)=>{
+   if(!activity)return;
+   const info=String(activity.info||'').replace(/\r/g,'\n');
+   const searchable=[activity.title,info,activity.address,activity.meetingAddress].filter(Boolean).join(' ');
+   if(/avion|flight|✈|aéroport|airport|vol|escale/i.test(searchable)||String(activity.icon||'').toLowerCase()==='avion'||/\b(CDG|KUL|CGK|YIA)\b/i.test(info)){
+    candidates.push({day,activity,dayIndex:di,activityIndex:ai,info});
+   }
   });
-  if(found>=0){sourceDay=day;sourceActivity=activities[found];dayIndex=di;activityIndex=found;}
- }
- const info=String(sourceActivity?.info||'');
- const clean=info.replace(/\r/g,'\n');
+ });
  function detailsFor(segment){
-  const upper=clean.toUpperCase();
-  const fromRe=new RegExp('\\b'+segment.from+'\\b','g');
-  const toRe=new RegExp('\\b'+segment.to+'\\b','g');
-  const fromMatch=fromRe.exec(upper);
-  if(!fromMatch)return {timeStart:'',timeEnd:'',duration:'',info:''};
-  toRe.lastIndex=fromMatch.index+segment.from.length;
-  const toMatch=toRe.exec(upper);
-  if(!toMatch)return {timeStart:'',timeEnd:'',duration:'',info:''};
-  const chunk=clean.slice(fromMatch.index,toMatch.index+segment.to.length);
+  const fromPattern=new RegExp('\\b'+segment.from+'\\b','i');
+  const toPattern=new RegExp('\\b'+segment.to+'\\b','i');
+  // Priorité à une fiche qui contient explicitement les deux aéroports du tronçon.
+  const candidate=candidates.find(item=>fromPattern.test(item.info)&&toPattern.test(item.info))
+   ||candidates.find(item=>fromPattern.test(item.info));
+  if(!candidate)return {dayDate:'',dayIndex:0,activityIndex:0,timeStart:'',timeEnd:'',duration:'',info:'',walkLegs:[]};
+  const fromMatch=fromPattern.exec(candidate.info);
+  toPattern.lastIndex=fromMatch.index+segment.from.length;
+  const toMatch=toPattern.exec(candidate.info);
+  const chunk=toMatch?candidate.info.slice(fromMatch.index,toMatch.index+segment.to.length):candidate.info;
   const times=[...chunk.matchAll(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
   const durationMatch=chunk.match(/\b(\d+\s*h(?:\s*\d{1,2}\s*(?:min|m)?)?|\d+\s*(?:min|minutes?))\b/i);
-  return {timeStart:times[0]||'',timeEnd:times[1]||'',duration:durationMatch?durationMatch[1]:'',info:chunk.trim()};
+  return {
+   dayDate:candidate.day?.date||'',dayIndex:candidate.dayIndex,activityIndex:candidate.activityIndex,
+   timeStart:times[0]||'',timeEnd:times[1]||'',duration:durationMatch?durationMatch[1]:'',
+   info:chunk.trim(),walkLegs:candidate.activity?.walkLegs||[]
+  };
  }
  return segments.map(segment=>{
   const details=detailsFor(segment);
   return {
-   dayIndex,activityIndex,dayDate:sourceDay?.date||'',
-   title:segment.title,icon:'avion',...details,
+   ...details,title:segment.title,icon:'avion',
    endNextDay:!!(details.timeStart&&details.timeEnd&&details.timeEnd<details.timeStart),
-   address:'',meetingAddress:'',
-   pair:{from:segment.from,to:segment.to},
-   walkLegs:sourceActivity?.walkLegs||[]
+   address:'',meetingAddress:'',pair:{from:segment.from,to:segment.to}
   };
  });
 }
