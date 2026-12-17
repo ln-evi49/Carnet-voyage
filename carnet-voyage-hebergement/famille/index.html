@@ -256,7 +256,22 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 
 .air-route-line{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink);font-size:.76rem;font-weight:750}
 .air-route-line b{color:var(--lav-dark);font-size:1rem}
-@media(max-width:520px){.air-journey-heading{padding:14px}.air-leg-list{padding:9px}}
+@media(max-width:520px){
+ .air-journey-heading{padding:14px;gap:8px}
+ .air-journey-heading h3{font-size:1.16rem}
+ .air-journey-heading p{max-width:27ch;line-height:1.4}
+ .air-journey-badge{padding:6px 8px;font-size:.64rem}
+ .air-leg-list{padding:9px;gap:8px}
+ .air-leg-card{gap:9px;padding:11px}
+ .air-leg-copy{min-width:0}
+ .air-route-line{align-items:flex-start;gap:7px;flex-wrap:wrap;line-height:1.35}
+ .air-route-line span{min-width:0;overflow-wrap:anywhere}
+ .air-route-line b{flex:none}
+ .air-leg-replay{min-height:40px;padding:8px 12px}
+ .air-animation-controls{align-items:stretch;flex-direction:column;gap:9px;padding:11px 13px}
+ .air-play-button{min-height:42px;align-self:flex-start}
+ .air-progress-wrap small{line-height:1.35}
+}
 
 /* Carte générale immersive, inspirée des planificateurs de voyage. */
 .overview-map-shell{margin:18px 0 20px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 18px 42px rgba(35,42,55,.12)}
