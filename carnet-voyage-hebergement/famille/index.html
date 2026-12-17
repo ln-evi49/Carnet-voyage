@@ -1100,10 +1100,10 @@ async function renderAirMap(rows){
    if(!route.length)route.push(a);route.push(b);
    L.polyline([a,b],{color:'#f8f4ff',weight:5,opacity:.96,dashArray:'7 7'}).addTo(map);
   });
-  unique.forEach(item=>L.marker([item.point.lat,item.point.lng],{icon:markerIcon(item.number)}).addTo(map).bindTooltip(item.label,{direction:'top'}));
+  unique.forEach(item=>L.marker([item.point.lat,item.point.lng],{icon:markerIcon(item.number)}).addTo(map).bindTooltip(item.label,{permanent:true,direction:'top',offset:[0,-12],className:'airport-code-tooltip'}));
   // Vue initiale centrée sur les deux vols asiatiques : ils restent lisibles au lieu d'être écrasés par la distance Paris-Asie.
-  const asiaBounds=[[plotted[1].from.lat,plotted[1].from.lng],[plotted[1].to.lat,plotted[1].to.lng],[plotted[2].to.lat,plotted[2].to.lng]];
-  map.fitBounds(asiaBounds,{padding:[34,34],maxZoom:7});
+  const indonesiaBounds=[[plotted[2].from.lat,plotted[2].from.lng],[plotted[2].to.lat,plotted[2].to.lng]];
+  map.fitBounds(indonesiaBounds,{padding:[52,52],maxZoom:9});
   const plane=L.marker(route[0],{icon:L.divIcon({className:'airplane-map-icon',html:'<span class="airplane-glyph" style="display:block;width:34px;height:34px;"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path class="airplane-shape" d="M12 1.8c.8 0 1.35.7 1.35 1.55v7.1l7.2 4.2v2.05l-7.2-2.15v4.7l2.2 1.45v1.45L12 21.3l-3.55.85V20.7l2.2-1.45v-4.7l-7.2 2.15v-2.05l7.2-4.2v-7.1c0-.85.55-1.55 1.35-1.55Z" fill="#fff" stroke="#60477c" stroke-width=".7" stroke-linejoin="round"/></svg></span>',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
   const play=document.getElementById('air-play'),progress=document.getElementById('air-progress'),progressText=document.getElementById('air-progress-text');
   function pointAt(leg,p){
@@ -1162,7 +1162,7 @@ async function renderAirMap(rows){
    cancelAnimationFrame(airAnimationFrame);
    const focusLeg=plotted[startIndex];
    const focusBounds=[[focusLeg.from.lat,focusLeg.from.lng],[focusLeg.to.lat,focusLeg.to.lng]];
-   map.flyToBounds(focusBounds,{padding:[48,48],maxZoom:startIndex===0?4:8,duration:1.1});
+   map.flyToBounds(focusBounds,{padding:[48,48],maxZoom:startIndex===0?4:(startIndex===1?7:10),duration:1.1});
    let legIndex=startIndex,frameStart=null;const legDuration=4500;
    const step=stamp=>{
     if(!frameStart)frameStart=stamp;
