@@ -3699,7 +3699,7 @@ async function handleDayPhotoFile(file){
   const day=state.days.find(d=>d.id===dayId);
   if(!day||!file) return;
   if((day.photos||[]).length>=2){alert('Cette journée contient déjà deux photos.');return;}
-  if(!/^image\\//i.test(file.type||'')){alert('Choisis un fichier image (JPG, PNG, HEIC si ton navigateur le prend en charge…).');return;}
+  if(!/^image\//i.test(file.type||'')){alert('Choisis un fichier image (JPG, PNG, HEIC si ton navigateur le prend en charge…).');return;}
   if(file.size>20*1024*1024){alert('Cette photo dépasse 20 Mo. Choisis une image plus légère.');return;}
   const status=document.getElementById('dayPhotoSearchStatus');
   if(status) status.textContent='Préparation et compression de la photo…';
