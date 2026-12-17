@@ -1042,10 +1042,20 @@ async function renderAirMap(rows){
   });
   unique.forEach(item=>L.marker([item.point.lat,item.point.lng],{icon:markerIcon(item.number)}).addTo(map).bindTooltip(item.label,{direction:'top'}));
   map.fitBounds(route,{padding:[38,38],maxZoom:5});
-  const plane=L.marker(route[0],{icon:L.divIcon({className:'airplane-map-icon',html:'✈️',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
+  const plane=L.marker(route[0],{icon:L.divIcon({className:'airplane-map-icon',html:'<span class="airplane-glyph" style="display:block;transform:rotate(0deg);">✈️</span>',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
   const play=document.getElementById('air-play'),progress=document.getElementById('air-progress'),progressText=document.getElementById('air-progress-text');
   function pointAt(leg,p){return [leg.from.lat+(leg.to.lat-leg.from.lat)*p,leg.from.lng+(leg.to.lng-leg.from.lng)*p];}
-  function show(leg,p,label){plane.setLatLng(pointAt(leg,p));if(progress)progress.value=String(Math.round(p*100));if(progressText)progressText.textContent=label;}
+  function routeBearing(leg){
+   const rad=Math.PI/180,lat1=leg.from.lat*rad,lat2=leg.to.lat*rad,dLng=(leg.to.lng-leg.from.lng)*rad;
+   const y=Math.sin(dLng)*Math.cos(lat2),x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLng);
+   return (Math.atan2(y,x)*180/Math.PI+360)%360;
+  }
+  function show(leg,p,label){
+   plane.setLatLng(pointAt(leg,p));
+   const glyph=plane.getElement()?.querySelector('.airplane-glyph');
+   if(glyph)glyph.style.transform='rotate('+(routeBearing(leg)-45)+'deg)';
+   if(progress)progress.value=String(Math.round(p*100));if(progressText)progressText.textContent=label;
+  }
   const now=Date.now();
   let activeIndex=plotted.findIndex(leg=>leg.start&&leg.end&&leg.end>leg.start&&now>=leg.start&&now<=leg.end);
   let upcomingIndex=plotted.findIndex(leg=>leg.start&&leg.start>now);
