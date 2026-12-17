@@ -4273,8 +4273,9 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const planeLegForSection=legsForGap.find(leg=>['avion','avion-long-courrier'].includes(leg.transport));
   const travelSectionIcon=hasActualAddress ? '📍' : (planeLegForSection ? '✈️' : '➜');
   const travelSectionPreview=legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · ');
+  const addressSectionPreview = [a.address, a.meetingAddress].filter(Boolean).join(' · ') || (a.parking && a.parking.addresses ? a.parking.addresses : '');
   addSec('lieu', travelSectionIcon, hasActualAddress ? 'Adresse' : (planeLegForSection && travelSectionPreview ? 'Trajet · '+travelSectionPreview : 'Trajet'), [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
-    trunc(travelSectionPreview, 40));
+    trunc(hasActualAddress ? addressSectionPreview : travelSectionPreview, 40));
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
