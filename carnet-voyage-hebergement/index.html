@@ -1397,7 +1397,7 @@
               <div class="hike-editor-content">
               <div class="field">
                 <label>Attention</label>
-                <input id="fAttention" placeholder="Ex. Vérifier les horaires avant de partir" />
+                <textarea id="fAttention" placeholder="Ex. Vérifier les horaires avant de partir"></textarea>
               </div>
         
               <label class="checkbox-line">
@@ -4423,7 +4423,7 @@ function initRichEditors(){
     const toolbar=document.createElement('div'); toolbar.className='rich-toolbar';
     const editor=document.createElement('div'); editor.className='rich-content'; editor.contentEditable='true';
     editor.dataset.placeholder=source.getAttribute('placeholder')||'';
-     if(source.id==='fAccommodationOther') editor.style.minHeight='110px';
+     if(source.id==='fAccommodationOther'||source.id==='fAttention') editor.style.minHeight='110px';
     const actions=[['B','Gras','bold'],['U','Souligné','underline'],['Jaune','Surligner en jaune','yellow'],['Rouge','Surligner en rouge','red'],['Jour','Couleur du jour','day']];
     actions.forEach(([label,title,cmd])=>{
       const b=document.createElement('button'); b.type='button'; b.title=title; b.textContent=label;
