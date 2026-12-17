@@ -448,7 +448,7 @@
   .activity-icon.info-icon{background:transparent;color:var(--cat-color,var(--ink-soft));}
   .info-day-symbol{width:26px;height:26px;border:0;border-radius:50%;background:var(--cat-color,var(--ink-soft));color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;line-height:1;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.32));}
   .icon-svg{width:20px;height:20px;display:block;}
-  .gap-icon{color:var(--cat-color,var(--ink-soft));display:inline-flex;vertical-align:-3px;margin-right:2px;}
+  .gap-icon{color:#171717!important;display:inline-flex;vertical-align:-3px;margin-right:2px;}
   .stat-icon{display:inline-flex;vertical-align:-4px;margin-right:4px;font-size:15px;line-height:1;}
   .stat-icon .icon-svg{width:16px;height:16px;}
   .gap-icon .icon-svg{width:15px;height:15px;}
@@ -4278,7 +4278,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const travelSectionPreview=legsForGap.map(leg=>leg.text || '').filter(Boolean).join(' · ');
   const addressSectionPreview = [a.address, a.meetingAddress].filter(Boolean).join(' · ') || (a.parking && a.parking.addresses ? a.parking.addresses : '');
   addSec('lieu', travelSectionIcon, hasActualAddress ? 'Adresse' : (planeLegForSection && travelSectionPreview ? 'Trajet · '+travelSectionPreview : 'Trajet'), [gapLineFinal, addressBlock, parkingBlock].filter(Boolean).join(''),
-    trunc(hasActualAddress ? addressSectionPreview : travelSectionPreview, 40));
+    trunc((hasActualAddress && legsForGap.length ? '➜ ' : '') + (hasActualAddress ? addressSectionPreview : travelSectionPreview), 40));
   if(categoryHasSection(a.category, 'randonnee')) addSec('randonnee', '🥾', 'Randonnée', hikeBlock, trunc(a.hike || '', 40));
   const sitePreview=[a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ');
   addSec('site', 'ℹ️', 'Site', siteBlock, trunc(sitePreview || a.phone || '', 42));
