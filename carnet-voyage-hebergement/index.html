@@ -4294,12 +4294,16 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
   const alertTextValue = String(a.alertText ?? '').trim();
-  const hasTodoText = alertTextValue.length > 0;
+  const alertTextVisible = (alertTextValue.startsWith('RICH:')
+    ? new DOMParser().parseFromString(alertTextValue.slice(5), 'text/html').body.textContent
+    : new DOMParser().parseFromString(alertTextValue, 'text/html').body.textContent || alertTextValue)
+    .replace(/[\\u00a0\\u200b-\\u200d\\ufeff]/g, ' ').trim();
+  const hasTodoText = alertTextVisible.length > 0;
   const hasTodoFlag = hasTodoText && (a.alert === true || a.alert === 1 || a.alert === 'true');
   const todoColor = ['green','yellow','orange','red'].includes(a.alertColor) ? a.alertColor : 'red';
-  const todoBlock = (hasTodoFlag || hasTodoText) ? `<div class="activity-attention attention-${todoColor}">🚨 À faire : ${hasTodoText ? renderRichText(alertTextValue) : 'quelque chose reste à prévoir'}</div>` : '';
-  const hasAttentionContent = !!attentionBlock || hasTodoFlag || hasTodoText;
-  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(alertTextValue || a.attention || '', 40), 'sec-warn', '', hasAttentionContent);
+  const todoBlock = hasTodoText ? `<div class="activity-attention attention-${todoColor}">🚨 À faire : ${renderRichText(alertTextValue)}</div>` : '';
+  const hasAttentionContent = !!attentionBlock || hasTodoText;
+  addSec('attention', '⚠️', 'Attention', [attentionBlock, todoBlock].filter(Boolean).join(''), trunc(alertTextVisible || a.attention || '', 40), 'sec-warn', '', hasAttentionContent);
   if(a.category === 'hebergement'){
     const accommodationItems = [];
     if(a.accommodationRooms) accommodationItems.push(escapeHtml(accommodationPlainText(a.accommodationRooms)));
