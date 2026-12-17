@@ -1039,8 +1039,17 @@
                 <span>🎁 Effet surprise (titre et détails masqués tant qu'on n'entre pas le mot de passe)</span>
               </label>
               <div class="field" id="surprisePasswordField" style="display:none;">
-                <label>Mot de passe pour révéler</label>
-                <input id="fSurprisePassword" placeholder="Ex. 1234" />
+                <p class="muted">Le code familial commun est défini dans les paramètres du guide. Soline ne le verra jamais.</p>
+              </div>
+              <div id="surpriseQuizEditor" style="display:none;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;">
+                <strong>🧩 Petit quiz pour découvrir la surprise en avance</strong>
+                <p class="muted">Une question facultative avec quatre propositions. Les informations pratiques restent visibles.</p>
+                <div class="field"><label>Question</label><input id="fSurpriseQuizQuestion" placeholder="Ex. Quel animal espère-t-on observer ?" /></div>
+                <div class="field"><label>Réponse A</label><input id="fSurpriseQuizA" /></div>
+                <div class="field"><label>Réponse B</label><input id="fSurpriseQuizB" /></div>
+                <div class="field"><label>Réponse C</label><input id="fSurpriseQuizC" /></div>
+                <div class="field"><label>Réponse D</label><input id="fSurpriseQuizD" /></div>
+                <div class="field"><label>Bonne réponse</label><select id="fSurpriseQuizCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
               </div>
         
               <div class="field">
@@ -4911,8 +4920,10 @@ function renderImagePreview(){
 }
 
 function toggleSurprisePasswordField(){
-  document.getElementById('surprisePasswordField').style.display =
-    document.getElementById('fSurprise').checked ? 'block' : 'none';
+  const enabled=document.getElementById('fSurprise').checked;
+  document.getElementById('surprisePasswordField').style.display=enabled?'block':'none';
+  const editor=document.getElementById('surpriseQuizEditor');
+  if(editor)editor.style.display=enabled?'block':'none';
 }
 function unlockSurprise(dayId, activityId){
   const d = state.days.find(x=>x.id===dayId);
@@ -4965,7 +4976,8 @@ function openNewActivityModal(dayId){
   document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
   document.getElementById('fSurprise').checked = false;
-  document.getElementById('fSurprisePassword').value = '';
+  ['fSurpriseQuizQuestion','fSurpriseQuizA','fSurpriseQuizB','fSurpriseQuizC','fSurpriseQuizD'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fSurpriseQuizCorrect').value='0';
   toggleSurprisePasswordField();
   document.getElementById('fImageInput').value = '';
   renderImagePreview();
@@ -5066,7 +5078,10 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fEndNextDay').checked = !!a.endNextDay || !!(a.timeStart && a.timeEnd && a.timeEnd < a.timeStart);
   document.getElementById('fCountInTotals').checked = a.countInTotals !== false;
   document.getElementById('fSurprise').checked = !!a.surprise;
-  document.getElementById('fSurprisePassword').value = a.surprisePassword||'';
+  const sq=a.surpriseQuiz||{};
+  document.getElementById('fSurpriseQuizQuestion').value=sq.question||'';
+  ['A','B','C','D'].forEach((letter,i)=>document.getElementById('fSurpriseQuiz'+letter).value=(sq.choices||[])[i]||'');
+  document.getElementById('fSurpriseQuizCorrect').value=String(Math.max(0,Math.min(3,Number(sq.correctIndex)||0)));
   toggleSurprisePasswordField();
   const imageInput = document.getElementById('fImageInput');
   if(imageInput) imageInput.value = '';
@@ -5112,6 +5127,9 @@ function saveActivity(){
   syncRichEditorsToSources();
   const d = state.days.find(x=>x.id===editingActivity.dayId);
   const existingActivity = editingActivity.activityId ? d.activities.find(x=>x.id===editingActivity.activityId) : null;
+  const surpriseQuestion=document.getElementById('fSurpriseQuizQuestion').value.trim();
+  const surpriseChoices=['A','B','C','D'].map(letter=>document.getElementById('fSurpriseQuiz'+letter).value.trim());
+  if(surpriseQuestion&&surpriseChoices.some(v=>!v)){alert('Complète les quatre réponses du quiz surprise, ou laisse la question vide pour ne pas activer le quiz.');return;}
   const payload = {
     category: pickedCat,
     icon: pickedIcon,
@@ -5189,7 +5207,7 @@ function saveActivity(){
     alertColor: document.getElementById('fAlertColor').value,
     countInTotals: document.getElementById('fCountInTotals').checked,
     surprise: document.getElementById('fSurprise').checked,
-    surprisePassword: document.getElementById('fSurprisePassword').value,
+    surpriseQuiz: surpriseQuestion?{question:surpriseQuestion,choices:surpriseChoices,correctIndex:Number(document.getElementById('fSurpriseQuizCorrect').value)||0}:null,
     image: pickedImage,
     parking: {
       type: document.getElementById('fParkingType').value,
