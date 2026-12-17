@@ -1014,18 +1014,20 @@ function collectAirJourney(){
    }
   });
  });
- function detailsFor(segment){
+ function detailsFor(segment,segmentIndex){
   const fromPattern=new RegExp('\\b'+segment.from+'\\b','i');
   const toPattern=new RegExp('\\b'+segment.to+'\\b','i');
-  // Priorité à une fiche qui contient explicitement les deux aéroports du tronçon.
   const candidate=candidates.find(item=>fromPattern.test(item.info)&&toPattern.test(item.info))
    ||candidates.find(item=>fromPattern.test(item.info));
   if(!candidate)return {dayDate:'',dayIndex:0,activityIndex:0,timeStart:'',timeEnd:'',duration:'',info:'',walkLegs:[]};
   const fromMatch=fromPattern.exec(candidate.info);
-  toPattern.lastIndex=fromMatch.index+segment.from.length;
-  const toMatch=toPattern.exec(candidate.info);
-  const chunk=toMatch?candidate.info.slice(fromMatch.index,toMatch.index+segment.to.length):candidate.info;
-  const times=[...chunk.matchAll(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
+  const rest=candidate.info.slice(fromMatch.index+segment.from.length);
+  const toMatch=toPattern.exec(rest);
+  const chunk=toMatch?candidate.info.slice(fromMatch.index,fromMatch.index+segment.from.length+toMatch.index+segment.to.length):candidate.info;
+  const timePattern=/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g;
+  const allTimes=[...candidate.info.matchAll(timePattern)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
+  const routeCodes=(candidate.info.match(/\b(CDG|KUL|CGK|YIA)\b/gi)||[]).length;
+  const times=routeCodes>=4?allTimes.slice(segmentIndex*2,segmentIndex*2+2):[...chunk.matchAll(timePattern)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
   const durationMatch=chunk.match(/\b(\d+\s*h(?:\s*\d{1,2}\s*(?:min|m)?)?|\d+\s*(?:min|minutes?))\b/i);
   return {
    dayDate:candidate.day?.date||'',dayIndex:candidate.dayIndex,activityIndex:candidate.activityIndex,
@@ -1033,13 +1035,11 @@ function collectAirJourney(){
    info:chunk.trim(),walkLegs:candidate.activity?.walkLegs||[]
   };
  }
- return segments.map(segment=>{
-  const details=detailsFor(segment);
-  return {
-   ...details,title:segment.title,icon:'avion',
+ return segments.map((segment,index)=>{
+  const details=detailsFor(segment,index);
+  return {...details,title:segment.title,icon:'avion',
    endNextDay:!!(details.timeStart&&details.timeEnd&&details.timeEnd<details.timeStart),
-   address:'',meetingAddress:'',pair:{from:segment.from,to:segment.to}
-  };
+   address:'',meetingAddress:'',pair:{from:segment.from,to:segment.to}};
  });
 }
 function flightTimestamp(row,which){
