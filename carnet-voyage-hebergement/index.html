@@ -2683,8 +2683,27 @@ function renderFamilyPublicationPreview(){
       ['Rendez-vous',plain(a.meetingAddress)],
       ['Téléphone',plain(a.phone)],
       ['Horaires d’ouverture',plain(a.openingHours)],
-      ['Informations',plain(a.info)]
+      ['Informations',plain(a.info)],
+      ['Culture et découvertes',plain(a.notes)]
     ].filter(x=>x[1]);
+    if(a.category==='hebergement'){
+      const addLodging=(label,value)=>{const text=plain(value);if(text)details.push([label,text]);};
+      addLodging('Établissement',a.siteName);
+      addLodging('Plateforme de réservation',a.bookingPlatform);
+      addLodging('Chambres',a.accommodationRooms);
+      if(Number(a.accommodationNights)>0)details.push(['Nombre de nuits',String(a.accommodationNights)]);
+      addLodging('Couchages',a.accommodationBeds);
+      if(Array.isArray(a.accommodationAmenities)&&a.accommodationAmenities.length)addLodging('Équipements',a.accommodationAmenities.join(' · '));
+      addLodging('Petit-déjeuner',a.accommodationBreakfast);
+      addLodging('Wi-Fi',a.accommodationWifi);
+      addLodging('Ménage',a.accommodationCleaning);
+      addLodging('Stationnement',a.accommodationParking);
+      addLodging('Machine à café',a.accommodationCoffee);
+      addLodging('Autres équipements',a.accommodationExtra);
+      addLodging('Autre précision',a.accommodationOther);
+      addLodging('Conditions d’annulation',a.cancellation);
+      addLodging('Heure limite d’arrivée',a.lastEntryTime);
+    }
     let price='';
     const amount=plain(a.price);
     if(money && amount){
