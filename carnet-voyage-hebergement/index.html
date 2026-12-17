@@ -4091,7 +4091,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   if(a.parking && (a.parking.type || (a.parking.addresses||'').trim())){
     let pType = '';
     if(a.parking.type === 'gratuit') pType = 'Gratuit';
-    else if(a.parking.type === 'payant') pType = `Payant${a.parking.price ? ' - '+escapeHtml(a.parking.price) : ''}`;
+    else if(a.parking.type === 'payant') pType = `Payant${a.parking.price ? ' - '+escapeHtml(guidePlainText(a.parking.price)) : ''}`;
     else if(a.parking.type === 'inconnu') pType = '?';
     const addrLines = guidePlainText(a.parking.addresses).split('\n').map(s=>s.trim()).filter(Boolean);
     const addrLinks = addrLines.map(addr=>{
@@ -4113,20 +4113,20 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   let priceLine = '';
   if(!isLocked && String(a.price ?? '').trim()){
-    let priceStr = a.price ? `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}` : '';
+    let priceStr = a.price ? `💶 ${escapeHtml(guidePlainText(a.price))} ${escapeHtml(a.priceCurrency||'EUR')}` : '';
     if(a.price){
-    priceStr = `💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}`;
+    priceStr = `💶 ${escapeHtml(guidePlainText(a.price))} ${escapeHtml(a.priceCurrency||'EUR')}`;
     if((a.priceCurrency||'EUR')!=='EUR' && Number(a.priceRate)>0){
       const min=Number(a.priceEURMin)||0, max=Number(a.priceEURMax)||min;
       const euro=min===max ? formatEuros(min) : 'de '+formatEuros(min)+' à '+formatEuros(max);
-      priceStr += ` (≈ ${euro}${a.priceType==='personne'?' par personne':''}, taux du ${escapeHtml(a.priceRateDate||'dernier relevé')})`;
+      priceStr += ` (≈ ${euro}${a.priceType==='personne'?' par personne':''}, taux du ${escapeHtml(guidePlainText(a.priceRateDate||'dernier relevé'))})`;
     }
     if(a.priceType && a.priceType!=='personne' && PRICE_TYPE_LABELS[a.priceType]) priceStr += ` (${PRICE_TYPE_LABELS[a.priceType]})`;
     if(a.priceTotal !== false && (a.priceType === 'personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
       const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
       priceStr += ` · Total estimé : ${formatBudget(parseActivityPrice(a))}`;
       if(a.priceType === 'personne') priceStr += ` pour ${n} participant${n>1?'s':''}`;
-      if(a.feeOtherLabel && a.feeOther) priceStr += ` · ${escapeHtml(a.feeOtherLabel)} inclus`;
+      if(a.feeOtherLabel && a.feeOther) priceStr += ` · ${escapeHtml(guidePlainText(a.feeOtherLabel))} inclus`;
     }
     }
     let displayedPrice = a.price ? priceStr : '';
@@ -4165,23 +4165,23 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       paymentBlock = `<div class="activity-annulation">Paiement : <b>${paymentParts.map(p=>escapeHtml(p)).join(' · ')}</b></div>`;
     }
     if(String(a.paymentOther ?? '').trim() && a.paymentMethod !== 'autre' && a.paymentStatus !== 'autre'){
-      paymentBlock += `<div class="activity-annulation">ℹ️ ${escapeHtml(a.paymentOther)}</div>`;
+      paymentBlock += `<div class="activity-annulation">ℹ️ ${escapeHtml(guidePlainText(a.paymentOther))}</div>`;
     }
     if([a.cashbackSite,a.cashbackPercent,a.cashbackAmount].some(v=>String(v ?? '').trim())){
       const amount = a.cashbackPercent ? (computeCashbackAmount(a.price, a.cashbackPercent) || a.cashbackAmount) : a.cashbackAmount;
       const pctTxt = a.cashbackPercent ? ` (${escapeHtml(String(a.cashbackPercent))}%)` : '';
-      paymentBlock += `<div class="activity-annulation">💸 Cashback${pctTxt} : <b>${escapeHtml(a.cashbackSite||'')}${a.cashbackSite&&amount?' — ':''}${escapeHtml(amount||'')}</b></div>`;
+      paymentBlock += `<div class="activity-annulation">💸 Cashback${pctTxt} : <b>${escapeHtml(guidePlainText(a.cashbackSite||''))}${a.cashbackSite&&amount?' — ':''}${escapeHtml(guidePlainText(amount||''))}</b></div>`;
     }
     const hikeDetails = [
       a.hike ? `<div>🥾 ${escapeHtml(guidePlainText(a.hike))}</div>` : '',
       a.hikeElevationGain ? `<div>↗️ Dénivelé positif : <b>${escapeHtml(String(a.hikeElevationGain))} m</b></div>` : '',
       a.hikeElevationLoss ? `<div>↘️ Dénivelé négatif : <b>${escapeHtml(String(a.hikeElevationLoss))} m</b></div>` : '',
-      a.hikeDifficulty ? `<div>⛰️ Difficulté : <b>${escapeHtml(a.hikeDifficulty)}</b></div>` : '',
+      a.hikeDifficulty ? `<div>⛰️ Difficulté : <b>${escapeHtml(guidePlainText(a.hikeDifficulty))}</b></div>` : '',
       a.hikeWebsite && /^https?:\/\//i.test(a.hikeWebsite) ? `<div><a href="${escapeAttr(a.hikeWebsite)}" target="_blank" rel="noopener">🌐 Site Web de la randonnée</a></div>` : '',
       a.hikePhoto && /^https?:\/\//i.test(a.hikePhoto) ? `<a href="${escapeAttr(a.hikePhoto)}" target="_blank" rel="noopener"><img class="activity-image" src="${escapeAttr(a.hikePhoto)}" alt="Photo de la randonnée" loading="lazy"></a>` : ''
     ].filter(Boolean).join('');
     hikeBlock = hikeDetails ? `<div class="activity-annulation hike-activity-details">${hikeDetails}</div>` : '';
-    cancellationBlock = String(a.cancellation ?? '').trim() ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
+    cancellationBlock = String(a.cancellation ?? '').trim() ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(guidePlainText(a.cancellation))}</b></div>` : '';
     const attentionVisibleText = guidePlainText(a.attention);
     attentionBlock = attentionVisibleText ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
     if(ticketLinks.length){
@@ -4200,15 +4200,15 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     infoBlock = a.info ? `<div class="activity-block-label">Informations</div><div class="activity-notes">${renderRichText(a.info)}</div>` : '';
     if(a.category === 'hebergement'){
       const items = [];
-      if(a.accommodationRooms) items.push(escapeHtml(a.accommodationRooms));
-      if(a.accommodationBeds) items.push('Lits : ' + escapeHtml(a.accommodationBeds).replace(/\n/g,'<br>'));
-      if(Array.isArray(a.accommodationAmenities)) items.push(...a.accommodationAmenities.map(escapeHtml));
-      if(a.accommodationBreakfast) items.push('Petit-déjeuner : ' + escapeHtml(a.accommodationBreakfast));
-      if(a.accommodationWifi) items.push('Wi-Fi : ' + escapeHtml(a.accommodationWifi));
-      if(a.accommodationCleaning) items.push('Ménage : ' + escapeHtml(a.accommodationCleaning));
-      if(a.accommodationParking) items.push('Stationnement : ' + escapeHtml(a.accommodationParking));
-      if(a.accommodationCoffee) items.push('Machine à café : ' + escapeHtml(a.accommodationCoffee));
-      if(a.accommodationExtra) items.push('Autres équipements : ' + escapeHtml(a.accommodationExtra).replace(/\n/g,'<br>'));
+      if(a.accommodationRooms) items.push(escapeHtml(guidePlainText(a.accommodationRooms)));
+      if(a.accommodationBeds) items.push('Lits : ' + escapeHtml(guidePlainText(a.accommodationBeds)).replace(/\n/g,'<br>'));
+      if(Array.isArray(a.accommodationAmenities)) items.push(...a.accommodationAmenities.map(value=>escapeHtml(guidePlainText(value))));
+      if(a.accommodationBreakfast) items.push('Petit-déjeuner : ' + escapeHtml(guidePlainText(a.accommodationBreakfast)));
+      if(a.accommodationWifi) items.push('Wi-Fi : ' + escapeHtml(guidePlainText(a.accommodationWifi)));
+      if(a.accommodationCleaning) items.push('Ménage : ' + escapeHtml(guidePlainText(a.accommodationCleaning)));
+      if(a.accommodationParking) items.push('Stationnement : ' + escapeHtml(guidePlainText(a.accommodationParking)));
+      if(a.accommodationCoffee) items.push('Machine à café : ' + escapeHtml(guidePlainText(a.accommodationCoffee)));
+      if(a.accommodationExtra) items.push('Autres équipements : ' + escapeHtml(guidePlainText(a.accommodationExtra)).replace(/\n/g,'<br>'));
       if(a.accommodationOther) items.push('Autre : ' + renderRichText(a.accommodationOther));
       if(items.length) infoBlock += `<div class="activity-block-label">🏡 Équipements et services du logement</div><div class="activity-notes">${items.map(item=>'• '+item).join('<br>')}</div>`;
     }
@@ -4244,14 +4244,14 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const sumParts = [];
   let optionPriceSummary = '';
   if(timeStr) sumParts.push(`🕐 ${timeStr}`);
-  if(!isLocked && a.category!=='transport' && a.duration) sumParts.push(`⏳ ${escapeHtml(a.duration)}`);
+  if(!isLocked && a.category!=='transport' && a.duration) sumParts.push(`⏳ ${escapeHtml(guidePlainText(a.duration))}`);
   if(!isLocked && a.price){
     const pr=parseActivityPrice(a);
     const isPerPerson=a.priceType==='personne';
     const euroMin=isPerPerson ? (Number(a.priceEURMin)||0) : pr.min;
     const euroMax=isPerPerson ? (Number(a.priceEURMax)||euroMin) : pr.max;
     const euro=(a.priceCurrency||'EUR')==='EUR' ? '' : (euroMin===euroMax ? ' (≈ '+formatEuros(euroMin)+(isPerPerson?' par personne':'')+')' : ' (≈ de '+formatEuros(euroMin)+' à '+formatEuros(euroMax)+(isPerPerson?' par personne':'')+')');
-    let priceSummary=`💶 ${escapeHtml(a.price)} ${escapeHtml(a.priceCurrency||'EUR')}${euro}${(a.priceType && !isPerPerson && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`;
+    let priceSummary=`💶 ${escapeHtml(guidePlainText(a.price))} ${escapeHtml(a.priceCurrency||'EUR')}${euro}${(a.priceType && !isPerPerson && PRICE_TYPE_LABELS[a.priceType]) ? ' (' + PRICE_TYPE_LABELS[a.priceType] + ')' : ''}`;
     if(a.priceTotal !== false && (a.priceType === 'personne' || Number(a.feeParking)||Number(a.feeGuide)||Number(a.feeOther))){
       const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);
       priceSummary += ` · Total estimé : ${formatBudget(pr)}`;
@@ -4259,7 +4259,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       const extras=[];
       if(Number(a.feeParking)) extras.push('parking');
       if(Number(a.feeGuide)) extras.push('guide');
-      if(a.feeOtherLabel && Number(a.feeOther)) extras.push(escapeHtml(a.feeOtherLabel));
+      if(a.feeOtherLabel && Number(a.feeOther)) extras.push(escapeHtml(guidePlainText(a.feeOtherLabel)));
       if(extras.length) priceSummary += ' (dont '+extras.join(', ')+')';
     }
     sumParts.push(priceSummary);
