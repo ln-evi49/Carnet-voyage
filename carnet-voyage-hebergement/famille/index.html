@@ -662,13 +662,23 @@ function airportPairFromText(value){
  const text=String(value||'').replace(/\s+/g,' ').trim();
  if(!text)return null;
  const patterns=[
-  /(.+?)\s*(?:→|➜|->|—>|⟶)\s*(.+)/i,
+  /(.+?)\s*(?:→|➜|->|—>|⟶|>)\s*(.+)/i,
   /^de\s+(.+?)\s+à\s+(.+)$/i,
   /^from\s+(.+?)\s+to\s+(.+)$/i,
   /^(.+?)\s+vers\s+(.+)$/i,
   /^(.+?)\s+[–-]\s+(.+)$/
  ];
- for(const re of patterns){const m=text.match(re);if(m&&m[1].trim().length>2&&m[2].trim().length>2)return {from:m[1].trim(),to:m[2].trim()};}
+ const cleanPart=value=>String(value||'')
+  .replace(/^(?:(?:vol|flight|trajet|escale|départ|arrivée)\s*[:#-]?\s*)+/i,'')
+  .replace(/\s+/g,' ').trim();
+ const looksLikeTime=value=>/^\d{1,2}(?::\d{2}|h\d{0,2})$/i.test(value.trim());
+ for(const re of patterns){
+  const m=text.match(re);if(!m)continue;
+  const from=cleanPart(m[1]),to=cleanPart(m[2]);
+  if(from.length<3||to.length<3||looksLikeTime(from)&&looksLikeTime(to))continue;
+  if(/^(?:durée|duration)\b/i.test(from)||/^(?:durée|duration)\b/i.test(to))continue;
+  return {from,to};
+ }
  return null;
 }
 function collectAirJourney(){
