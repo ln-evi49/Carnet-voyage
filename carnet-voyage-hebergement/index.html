@@ -4302,6 +4302,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   const visibleTariffText = tariffBody.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim();
   if(hasTariffData && visibleTariffText) addSec('tarif', '💶', 'Tarif', tariffBody, payPreview);
   addSec('billets', '🎫', 'Billets', ticketBlock, ticketLinks.length ? ticketLinks.length+' billet(s)' : '');
+  const alertTextValue = String(a.alertText ?? '').trim();
   const alertTextVisible = guidePlainText(a.alertText);
   const hasTodoText = alertTextVisible.length > 0;
   const hasTodoFlag = hasTodoText && (a.alert === true || a.alert === 1 || a.alert === 'true');
