@@ -1106,13 +1106,13 @@
     <div class="field" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;">
       <label class="checkbox-line" style="margin:0;">
         <input type="checkbox" id="fDayDailyQuizRequired" onchange="toggleDayDailyQuizEditor()" />
-        <span>🧠 Quiz souvenir obligatoire pour débloquer le lendemain</span>
+        <span>✨ DAY'FI obligatoire pour débloquer le lendemain</span>
       </label>
-      <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">À activer seulement pour les journées qui s’y prêtent. Si cette case est décochée, le lendemain se débloque sans quiz quotidien. Les quiz de surprise restent indépendants.</div>
+      <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">À activer seulement pour les journées qui s’y prêtent. Si cette case est décochée, le lendemain se débloque sans DAY'FI obligatoire. Les surprises restent indépendantes des défis.</div>
     </div>
     <div class="field" id="dayDailyQuizEditor" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;">
       <strong>✨ Questions DAY'FI — Le défi du jour</strong>
-      <p style="font-size:11px;color:var(--ink-soft);margin:5px 0 10px;">Prépare ici les questions de cette journée, même si tu ne souhaites pas encore rendre le quiz obligatoire. Coche l’option ci-dessus uniquement si le DAY'FI doit débloquer le lendemain.</p>
+      <p style="font-size:11px;color:var(--ink-soft);margin:5px 0 10px;">Prépare ici les questions de cette journée, même si tu ne souhaites pas encore rendre le DAY'FI obligatoire. Coche l’option ci-dessus uniquement si le défi doit débloquer le lendemain.</p>
       <div id="dayDailyQuizQuestions"></div>
     </div>
     <div class="field">
@@ -4783,7 +4783,7 @@ function saveDay(){
   const dailyQuizRequired = document.getElementById('fDayDailyQuizRequired').checked;
   const dailyQuizQuestions = collectDayDailyQuizQuestions();
   if(dailyQuizQuestions===null)return;
-  if(dailyQuizRequired&&dailyQuizQuestions.length===0){alert('Ajoute au moins une question pour activer le quiz souvenir.');return;}
+  if(dailyQuizRequired&&dailyQuizQuestions.length===0){alert('Ajoute au moins une question pour activer le DAY'FI obligatoire.');return;}
   const weather = document.getElementById('fDayWeather').value.trim();
   const attention = document.getElementById('fDayAttention').value.trim();
   const morningAddress = document.getElementById('fDayMorningAddress').value.trim();
