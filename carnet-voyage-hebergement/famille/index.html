@@ -677,7 +677,7 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
 <script src="../firebase-config.js"></script>
 <script>
 (function(){
- const status=document.getElementById('guide-status');const quickNavTrigger=document.getElementById('quicknav-trigger'),quickNavBackdrop=document.getElementById('quicknav-backdrop'),quickNavDrawer=document.getElementById('quicknav-drawer');if(quickNavTrigger)quickNavTrigger.addEventListener('click',()=>{renderQuickNav();quickNavDrawer.classList.add('open');quickNavBackdrop.classList.add('open');quickNavDrawer.setAttribute('aria-hidden','false');quickNavTrigger.setAttribute('aria-expanded','true');});if(quickNavBackdrop)quickNavBackdrop.addEventListener('click',closeQuickNav);const quickNavClose=document.getElementById('quicknav-close');if(quickNavClose)quickNavClose.addEventListener('click',closeQuickNav);document.addEventListener('keydown',event=>{if(event.key==='Escape')closeQuickNav();});
+ const status=document.getElementById('guide-status');
 
  if(!status)return;
  status.textContent='Préparation du guide…';
@@ -711,6 +711,7 @@ const profile=requestedProfile==='david'?'david':requestedProfile==='family'?'fa
 const shareId=params.get('id')||'';
 const collection=profile==='david'?'familyGuidesDavid':'familyGuidesSoline';
 const statusEl=document.getElementById('guide-status');
+const quickNavTrigger=document.getElementById('quicknav-trigger'),quickNavBackdrop=document.getElementById('quicknav-backdrop'),quickNavDrawer=document.getElementById('quicknav-drawer');if(quickNavTrigger)quickNavTrigger.addEventListener('click',()=>{renderQuickNav();quickNavDrawer.classList.add('open');quickNavBackdrop.classList.add('open');quickNavDrawer.setAttribute('aria-hidden','false');quickNavTrigger.setAttribute('aria-expanded','true');});if(quickNavBackdrop)quickNavBackdrop.addEventListener('click',closeQuickNav);const quickNavClose=document.getElementById('quicknav-close');if(quickNavClose)quickNavClose.addEventListener('click',closeQuickNav);document.addEventListener('keydown',event=>{if(event.key==='Escape')closeQuickNav();});
 const content=document.getElementById('day-content');
 const nav=document.getElementById('day-nav');
 const themeChoice=document.getElementById('theme-choice');
