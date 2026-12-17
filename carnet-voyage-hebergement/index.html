@@ -3642,7 +3642,7 @@ function renderMorningAddress(addr, firstActivityAddress){
     dirLink = `<a class="link-btn maps" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dest}" target="_blank" rel="noopener">🗺️ Itinéraire vers la 1ère activité</a>`;
   }
   return `<div class="day-morning">
-    <div>🛏️ Départ ce matin : ${escapeHtml(addr)}</div>
+    <div>🛏️ Départ ce matin : ${escapeHtml(guidePlainText(addr))}</div>
     <div class="link-row">
       <a class="link-btn waze" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>
       <a class="link-btn maps" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">🗺️ Maps</a>
@@ -4080,11 +4080,11 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
   let addressBlock = '';
   const bothAddr = !!(a.address && a.meetingAddress);
   if(a.address){
-    addressBlock += `<div class="activity-address">📍 ${bothAddr ? '<b>Site :</b> ' : ''}${escapeHtml(a.address)}</div>`;
+    addressBlock += `<div class="activity-address">📍 ${bothAddr ? '<b>Site :</b> ' : ''}${escapeHtml(guidePlainText(a.address))}</div>`;
     addressBlock += navLinks(a.address);
   }
   if(a.meetingAddress){
-    addressBlock += `<div class="activity-address">🤝 <b>Rendez-vous :</b> ${escapeHtml(a.meetingAddress)}</div>` + navLinks(a.meetingAddress);
+    addressBlock += `<div class="activity-address">🤝 <b>Rendez-vous :</b> ${escapeHtml(guidePlainText(a.meetingAddress))}</div>` + navLinks(a.meetingAddress);
   }
 
   let parkingBlock = '';
@@ -4093,7 +4093,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     if(a.parking.type === 'gratuit') pType = 'Gratuit';
     else if(a.parking.type === 'payant') pType = `Payant${a.parking.price ? ' - '+escapeHtml(a.parking.price) : ''}`;
     else if(a.parking.type === 'inconnu') pType = '?';
-    const addrLines = (a.parking.addresses||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const addrLines = guidePlainText(a.parking.addresses).split('\n').map(s=>s.trim()).filter(Boolean);
     const addrLinks = addrLines.map(addr=>{
       const q = encodeURIComponent(addr);
       return `<div class="activity-address" style="margin-top:4px;">📍 ${escapeHtml(addr)}</div>
@@ -4108,7 +4108,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
 
   let timeParts = [];
   if(timeStr) timeParts.push(`🕐 ${timeStr}`);
-  if(!isLocked && a.category!=='transport' && a.duration) timeParts.push(`⏳ ${escapeHtml(a.duration)}`);
+  if(!isLocked && a.category!=='transport' && a.duration) timeParts.push(`⏳ ${escapeHtml(guidePlainText(a.duration))}`);
   let quickMeta = timeParts.length ? `<div class="activity-quickmeta">${timeParts.map(p=>`<span>${p}</span>`).join('')}</div>` : '';
 
   let priceLine = '';
@@ -4133,8 +4133,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     priceLine = `<div class="activity-quickmeta"><span>${displayedPrice}</span></div>`;
   }
 
-  const priceInfoRaw = String(a.priceInfo ?? '').trim();
-  const priceInfoText = priceInfoRaw.startsWith('RICH:') ? new DOMParser().parseFromString(priceInfoRaw.slice(5), 'text/html').body.textContent.trim() : priceInfoRaw;
+  const priceInfoText = guidePlainText(a.priceInfo);
   const priceInfoBlock = (!isLocked && priceInfoText) ? `<div class="activity-annulation">ℹ️ ${renderRichText(a.priceInfo)}</div>` : '';
 
   let paymentBlock = '';
@@ -4174,7 +4173,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       paymentBlock += `<div class="activity-annulation">💸 Cashback${pctTxt} : <b>${escapeHtml(a.cashbackSite||'')}${a.cashbackSite&&amount?' — ':''}${escapeHtml(amount||'')}</b></div>`;
     }
     const hikeDetails = [
-      a.hike ? `<div>🥾 ${escapeHtml(a.hike)}</div>` : '',
+      a.hike ? `<div>🥾 ${escapeHtml(guidePlainText(a.hike))}</div>` : '',
       a.hikeElevationGain ? `<div>↗️ Dénivelé positif : <b>${escapeHtml(String(a.hikeElevationGain))} m</b></div>` : '',
       a.hikeElevationLoss ? `<div>↘️ Dénivelé négatif : <b>${escapeHtml(String(a.hikeElevationLoss))} m</b></div>` : '',
       a.hikeDifficulty ? `<div>⛰️ Difficulté : <b>${escapeHtml(a.hikeDifficulty)}</b></div>` : '',
@@ -4183,21 +4182,18 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
     ].filter(Boolean).join('');
     hikeBlock = hikeDetails ? `<div class="activity-annulation hike-activity-details">${hikeDetails}</div>` : '';
     cancellationBlock = String(a.cancellation ?? '').trim() ? `<div class="activity-annulation">🔁 Annulation : <b>${escapeHtml(a.cancellation)}</b></div>` : '';
-    const attentionRaw = String(a.attention ?? '').trim();
-    const attentionVisibleText = attentionRaw.startsWith('RICH:')
-      ? (new DOMParser().parseFromString(attentionRaw.slice(5), 'text/html').body.textContent || '').replace(/\\u00a0/g, ' ').trim()
-      : attentionRaw;
+    const attentionVisibleText = guidePlainText(a.attention);
     attentionBlock = attentionVisibleText ? `<div class="activity-attention">⚠️ ${renderRichText(a.attention)}</div>` : '';
     if(ticketLinks.length){
       ticketBlock=`<div class="link-row">${ticketLinks.map(x=>x.url?`<a class="link-btn ticket" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🎫 ${x.name?escapeHtml(x.name):'Voir mon billet'}</a>`:'').join('')}</div>`;
     }
     const BOOKING_PLATFORM_LABELS = {booking:'🛎️ Booking.com', airbnb:'🏡 Airbnb', abritel:'🔑 Abritel / Vrbo', expedia:'✈️ Expedia', hotels:'🏨 Hotels.com', agoda:'🌏 Agoda', direct:'📞 Réservation directe', autre:'Autre'};
     if(a.bookingPlatform && BOOKING_PLATFORM_LABELS[a.bookingPlatform]) siteNameBlock += `<div class="activity-annulation">${BOOKING_PLATFORM_LABELS[a.bookingPlatform]}</div>`;
-    if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(a.siteName)}</div>`;
+    if(a.siteName) siteNameBlock += `<div class="activity-annulation">🏷️ ${escapeHtml(guidePlainText(a.siteName))}</div>`;
     const siteParts=[siteNameBlock,
-      a.phone?`<div class="activity-subline">📞 ${escapeHtml(a.phone)}</div>`: '',
-      a.openingHours?`<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(a.openingHours)}</div>`: '',
-      a.lastEntryTime?`<div class="activity-subline">⏳ Dernière entrée / dernière visite : ${escapeHtml(a.lastEntryTime)}</div>`: '',
+      a.phone?`<div class="activity-subline">📞 ${escapeHtml(guidePlainText(a.phone))}</div>`: '',
+      a.openingHours?`<div class="activity-subline">🕒 Horaires d’ouverture : ${escapeHtml(guidePlainText(a.openingHours))}</div>`: '',
+      a.lastEntryTime?`<div class="activity-subline">⏳ Dernière entrée / dernière visite : ${escapeHtml(guidePlainText(a.lastEntryTime))}</div>`: '',
       websiteLinks.length?`<div class="link-row">${websiteLinks.map(x=>x.url?`<a class="link-btn website" href="${escapeAttr(x.url)}" target="_blank" rel="noopener">🌐 ${x.name?escapeHtml(x.name):'Web'}</a>`:'').join('')}</div>`: ''
     ].filter(Boolean);
     siteBlock=siteParts.join('');
