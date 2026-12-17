@@ -1,5 +1,5 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v166';;
+const CACHE = 'carnet-voyage-v167';;
 const IMAGE_CACHE = 'carnet-images-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
 
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Polices Google et bibliothèque Firebase : copie gardée après le 1er chargement
-  const cdn = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0);
+  const cdn = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'unpkg.com' || (url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0);
   if (cdn) {
     event.respondWith(
       caches.open(CACHE).then((cache) =>
