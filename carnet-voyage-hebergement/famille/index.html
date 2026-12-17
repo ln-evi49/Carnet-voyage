@@ -229,6 +229,24 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
  .journey-card:has(.journey-more[open]) .story-copy>div{max-width:100%}
 }
 
+
+.air-journey-panel{margin:18px 0 22px;overflow:hidden;border:1px solid var(--line);border-radius:25px;background:var(--card);box-shadow:0 16px 38px rgba(35,42,55,.10)}
+.air-journey-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 18px 12px}
+.air-journey-heading h3{margin:4px 0 0;font:700 1.32rem/1.2 var(--font-heading);color:var(--ink)}
+.air-journey-heading p{margin:4px 0 0;font-size:.78rem;color:var(--muted)}
+.air-journey-badge{flex:none;padding:7px 10px;border-radius:99px;background:color-mix(in srgb,var(--lav) 30%,var(--card));color:var(--lav-dark);font-size:.7rem;font-weight:850}
+.guide-map.air-map{height:clamp(230px,48vw,390px);border-radius:0;background:#163d46}
+.air-leg-list{display:grid;gap:9px;padding:12px}
+.air-leg-card{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid var(--line);border-radius:17px;background:color-mix(in srgb,var(--lav) 8%,var(--card))}
+.air-leg-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:#164f5c;color:white;font-size:1.05rem}
+.air-leg-copy{min-width:0;flex:1}
+.air-leg-copy strong{display:block;font-size:.9rem;color:var(--ink)}
+.air-leg-copy small{display:block;margin-top:3px;color:var(--muted);font-size:.72rem}
+.air-leg-copy p{margin:7px 0 0;color:var(--muted);font-size:.76rem}
+.air-route-line{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink);font-size:.76rem;font-weight:750}
+.air-route-line b{color:var(--lav-dark);font-size:1rem}
+@media(max-width:520px){.air-journey-heading{padding:14px}.air-leg-list{padding:9px}}
+
 /* Carte générale immersive, inspirée des planificateurs de voyage. */
 .overview-map-shell{margin:18px 0 20px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 18px 42px rgba(35,42,55,.12)}
 .overview-map-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:17px 18px 12px}
@@ -310,6 +328,7 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2 id="welcome-title">Bienvenue dans votre voyage !</h2><p id="welcome-copy">Retrouvez les étapes, les journées et toutes les informations utiles.</p></section>
  <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
+ <section id="air-journey-panel" class="air-journey-panel" hidden></section>
  <div class="guide-status" id="guide-status" role="status" aria-live="polite">Connexion au guide…</div>
  <div class="section-title"><h2>Les journées</h2><span id="visibility">Lecture seule</span></div>
  <nav class="daynav" id="day-nav" aria-label="Journées du voyage"></nav>
@@ -630,6 +649,52 @@ function renderDayMap(day,index){
  return '<section class="guide-map-panel"><div class="guide-map-heading"><div><strong>Le parcours de votre journée</strong><small>Du départ aux visites, dans l’ordre prévu</small></div><span class="guide-map-chip">PLAN DU JOUR</span></div><div id="day-map" class="guide-map daily" role="img" aria-label="Carte du parcours de la journée"></div><p class="guide-map-status" id="day-map-status">Préparation de la carte…</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Étapes du programme</span><span>Tracé indicatif, sans géolocalisation</span></div></section>';
 }
 
+
+function airportPairFromText(value){
+ const text=String(value||'').replace(/\s+/g,' ').trim();
+ if(!text)return null;
+ const patterns=[/(.+?)\s*(?:→|➜|->|—>|⟶)\s*(.+)/i,/^de\s+(.+?)\s+à\s+(.+)$/i,/^from\s+(.+?)\s+to\s+(.+)$/i,/^(.+?)\s+vers\s+(.+)$/i];
+ for(const re of patterns){const m=text.match(re);if(m&&m[1].trim().length>2&&m[2].trim().length>2)return {from:m[1].trim(),to:m[2].trim()};}
+ return null;
+}
+function collectAirJourney(){
+ const rows=[];
+ trip.days.slice(0,2).forEach((day,dayIndex)=>{
+  (Array.isArray(day.activities)?day.activities:[]).forEach((a,activityIndex)=>{
+   const combined=[a.title,a.address,a.meetingAddress,a.info,a.siteName].filter(Boolean).join(' · ');
+   const isPlane=['avion','depart','arrivee'].includes(String(a.icon||'').toLowerCase());
+   const isAirText=/(vol|flight|escale|aéroport|airport|terminal|boarding|embarquement)/i.test(combined);
+   if(a.category!=='transport'&&!isPlane&&!isAirText)return;
+   const pair=airportPairFromText(a.title)||airportPairFromText(a.address)||airportPairFromText(a.meetingAddress);
+   const routePoints=[];
+   if(pair){routePoints.push({address:pair.from,label:pair.from,kind:'airport'},{address:pair.to,label:pair.to,kind:'airport'});}
+   else{
+    const address=a.meetingAddress||a.address;
+    if(address)routePoints.push({address:address,label:a.title||address,kind:'airport'});
+   }
+   rows.push({dayIndex,activityIndex,dayDate:day.date||'',title:a.title||'Étape de transport',icon:a.icon||'avion',timeStart:a.timeStart||'',timeEnd:a.timeEnd||'',duration:a.duration||'',info:a.info||'',pair:pair,routePoints:routePoints});
+  });
+ });
+ return rows;
+}
+function renderAirJourney(){
+ const panel=document.getElementById('air-journey-panel');if(!panel)return;
+ const rows=collectAirJourney();
+ if(!rows.length){panel.hidden=true;return;}
+ panel.hidden=false;
+ const stops=[];rows.forEach(row=>row.routePoints.forEach(point=>stops.push({...point,label:point.label+' · '+row.title,flightTitle:row.title,dayIndex:row.dayIndex})));
+ const cards=rows.map(row=>{
+  const time=[row.timeStart,row.timeEnd?('→ '+row.timeEnd):''].filter(Boolean).join(' ');
+  const details=[row.dayDate,time,row.duration].filter(Boolean).join(' · ');
+  const route=row.pair?'<div class="air-route-line"><span>'+esc(row.pair.from)+'</span><b>✈</b><span>'+esc(row.pair.to)+'</span></div>':'';
+  const info=row.info?'<p>'+esc(row.info)+'</p>':'';
+  const icon=['avion','depart','arrivee'].includes(row.icon)?'✈':'🛫';
+  return '<article class="air-leg-card"><div class="air-leg-icon">'+icon+'</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+info+'</div></article>';
+ }).join('');
+ panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Vols et escales repris de vos deux premières journées</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte des vols et escales"></div><p class="guide-map-status" id="air-map-status">'+(stops.length?'Repérage des aéroports et des escales…':'Les aéroports seront placés dès que leurs adresses seront disponibles.')+'</p><div class="air-leg-list">'+cards+'</div>';
+ if(stops.length)renderGuideMap('air-map',stops,'satellite','trajet aérien France Indonésie',null);
+}
+
 function buildOverview(){
  const stageDefs=[
   {id:'java',label:'Île de Java'},
@@ -648,6 +713,7 @@ function buildOverview(){
   return '<button type="button" class="stage-card'+(i===0?' selected':'')+'" data-region="'+esc(region.id)+'"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></button>';
  }).join('')||'<p class="muted">Votre itinéraire détaillé est présenté journée par journée ci-dessous.</p>';
  const grid=document.getElementById('stage-grid');
+ renderAirJourney();
  // Carte générale immersive : une première position par journée, dans l'ordre du voyage.
  let overviewPanel=document.getElementById('global-map-panel');
  if(!overviewPanel){overviewPanel=document.createElement('section');overviewPanel.id='global-map-panel';overviewPanel.className='overview-map-shell';grid.insertAdjacentElement('beforebegin',overviewPanel);}
