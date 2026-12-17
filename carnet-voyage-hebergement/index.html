@@ -936,6 +936,23 @@
     color:#25283A!important;-webkit-text-fill-color:#25283A!important;
   }
   html[data-color-mode="dark"] .activity .activity-number{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;}
+  /* Descriptions et textes éditoriaux des activités : conserver les encadrés pastel et un texte foncé. */
+  html[data-color-mode="dark"] .activity .activity-notes,
+  html[data-color-mode="dark"] .activity .info-free-text,
+  html[data-color-mode="dark"] .activity .activity-notes-alt{
+    background:color-mix(in srgb,var(--cat-color,#999) 20%,#FFFFFF)!important;
+    color:#25283A!important;-webkit-text-fill-color:#25283A!important;
+  }
+  html[data-color-mode="dark"] .activity .activity-notes *,
+  html[data-color-mode="dark"] .activity .info-free-text *,
+  html[data-color-mode="dark"] .activity .activity-notes-alt *,
+  html[data-color-mode="dark"] .activity .activity-attention,
+  html[data-color-mode="dark"] .activity .activity-attention *{
+    color:#25283A!important;-webkit-text-fill-color:#25283A!important;
+  }
+  html[data-color-mode="dark"] .activity .activity-attention{
+    background:#FFF0CC!important;border:1px solid #E5C36B!important;
+  }
   /* Les journées listées dans une page de zone gardent un texte sombre sur leur fond pastel. */
   html[data-color-mode="dark"] .region-day-button{
     background:color-mix(in srgb,var(--day-color) 28%,#FFFFFF)!important;
