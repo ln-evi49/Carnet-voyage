@@ -773,6 +773,8 @@
   .sec-toolbar button svg{width:19px;height:19px;display:block;}
   .activity.compact .sec-label{font-size:12px;}
   .activity.compact .sec-preview{display:none;}
+  /* Garder visible le résumé du rappel même dans les cartes compactes. */
+  .activity.compact .sec[data-key="attention"] .sec-preview{display:block;}
   .sec-headrow{display:flex;align-items:center;gap:6px;}
   .sec-headrow .sec-head{flex:1;min-width:0;}
   .sec-speak{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--cat-color,var(--ink-soft)) 45%, var(--line));background:color-mix(in srgb,var(--cat-color,var(--ink-soft)) 15%, white);font-size:16px;line-height:1;cursor:pointer;padding:0;}
