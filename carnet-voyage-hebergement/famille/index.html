@@ -314,11 +314,11 @@ const THEME_KEY='familyGuideTheme';
 let savedTheme='system';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';}catch(e){}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
 applyTheme(savedTheme);themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value));
-let trip=null,activeDay=0,dailyPassed=new Set(),quizAttempts={};
+let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={};
 let dayButtons=[];
 const progressKey=()=> 'familyGuideProgress:'+profile+':'+shareId;
-function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);}catch(e){dailyPassed=new Set();}}
-function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed]}));}catch(e){}}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem(progressKey())||'{}');dailyPassed=new Set(Array.isArray(p.dailyPassed)?p.dailyPassed:[]);unlockedSurprises=new Set(Array.isArray(p.unlockedSurprises)?p.unlockedSurprises:[]);}catch(e){dailyPassed=new Set();unlockedSurprises=new Set();}}
+function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify({dailyPassed:[...dailyPassed],unlockedSurprises:[...unlockedSurprises]}));}catch(e){}}
 function parseDate(value){
  if(!value)return null;const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
  if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
@@ -439,7 +439,7 @@ function plainCarnetText(value){
 }
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
- const activities=allActivities.filter(a=>a.surprise!==true);
+ const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id)));
  let out='';
  const intro=[];
  if(day.weather)intro.push('<span>☀️ '+esc(day.weather)+'</span>');
@@ -495,7 +495,9 @@ function renderRealFirstDay(day){
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
   out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
- if(allActivities.some(a=>a.surprise===true))out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>Cette étape sera dévoilée au moment prévu dans le programme.</p></div>';
+ allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))).forEach(a=>{
+  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>Cette surprise est encore secrète. Entre le code adulte pour la révéler.</p><form class="surprise-code-form" data-surprise-id="'+esc(a.id)+'"><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Révéler la surprise</button><p class="quiz-feedback" aria-live="polite"></p></form></div>';
+ });
  if(day.nextDeparture||day.nextInfo)out+='<div class="editorial-next"><span>POUR LA SUITE</span><strong>'+(day.nextDeparture?'Départ : '+esc(day.nextDeparture)+' · ':'')+plainCarnetText(day.nextInfo||'')+'</strong></div>';
  return out;
 }
@@ -539,7 +541,7 @@ function renderQuiz(d,index){
   });
   html+='</div>';
  });
- html+='<button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form></div>';
+ html+='<button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form><form id="adult-day-code-form" class="quiz" style="margin-top:14px"><h4>Ou utiliser le code adulte</h4><p>Pas envie de faire le quiz ? Le même code adulte permet de débloquer la journée suivante.</p><label>Code adulte</label><input type="password" name="adultCode" autocomplete="off" placeholder="Code adulte" required><button class="quiz-submit" type="submit">Débloquer la journée suivante</button><p class="quiz-feedback" id="adult-day-code-feedback" aria-live="polite"></p></form></div>';
  return html;
 }
 function renderDay(index){
@@ -554,6 +556,22 @@ function renderDay(index){
  html+=renderRealFirstDay(day);
  if(quizRequired(d)&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
+ const adultForm=document.getElementById('adult-day-code-form');
+ if(adultForm)adultForm.addEventListener('submit',event=>{
+  event.preventDefault();const entered=String(new FormData(adultForm).get('adultCode')||'').trim();
+  const feedback=document.getElementById('adult-day-code-feedback');
+  if(!trip.adultCode){feedback.textContent='Le code adulte n’a pas encore été défini dans le carnet.';return;}
+  if(entered!==String(trip.adultCode)){feedback.textContent='Code incorrect. Réessaie.';return;}
+  dailyPassed.add(index);saveProgress();feedback.textContent='Code accepté ! La journée suivante est débloquée.';feedback.classList.add('success');
+  setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},450);
+ });
+ content.querySelectorAll('.surprise-code-form').forEach(surpriseForm=>surpriseForm.addEventListener('submit',event=>{
+  event.preventDefault();const entered=String(new FormData(surpriseForm).get('adultCode')||'').trim();
+  const feedback=surpriseForm.querySelector('.quiz-feedback');
+  if(!trip.adultCode){feedback.textContent='Le code adulte n’a pas encore été défini dans le carnet.';return;}
+  if(entered!==String(trip.adultCode)){feedback.textContent='Code incorrect. Réessaie.';return;}
+  unlockedSurprises.add(String(surpriseForm.dataset.surpriseId));saveProgress();renderDay(index);
+ }));
  const form=document.getElementById('daily-quiz-form');
  if(form)form.addEventListener('submit',event=>{
   event.preventDefault();const data=new FormData(form);let allCorrect=true;
