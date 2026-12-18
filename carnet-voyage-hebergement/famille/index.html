@@ -2048,7 +2048,7 @@ async function loadGuide(){
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage';document.getElementById('cover-title-display').textContent=trip.tripName||'Notre voyage';
   document.getElementById('trip-place').textContent=trip.tripPlace||'VOTRE VOYAGE';
   document.getElementById('hero-subtitle').textContent=trip.tripPlace||'Votre itinéraire et ses découvertes';
-  document.getElementById('profile-badge').textContent=profile==='david'?'Guide David':profile==='family'?'Guide Famille · sans tarifs':'Guide Soline · sans tarifs';
+  document.getElementById('profile-badge').textContent=profile==='david'?'Guide David':profile==='family'?'Guide Famille':'Guide Soline · sans tarifs';
   document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
   document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
