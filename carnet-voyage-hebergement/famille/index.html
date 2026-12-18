@@ -753,7 +753,7 @@ const paletteChoice=document.getElementById('palette-choice');
 const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
 const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
  const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings');
- let currentView='programme';
+ let currentView='programme';document.body.dataset.view='programme';if(tabProgramme)tabProgramme.classList.add('active');
  const dayfiPage=document.getElementById('dayfi-page'),dayfiContent=document.getElementById('dayfi-content'),settingsPage=document.getElementById('settings-page');
  function setActiveTab(name){
   currentView=name;document.body.dataset.view=name;
