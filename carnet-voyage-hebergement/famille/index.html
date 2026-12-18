@@ -697,6 +697,7 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
 .programme-page-list .quicknav-day.active{box-shadow:0 0 0 2px var(--palette-accent,var(--lav-dark))}
 .programme-page-list .quicknav-day.past:not(.active){opacity:.58;filter:grayscale(.85)}
 #dayfi-content .gate{margin-top:0}
+ .dayfi-date{margin:-5px 0 10px!important;font-weight:800;font-size:.88rem;color:var(--palette-accent,var(--lav-dark))}
 
 .dayfi-all-days{margin:0 0 20px}.dayfi-all-days>h2{font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);margin:0 0 4px}.dayfi-all-days>p{margin:0 0 12px;color:var(--muted);font-size:.84rem}.dayfi-day-list{display:grid;grid-template-columns:1fr;gap:8px}.dayfi-day-choice{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left}.dayfi-day-choice.active{border-color:var(--day-chip-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--day-chip-color) 45%,transparent)}.dayfi-day-choice.locked{opacity:.48}.dayfi-day-number{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--day-chip-color);color:#30283b;font-weight:900}.dayfi-day-copy{min-width:0;display:flex;flex-direction:column;gap:2px}.dayfi-day-copy strong{font-size:.88rem}.dayfi-day-copy small{font-size:.75rem;color:var(--muted)}.dayfi-day-status{margin-left:auto;font-size:.73rem;font-weight:750;white-space:nowrap;color:var(--palette-accent,var(--lav-dark))}
 .dayfi-page-heading{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:var(--palette-soft,#f3eafa)}
@@ -1628,7 +1629,7 @@ function renderQuiz(d,index){
  const qs=Array.isArray(d.dailyQuizQuestions)?d.dailyQuizQuestions:[];
  if(!qs.length||dailyPassed.has(index))return '';
  const familyOptional=profile==='family';
- let html='<div class="gate"><h3>✨ DAY&#39;FI — Le défi du jour</h3><p>'+(familyOptional?'Envie de jouer ? Relève le défi, gagne des points et grimpe dans le classement familial. La participation est entièrement facultative : toutes les journées restent accessibles.':'Teste ta mémoire, relève le défi et débloque la prochaine étape ! Marque plus de points que les autres participants. Pour chaque question, choisis ton niveau avant de découvrir la question.')+'</p><form id="daily-quiz-form" class="quiz">';
+ let html='<div class="gate"><h3>✨ DAY&#39;FI — Le défi du jour</h3><p class="dayfi-date">'+esc(formatDayDate(d.date))+'</p><p>'+(familyOptional?'Envie de jouer ? Relève le défi, gagne des points et grimpe dans le classement familial. La participation est entièrement facultative : toutes les journées restent accessibles.':'Teste ta mémoire, relève le défi et débloque la prochaine étape ! Marque plus de points que les autres participants. Pour chaque question, choisis ton niveau avant de découvrir la question.')+'</p><form id="daily-quiz-form" class="quiz">';
  qs.forEach((q,qi)=>{
   const theme=esc(q.theme||q.category||'Culture et découvertes');
   html+='<div class="quiz-question" data-question-index="'+qi+'"><span class="quiz-theme">'+theme+'</span>'+difficultySelect('daily-difficulty-'+qi)+'<div class="quiz-question-prompt" id="daily-prompt-'+qi+'" hidden><h4>'+ (qi+1)+'. '+esc(q.question)+'</h4><div class="quiz-answer-list">';
