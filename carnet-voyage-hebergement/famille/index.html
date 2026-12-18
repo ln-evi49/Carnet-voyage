@@ -2017,12 +2017,32 @@ function applyGuideDesign(value){
 function guideImageUrl(value){return typeof value==='string'&&(value.startsWith('https://')||value.startsWith('http://')||value.startsWith('data:image/'))?value:'';}
 function coverSettingsKey(){return 'familyGuideCover:'+shareId;}
 function readCoverSettings(){try{const value=JSON.parse(localStorage.getItem(coverSettingsKey())||'{}');return value&&typeof value==='object'?value:{};}catch(e){return {};}}
+let permanentCoverPromise=null;
+function permanentCoverObjectUrl(){
+ if(!permanentCoverPromise){
+  permanentCoverPromise=Promise.all(['./indonesia-cover-1.txt','./indonesia-cover-2.txt','./indonesia-cover-3.txt'].map(url=>fetch(url).then(r=>{if(!r.ok)throw new Error('Couverture indisponible');return r.text();}))).then(parts=>{
+   const raw=atob(parts.join('').trim()),bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   return URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  });
+ }
+ return permanentCoverPromise;
+}
+function setPermanentCover(cover){
+ if(!cover)return;
+ permanentCoverObjectUrl().then(url=>{
+  cover.src=url;cover.hidden=false;
+  const hero=cover.closest('.hero-cover');
+  const setRatio=()=>{if(hero&&cover.naturalWidth&&cover.naturalHeight)hero.style.aspectRatio=cover.naturalWidth+'/'+cover.naturalHeight;};
+  if(cover.complete)setRatio();else cover.addEventListener('load',setRatio,{once:true});
+ }).catch(()=>{cover.hidden=true;});
+}
 function applyCoverSettings(){
  const title=document.getElementById('trip-name'),outsideTitle=document.getElementById('cover-title-display'),subtitle=document.getElementById('hero-subtitle'),cover=document.getElementById('cover-photo'),place=document.getElementById('trip-place');
  if(title)title.textContent='Indonésie';if(outsideTitle)outsideTitle.textContent='Indonésie';
  if(subtitle){subtitle.textContent='';subtitle.hidden=true;}
  if(place)place.textContent='INDONÉSIE';
- if(cover){cover.src='./indonesia-cover.webp';cover.hidden=false;const hero=cover.closest('.hero-cover');const setRatio=()=>{if(hero&&cover.naturalWidth&&cover.naturalHeight)hero.style.aspectRatio=cover.naturalWidth+'/'+cover.naturalHeight;};if(cover.complete)setRatio();else cover.addEventListener('load',setRatio,{once:true});}
+ if(cover)setPermanentCover(cover);
  const titleInput=document.getElementById('cover-title-input'),subtitleInput=document.getElementById('cover-subtitle-input');
  if(titleInput)titleInput.value='Indonésie';
  if(subtitleInput)subtitleInput.value='';
@@ -2035,13 +2055,9 @@ function setupCoverEditor(){
  save.addEventListener('click',()=>{const title=document.getElementById('cover-title-input').value.trim()||'Indonésie';const subtitle=document.getElementById('cover-subtitle-input').value.trim();const current=readCoverSettings();const next={title,subtitle,image:selectedImage||current.image||''};try{localStorage.setItem(coverSettingsKey(),JSON.stringify(next));applyCoverSettings();if(status)status.textContent='Couverture enregistrée sur cet appareil.';}catch(e){if(status)status.textContent='Enregistrement impossible : libère de l’espace dans le stockage du navigateur puis réessaie.';}});
 }
 function applyGuidePhotos(){
- const firstDay=trip.days[0]||{};
- const firstDayPhoto=(Array.isArray(firstDay.photos)?firstDay.photos:[]).find(p=>p&&guideImageUrl(p.url));
- const firstActivity=(trip.days.flatMap(d=>Array.isArray(d.activities)?d.activities:[])).find(a=>a&&guideImageUrl(a.image||a.hikePhoto));
- const coverUrl='./indonesia-cover.webp';
  const cover=document.getElementById('cover-photo');
  const credit=document.getElementById('cover-credit');
- if(coverUrl){cover.src=coverUrl;cover.hidden=false;const hero=cover.closest('.hero-cover');const setRatio=()=>{if(hero&&cover.naturalWidth&&cover.naturalHeight)hero.style.aspectRatio=cover.naturalWidth+'/'+cover.naturalHeight;};if(cover.complete)setRatio();else cover.addEventListener('load',setRatio,{once:true});}else{cover.removeAttribute('src');cover.hidden=true;}
+ if(cover)setPermanentCover(cover);
  if(credit)credit.hidden=true;
  document.querySelectorAll('.stage-card[data-region]').forEach(card=>{
   const region=card.dataset.region;
