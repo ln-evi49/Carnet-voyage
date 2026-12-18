@@ -63,6 +63,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .settings-panel .theme-control{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0}
 .settings-panel .theme-control select{max-width:none;width:100%;background:var(--surface,#fff);color:var(--ink)}
 .settings-panel p{font-size:.75rem;color:var(--muted);margin:12px 0 0}
+.cover-editor{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.cover-editor h3{font-size:.95rem;margin:0 0 10px;color:var(--palette-accent,#70558f)}.cover-editor input[type="text"],.cover-editor input[type="file"]{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font:inherit;font-size:.82rem}.cover-editor input[type="file"]{font-size:.75rem}.cover-editor .theme-control{margin:9px 0}
 .palette-swatches{display:flex;gap:5px;margin-top:12px}
 .palette-swatches span{height:13px;flex:1;border-radius:20px;background:var(--swatch)}
 :root{--palette-accent:#70558f;--palette-soft:#f3eafa;--palette-gradient:linear-gradient(110deg,#70558f,#b47ca9,#8297c7,#69a9bd,#6cae9c)}
@@ -657,7 +658,7 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
 </head>
 <body>
 <main class="wrap">
- <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div><button class="settings-apply" id="settings-apply" type="button">Appliquer</button><p>Ces réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
+ <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div><div class="cover-editor"><h3>Couverture du voyage</h3><label class="theme-control" for="cover-title-input"><span>Titre</span><input id="cover-title-input" type="text" maxlength="70" placeholder="Indonésie"></label><label class="theme-control" for="cover-subtitle-input"><span>Sous-titre</span><input id="cover-subtitle-input" type="text" maxlength="100" placeholder="Laisser vide pour ne rien afficher"></label><label class="theme-control" for="cover-image-input"><span>Photo de couverture</span><input id="cover-image-input" type="file" accept="image/*"></label><button class="settings-apply" id="cover-save" type="button">Enregistrer la couverture</button><p id="cover-editor-status" aria-live="polite">La couverture est enregistrée sur cet appareil.</p></div><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p>Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div><small class="cover-credit" id="cover-credit" hidden><a href="https://commons.wikimedia.org/wiki/File:MountAgung.jpg" target="_blank" rel="noopener">Photo : Eric Bézine / Wikimedia Commons · CC BY-SA 3.0</a></small></div></header>
  <div class="guide-cloud-frieze" aria-hidden="true"></div>
@@ -736,7 +737,7 @@ function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:
 function applyPalette(mode){const v=palettePresets[mode]?mode:'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;paintPaletteSwatches(v);try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}
 settingsToggle.addEventListener('click',()=>{const open=settingsToggle.getAttribute('aria-expanded')!=='true';settingsToggle.setAttribute('aria-expanded',String(open));settingsPanel.hidden=!open;});
 document.addEventListener('click',event=>{if(!event.target.closest('.settings-wrap')){settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;}});
-applyTheme(savedTheme);applyPalette(savedPalette);themeChoice.addEventListener('change',()=>{});paletteChoice.addEventListener('change',()=>{paintPaletteSwatches(paletteChoice.value);});document.getElementById('settings-apply').addEventListener('click',()=>{applyTheme(themeChoice.value);applyPalette(paletteChoice.value);if(trip&&Array.isArray(trip.days)){renderNav();renderDay(activeDay);}settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;});
+applyTheme(savedTheme);applyPalette(savedPalette);setupCoverEditor();themeChoice.addEventListener('change',()=>{});paletteChoice.addEventListener('change',()=>{paintPaletteSwatches(paletteChoice.value);});document.getElementById('settings-apply').addEventListener('click',()=>{applyTheme(themeChoice.value);applyPalette(paletteChoice.value);if(trip&&Array.isArray(trip.days)){renderNav();renderDay(activeDay);}settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;});
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
@@ -1615,15 +1616,36 @@ function applyGuideDesign(value){
  const theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.content=primary;
 }
 function guideImageUrl(value){return typeof value==='string'&&(value.startsWith('https://')||value.startsWith('http://')||value.startsWith('data:image/'))?value:'';}
+function coverSettingsKey(){return 'familyGuideCover:'+shareId;}
+function readCoverSettings(){try{const value=JSON.parse(localStorage.getItem(coverSettingsKey())||'{}');return value&&typeof value==='object'?value:{};}catch(e){return {};}}
+function applyCoverSettings(){
+ const saved=readCoverSettings();
+ const title=document.getElementById('trip-name'),subtitle=document.getElementById('hero-subtitle'),cover=document.getElementById('cover-photo'),place=document.getElementById('trip-place');
+ if(title){title.textContent=typeof saved.title==='string'?saved.title:(trip.tripName||'Indonésie');}
+ if(subtitle){subtitle.textContent=typeof saved.subtitle==='string'?saved.subtitle:(trip.tripPlace||'');subtitle.hidden=!subtitle.textContent.trim();}
+ if(place)place.textContent=trip.tripPlace||'INDONÉSIE';
+ if(cover&&typeof saved.image==='string'&&saved.image.startsWith('data:image/')){cover.src=saved.image;cover.hidden=false;}
+ const titleInput=document.getElementById('cover-title-input'),subtitleInput=document.getElementById('cover-subtitle-input');
+ if(titleInput)titleInput.value=typeof saved.title==='string'?saved.title:(trip.tripName||'Indonésie');
+ if(subtitleInput)subtitleInput.value=typeof saved.subtitle==='string'?saved.subtitle:(trip.tripPlace||'');
+}
+function setupCoverEditor(){
+ const save=document.getElementById('cover-save'),file=document.getElementById('cover-image-input'),status=document.getElementById('cover-editor-status');
+ if(!save||!file)return;
+ let selectedImage='';
+ file.addEventListener('change',()=>{const f=file.files&&file.files[0];selectedImage='';if(!f)return;if(!f.type.startsWith('image/')){status.textContent='Choisis un fichier image.';file.value='';return;}if(f.size>8*1024*1024){status.textContent='Image trop lourde (8 Mo maximum).';file.value='';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1800/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);selectedImage=canvas.toDataURL('image/jpeg',.84);status.textContent='Image prête. Appuie sur « Enregistrer la couverture ».';};img.onerror=()=>status.textContent='Impossible de lire cette image.';img.src=String(reader.result);};reader.onerror=()=>status.textContent='Impossible de charger cette image.';reader.readAsDataURL(f);});
+ save.addEventListener('click',()=>{const title=document.getElementById('cover-title-input').value.trim()||'Indonésie';const subtitle=document.getElementById('cover-subtitle-input').value.trim();const current=readCoverSettings();const next={title,subtitle,image:selectedImage||current.image||''};try{localStorage.setItem(coverSettingsKey(),JSON.stringify(next));applyCoverSettings();if(status)status.textContent='Couverture enregistrée sur cet appareil.';}catch(e){if(status)status.textContent='Enregistrement impossible : libère de l’espace dans le stockage du navigateur puis réessaie.';}});
+}
 function applyGuidePhotos(){
  const firstDay=trip.days[0]||{};
  const firstDayPhoto=(Array.isArray(firstDay.photos)?firstDay.photos:[]).find(p=>p&&guideImageUrl(p.url));
  const firstActivity=(trip.days.flatMap(d=>Array.isArray(d.activities)?d.activities:[])).find(a=>a&&guideImageUrl(a.image||a.hikePhoto));
- const coverUrl=firstDayPhoto?guideImageUrl(firstDayPhoto.url):(firstActivity?guideImageUrl(firstActivity.image||firstActivity.hikePhoto):'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/MountAgung.jpg/1280px-MountAgung.jpg');
+ const savedCover=readCoverSettings();
+ const coverUrl=typeof savedCover.image==='string'&&savedCover.image.startsWith('data:image/')?savedCover.image:(firstDayPhoto?guideImageUrl(firstDayPhoto.url):(firstActivity?guideImageUrl(firstActivity.image||firstActivity.hikePhoto):''));
  const cover=document.getElementById('cover-photo');
  const credit=document.getElementById('cover-credit');
  if(coverUrl){cover.src=coverUrl;cover.hidden=false;}else{cover.removeAttribute('src');cover.hidden=true;}
- if(credit)credit.hidden=!!(firstDayPhoto||firstActivity);
+ if(credit)credit.hidden=true;
  document.querySelectorAll('.stage-card[data-region]').forEach(card=>{
   const region=card.dataset.region;
   const regionDays=trip.days.filter(d=>regionKey(d.region)===region);
@@ -1669,7 +1691,7 @@ async function loadGuide(){
   document.getElementById('visibility').textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
   document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
-  buildOverview();applyGuidePhotos();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
+  buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
  }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
