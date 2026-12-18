@@ -674,8 +674,18 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
 .tab-page-title>span,.dayfi-page-heading>span{font-size:.72rem;letter-spacing:.14em;font-weight:850;color:var(--lav-dark)}
 .tab-page-title h1{font:700 clamp(2rem,7vw,3rem)/1.08 var(--font-heading,'Fredoka',sans-serif);margin:7px 0;color:var(--ink)}
 .tab-page-title p{margin:0;color:var(--muted)}
-body[data-view="dayfi"] .wrap,body[data-view="settings"] .wrap{display:none}
-body[data-view="dayfi"] #dayfi-page,body[data-view="settings"] #settings-page{display:block}
+body[data-view="programme"] .wrap,body[data-view="dayfi"] .wrap,body[data-view="settings"] .wrap{display:none}
+body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,body[data-view="settings"] #settings-page{display:block}
+.programme-page-list{display:flex;flex-direction:column;gap:18px}
+.programme-page-list .quicknav-region{gap:7px}
+.programme-page-list .quicknav-region-title{font-size:.76rem;padding:0 3px}
+.programme-page-list .quicknav-day{padding:13px;border-radius:15px}
+.programme-page-list .quicknav-day-number{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--palette-soft,#f3eafa);color:var(--palette-accent,var(--lav-dark));font-weight:900}
+.programme-page-list .quicknav-day-copy{display:flex;flex-direction:column;min-width:0;gap:2px}
+.programme-page-list .quicknav-day-copy strong{font-size:.93rem}
+.programme-page-list .quicknav-day-copy small{color:var(--muted);font-size:.78rem}
+.programme-page-list .quicknav-day.active{box-shadow:0 0 0 2px var(--palette-accent,var(--lav-dark))}
+.programme-page-list .quicknav-day.past:not(.active){opacity:.58;filter:grayscale(.85)}
 #dayfi-content .gate{margin-top:0}
 .dayfi-page-heading{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:var(--palette-soft,#f3eafa)}
 .dayfi-page-heading h2{margin:4px 0;font:700 1.35rem var(--font-heading,'Fredoka',sans-serif);color:var(--palette-accent,var(--lav-dark))}
@@ -702,6 +712,7 @@ body[data-view="dayfi"] #dayfi-page,body[data-view="settings"] #settings-page{di
  <section class="day" id="day-content" aria-live="polite"></section>
  <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
 </main>
+<section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
 <section class="tab-page dayfi-page" id="dayfi-page" aria-label="Défi DAY'FI"><div class="tab-page-inner"><div class="tab-page-title"><span>✨ L’AVENTURE CONTINUE</span><h1>DAY'FI</h1><p>Les défis et quiz de votre voyage.</p></div><div id="dayfi-content"></div></div></section>
 <section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez l’apparence et la couverture de votre guide.</p></div></div></section>
 <div class="quicknav-backdrop" id="quicknav-backdrop" aria-hidden="true"></div>
@@ -753,12 +764,19 @@ const paletteChoice=document.getElementById('palette-choice');
 const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
 const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
  const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings');
- let currentView='programme';document.body.dataset.view='programme';if(tabProgramme)tabProgramme.classList.add('active');
+ let currentView='programme';document.body.dataset.view='journee';
+ const programmePageList=document.getElementById('programme-page-list');
  const dayfiPage=document.getElementById('dayfi-page'),dayfiContent=document.getElementById('dayfi-content'),settingsPage=document.getElementById('settings-page');
+ function renderProgrammePage(){
+  if(!programmePageList||!trip||!Array.isArray(trip.days))return;
+  const source=document.getElementById('quicknav-list');if(source){programmePageList.innerHTML=source.innerHTML;}
+  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){setActiveTab('journee');renderDay(index);window.scrollTo({top:0,behavior:'smooth'});}}));
+ }
  function setActiveTab(name){
   currentView=name;document.body.dataset.view=name;
-  document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active',b.id==='tab-'+name));
-  if(name==='programme'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);}
+  document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active',b.id==='tab-'+(name==='journee'?'programme':name)));
+  if(name==='programme'){renderProgrammePage();window.scrollTo({top:0,behavior:'smooth'});}
+  if(name==='journee'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);}
   if(name==='dayfi'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);else syncDayfiPage();}
   if(name==='settings'){if(settingsPanel)settingsPanel.hidden=false;}
  }
@@ -1574,6 +1592,7 @@ function renderNav(){
   nav.appendChild(b);dayButtons.push(b);
  });
  renderQuickNav();
+ if(typeof renderProgrammePage==='function')renderProgrammePage();
 }
 function closeQuickNav(){const drawer=document.getElementById('quicknav-drawer'),backdrop=document.getElementById('quicknav-backdrop'),trigger=document.getElementById('quicknav-trigger');if(drawer)drawer.classList.remove('open');if(backdrop)backdrop.classList.remove('open');if(drawer)drawer.setAttribute('aria-hidden','true');if(trigger)trigger.setAttribute('aria-expanded','false');}
 function quickNavDateStatus(day){const raw=String(day&&day.date||'').trim();if(!raw)return '';let m=raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);let y,mo,d;if(m){y=+m[1];mo=+m[2];d=+m[3];}else{m=raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})$/);if(!m)return '';d=+m[1];mo=+m[2];y=+m[3];}const date=new Date(y,mo-1,d);if(date.getFullYear()!==y||date.getMonth()!==mo-1||date.getDate()!==d)return '';const today=new Date();today.setHours(0,0,0,0);date.setHours(0,0,0,0);return date<today?'past':date.getTime()===today.getTime()?'today':'future';}
