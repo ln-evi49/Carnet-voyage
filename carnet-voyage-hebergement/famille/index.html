@@ -697,6 +697,8 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
 .programme-page-list .quicknav-day.active{box-shadow:0 0 0 2px var(--palette-accent,var(--lav-dark))}
 .programme-page-list .quicknav-day.past:not(.active){opacity:.58;filter:grayscale(.85)}
 #dayfi-content .gate{margin-top:0}
+
+.dayfi-all-days{margin:0 0 20px}.dayfi-all-days>h2{font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);margin:0 0 4px}.dayfi-all-days>p{margin:0 0 12px;color:var(--muted);font-size:.84rem}.dayfi-day-list{display:grid;grid-template-columns:1fr;gap:8px}.dayfi-day-choice{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left}.dayfi-day-choice.active{border-color:var(--day-chip-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--day-chip-color) 45%,transparent)}.dayfi-day-choice.locked{opacity:.48}.dayfi-day-number{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--day-chip-color);color:#30283b;font-weight:900}.dayfi-day-copy{min-width:0;display:flex;flex-direction:column;gap:2px}.dayfi-day-copy strong{font-size:.88rem}.dayfi-day-copy small{font-size:.75rem;color:var(--muted)}.dayfi-day-status{margin-left:auto;font-size:.73rem;font-weight:750;white-space:nowrap;color:var(--palette-accent,var(--lav-dark))}
 .dayfi-page-heading{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:var(--palette-soft,#f3eafa)}
 .dayfi-page-heading h2{margin:4px 0;font:700 1.35rem var(--font-heading,'Fredoka',sans-serif);color:var(--palette-accent,var(--lav-dark))}
 .dayfi-page-heading p{margin:0;color:var(--muted);font-size:.88rem}
@@ -791,15 +793,30 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
   if(name==='settings'){if(settingsPanel)settingsPanel.hidden=false;}
  }
  function syncDayfiPage(){
-  if(!dayfiContent)return;
+  if(!dayfiContent||!trip||!Array.isArray(trip.days))return;
   dayfiContent.innerHTML='';
+  const selector=document.createElement('div');selector.className='dayfi-all-days';
+  selector.innerHTML='<h2>Tous les DAY\'FI du voyage</h2><p>Choisis une journée pour consulter son défi.</p>';
+  const list=document.createElement('div');list.className='dayfi-day-list';
+  trip.days.forEach((day,index)=>{
+   const hasQuiz=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length>0;
+   const accessible=canOpen(index);
+   const button=document.createElement('button');button.type='button';
+   button.className='dayfi-day-choice'+(index===activeDay?' active':'')+(!accessible?' locked':'');
+   const palette=document.documentElement.dataset.palette||'guide';const colors=palette==='carnet'?carnetPalette:(palettePresets[palette]||palettePresets.guide);const color=palette==='carnet'?carnetDayColor(day,index):colors[index%colors.length];
+   button.style.setProperty('--day-chip-color',color);button.disabled=!accessible;
+   button.innerHTML='<span class="dayfi-day-number">'+String(index+1).padStart(2,'0')+'</span><span class="dayfi-day-copy"><strong>'+esc(day.title||('Journée '+(index+1)))+'</strong><small>'+esc(formatDayDate(day.date))+'</small></span><span class="dayfi-day-status">'+(!accessible?'🔒':hasQuiz?(dailyPassed.has(index)?'✓ Validé':'✨ DAY\'FI'):'— Sans défi')+'</span>';
+   button.addEventListener('click',()=>{if(!canOpen(index))return;activeDay=index;renderDay(index);syncDayfiPage();window.scrollTo({top:0,behavior:'smooth'});});
+   list.appendChild(button);
+  });
+  selector.appendChild(list);dayfiContent.appendChild(selector);
+  const day=trip.days[activeDay];
   const heading=document.createElement('div');heading.className='dayfi-page-heading';
-  const day=trip&&trip.days?trip.days[activeDay]:null;
-  heading.innerHTML='<span>LE DÉFI DU VOYAGE</span><h2>'+((day&&day.title)?esc(day.title):'DAY\'FI')+'</h2><p>'+(day&&day.date?esc(day.date):'')+'</p>';
+  heading.innerHTML='<span>LE DÉFI DU VOYAGE · JOUR '+(activeDay+1)+'</span><h2>'+esc(day.title||('Journée '+(activeDay+1)))+'</h2><p>'+esc(formatDayDate(day.date))+'</p>';
   dayfiContent.appendChild(heading);
   const challenge=content.querySelector('.gate');
   if(challenge){dayfiContent.appendChild(challenge);}
-  else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent='Aucun défi DAY\'FI n’est prévu pour cette journée. Tu peux revenir au Programme pour choisir une autre journée.';dayfiContent.appendChild(note);}
+  else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY\'FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY\'FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
  }
  if(tabProgramme)tabProgramme.addEventListener('click',()=>setActiveTab('programme'));
  if(tabDayfi)tabDayfi.addEventListener('click',()=>setActiveTab('dayfi'));
