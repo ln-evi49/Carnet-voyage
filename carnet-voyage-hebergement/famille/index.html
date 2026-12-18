@@ -743,11 +743,46 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
 .dayfi-empty{padding:20px;border:1px dashed var(--line);border-radius:16px;background:var(--paper);color:var(--muted)}
 #settings-page .settings-panel{display:block!important;position:static;width:100%;max-width:100%;margin:0;padding:20px;border-radius:20px;box-shadow:var(--shadow)}
 #settings-page .settings-panel[hidden]{display:block!important}
+
+/* Accueil animé de Tripy */
+.tripy-preview-setting{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.tripy-preview-setting h3{margin:0 0 6px;color:var(--ink)}.tripy-preview-setting p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45}
+.tripy-welcome-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 25%,#dff9f4 0,#c6e8f4 38%,#403d70 100%);overflow:auto}
+.tripy-welcome-overlay[hidden]{display:none}
+.tripy-welcome-card{position:relative;width:min(100%,440px);padding:24px 22px 22px;border-radius:28px;background:linear-gradient(155deg,#fff 0%,#f2f4ff 58%,#e8fbf7 100%);box-shadow:0 24px 80px #17163d55;text-align:center;color:#34465e;animation:tripy-card-in .65s cubic-bezier(.2,1.2,.4,1) both}
+.tripy-welcome-skip{position:absolute;right:13px;top:13px;border:0;background:#e9edf5;color:#536176;border-radius:20px;padding:8px 11px;font-weight:700;cursor:pointer}
+.tripy-scene-art{height:185px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 85%,#d5f7f0 0 20%,transparent 62%),linear-gradient(180deg,#c7e9f7,#e9eaff 70%,#d9f5ef)}
+.tripy-manta{width:205px;animation:tripy-swim 3.2s ease-in-out infinite;filter:drop-shadow(0 13px 8px #467f9850)}
+.tripy-manta svg{display:block;width:100%;height:auto}
+.tripy-bubbles{position:absolute;inset:12px 0 auto;color:#fff;font-size:26px;letter-spacing:8px;opacity:.8;animation:tripy-bubble 3s ease-in-out infinite}
+.tripy-scene-count{margin:18px 0 7px;color:#568f9c;font-size:.72rem;font-weight:900;letter-spacing:.14em}
+.tripy-welcome-card h2{margin:0 0 9px;color:#534878;font-size:1.55rem;font-weight:900}
+.tripy-welcome-card p{min-height:76px;margin:0 auto;max-width:340px;color:#536176;line-height:1.55}
+.tripy-scene-dots{display:flex;justify-content:center;gap:7px;margin:15px 0 18px}
+.tripy-scene-dots i{width:7px;height:7px;border-radius:50%;background:#cbd2df;transition:all .25s}
+.tripy-scene-dots i.active{width:22px;border-radius:9px;background:#65bfc0}
+.tripy-welcome-actions{display:flex;justify-content:center}
+.tripy-next{border:0;border-radius:15px;padding:13px 24px;background:linear-gradient(100deg,#67c9c3,#8295dc);color:white;font-weight:900;font-size:1rem;box-shadow:0 7px 18px #688bb844;cursor:pointer}
+@keyframes tripy-card-in{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tripy-swim{0%,100%{transform:translateY(5px) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes tripy-bubble{0%,100%{transform:translateY(8px);opacity:.35}50%{transform:translateY(-7px);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-bubbles{animation:none!important}}
 </style>
 </head>
 <body>
+<section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
+ <div class="tripy-welcome-card">
+  <button class="tripy-welcome-skip" id="tripy-welcome-skip" type="button" aria-label="Passer la présentation">Passer ✕</button>
+  <div class="tripy-scene-art" aria-hidden="true"><div class="tripy-bubbles">○　·　○　　·</div><div class="tripy-manta"><svg viewBox="0 0 260 170" role="img" aria-label="Illustration d'une raie manta turquoise"><path d="M130 75 C105 52 62 12 18 24 C31 60 49 103 91 112 C102 137 112 151 130 158 C148 151 158 137 169 112 C211 103 229 60 242 24 C198 12 155 52 130 75Z" fill="#63c9c5" stroke="#438f9e" stroke-width="4"/><path d="M91 112 Q130 137 169 112 Q160 153 130 158 Q100 153 91 112Z" fill="#e9fbf7"/><path d="M112 87 Q119 81 125 87 M135 87 Q141 81 148 87" fill="none" stroke="#315b70" stroke-width="5" stroke-linecap="round"/><path d="M122 101 Q130 108 138 101" fill="none" stroke="#315b70" stroke-width="3" stroke-linecap="round"/><path d="M18 24 Q4 13 3 2 M242 24 Q256 13 257 2" fill="none" stroke="#63c9c5" stroke-width="7" stroke-linecap="round"/></svg></div></div>
+  <div class="tripy-scene-count" id="tripy-scene-count">BIENVENUE · 1/4</div>
+  <h2 id="tripy-welcome-title">Coucou ! Moi, c’est Tripy.</h2>
+  <p id="tripy-welcome-copy">Je serai votre petite copilote pendant cette aventure en Indonésie.</p>
+  <div class="tripy-scene-dots" id="tripy-scene-dots"><i class="active"></i><i></i><i></i><i></i></div>
+  <div class="tripy-welcome-actions"><button type="button" class="tripy-next" id="tripy-welcome-next">Découvrir la suite →</button></div>
+ </div>
+</section>
 <main class="wrap">
- <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><button class="quicknav-trigger" id="quicknav-trigger" type="button" aria-label="Ouvrir le programme du voyage" aria-expanded="false" aria-controls="quicknav-drawer"><span class="quicknav-icon" aria-hidden="true">☷</span><span>Programme</span></button><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><div class="cover-editor"><h3>Couverture du voyage</h3><label class="theme-control" for="cover-title-input"><span>Titre</span><input id="cover-title-input" type="text" maxlength="70" placeholder="Indonésie"></label><label class="theme-control" for="cover-subtitle-input"><span>Sous-titre</span><input id="cover-subtitle-input" type="text" maxlength="100" placeholder="Laisser vide pour ne rien afficher"></label><label class="theme-control" for="cover-image-input"><span>Photo de couverture</span><input id="cover-image-input" type="file" accept="image/*"></label><button class="settings-apply" id="cover-save" type="button">Enregistrer la couverture</button><p id="cover-editor-status" aria-live="polite">La couverture est enregistrée sur cet appareil.</p></div><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p>Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
+ <div class="top"><div class="brand">✦ CARNET DE VOYAGE</div><div class="top-actions"><button class="quicknav-trigger" id="quicknav-trigger" type="button" aria-label="Ouvrir le programme du voyage" aria-expanded="false" aria-controls="quicknav-drawer"><span class="quicknav-icon" aria-hidden="true">☷</span><span>Programme</span></button><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><div class="cover-editor"><h3>Couverture du voyage</h3><label class="theme-control" for="cover-title-input"><span>Titre</span><input id="cover-title-input" type="text" maxlength="70" placeholder="Indonésie"></label><label class="theme-control" for="cover-subtitle-input"><span>Sous-titre</span><input id="cover-subtitle-input" type="text" maxlength="100" placeholder="Laisser vide pour ne rien afficher"></label><label class="theme-control" for="cover-image-input"><span>Photo de couverture</span><input id="cover-image-input" type="file" accept="image/*"></label><button class="settings-apply" id="cover-save" type="button">Enregistrer la couverture</button><p id="cover-editor-status" aria-live="polite">La couverture est enregistrée sur cet appareil.</p></div><section class="tripy-preview-setting"><h3>🐠 Ton guide et Tripy</h3><p>Revoir l’accueil animé de Tripy, comme lors d’une première visite.</p><button class="settings-apply" id="tripy-preview" type="button">🎬 Tester l’accueil de Tripy</button></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p>Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><div class="dayfi-podium" id="leaderboard-podium" aria-label="Podium des trois premiers"></div><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="cover-title-outside"><h1 id="cover-title-display">Notre voyage</h1></header>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
@@ -820,6 +855,36 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
  const programmePageList=document.getElementById('programme-page-list');
  const dayfiPage=document.getElementById('dayfi-page'),dayfiContent=document.getElementById('dayfi-content'),settingsPage=document.getElementById('settings-page');
  const PROGRAMME_SIM_KEY='familyGuideProgrammeDateSimulation:'+profile+':'+shareId;
+
+const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:'+profile+':'+shareId;
+const tripyScenes=[
+ {title:'Coucou'+(profile==='david'?' David':profile==='soline'?' Soline':'')+' ! Moi, c’est Tripy.',copy:'Je serai votre petite copilote pendant cette aventure en Indonésie. Suivez-moi, je vais vous montrer comment profiter du guide !'},
+ {title:'Votre programme',copy:'Retrouvez toutes les journées, les étapes et les fiches activités. Touchez une journée pour ouvrir directement son programme et découvrir les informations utiles.'},
+ {title:'La carte et les activités',copy:'Explorez les lieux du voyage et retrouvez les activités. Vous pourrez aussi me demander où nous en sommes et je vous aiderai à retrouver la bonne fiche.'},
+ {title:'Les DAY’FI',copy:profile==='david'?'Retrouvez les défis et les quiz du voyage, suivez les scores et découvrez le classement familial. Bonne aventure !':profile==='soline'?'Les DAY’FI vous réservent des défis et des quiz à relever au fil du voyage. À vous de jouer, et que le meilleur gagne !':'Retrouvez les petits défis et quiz du voyage, puis suivez le classement familial. Bonne aventure à tous !'}
+];
+let tripySceneIndex=0,tripyPreviewMode=false;
+function renderTripyScene(){
+ const scene=tripyScenes[tripySceneIndex];if(!scene)return;
+ document.getElementById('tripy-scene-count').textContent='BIENVENUE · '+(tripySceneIndex+1)+'/4';
+ document.getElementById('tripy-welcome-title').textContent=scene.title;
+ document.getElementById('tripy-welcome-copy').textContent=scene.copy;
+ document.querySelectorAll('#tripy-scene-dots i').forEach((dot,i)=>dot.classList.toggle('active',i===tripySceneIndex));
+ document.getElementById('tripy-welcome-next').textContent=tripySceneIndex===3?'Entrer dans le guide ✨':'Découvrir la suite →';
+}
+function openTripyWelcome(preview){
+ tripyPreviewMode=!!preview;tripySceneIndex=0;renderTripyScene();
+ const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;
+ document.body.style.overflow='hidden';
+}
+function closeTripyWelcome(){
+ const overlay=document.getElementById('tripy-welcome');overlay.hidden=true;document.body.style.overflow='';
+ if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
+}
+document.getElementById('tripy-welcome-next').addEventListener('click',()=>{if(tripySceneIndex<3){tripySceneIndex++;renderTripyScene();}else closeTripyWelcome();});
+document.getElementById('tripy-welcome-skip').addEventListener('click',closeTripyWelcome);
+document.getElementById('tripy-preview').addEventListener('click',()=>{settingsPanel.hidden=true;settingsToggle.setAttribute('aria-expanded','false');openTripyWelcome(true);});
+
 function programmeReferenceDate(){try{const saved=localStorage.getItem(PROGRAMME_SIM_KEY);if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){const parts=saved.split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2]);}}catch(e){}const d=new Date();d.setHours(0,0,0,0);return d;}
 function setupProgrammeDateSimulation(){const panel=document.getElementById('programme-date-simulator');if(!panel)return;if(profile==='soline'||!profile){panel.hidden=true;return;}panel.hidden=false;const input=document.getElementById('programme-sim-date'),reset=document.getElementById('programme-sim-reset'),status=document.getElementById('programme-sim-status');let saved='';try{saved=localStorage.getItem(PROGRAMME_SIM_KEY)||'';}catch(e){}if(input)input.value=saved;if(status)status.textContent=saved?'Simulation active : '+saved+'.':'Affichage basé sur la date réelle.';if(input)input.addEventListener('change',()=>{try{if(input.value)localStorage.setItem(PROGRAMME_SIM_KEY,input.value);else localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(status)status.textContent=input.value?'Simulation active : '+input.value+'.':'Affichage basé sur la date réelle.';renderProgrammePage();});if(reset)reset.addEventListener('click',()=>{try{localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(input)input.value='';if(status)status.textContent='Affichage basé sur la date réelle.';renderProgrammePage();});}
 function renderProgrammePage(){
@@ -1920,6 +1985,7 @@ async function loadGuide(){
   document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
+  try{if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
  }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
