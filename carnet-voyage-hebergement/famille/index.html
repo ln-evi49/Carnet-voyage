@@ -881,7 +881,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:'+profile+':'+shareId;
 const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
 const tripyStops=[
- {view:'voyage',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Je suis Tripy, ta petite raie manta guide. Voici la carte du voyage : tu peux repérer les grandes étapes et retrouver notre itinéraire.',target:'.overview-map-rail, #global-map-panel, #global-map'},
+ {view:'voyage',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Je suis Tripy, ta petite raie manta guide. Voici la carte du voyage : tu peux repérer les grandes étapes et retrouver notre itinéraire.',target:'#global-map-panel'},
  {view:'programme',count:'2 · PROGRAMME',title:'Le programme',copy:'Ici, toutes les journées sont regroupées par région. Ouvre une journée pour retrouver ses horaires, ses déplacements, ses visites et les fiches détaillées.',target:'#programme-page'},
  {view:'dayfi',count:'3 · DAY’FI',title:'Place aux défis !',copy:'Dans DAY’FI, tu retrouves les défis et les quiz du voyage. Tu peux suivre les journées à relever et découvrir le podium familial.',target:'#dayfi-page'},
  {view:'settings',count:'4 · PARAMÈTRES',title:'Un guide à ton goût',copy:'Et ici, tu retrouves les paramètres du guide et ses options de personnalisation. Voilà, tu sais où trouver l’essentiel : je t’accompagnerai pendant le voyage !',target:'#settings-page'}
