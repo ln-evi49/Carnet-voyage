@@ -1642,7 +1642,7 @@ function applyGuidePhotos(){
  const coverUrl=typeof savedCover.image==='string'&&savedCover.image.startsWith('data:image/')?savedCover.image:(firstDayPhoto?guideImageUrl(firstDayPhoto.url):(firstActivity?guideImageUrl(firstActivity.image||firstActivity.hikePhoto):''));
  const cover=document.getElementById('cover-photo');
  const credit=document.getElementById('cover-credit');
- if(coverUrl){cover.src=coverUrl;cover.hidden=false;}else{cover.removeAttribute('src');cover.hidden=true;}
+ if(coverUrl){cover.src=coverUrl;cover.hidden=false;const hero=cover.closest('.hero-cover');const setRatio=()=>{if(hero&&cover.naturalWidth&&cover.naturalHeight)hero.style.aspectRatio=cover.naturalWidth+'/'+cover.naturalHeight;};if(cover.complete)setRatio();else cover.addEventListener('load',setRatio,{once:true});}else{cover.removeAttribute('src');cover.hidden=true;}
  if(credit)credit.hidden=true;
  document.querySelectorAll('.stage-card[data-region]').forEach(card=>{
   const region=card.dataset.region;
