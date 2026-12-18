@@ -813,7 +813,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
    button.addEventListener('click',()=>{if(!canOpen(index))return;activeDay=index;renderDay(index);syncDayfiPage();window.scrollTo({top:0,behavior:'smooth'});});
    list.appendChild(button);
   });
-  const podium=document.createElement('div');podium.className='dayfi-podium';podium.id='dayfi-podium';podium.textContent='🏆 Le podium se remplit dès les premiers défis !';selector.appendChild(list);selector.appendChild(podium);dayfiContent.appendChild(selector);
+  const podium=document.createElement('div');podium.className='dayfi-podium';podium.id='dayfi-podium';podium.textContent='🏆 Le podium se remplit dès les premiers défis !';selector.appendChild(podium);selector.appendChild(list);dayfiContent.appendChild(selector);
   const day=trip.days[activeDay];
   const heading=document.createElement('div');heading.className='dayfi-page-heading';
   heading.innerHTML='<span>LE DÉFI DU VOYAGE · JOUR '+(activeDay+1)+'</span><h2>'+esc(day.title||('Journée '+(activeDay+1)))+'</h2><p>'+esc(formatDayDate(day.date))+'</p>';
