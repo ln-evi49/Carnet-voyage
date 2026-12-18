@@ -544,6 +544,14 @@
     padding:36px 10px;border:1.5px dashed var(--line);border-radius:var(--radius);
   }
 
+  .voice-activity-box{margin:12px 0 16px;padding:13px;border:1.5px solid var(--day-highlight,var(--line));border-radius:14px;background:var(--paper-raised);}
+  .voice-activity-title{font-weight:800;font-size:14px;margin-bottom:4px;}
+  .voice-activity-box p{font-size:12px;color:var(--ink-soft);margin:0 0 9px;}
+  .voice-activity-box textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;}
+  .voice-activity-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .voice-activity-actions .btn{flex:1;min-width:120px;}
+  #voiceActivityStatus{font-size:11px;color:var(--ink-soft);margin-top:8px;}
+  #voiceActivityRecord.recording{background:#B94155;color:white;}
   .add-activity-btn{
     width:100%;padding:13px;border-radius:var(--radius);
     border:1.5px dashed var(--ink-soft);background:transparent;
@@ -1150,6 +1158,16 @@
 <div class="overlay" id="actOverlay">
   <div class="modal">
     <div class="activity-editor-header"><h3 id="actModalTitle">Nouvelle activité</h3></div>
+    <section class="voice-activity-box" aria-label="Création par dictée">
+      <div class="voice-activity-title">🎙️ Créer l’activité en la dictant</div>
+      <p>Décris naturellement l’activité : ce que vous faites, où, quand, combien de temps…</p>
+      <textarea id="voiceActivityText" rows="3" placeholder="Ex. Le matin à 9 heures, visite guidée du temple pendant deux heures à Yogyakarta."></textarea>
+      <div class="voice-activity-actions">
+        <button type="button" class="btn ghost" id="voiceActivityRecord" onclick="toggleActivityDictation()">🎤 Dicter</button>
+        <button type="button" class="btn primary" onclick="applyActivityDictation()">✨ Remplir les champs</button>
+      </div>
+      <div id="voiceActivityStatus" aria-live="polite">Tu pourras vérifier et corriger chaque champ avant d’enregistrer.</div>
+    </section>
 
     <div class="activity-editor-sections">
       <div class="activity-editor-primary">
@@ -5273,6 +5291,72 @@ function closeActModal(){
   }
   document.getElementById('actOverlay').classList.remove('active');
   editingActivity = null;
+}
+let activityDictationRecognition=null;
+function toggleActivityDictation(){
+  const status=document.getElementById('voiceActivityStatus');
+  const button=document.getElementById('voiceActivityRecord');
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    status.textContent="La dictée intégrée n’est pas disponible dans ce navigateur. Tu peux utiliser le micro du clavier dans la zone de texte.";
+    document.getElementById('voiceActivityText').focus();
+    return;
+  }
+  if(activityDictationRecognition){
+    try{activityDictationRecognition.stop();}catch(e){}
+    activityDictationRecognition=null;
+    button.classList.remove('recording');
+    button.textContent='🎤 Dicter';
+    status.textContent='Dictée arrêtée. Tu peux compléter le texte puis remplir les champs.';
+    return;
+  }
+  const recognition=new SpeechRecognition();
+  activityDictationRecognition=recognition;
+  recognition.lang='fr-FR';recognition.continuous=true;recognition.interimResults=true;
+  const input=document.getElementById('voiceActivityText');
+  const initial=input.value.trim();
+  button.classList.add('recording');button.textContent='⏹ Arrêter';
+  status.textContent='Je t’écoute…';
+  recognition.onresult=(event)=>{
+    let finalText='',interim='';
+    for(let i=event.resultIndex;i<event.results.length;i++){
+      const part=event.results[i][0].transcript;
+      if(event.results[i].isFinal)finalText+=part+' ';else interim+=part;
+    }
+    if(finalText)input.value=(initial?initial+' ':'')+finalText.trim()+(interim?' '+interim:'');
+    else if(interim)input.value=(initial?initial+' ':'')+interim;
+  };
+  recognition.onerror=(event)=>{status.textContent=event.error==='not-allowed'?'Autorise le micro dans ton navigateur pour utiliser la dictée.':'La dictée a rencontré un problème. Tu peux aussi utiliser le micro de ton clavier.';};
+  recognition.onend=()=>{activityDictationRecognition=null;button.classList.remove('recording');button.textContent='🎤 Dicter';if(status.textContent==='Je t’écoute…')status.textContent='Dictée terminée. Relis le texte puis remplis les champs.';};
+  try{recognition.start();}catch(e){activityDictationRecognition=null;button.classList.remove('recording');button.textContent='🎤 Dicter';status.textContent='Impossible de démarrer le micro. Essaie le micro du clavier.';}
+}
+function applyActivityDictation(){
+  const raw=(document.getElementById('voiceActivityText').value||'').replace(/\\s+/g,' ').trim();
+  const status=document.getElementById('voiceActivityStatus');
+  if(!raw){status.textContent='Dicte ou écris d’abord une description.';return;}
+  const low=raw.toLocaleLowerCase('fr');
+  const set=(id,value)=>{const el=document.getElementById(id);if(el&&value)el.value=value;};
+  const titleMatch=raw.match(/(?:activité|visite|excursion|balade|randonnée|transfert|trajet|repas|déjeuner|dîner|diner|temple|musée|musee|plage|bateau|snorkeling|plongée|plongee)\\s+(?:de|du|des|à|au|aux|sur|vers)?\\s*([^,.!?;]+)/i);
+  let title=titleMatch?titleMatch[0].trim():raw.split(/[.!?;]/)[0].trim();
+  title=title.replace(/^(?:et ensuite|puis|après)\\s+/i,'');
+  if(title.length>85)title=title.slice(0,82).trim()+'…';
+  set('fTitle',title);
+  const start=low.match(/(?:vers|à|a|départ à|depart à|de)\\s*(\\d{1,2})(?:h|:)(\\d{2})?/);
+  if(start)set('fTimeStart',String(start[1]).padStart(2,'0')+':'+String(start[2]||'00').padStart(2,'0'));
+  const end=low.match(/(?:jusqu’à|jusqu'à|jusque|fin à|termine à|terminer à)\\s*(\\d{1,2})(?:h|:)(\\d{2})?/);
+  if(end)set('fTimeEnd',String(end[1]).padStart(2,'0')+':'+String(end[2]||'00').padStart(2,'0'));
+  const duration=low.match(/(?:pendant|durée de|duree de|environ|durant)\\s*(\\d+(?:[,.]\\d+)?)\\s*(heures?|h|minutes?|min)/);
+  if(duration)set('fDuration',duration[1].replace(',','.')+' '+(duration[2].startsWith('m')?'min':'h'));
+  const address=raw.match(/(?:adresse|situé à|située à|situé au|située au)\\s+([^,.!?;]+)/i);
+  if(address)set('fAddress',address[1].trim());
+  const category=low.includes('hôtel')||low.includes('hotel')||low.includes('logement')||low.includes('nuit')?'hebergement':
+    /avion|vol |aéroport|aeroport|train|bus|ferry|bateau|transfert|trajet|voiture|taxi/.test(low)?'transport':
+    /déjeuner|dejeuner|dîner|diner|restaurant|repas|petit-déjeuner|petit déjeuner/.test(low)?'repas':
+    /visite|temple|musée|musee|monument|grott|plage|randonnée|randonnee|balade|excursion|snorkeling|plongée|plongee|cascade/.test(low)?'visite':'autre';
+  pickedCat=category;pickedIcon=DEFAULT_ICON_FOR_CAT[category]||'etape';renderCatPicker();renderIconSelect();
+  const notes=document.getElementById('fInfo');
+  if(notes&&!notes.value.trim())notes.value=raw;
+  status.textContent='Champs préremplis. Vérifie le titre, la catégorie, les horaires et les informations, puis complète ce qui manque avant Enregistrer.';
 }
 function saveActivity(){
   const currency=document.getElementById('fPriceCurrency').value||'EUR';
