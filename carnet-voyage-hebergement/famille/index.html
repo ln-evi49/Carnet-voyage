@@ -685,6 +685,9 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
 .tab-page-title h1{font:700 clamp(2rem,7vw,3rem)/1.08 var(--font-heading,'Fredoka',sans-serif);margin:7px 0;color:var(--ink)}
 .tab-page-title p{margin:0;color:var(--muted)}
 body[data-view="programme"] .wrap,body[data-view="dayfi"] .wrap,body[data-view="settings"] .wrap{display:none}
+body[data-view="journee"] .wrap{display:none}body[data-view="journee"] #journee-page{display:block}
+.journee-back{border:0;background:var(--palette-soft,#f3eafa);color:var(--palette-accent,var(--lav-dark));padding:10px 14px;border-radius:12px;font-weight:800;margin:0 0 16px;cursor:pointer}
+#journee-page-content .day{display:block}
 body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,body[data-view="settings"] #settings-page{display:block}
 .programme-page-list{display:flex;flex-direction:column;gap:18px}
 .programme-page-list .quicknav-region{gap:7px}
@@ -726,6 +729,7 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
  <section class="day" id="day-content" aria-live="polite"></section>
  <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
 </main>
+<section class="tab-page journee-page" id="journee-page" aria-label="Programme de la journée"><div class="tab-page-inner"><button type="button" class="journee-back" id="journee-back">← Retour au programme</button><div class="tab-page-title"><span id="journee-page-date">VOTRE VOYAGE</span><h1 id="journee-page-title">Programme du jour</h1></div><div id="journee-page-content"></div></div></section>
 <section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
 <section class="tab-page dayfi-page" id="dayfi-page" aria-label="Défi DAY'FI"><div class="tab-page-inner"><div class="tab-page-title"><span>✨ L’AVENTURE CONTINUE</span><h1>DAY'FI</h1><p>Les défis et quiz de votre voyage.</p></div><div id="dayfi-content"></div></div></section>
 <section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez l’apparence et la couverture de votre guide.</p></div></div></section>
@@ -784,13 +788,13 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
  function renderProgrammePage(){
   if(!programmePageList||!trip||!Array.isArray(trip.days))return;
   const source=document.getElementById('quicknav-list');if(source){programmePageList.innerHTML=source.innerHTML;}
-  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){setActiveTab('journee');renderDay(index);window.scrollTo({top:0,behavior:'smooth'});}}));
+  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){activeDay=index;setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});}}));
  }
  function setActiveTab(name){
   currentView=name;document.body.dataset.view=name;
   document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active',b.id==='tab-'+(name==='journee'?'programme':name)));
   if(name==='programme'){renderProgrammePage();window.scrollTo({top:0,behavior:'smooth'});}
-  if(name==='journee'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);}
+  if(name==='journee'){const target=document.getElementById('journee-page-content');if(target&&content&&content.parentElement!==target)target.appendChild(content);const day=trip&&trip.days&&trip.days[activeDay];const title=document.getElementById('journee-page-title'),date=document.getElementById('journee-page-date');if(day){if(title)title.textContent=day.title||('Journée '+(activeDay+1));if(date)date.textContent='JOUR '+(activeDay+1)+' · '+formatDayDate(day.date);renderDay(activeDay);}}
   if(name==='dayfi'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);else syncDayfiPage();refreshLeaderboard();}
   if(name==='settings'){if(settingsPanel)settingsPanel.hidden=false;}
  }
@@ -824,6 +828,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
   if(challenge){dayfiContent.appendChild(challenge);}
   else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY\'FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY\'FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
  }
+ const journeeBack=document.getElementById('journee-back');if(journeeBack)journeeBack.addEventListener('click',()=>setActiveTab('programme'));
  if(tabProgramme)tabProgramme.addEventListener('click',()=>setActiveTab('programme'));
  if(tabDayfi)tabDayfi.addEventListener('click',()=>setActiveTab('dayfi'));
  if(tabSettings)tabSettings.addEventListener('click',()=>setActiveTab('settings'));
