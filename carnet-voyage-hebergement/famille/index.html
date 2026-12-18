@@ -1222,11 +1222,8 @@ function loadSelectedCarnetDay(index){
  document.querySelector('.hero .eyebrow').textContent=liveTrip.tripPlace||'INDONÉSIE · ÉTÉ 2027';
  document.getElementById('hero-subtitle').textContent=liveTrip.tripPlace||'Java, Bali et les îles';
  const cover=document.getElementById('cover-photo');
- const isDisplayImage=value=>typeof value==='string'&&/^(https?:\/\/|data:image\/)/i.test(value);
- const dayPhoto=(Array.isArray(day.photos)?day.photos:[]).find(p=>p&&isDisplayImage(p.url));
- const coverActivity=day.activities.find(a=>a&&isDisplayImage(a.image||a.hikePhoto))||liveTrip.days.flatMap(d=>Array.isArray(d.activities)?d.activities:[]).find(a=>a&&isDisplayImage(a.image||a.hikePhoto));
- const coverUrl=dayPhoto?dayPhoto.url:(coverActivity?(coverActivity.image||coverActivity.hikePhoto):'');
- if(coverUrl){cover.src=coverUrl;cover.hidden=false;const hero=cover.closest('.hero-cover');const setRatio=()=>{if(hero&&cover.naturalWidth&&cover.naturalHeight)hero.style.aspectRatio=cover.naturalWidth+'/'+cover.naturalHeight;};if(cover.complete)setRatio();else cover.addEventListener('load',setRatio,{once:true});}else{cover.removeAttribute('src');cover.hidden=true;}
+ // La couverture Indonésie est permanente : le chargement d'une journée ne doit jamais l'effacer.
+ setPermanentCover(cover);
  const stageImages=[...document.querySelectorAll('.stage-card')];
  const regions=[...new Set(liveTrip.days.map(d=>String(d.region||'').trim()).filter(Boolean))];
  stageImages.forEach((card,i)=>{
