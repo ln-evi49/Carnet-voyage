@@ -404,6 +404,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 :root[data-theme="dark"] .bottom-tabs{background:color-mix(in srgb,#211c29 94%,transparent);border-color:#51465f}
 :root[data-theme="dark"] .bottom-tab.active{background:#40334e;color:#eadcf8}
 @media(prefers-color-scheme:dark){:root[data-theme="system"] .bottom-tabs{background:color-mix(in srgb,#211c29 94%,transparent);border-color:#51465f}:root[data-theme="system"] .bottom-tab.active{background:#40334e;color:#eadcf8}}
+
+/* Les zones géographiques sont réservées à l’onglet Programme. */
+.trip-overview,.overview-map-rail{display:none!important}
 </style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
