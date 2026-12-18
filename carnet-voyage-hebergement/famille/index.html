@@ -306,6 +306,19 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .overview-map-top p{margin:4px 0 0;color:var(--muted);font-size:.78rem}
 .overview-map-badge{flex:none;padding:7px 10px;border-radius:99px;background:#123d3a;color:white;font-size:.65rem;font-weight:850;letter-spacing:.06em}
 .guide-map.overview-map{height:clamp(290px,55vw,490px);border-radius:0;background:#183c42}
+/* Carte satellite fixe : une seule image exportée, avec trajet et repères superposés. */
+.static-satellite-frame{position:relative;width:100%;height:clamp(300px,58vw,470px);overflow:hidden;background:linear-gradient(145deg,#c8d9d4,#8faeaa);isolation:isolate}
+.static-satellite-frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.static-satellite-frame>img.is-failed{display:none}
+.static-satellite-frame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.static-satellite-route{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.static-satellite-route-core{fill:none;stroke:#7652a6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 8}
+.static-satellite-marker{position:absolute;z-index:2;transform:translate(-50%,-50%);width:34px;height:34px;border:3px solid #fff;border-radius:50%;background:#7652a6;color:#fff;font-size:13px;font-weight:900;box-shadow:0 3px 12px #1118;cursor:pointer}
+.static-satellite-marker:active{transform:translate(-50%,-50%) scale(1.12)}
+.static-satellite-label{position:absolute;z-index:1;transform:translate(13px,-50%);max-width:145px;padding:5px 8px;border-radius:9px;background:#fffF;color:#26333a;font-size:11px;font-weight:850;box-shadow:0 2px 9px #1114;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.static-satellite-credit{position:absolute;right:7px;bottom:6px;z-index:3;padding:3px 6px;border-radius:5px;background:#172b35b8;color:#fff;font-size:9px}
+.static-satellite-empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#243a40;text-align:center;font-weight:750}
+
 .overview-map-rail{display:flex;gap:9px;overflow-x:auto;padding:13px 14px 16px;scroll-snap-type:x mandatory;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--lav) 9%,var(--card)))}
 .overview-map-stop{flex:0 0 190px;display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 5px 16px #211a3010;scroll-snap-align:start;cursor:pointer}
 .overview-map-stop-number{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#164f5c;color:white;font-weight:900}
@@ -1228,6 +1241,43 @@ function makeGuideMap(containerId,mode){
  setTimeout(()=>{try{map.invalidateSize(true);}catch(e){}},180);
  return map;
 }
+async function renderStaticSatelliteMap(containerId,stops,regionLabel,onSelect){
+ const el=document.getElementById(containerId);if(!el)return;
+ el.classList.add('static-satellite-frame');
+ el.innerHTML='<div class="static-satellite-empty">Préparation de l’image satellite…</div>';
+ if(!stops.length){el.innerHTML='<div class="static-satellite-empty">Ajoute les adresses des étapes dans le carnet pour les positionner sur la carte.</div>';return;}
+ const points=[];
+ for(let i=0;i<stops.length;i++){
+  const stop=stops[i];
+  const point=stop.lat&&stop.lng?{lat:Number(stop.lat),lng:Number(stop.lng)}:await geocodePlace(stop.address,regionLabel);
+  if(point&&Number.isFinite(point.lat)&&Number.isFinite(point.lng))points.push({...point,stop,number:i+1});
+ }
+ if(!document.getElementById(containerId))return;
+ if(!points.length){el.innerHTML='<div class="static-satellite-empty">Les lieux n’ont pas pu être localisés. Vérifie la connexion Internet et les adresses du carnet.</div>';return;}
+ // Emprise calculée sur les étapes réelles, avec une marge pour voir les îles alentour.
+ const lats=points.map(p=>p.lat),lngs=points.map(p=>p.lng);
+ let minLat=Math.min(...lats)-.65,maxLat=Math.max(...lats)+.65,minLng=Math.min(...lngs)-.75,maxLng=Math.max(...lngs)+.75;
+ const aspect=1.9,midLat=(minLat+maxLat)/2;
+ let latSpan=maxLat-minLat,lngSpan=maxLng-minLng;
+ if(lngSpan/latSpan>aspect)latSpan=lngSpan/aspect;else lngSpan=latSpan*aspect;
+ minLat=midLat-latSpan/2;maxLat=midLat+latSpan/2;
+ const midLng=(minLng+maxLng)/2;minLng=midLng-lngSpan/2;maxLng=midLng+lngSpan/2;
+ const x=p=>(p.lng-minLng)/lngSpan*100,y=p=>(maxLat-p.lat)/latSpan*100;
+ const bbox=[minLng,minLat,maxLng,maxLat].map(v=>v.toFixed(5)).join(',');
+ const imageUrl='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='+encodeURIComponent(bbox)+'&bboxSR=4326&imageSR=4326&size=1400%2C740&format=jpg&f=image';
+ const route=points.map(p=>x(p).toFixed(2)+','+y(p).toFixed(2)).join(' ');
+ el.innerHTML='<img alt="Vue satellite du parcours en Indonésie" loading="eager"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="static-satellite-route" points="'+route+'"></polyline><polyline class="static-satellite-route-core" points="'+route+'"></polyline></svg><span class="static-satellite-credit">Imagerie satellite · Esri</span>';
+ const img=el.querySelector('img');img.src=imageUrl;
+ img.onerror=()=>{img.classList.add('is-failed');const note=document.createElement('div');note.className='static-satellite-empty';note.textContent='L’image satellite ne répond pas pour le moment. Les étapes restent accessibles dans la liste ci-dessous.';el.appendChild(note);};
+ points.forEach(p=>{
+  const left=x(p),top=y(p),button=document.createElement('button');button.type='button';button.className='static-satellite-marker';button.style.left=left+'%';button.style.top=top+'%';button.textContent=String(p.number);button.title=p.stop.label||('Étape '+p.number);button.setAttribute('aria-label',button.title);
+  if(typeof onSelect==='function')button.addEventListener('click',()=>onSelect(p.stop));
+  el.appendChild(button);
+  const label=document.createElement('span');label.className='static-satellite-label';label.style.left=left+'%';label.style.top=top+'%';label.textContent=p.stop.shortLabel||p.stop.label||('Étape '+p.number);el.appendChild(label);
+ });
+ const status=document.getElementById(containerId+'-status');
+ if(status)status.textContent=points.length+' repère'+(points.length>1?'s':'')+' positionné'+(points.length>1?'s':'')+' sur une image satellite fixe · trajet indicatif.';
+}
 function markerIcon(number){
  return window.L.divIcon({className:'',html:'<div class="guide-map-marker"><span>'+String(number)+'</span></div>',iconSize:[30,30],iconAnchor:[15,27]});
 }
@@ -1589,10 +1639,10 @@ function buildOverview(){
   overviewStops.push({address:region.mapAddress,label:region.label+' · grande étape',dayIndex:days[0].i,regional:true});
  });
  overviewStops.sort((a,b)=>a.dayIndex-b.dayIndex);
- overviewPanel.innerHTML='<div class="overview-map-top"><div><span class="overview-map-eyebrow">LE PARCOURS EN UN COUP D’ŒIL</span><h3>Notre itinéraire</h3><p>Les journées et grandes régions reliées dans l’ordre du voyage</p></div><span class="overview-map-badge">✦ SATELLITE</span></div><div id="global-map" class="guide-map overview-map" role="img" aria-label="Carte satellite générale du voyage"></div><p class="guide-map-status" id="global-map-status">'+(overviewStops.length?'Préparation de votre parcours…':'Les points apparaîtront dès que les adresses des journées seront renseignées.')+'</p><div class="overview-map-rail" id="overview-map-rail">'+regions.map((region,i)=>{const days=trip.days.filter(d=>regionKey(d.region)===region.id);return '<button type="button" class="overview-map-stop" data-overview-region="'+esc(region.id)+'"><span class="overview-map-stop-number">'+(i+1)+'</span><span><strong>'+esc(region.label)+'</strong><small>'+(days.length?days.length+' journée'+(days.length>1?'s':''):'À compléter')+'</small></span><span class="overview-map-chevron">›</span></button>';}).join('')+'</div><details class="overview-days-disclosure"><summary><span><strong>Toutes les journées</strong><small>'+trip.days.length+' étapes · ouvrir le programme directement</small></span><span class="overview-days-chevron">⌄</span></summary><div class="overview-day-rail"><div class="overview-day-rail-heading"><strong>Les journées du voyage</strong><small>Choisis une journée pour ouvrir son programme</small></div>'+trip.days.map((d,i)=>{const hasAddress=!!(d.morningAddress||(Array.isArray(d.activities)&&d.activities.some(a=>a&&(a.meetingAddress||a.address))));return '<button type="button" class="overview-day-stop" data-overview-day="'+i+'"><span class="overview-day-stop-number">'+(i+1)+'</span><span class="overview-day-stop-copy"><strong>'+esc(d.title||('Journée '+(i+1)))+'</strong><small>'+esc(d.date||'')+(d.region?' · '+esc((stageDefs.find(x=>x.id===regionKey(d.region))||{label:regionLabel(d.region)}).label):'')+'</small></span><span class="overview-day-stop-state">'+(hasAddress?'⌖':'À localiser')+'</span></button>';}).join('')+'</div></details>';
+ overviewPanel.innerHTML='<div class="overview-map-top"><div><span class="overview-map-eyebrow">LE PARCOURS EN UN COUP D’ŒIL</span><h3>Notre itinéraire</h3><p>Les étapes du voyage repérées sur une image satellite fixe</p></div><span class="overview-map-badge">✦ SATELLITE</span></div><div id="global-map" class="static-satellite-frame" role="group" aria-label="Image satellite fixe du parcours avec étapes numérotées"></div><p class="guide-map-status" id="global-map-status">'+(overviewStops.length?'Préparation de votre parcours…':'Les points apparaîtront dès que les adresses des journées seront renseignées.')+'</p><div class="overview-map-rail" id="overview-map-rail">'+regions.map((region,i)=>{const days=trip.days.filter(d=>regionKey(d.region)===region.id);return '<button type="button" class="overview-map-stop" data-overview-region="'+esc(region.id)+'"><span class="overview-map-stop-number">'+(i+1)+'</span><span><strong>'+esc(region.label)+'</strong><small>'+(days.length?days.length+' journée'+(days.length>1?'s':''):'À compléter')+'</small></span><span class="overview-map-chevron">›</span></button>';}).join('')+'</div><details class="overview-days-disclosure"><summary><span><strong>Toutes les journées</strong><small>'+trip.days.length+' étapes · ouvrir le programme directement</small></span><span class="overview-days-chevron">⌄</span></summary><div class="overview-day-rail"><div class="overview-day-rail-heading"><strong>Les journées du voyage</strong><small>Choisis une journée pour ouvrir son programme</small></div>'+trip.days.map((d,i)=>{const hasAddress=!!(d.morningAddress||(Array.isArray(d.activities)&&d.activities.some(a=>a&&(a.meetingAddress||a.address))));return '<button type="button" class="overview-day-stop" data-overview-day="'+i+'"><span class="overview-day-stop-number">'+(i+1)+'</span><span class="overview-day-stop-copy"><strong>'+esc(d.title||('Journée '+(i+1)))+'</strong><small>'+esc(d.date||'')+(d.region?' · '+esc((stageDefs.find(x=>x.id===regionKey(d.region))||{label:regionLabel(d.region)}).label):'')+'</small></span><span class="overview-day-stop-state">'+(hasAddress?'⌖':'À localiser')+'</span></button>';}).join('')+'</div></details>';
  overviewPanel.querySelectorAll('[data-overview-region]').forEach(button=>button.addEventListener('click',()=>{const target=grid.querySelector('[data-region="'+button.dataset.overviewRegion+'"]');if(target)target.click();}));
  overviewPanel.querySelectorAll('[data-overview-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.overviewDay);if(!Number.isInteger(index))return;syncOverviewDaySelection(index,true);if(canOpen(index))renderDay(index);else{const day=trip.days[index],date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null,status=document.getElementById('global-map-status');if(status)status.textContent=unlockDate?'Cette journée sera accessible le '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Cette journée est verrouillée par le DAY\'FI obligatoire de la veille.';}}));
- if(overviewStops.length)renderGuideMap('global-map',overviewStops,'satellite','Indonésie',stop=>{if(Number.isInteger(stop.dayIndex)){syncOverviewDaySelection(stop.dayIndex,true);if(canOpen(stop.dayIndex))renderDay(stop.dayIndex);else{const status=document.getElementById('global-map-status');if(status)status.textContent='Cette journée est encore verrouillée.';}}});
+ if(overviewStops.length)renderStaticSatelliteMap('global-map',overviewStops,'Indonésie',stop=>{if(Number.isInteger(stop.dayIndex)){syncOverviewDaySelection(stop.dayIndex,true);if(canOpen(stop.dayIndex))renderDay(stop.dayIndex);else{const status=document.getElementById('global-map-status');if(status)status.textContent='Cette journée est encore verrouillée.';}}});
  let panel=document.getElementById('region-map-panel');
  if(!panel){panel=document.createElement('section');panel.id='region-map-panel';panel.className='guide-map-panel';grid.insertAdjacentElement('afterend',panel);}
  panel.hidden=true;
@@ -1612,14 +1662,14 @@ function renderRegionMap(regionId){
  const days=trip.days.map((d,i)=>({d,i})).filter(x=>regionKey(x.d.region)===regionKey(regionId));
  const stops=days.map(x=>{const a=(Array.isArray(x.d.activities)?x.d.activities:[]).find(v=>v&&(v.meetingAddress||v.address));return a?{address:a.meetingAddress||a.address,label:'Jour '+(x.i+1)+' · '+(x.d.title||a.title||'Étape'),dayIndex:x.i}:x.d.morningAddress?{address:x.d.morningAddress,label:'Jour '+(x.i+1)+' · '+(x.d.title||'Étape'),dayIndex:x.i}:null;}).filter(Boolean);
  const panel=document.getElementById('region-map-panel');if(!panel)return;
- panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les grandes étapes du séjour, reliées dans l’ordre du voyage</small></div><span class="guide-map-chip">VUE SATELLITE</span></div><div id="region-map" class="guide-map" role="img" aria-label="Carte satellite de '+esc(label)+'"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées localisées</span><span>Tracé indicatif entre les étapes</span></div><div class="region-day-list"><strong>Les journées de cette étape</strong><div>'+days.map(x=>'<button type="button" class="region-day-link" data-region-day="'+x.i+'"><span>J'+(x.i+1)+'</span><span>'+esc(x.d.title||'Journée '+(x.i+1))+'</span><small>'+(stops.some(stop=>stop.dayIndex===x.i)?'⌖ sur la carte':'Lieu à préciser')+'</small></button>').join('')+'</div></div>';
+ panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les étapes du séjour sur une image satellite enregistrée</small></div><span class="guide-map-chip">IMAGE SATELLITE</span></div><div id="region-map" class="static-satellite-frame" role="group" aria-label="Image satellite fixe de '+esc(label)+' avec étapes numérotées"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées localisées</span><span>Tracé indicatif entre les étapes</span></div><div class="region-day-list"><strong>Les journées de cette étape</strong><div>'+days.map(x=>'<button type="button" class="region-day-link" data-region-day="'+x.i+'"><span>J'+(x.i+1)+'</span><span>'+esc(x.d.title||'Journée '+(x.i+1))+'</span><small>'+(stops.some(stop=>stop.dayIndex===x.i)?'⌖ sur la carte':'Lieu à préciser')+'</small></button>').join('')+'</div></div>';
  if(!stops.length){
   const fallback={java:'Yogyakarta, Java, Indonesia',ubud:'Ubud, Bali, Indonesia',penida:'Nusa Penida, Bali, Indonesia',gili:'Gili Trawangan, Indonesia',bali:'Denpasar, Bali, Indonesia'};
   const firstDay=days[0];
   if(firstDay&&fallback[regionId])stops.push({address:fallback[regionId],label:label+' · grande étape',dayIndex:firstDay.i,regional:true});
  }
  panel.querySelectorAll('[data-region-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.regionDay);if(Number.isInteger(index)&&canOpen(index))renderDay(index);}));
- if(stops.length)renderGuideMap('region-map',stops,'satellite',label,stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex))renderDay(stop.dayIndex);});
+ if(stops.length)renderStaticSatelliteMap('region-map',stops,label,stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex))renderDay(stop.dayIndex);});
 }
 function renderNav(){
  nav.innerHTML='';dayButtons=[];
