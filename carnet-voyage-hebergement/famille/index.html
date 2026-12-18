@@ -744,41 +744,63 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
 #settings-page .settings-panel{display:block!important;position:static;width:100%;max-width:100%;margin:0;padding:20px;border-radius:20px;box-shadow:var(--shadow)}
 #settings-page .settings-panel[hidden]{display:block!important}
 
-/* Accueil animé de Tripy */
-.tripy-preview-setting{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.tripy-preview-setting h3{margin:0 0 6px;color:var(--ink)}.tripy-preview-setting p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45}
-.tripy-welcome-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 25%,#dff9f4 0,#c6e8f4 38%,#403d70 100%);overflow:auto}
+/* Présentation animée de Tripy */
+.tripy-welcome-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,3vw,26px);background:linear-gradient(180deg,#172e4b22,#172e4b66);overflow:auto}
 .tripy-welcome-overlay[hidden]{display:none}
-.tripy-welcome-card{position:relative;width:min(100%,440px);padding:24px 22px 22px;border-radius:28px;background:linear-gradient(155deg,#fff 0%,#f2f4ff 58%,#e8fbf7 100%);box-shadow:0 24px 80px #17163d55;text-align:center;color:#34465e;animation:tripy-card-in .65s cubic-bezier(.2,1.2,.4,1) both}
-.tripy-welcome-skip{position:absolute;right:13px;top:13px;border:0;background:#e9edf5;color:#536176;border-radius:20px;padding:8px 11px;font-weight:700;cursor:pointer}
-.tripy-scene-art{height:185px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 85%,#d5f7f0 0 20%,transparent 62%),linear-gradient(180deg,#c7e9f7,#e9eaff 70%,#d9f5ef)}
-.tripy-manta{width:205px;animation:tripy-swim 3.2s ease-in-out infinite;filter:drop-shadow(0 13px 8px #467f9850)}
-.tripy-manta svg{display:block;width:100%;height:auto}
-.tripy-bubbles{position:absolute;inset:12px 0 auto;color:#fff;font-size:26px;letter-spacing:8px;opacity:.8;animation:tripy-bubble 3s ease-in-out infinite}
-.tripy-scene-count{margin:18px 0 7px;color:#568f9c;font-size:.72rem;font-weight:900;letter-spacing:.14em}
-.tripy-welcome-card h2{margin:0 0 9px;color:#534878;font-size:1.55rem;font-weight:900}
-.tripy-welcome-card p{min-height:76px;margin:0 auto;max-width:340px;color:#536176;line-height:1.55}
-.tripy-scene-dots{display:flex;justify-content:center;gap:7px;margin:15px 0 18px}
-.tripy-scene-dots i{width:7px;height:7px;border-radius:50%;background:#cbd2df;transition:all .25s}
-.tripy-scene-dots i.active{width:22px;border-radius:9px;background:#65bfc0}
-.tripy-welcome-actions{display:flex;justify-content:center}
-.tripy-next{border:0;border-radius:15px;padding:13px 24px;background:linear-gradient(100deg,#67c9c3,#8295dc);color:white;font-weight:900;font-size:1rem;box-shadow:0 7px 18px #688bb844;cursor:pointer}
-@keyframes tripy-card-in{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes tripy-swim{0%,100%{transform:translateY(5px) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
-@keyframes tripy-bubble{0%,100%{transform:translateY(8px);opacity:.35}50%{transform:translateY(-7px);opacity:.9}}
-@media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-bubbles{animation:none!important}}
+.tripy-welcome-card{position:relative;width:min(100%,520px);margin:clamp(12px,5vh,48px) auto 18px;padding:15px 16px 16px;border:1px solid #ffffffbd;border-radius:25px;background:linear-gradient(145deg,#fff 0%,#f2f4ff 58%,#e6fbf7 100%);box-shadow:0 18px 55px #14233c55;color:#34465e;text-align:left;animation:tripy-card-in .55s cubic-bezier(.2,1.2,.4,1) both}
+.tripy-welcome-skip{position:absolute;right:12px;top:12px;z-index:3;border:0;background:#e9edf5;color:#536176;border-radius:20px;padding:8px 11px;font-weight:800;cursor:pointer}
+.tripy-tour-stage{height:clamp(138px,24vh,205px);position:relative;overflow:hidden;border-radius:19px;background:radial-gradient(ellipse at 50% 95%,#c9f4ed 0 15%,transparent 62%),linear-gradient(180deg,#bfe5f4,#e8edff 68%,#d7f5ee)}
+.tripy-waterline{position:absolute;inset:auto -10% 12px;height:26px;border-top:2px solid #fff9;border-radius:50%;opacity:.75}
+.tripy-manta{position:absolute;width:clamp(150px,40vw,215px);left:50%;top:48%;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 8px #467f9850);animation:tripy-swim-across 4.5s ease-in-out infinite}
+.tripy-manta svg{display:block;width:100%;height:auto;overflow:visible}
+.tripy-wing-left{transform-box:fill-box;transform-origin:100% 20%;animation:tripy-wing-left 1.15s ease-in-out infinite alternate}
+.tripy-wing-right{transform-box:fill-box;transform-origin:0% 20%;animation:tripy-wing-right 1.15s ease-in-out infinite alternate}
+.tripy-tail{transform-origin:10% 50%;animation:tripy-tail 1.2s ease-in-out infinite}
+.tripy-bubble-dots{position:absolute;right:13px;top:13px;color:#fff;font-size:23px;letter-spacing:7px;animation:tripy-bubble 2.4s ease-in-out infinite}
+.tripy-scene-count{margin:13px 0 5px;color:#568f9c;font-size:.7rem;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.tripy-welcome-card h2{margin:0 34px 7px 0;color:#534878;font-size:clamp(1.15rem,4vw,1.45rem);font-weight:900}
+.tripy-welcome-card p{min-height:66px;margin:0;color:#536176;line-height:1.5;font-size:.94rem}
+.tripy-name-form{display:flex;gap:8px;margin-top:12px}
+.tripy-name-form input{flex:1;min-width:0;border:1px solid #cbd9e7;border-radius:13px;padding:12px 13px;font:inherit;color:#34465e;background:#fff}
+.tripy-next{border:0;border-radius:14px;padding:12px 17px;background:linear-gradient(100deg,#67c9c3,#8295dc);color:white;font-weight:900;font-size:.95rem;box-shadow:0 6px 16px #688bb844;cursor:pointer}
+.tripy-tour-progress{height:5px;margin-top:14px;border-radius:8px;background:#dfe6ef;overflow:hidden}
+.tripy-tour-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#67c9c3,#9a8bd4);transition:width .5s ease}
+.tripy-tour-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.tripy-tour-actions[hidden],.tripy-name-form[hidden]{display:none}
+.tripy-highlight{position:relative!important;z-index:10051!important;outline:4px solid #78d6d0!important;outline-offset:4px!important;border-radius:14px!important;box-shadow:0 0 0 9999px #172e4b33,0 0 28px #78d6d0aa!important;transition:outline .25s}
+@keyframes tripy-card-in{from{opacity:0;transform:translateY(-15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tripy-swim-across{0%,100%{transform:translate(-50%,-47%) rotate(-5deg)}50%{transform:translate(-50%,-55%) rotate(5deg)}}
+@keyframes tripy-wing-left{from{transform:rotate(-8deg) scaleY(.94)}to{transform:rotate(13deg) scaleY(1.08)}}
+@keyframes tripy-wing-right{from{transform:rotate(8deg) scaleY(.94)}to{transform:rotate(-13deg) scaleY(1.08)}}
+@keyframes tripy-tail{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+@keyframes tripy-bubble{0%,100%{transform:translateY(5px);opacity:.35}50%{transform:translateY(-7px);opacity:.95}}
+@media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-wing-left,.tripy-wing-right,.tripy-tail,.tripy-bubble-dots{animation:none!important}}
 </style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
  <div class="tripy-welcome-card">
   <button class="tripy-welcome-skip" id="tripy-welcome-skip" type="button" aria-label="Passer la présentation">Passer ✕</button>
-  <div class="tripy-scene-art" aria-hidden="true"><div class="tripy-bubbles">○　·　○　　·</div><div class="tripy-manta"><svg viewBox="0 0 260 170" role="img" aria-label="Illustration d'une raie manta turquoise"><path d="M130 75 C105 52 62 12 18 24 C31 60 49 103 91 112 C102 137 112 151 130 158 C148 151 158 137 169 112 C211 103 229 60 242 24 C198 12 155 52 130 75Z" fill="#63c9c5" stroke="#438f9e" stroke-width="4"/><path d="M91 112 Q130 137 169 112 Q160 153 130 158 Q100 153 91 112Z" fill="#e9fbf7"/><path d="M112 87 Q119 81 125 87 M135 87 Q141 81 148 87" fill="none" stroke="#315b70" stroke-width="5" stroke-linecap="round"/><path d="M122 101 Q130 108 138 101" fill="none" stroke="#315b70" stroke-width="3" stroke-linecap="round"/><path d="M18 24 Q4 13 3 2 M242 24 Q256 13 257 2" fill="none" stroke="#63c9c5" stroke-width="7" stroke-linecap="round"/></svg></div></div>
-  <div class="tripy-scene-count" id="tripy-scene-count">BIENVENUE · 1/4</div>
-  <h2 id="tripy-welcome-title">Coucou ! Moi, c’est Tripy.</h2>
-  <p id="tripy-welcome-copy">Je serai votre petite copilote pendant cette aventure en Indonésie.</p>
-  <div class="tripy-scene-dots" id="tripy-scene-dots"><i class="active"></i><i></i><i></i><i></i></div>
-  <div class="tripy-welcome-actions"><button type="button" class="tripy-next" id="tripy-welcome-next">Découvrir la suite →</button></div>
+  <div class="tripy-tour-stage" aria-hidden="true">
+   <div class="tripy-bubble-dots">○ · ○</div><div class="tripy-waterline"></div>
+   <div class="tripy-manta"><svg viewBox="0 0 300 190" role="img" aria-label="Tripy, petite raie manta turquoise et violette">
+    <path class="tripy-tail" d="M151 115 C176 132 209 146 253 177" fill="none" stroke="#7186bd" stroke-width="5" stroke-linecap="round"/>
+    <path class="tripy-wing-left" d="M145 83 C112 49 61 7 9 23 C17 66 44 117 105 129 C121 124 137 108 145 83Z" fill="#67c9c5" stroke="#438f9e" stroke-width="3.5"/>
+    <path class="tripy-wing-right" d="M155 83 C188 49 239 7 291 23 C283 66 256 117 195 129 C179 124 163 108 155 83Z" fill="#79b8df" stroke="#438f9e" stroke-width="3.5"/>
+    <path d="M105 111 Q150 137 195 111 Q186 161 150 170 Q114 161 105 111Z" fill="#f3fbfa" stroke="#438f9e" stroke-width="3"/>
+    <path d="M119 91 Q133 82 145 91 M155 91 Q167 82 181 91" fill="none" stroke="#315b70" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="132" cy="99" rx="4" ry="5" fill="#263e59"/><ellipse cx="168" cy="99" rx="4" ry="5" fill="#263e59"/>
+    <path d="M141 111 Q150 119 159 111" fill="none" stroke="#315b70" stroke-width="3" stroke-linecap="round"/>
+    <path d="M116 88 Q105 73 91 77 Q95 94 119 103Z M184 88 Q195 73 209 77 Q205 94 181 103Z" fill="#65c8c4" stroke="#438f9e" stroke-width="2.5"/>
+    <circle cx="119" cy="112" r="4" fill="#f4a8c7"/><circle cx="181" cy="112" r="4" fill="#f4a8c7"/>
+   </svg></div>
+  </div>
+  <div class="tripy-scene-count" id="tripy-scene-count">FAISONS CONNAISSANCE</div>
+  <h2 id="tripy-welcome-title">Coucou ! Comment tu t’appelles ?</h2>
+  <p id="tripy-welcome-copy">Je suis Tripy, ta petite guide de voyage. Dis-moi ton prénom et je t’emmène découvrir le guide !</p>
+  <form class="tripy-name-form" id="tripy-name-form"><input id="tripy-name-input" type="text" maxlength="24" autocomplete="given-name" placeholder="Ton prénom" aria-label="Ton prénom" required><button class="tripy-next" type="submit">C’est parti !</button></form>
+  <div class="tripy-tour-actions" id="tripy-tour-actions" hidden><button type="button" class="tripy-next" id="tripy-tour-next">Suivant →</button></div>
+  <div class="tripy-tour-progress"><span id="tripy-tour-progress-fill"></span></div>
  </div>
 </section>
 <main class="wrap">
@@ -857,34 +879,61 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
  const PROGRAMME_SIM_KEY='familyGuideProgrammeDateSimulation:'+profile+':'+shareId;
 
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:'+profile+':'+shareId;
-const tripyScenes=[
- {title:'Coucou'+(profile==='david'?' David':profile==='soline'?' Soline':'')+' ! Moi, c’est Tripy.',copy:'Je serai votre petite copilote pendant cette aventure en Indonésie. Suivez-moi, je vais vous montrer comment profiter du guide !'},
- {title:'Votre programme',copy:'Retrouvez toutes les journées, les étapes et les fiches activités. Touchez une journée pour ouvrir directement son programme et découvrir les informations utiles.'},
- {title:'La carte et les activités',copy:'Explorez les lieux du voyage et retrouvez les activités. Vous pourrez aussi me demander où nous en sommes et je vous aiderai à retrouver la bonne fiche.'},
- {title:'Les DAY’FI',copy:profile==='david'?'Retrouvez les défis et les quiz du voyage, suivez les scores et découvrez le classement familial. Bonne aventure !':profile==='soline'?'Les DAY’FI vous réservent des défis et des quiz à relever au fil du voyage. À vous de jouer, et que le meilleur gagne !':'Retrouvez les petits défis et quiz du voyage, puis suivez le classement familial. Bonne aventure à tous !'}
+const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
+const tripyStops=[
+ {view:'voyage',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Je suis Tripy, ta petite raie manta guide. Voici la carte du voyage : tu peux repérer les grandes étapes et retrouver notre itinéraire.',target:'.overview-map-rail, #global-map-panel, #global-map'},
+ {view:'programme',count:'2 · PROGRAMME',title:'Le programme',copy:'Ici, toutes les journées sont regroupées par région. Ouvre une journée pour retrouver ses horaires, ses déplacements, ses visites et les fiches détaillées.',target:'#programme-page'},
+ {view:'dayfi',count:'3 · DAY’FI',title:'Place aux défis !',copy:'Dans DAY’FI, tu retrouves les défis et les quiz du voyage. Tu peux suivre les journées à relever et découvrir le podium familial.',target:'#dayfi-page'},
+ {view:'settings',count:'4 · PARAMÈTRES',title:'Un guide à ton goût',copy:'Et ici, tu retrouves les paramètres du guide et ses options de personnalisation. Voilà, tu sais où trouver l’essentiel : je t’accompagnerai pendant le voyage !',target:'#settings-page'}
 ];
-let tripySceneIndex=0,tripyPreviewMode=false;
-function renderTripyScene(){
- const scene=tripyScenes[tripySceneIndex];if(!scene)return;
- document.getElementById('tripy-scene-count').textContent='BIENVENUE · '+(tripySceneIndex+1)+'/4';
- document.getElementById('tripy-welcome-title').textContent=scene.title;
- document.getElementById('tripy-welcome-copy').textContent=scene.copy;
- document.querySelectorAll('#tripy-scene-dots i').forEach((dot,i)=>dot.classList.toggle('active',i===tripySceneIndex));
- document.getElementById('tripy-welcome-next').textContent=tripySceneIndex===3?'Entrer dans le guide ✨':'Découvrir la suite →';
+let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName='',tripyTimer=null,tripyTypingTimer=null;
+function tripyClearTimers(){if(tripyTimer)clearTimeout(tripyTimer);if(tripyTypingTimer)clearInterval(tripyTypingTimer);tripyTimer=null;tripyTypingTimer=null;}
+function tripyRemoveHighlight(){document.querySelectorAll('.tripy-highlight').forEach(el=>el.classList.remove('tripy-highlight'));}
+function tripyTypeCopy(copy){
+ const el=document.getElementById('tripy-welcome-copy');el.textContent='';
+ let i=0;tripyTypingTimer=setInterval(()=>{el.textContent=copy.slice(0,++i);if(i>=copy.length){clearInterval(tripyTypingTimer);tripyTypingTimer=null;}},24);
+}
+function tripyShowStop(index){
+ tripyClearTimers();tripyRemoveHighlight();tripyStopIndex=index;
+ const stop=tripyStops[index];if(!stop){closeTripyWelcome();return;}
+ if(stop.view==='voyage'){currentView='voyage';document.body.dataset.view='voyage';document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.remove('active'));window.scrollTo({top:0,behavior:'smooth'});}
+ else setActiveTab(stop.view);
+ document.getElementById('tripy-scene-count').textContent=stop.count;
+ document.getElementById('tripy-welcome-title').textContent=typeof stop.title==='function'?stop.title():stop.title;
+ document.getElementById('tripy-tour-progress-fill').style.width=((index+1)/tripyStops.length*100)+'%';
+ document.getElementById('tripy-tour-next').textContent=index===tripyStops.length-1?'Terminer ✨':'Continuer →';
+ document.getElementById('tripy-tour-actions').hidden=false;
+ const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.view!=='voyage')target.scrollIntoView({behavior:'smooth',block:'start'});}
+ tripyTypeCopy(stop.copy);
+ tripyTimer=setTimeout(()=>tripyShowStop(index+1),Math.max(9000,stop.copy.length*34+2500));
 }
 function openTripyWelcome(preview){
- tripyPreviewMode=!!preview;tripySceneIndex=0;renderTripyScene();
- const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;
- document.body.style.overflow='hidden';
+ tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
+ const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='hidden';
+ document.getElementById('tripy-tour-actions').hidden=true;
+ document.getElementById('tripy-name-form').hidden=false;
+ document.getElementById('tripy-scene-count').textContent='FAISONS CONNAISSANCE';
+ document.getElementById('tripy-welcome-title').textContent='Coucou ! Comment tu t’appelles ?';
+ document.getElementById('tripy-welcome-copy').textContent='Je suis Tripy, ta petite raie manta guide. Dis-moi ton prénom et je t’emmène découvrir le guide !';
+ const input=document.getElementById('tripy-name-input');input.value=tripyDisplayName||'';input.focus({preventScroll:true});
+}
+function tripyStartTour(name){
+ tripyDisplayName=(name||'').trim().replace(/\s+/g,' ').slice(0,24);
+ if(!tripyDisplayName){document.getElementById('tripy-name-input').focus();return;}
+ try{localStorage.setItem(TRIPY_NAME_KEY,tripyDisplayName);}catch(e){}
+ document.getElementById('tripy-name-form').hidden=true;
+ document.getElementById('tripy-tour-actions').hidden=false;
+ tripyShowStop(0);
 }
 function closeTripyWelcome(){
+ tripyClearTimers();tripyRemoveHighlight();
  const overlay=document.getElementById('tripy-welcome');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
-document.getElementById('tripy-welcome-next').addEventListener('click',()=>{if(tripySceneIndex<3){tripySceneIndex++;renderTripyScene();}else closeTripyWelcome();});
+document.getElementById('tripy-name-form').addEventListener('submit',event=>{event.preventDefault();tripyStartTour(document.getElementById('tripy-name-input').value);});
+document.getElementById('tripy-tour-next').addEventListener('click',()=>tripyShowStop(tripyStopIndex+1));
 document.getElementById('tripy-welcome-skip').addEventListener('click',closeTripyWelcome);
-document.getElementById('tripy-preview').addEventListener('click',()=>{settingsPanel.hidden=true;settingsToggle.setAttribute('aria-expanded','false');openTripyWelcome(true);});
-
+document.getElementById('tripy-preview').addEventListener('click',()=>{settingsPanel.hidden=true;settingsToggle.setAttribute('aria-expanded','false');let saved='';try{saved=localStorage.getItem(TRIPY_NAME_KEY)||'';}catch(e){}tripyDisplayName=saved;openTripyWelcome(true);});
 function programmeReferenceDate(){try{const saved=localStorage.getItem(PROGRAMME_SIM_KEY);if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){const parts=saved.split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2]);}}catch(e){}const d=new Date();d.setHours(0,0,0,0);return d;}
 function setupProgrammeDateSimulation(){const panel=document.getElementById('programme-date-simulator');if(!panel)return;if(profile==='soline'||!profile){panel.hidden=true;return;}panel.hidden=false;const input=document.getElementById('programme-sim-date'),reset=document.getElementById('programme-sim-reset'),status=document.getElementById('programme-sim-status');let saved='';try{saved=localStorage.getItem(PROGRAMME_SIM_KEY)||'';}catch(e){}if(input)input.value=saved;if(status)status.textContent=saved?'Simulation active : '+saved+'.':'Affichage basé sur la date réelle.';if(input)input.addEventListener('change',()=>{try{if(input.value)localStorage.setItem(PROGRAMME_SIM_KEY,input.value);else localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(status)status.textContent=input.value?'Simulation active : '+input.value+'.':'Affichage basé sur la date réelle.';renderProgrammePage();});if(reset)reset.addEventListener('click',()=>{try{localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(input)input.value='';if(status)status.textContent='Affichage basé sur la date réelle.';renderProgrammePage();});}
 function renderProgrammePage(){
@@ -1985,7 +2034,7 @@ async function loadGuide(){
   document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
-  try{if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){openTripyWelcome(false);}
+  try{tripyDisplayName=localStorage.getItem(TRIPY_NAME_KEY)||'';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
  }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
