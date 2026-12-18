@@ -939,13 +939,7 @@ function tripyShowStop(index){
  document.getElementById('tripy-tour-actions').hidden=false;
  const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.phase==='inside'&&stop.view!=='voyage')target.scrollIntoView({behavior:'smooth',block:'center'});}
  tripyTypeCopy(stop.copy);
- if(stop.copy2){
-  tripyTimer=setTimeout(()=>{
-   if(tripyStopIndex!==index||tripyCopyPart!==0)return;
-   tripyCopyPart=1;tripyTypeCopy(stop.copy2);
-   document.getElementById('tripy-tour-next').textContent=index===tripyStops.length-1?'Terminer ✨':'Continuer →';
-  },Math.max(1800,stop.copy.length*18+900));
- }
+ // Le deuxième message ne s'affiche que lorsque la personne appuie sur « Voir la suite ».
  if(stop.waitForClick&&target){
   document.getElementById('tripy-tour-next').textContent='Continuer sans cliquer →';
   target.addEventListener('click',()=>{if(tripyStopIndex===index){tripyClearTimers();setTimeout(()=>tripyShowStop(index+1),450);}},{once:true});
