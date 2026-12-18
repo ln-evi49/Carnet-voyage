@@ -792,7 +792,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 @keyframes tripy-wing-right{from{transform:rotate(8deg) scaleY(.94)}to{transform:rotate(-13deg) scaleY(1.08)}}
 @keyframes tripy-tail{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
 @keyframes tripy-bubble{0%,100%{transform:translateY(5px);opacity:.35}50%{transform:translateY(-7px);opacity:.95}}
-.tripy-welcome-card{overflow:hidden;max-height:min(38vh,300px);padding:10px 12px 9px}
+.tripy-welcome-card{overflow:visible;max-height:none;padding:10px 12px 9px}
 .tripy-welcome-card .tripy-scene-count{padding-right:86px;margin:9px 0 5px}
 .tripy-welcome-skip{top:8px;right:9px;padding:6px 10px;font-size:.78rem}
 .tripy-speech-bubble{margin-top:5px;padding:9px 11px}
@@ -802,7 +802,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 .tripy-name-form[hidden],.tripy-intro-actions[hidden]{display:none!important}
 .tripy-tour-actions,.tripy-intro-actions{margin-top:8px}
 .tripy-next{border:0;border-radius:12px;padding:9px 13px;background:linear-gradient(110deg,#70558f,#6bbab5);color:white;font-weight:800;cursor:pointer}
-@media(max-height:650px){.tripy-welcome-card{max-height:34vh;padding:7px 9px}.tripy-welcome-card .tripy-scene-count{margin-top:8px}.tripy-speech-bubble p{font-size:.78rem}}
+@media(max-height:650px){.tripy-welcome-card{max-height:none;padding:7px 9px}.tripy-welcome-card .tripy-scene-count{margin-top:8px}.tripy-speech-bubble p{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-wing-left,.tripy-wing-right,.tripy-tail,.tripy-bubble-dots{animation:none!important}}
 </style>
 </head>
@@ -812,7 +812,7 @@ body[data-view="voyage"] #day-content{display:none!important}
   <button class="tripy-welcome-skip" id="tripy-welcome-skip" type="button" aria-label="Passer la présentation">Passer ✕</button>
   <div class="tripy-scene-count" id="tripy-scene-count">FAISONS CONNAISSANCE</div>
   <div class="tripy-speech-bubble" aria-live="polite"><h2 id="tripy-welcome-title">Coucou, moi c’est Tripy !</h2>
-  <p id="tripy-welcome-copy">Je suis une petite raie manta et je serai ta compagne de voyage. Je vais te faire découvrir ce guide, étape par étape. Prêt(e) ?</p></div>
+  <p id="tripy-welcome-copy">Je suis Tripy, une petite raie manta. Je vais t’accompagner pour découvrir ce guide et ses surprises, pas à pas !</p></div>
   <div class="tripy-tour-actions" id="tripy-intro-actions"><button type="button" class="tripy-next" id="tripy-intro-next">Et toi, comment tu t’appelles ?</button></div>
   <form class="tripy-name-form" id="tripy-name-form" hidden><input id="tripy-name-input" type="text" maxlength="18" size="12" autocomplete="given-name" placeholder="Ton prénom" aria-label="Ton prénom" required><button class="tripy-next" type="submit">C’est parti !</button></form>
   <div class="tripy-tour-actions" id="tripy-tour-actions" hidden><button type="button" class="tripy-next" id="tripy-tour-next">Suivant →</button></div>
@@ -939,8 +939,15 @@ function tripyShowStop(index){
  document.getElementById('tripy-tour-actions').hidden=false;
  const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.phase==='inside'&&stop.view!=='voyage')target.scrollIntoView({behavior:'smooth',block:'center'});}
  tripyTypeCopy(stop.copy);
+ if(stop.copy2){
+  tripyTimer=setTimeout(()=>{
+   if(tripyStopIndex!==index||tripyCopyPart!==0)return;
+   tripyCopyPart=1;tripyTypeCopy(stop.copy2);
+   document.getElementById('tripy-tour-next').textContent=index===tripyStops.length-1?'Terminer ✨':'Continuer →';
+  },Math.max(1800,stop.copy.length*18+900));
+ }
  if(stop.waitForClick&&target){
-  document.getElementById('tripy-tour-next').textContent='Je préfère continuer →';
+  document.getElementById('tripy-tour-next').textContent='Continuer sans cliquer →';
   target.addEventListener('click',()=>{if(tripyStopIndex===index){tripyClearTimers();setTimeout(()=>tripyShowStop(index+1),450);}},{once:true});
  }
 }
