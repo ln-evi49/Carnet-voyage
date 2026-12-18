@@ -1561,10 +1561,21 @@ async function renderAirMap(rows){
  }catch(error){if(status)status.textContent='La carte des vols n’a pas pu être chargée. Réessaie avec une connexion Internet.';}
 }
 let airMapInstance=null;
+function airJourneyViewedKey(){return 'familyGuideAirJourneyViewed:'+profile+':'+shareId;}
+function airJourneyHasArrived(rows){
+ const timed=rows.map(row=>flightTimes(row)).filter(times=>times.end);
+ if(!timed.length)return false;
+ const finalArrival=Math.max(...timed.map(times=>times.end));
+ return Date.now()>=finalArrival;
+}
 function renderAirJourney(){
  const panel=document.getElementById('air-journey-panel');if(!panel)return;
  const rows=collectAirJourney();
  if(!rows.length){panel.hidden=true;return;}
+ const arrived=airJourneyHasArrived(rows);
+ let alreadyViewed=false;
+ try{alreadyViewed=localStorage.getItem(airJourneyViewedKey())==='1';}catch(e){}
+ if(arrived&&alreadyViewed){panel.hidden=true;return;}
  panel.hidden=false;
  let plottedCardIndex=0;
  const cards=rows.map(row=>{
@@ -1576,10 +1587,15 @@ function renderAirJourney(){
   const replay=row.pair?'<button type="button" class="air-leg-replay" data-air-leg="'+(plottedCardIndex++)+'">▶ Rejouer ce vol</button>':'';
   return '<article class="air-leg-card"><div class="air-leg-icon">✈</div><div class="air-leg-copy"><strong>'+esc(row.title)+'</strong><small>'+esc(details||('Jour '+(row.dayIndex+1)))+'</small>'+route+airportAdvice+replay+'</div></article>';
  }).join('');
- panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Trois vols successifs : CDG → KUL → CGK → YIA</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte satellite des vols et escales"></div><p class="guide-map-status" id="air-map-status">Repérage des aéroports…</p><div class="air-animation-controls"><button type="button" id="air-play" class="air-play-button">▶ Rejouer le trajet</button><div class="air-progress-wrap"><input id="air-progress" type="range" min="0" max="100" value="0" disabled><small id="air-progress-text">Préparation de l’animation…</small></div></div><div class="air-leg-list">'+cards+'</div>';
+ const viewedAction=arrived?'<div class="air-viewed-action"><p>Vous êtes arrivés ! Prenez le temps de revoir votre parcours aérien.</p><button type="button" id="air-journey-dismiss" class="air-leg-replay">J’ai consulté les vols</button></div>':'';
+ panel.innerHTML='<div class="air-journey-heading"><div><span class="overview-map-eyebrow">LE DÉBUT DU VOYAGE</span><h3>De la France à l’Indonésie</h3><p>Trois vols successifs : CDG → KUL → CGK → YIA</p></div><span class="air-journey-badge">✈ '+rows.length+' étape'+(rows.length>1?'s':'')+'</span></div><div id="air-map" class="guide-map air-map" role="img" aria-label="Carte satellite des vols et escales"></div><p class="guide-map-status" id="air-map-status">Repérage des aéroports…</p><div class="air-animation-controls"><button type="button" id="air-play" class="air-play-button">▶ Rejouer le trajet</button><div class="air-progress-wrap"><input id="air-progress" type="range" min="0" max="100" value="0" disabled><small id="air-progress-text">Préparation de l’animation…</small></div></div><div class="air-leg-list">'+cards+'</div>'+viewedAction;
+ const dismiss=document.getElementById('air-journey-dismiss');
+ if(dismiss)dismiss.addEventListener('click',()=>{
+  try{localStorage.setItem(airJourneyViewedKey(),'1');}catch(e){}
+  panel.hidden=true;
+ });
  renderAirMap(rows);
 }
-
 function focusOverviewDay(index){
  const marker=globalDayMarkers[index],map=globalMapInstance;
  if(!marker||!map)return;
