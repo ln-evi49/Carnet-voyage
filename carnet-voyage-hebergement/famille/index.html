@@ -2020,7 +2020,7 @@ function readCoverSettings(){try{const value=JSON.parse(localStorage.getItem(cov
 let permanentCoverPromise=null;
 function permanentCoverObjectUrl(){
  if(!permanentCoverPromise){
-  permanentCoverPromise=Promise.all(['./indonesia-cover-1.txt','./indonesia-cover-2.txt','./indonesia-cover-3.txt'].map(url=>fetch(url).then(r=>{if(!r.ok)throw new Error('Couverture indisponible');return r.text();}))).then(parts=>{
+  permanentCoverPromise=Promise.all(['./indonesia-cover-1.txt','./indonesia-cover-2.txt','./indonesia-cover-3.txt','./indonesia-cover-4.txt'].map(url=>fetch(url).then(r=>{if(!r.ok)throw new Error('Couverture indisponible');return r.text();}))).then(parts=>{
    const raw=atob(parts.join('').trim()),bytes=new Uint8Array(raw.length);
    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
    return URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
