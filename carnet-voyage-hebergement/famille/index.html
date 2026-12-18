@@ -902,6 +902,17 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
  setupProgrammeDateSimulation();
  const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings');
  let currentView='voyage';document.body.dataset.view='voyage';
+ // Garder le guide ouvert avec le bouton Retour Android/navigateur.
+ try{history.pushState({familyGuideStay:true},'',location.href);}catch(e){}
+ window.addEventListener('popstate',()=>{
+  try{history.pushState({familyGuideStay:true},'',location.href);}catch(e){}
+  const tripyOverlay=document.getElementById('tripy-welcome');
+  if(tripyOverlay&&!tripyOverlay.hidden)return;
+  const drawer=document.getElementById('quicknav-drawer');
+  if(drawer&&drawer.classList.contains('open')){closeQuickNav();return;}
+  if(currentView==='journee'){setActiveTab('programme');return;}
+  if(currentView!=='voyage'){setActiveTab('voyage');return;}
+ });
  const programmePageList=document.getElementById('programme-page-list');
  const dayfiPage=document.getElementById('dayfi-page'),dayfiContent=document.getElementById('dayfi-content'),settingsPage=document.getElementById('settings-page');
  const PROGRAMME_SIM_KEY='familyGuideProgrammeDateSimulation:'+profile+':'+shareId;
@@ -979,7 +990,12 @@ function programmeReferenceDate(){try{const saved=localStorage.getItem(PROGRAMME
 function setupProgrammeDateSimulation(){const panel=document.getElementById('programme-date-simulator');if(!panel)return;if(profile==='soline'||!profile){panel.hidden=true;return;}panel.hidden=false;const input=document.getElementById('programme-sim-date'),reset=document.getElementById('programme-sim-reset'),status=document.getElementById('programme-sim-status');let saved='';try{saved=localStorage.getItem(PROGRAMME_SIM_KEY)||'';}catch(e){}if(input)input.value=saved;if(status)status.textContent=saved?'Simulation active : '+saved+'.':'Affichage basé sur la date réelle.';if(input)input.addEventListener('change',()=>{try{if(input.value)localStorage.setItem(PROGRAMME_SIM_KEY,input.value);else localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(status)status.textContent=input.value?'Simulation active : '+input.value+'.':'Affichage basé sur la date réelle.';renderProgrammePage();});if(reset)reset.addEventListener('click',()=>{try{localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(input)input.value='';if(status)status.textContent='Affichage basé sur la date réelle.';renderProgrammePage();});}
 function renderProgrammePage(){
   if(!programmePageList||!trip||!Array.isArray(trip.days))return;
-  const source=document.getElementById('quicknav-list');if(source){programmePageList.innerHTML=source.innerHTML;}
+  // Reconstruire la liste source avant de la recopier : le Programme ne dépend plus
+  // d'un rendu antérieur du tiroir de navigation masqué.
+  renderQuickNav();
+  const source=document.getElementById('quicknav-list');
+  if(source&&source.children.length){programmePageList.innerHTML=source.innerHTML;}
+  else{programmePageList.innerHTML='';}
   // Les journées passées restent accessibles, mais sont regroupées en bas pour mettre en avant aujourd'hui.
   const today=programmeReferenceDate();today.setHours(0,0,0,0);
   const pastButtons=[];
