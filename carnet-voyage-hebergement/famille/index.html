@@ -745,20 +745,22 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
 #settings-page .settings-panel[hidden]{display:block!important}
 
 /* Présentation animée de Tripy */
-.tripy-welcome-overlay{position:fixed;inset:0;z-index:30000;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:transparent;overflow:auto;pointer-events:none}
+.tripy-welcome-overlay{position:fixed;inset:0;z-index:30000;display:flex;align-items:flex-end;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:transparent;overflow:auto;pointer-events:none}
 .tripy-welcome-overlay[hidden]{display:none}
-.tripy-welcome-card{position:relative;width:min(100%,520px);max-height:min(58vh,470px);overflow:auto;margin:0 auto;padding:13px 15px 14px;border:2px solid #a9e7e1;border-radius:25px;background:linear-gradient(145deg,#fff 0%,#f2f4ff 58%,#e6fbf7 100%);box-shadow:0 16px 48px #14233c55,0 0 0 5px #ffffffb8;color:#34465e;text-align:left;animation:tripy-card-in .55s cubic-bezier(.2,1.2,.4,1) both;pointer-events:auto}
-.tripy-welcome-card:before{content:"";position:absolute;top:-13px;left:25%;width:24px;height:24px;background:#fff;border-left:2px solid #a9e7e1;border-top:2px solid #a9e7e1;transform:rotate(45deg);z-index:1}
-.tripy-speech-bubble{position:relative;margin:10px 0 0;padding:14px 16px 13px;border:2px solid #b9dce9;border-radius:21px 21px 21px 8px;background:linear-gradient(145deg,#fff 0%,#f5f2ff 100%);box-shadow:0 7px 20px #6576a522}
-.tripy-speech-bubble:after{content:"";position:absolute;left:23px;bottom:-12px;width:19px;height:19px;background:#f8f6ff;border-left:2px solid #b9dce9;border-bottom:2px solid #b9dce9;transform:skewY(-35deg) rotate(-12deg);border-bottom-left-radius:5px}
-.tripy-speech-bubble h2{margin:0 0 6px;color:#534878;font-size:clamp(1.05rem,4vw,1.3rem);font-weight:900}
-.tripy-speech-bubble p{min-height:54px;margin:0;color:#46566d;line-height:1.45;font-size:.92rem}
-.tripy-welcome-card .tripy-scene-count{margin:9px 0 4px}
-.tripy-welcome-card .tripy-tour-progress{margin-top:11px}
-.tripy-welcome-card .tripy-tour-actions{margin-top:10px}
+.tripy-welcome-overlay.tripy-locating{align-items:flex-start;padding-top:12px}
+.tripy-welcome-card{position:relative;width:min(100%,440px);max-height:min(42vh,330px);overflow:auto;margin:0 auto;padding:8px 11px 9px;border:2px solid #a9e7e1;border-radius:21px;background:linear-gradient(145deg,#fff 0%,#f2f4ff 58%,#e6fbf7 100%);box-shadow:0 12px 34px #14233c44,0 0 0 4px #ffffffb8;color:#34465e;text-align:left;animation:tripy-card-in .45s cubic-bezier(.2,1.2,.4,1) both;pointer-events:auto}
+.tripy-welcome-card:before{content:"";position:absolute;top:-10px;left:25%;width:18px;height:18px;background:#fff;border-left:2px solid #a9e7e1;border-top:2px solid #a9e7e1;transform:rotate(45deg);z-index:1}
+.tripy-speech-bubble{position:relative;margin:5px 0 0;padding:8px 11px;border:1.5px solid #b9dce9;border-radius:16px 16px 16px 7px;background:linear-gradient(145deg,#fff 0%,#f5f2ff 100%);box-shadow:0 4px 12px #6576a51a}
+.tripy-speech-bubble:after{content:"";position:absolute;left:18px;bottom:-8px;width:13px;height:13px;background:#f8f6ff;border-left:1.5px solid #b9dce9;border-bottom:1.5px solid #b9dce9;transform:skewY(-35deg) rotate(-12deg);border-bottom-left-radius:4px}
+.tripy-speech-bubble h2{margin:0 0 3px;color:#534878;font-size:1rem;font-weight:900}
+.tripy-speech-bubble p{min-height:0;margin:0;color:#46566d;line-height:1.35;font-size:.84rem}
+.tripy-welcome-card .tripy-scene-count{margin:5px 0 2px;font-size:.64rem}
+.tripy-welcome-card .tripy-tour-progress{margin-top:6px}
+.tripy-welcome-card .tripy-tour-actions{margin-top:6px}
 .tripy-highlight{position:relative!important;z-index:29999!important;outline:4px solid #72d9d0!important;outline-offset:4px!important;border-radius:16px!important;background-color:#e4fffa!important;box-shadow:0 0 0 7px #72d9d055,0 0 30px 12px #63d5c899!important;animation:tripy-focus-pulse 1.25s ease-in-out infinite!important}
 @keyframes tripy-focus-pulse{0%,100%{outline-color:#65cfc5;box-shadow:0 0 0 5px #72d9d044,0 0 16px 5px #63d5c866}50%{outline-color:#a78be9;box-shadow:0 0 0 10px #a78be955,0 0 34px 14px #63d5c9aa}}
-@media(max-height:650px){.tripy-welcome-card{max-height:52vh;padding:10px 12px}.tripy-tour-stage{height:110px}.tripy-speech-bubble p{min-height:42px}}
+.tripy-welcome-overlay.tripy-locating .tripy-welcome-card{max-height:min(34vh,270px)}
+@media(max-height:650px){.tripy-welcome-card{max-height:36vh;padding:7px 9px}.tripy-tour-stage{height:82px}.tripy-speech-bubble p{font-size:.8rem}}
 
 .tripy-welcome-skip{position:absolute;right:12px;top:12px;z-index:3;border:0;background:#e9edf5;color:#536176;border-radius:20px;padding:8px 11px;font-weight:800;cursor:pointer}
 .tripy-tour-stage{height:clamp(138px,24vh,205px);position:relative;overflow:hidden;border-radius:19px;background:radial-gradient(ellipse at 50% 95%,#c9f4ed 0 15%,transparent 62%),linear-gradient(180deg,#bfe5f4,#e8edff 68%,#d7f5ee)}
@@ -893,10 +895,13 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:v2:'+profile+':'+shareId;
 const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
 const tripyStops=[
- {view:'voyage',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Je suis Tripy, ta petite raie manta guide. Voici la carte du voyage : tu peux repérer les grandes étapes et retrouver notre itinéraire.',target:'#global-map-panel'},
- {view:'programme',count:'2 · PROGRAMME',title:'Le programme',copy:'Ici, toutes les journées sont regroupées par région. Ouvre une journée pour retrouver ses horaires, ses déplacements, ses visites et les fiches détaillées.',target:'#programme-page'},
- {view:'dayfi',count:'3 · DAY’FI',title:'Place aux défis !',copy:'Dans DAY’FI, tu retrouves les défis et les quiz du voyage. Tu peux suivre les journées à relever et découvrir le podium familial.',target:'#dayfi-page'},
- {view:'settings',count:'4 · PARAMÈTRES',title:'Un guide à ton goût',copy:'Et ici, tu retrouves les paramètres du guide et ses options de personnalisation. Voilà, tu sais où trouver l’essentiel : je t’accompagnerai pendant le voyage !',target:'#settings-page'}
+ {view:'voyage',phase:'inside',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Voici la carte du voyage : tu peux repérer les grandes étapes et retrouver notre itinéraire.',target:'#global-map-panel'},
+ {view:'voyage',phase:'locate',count:'2 · OÙ TROUVER LE PROGRAMME ?',title:'Pour trouver le Programme',copy:'Regarde tout en bas : appuie sur l’onglet « Programme » pour retrouver toutes les journées.',target:'#tab-programme'},
+ {view:'programme',phase:'inside',count:'3 · DANS LE PROGRAMME',title:'Le programme du voyage',copy:'Les journées sont regroupées par région. Ouvre une journée pour voir les horaires, les trajets, les visites et les fiches pratiques.',target:'#programme-page'},
+ {view:'programme',phase:'locate',count:'4 · OÙ TROUVER DAY’FI ?',title:'Pour trouver DAY’FI',copy:'En bas de l’écran, juste à côté de Programme, tu trouveras l’onglet « DAY’FI ».',target:'#tab-dayfi'},
+ {view:'dayfi',phase:'inside',count:'5 · DANS DAY’FI',title:'Les défis du voyage !',copy:'Ici, tu retrouves les défis et les quiz, tu suis tes journées à relever et tu découvres le podium familial.',target:'#dayfi-page'},
+ {view:'dayfi',phase:'locate',count:'6 · OÙ TROUVER LES PARAMÈTRES ?',title:'Pour trouver les Paramètres',copy:'Le dernier onglet est « Paramètres », tout en bas à droite. Tu peux y régler ton guide.',target:'#tab-settings'},
+ {view:'settings',phase:'inside',count:'7 · DANS LES PARAMÈTRES',title:'Un guide à ton goût',copy:'Tu peux personnaliser l’apparence du guide et retrouver ses options. Voilà, tu sais où trouver l’essentiel : je t’accompagnerai pendant le voyage !',target:'#settings-page'}
 ];
 let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName='',tripyTimer=null,tripyTypingTimer=null;
 function tripyClearTimers(){if(tripyTimer)clearTimeout(tripyTimer);if(tripyTypingTimer)clearInterval(tripyTypingTimer);tripyTimer=null;tripyTypingTimer=null;}
@@ -908,16 +913,18 @@ function tripyTypeCopy(copy){
 function tripyShowStop(index){
  tripyClearTimers();tripyRemoveHighlight();tripyStopIndex=index;
  const stop=tripyStops[index];if(!stop){closeTripyWelcome();return;}
- if(stop.view==='voyage'){currentView='voyage';document.body.dataset.view='voyage';document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.remove('active'));window.scrollTo({top:0,behavior:'smooth'});}
- else setActiveTab(stop.view);
+ const overlay=document.getElementById('tripy-welcome');
+ overlay.classList.toggle('tripy-locating',stop.phase==='locate');
+ if(stop.view==='voyage'){if(stop.phase!=='locate'){currentView='voyage';document.body.dataset.view='voyage';document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.remove('active'));window.scrollTo({top:0,behavior:'smooth'});}}
+ else if(stop.phase==='inside')setActiveTab(stop.view);
  document.getElementById('tripy-scene-count').textContent=stop.count;
  document.getElementById('tripy-welcome-title').textContent=typeof stop.title==='function'?stop.title():stop.title;
  document.getElementById('tripy-tour-progress-fill').style.width=((index+1)/tripyStops.length*100)+'%';
  document.getElementById('tripy-tour-next').textContent=index===tripyStops.length-1?'Terminer ✨':'Continuer →';
  document.getElementById('tripy-tour-actions').hidden=false;
- const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.view!=='voyage')target.scrollIntoView({behavior:'smooth',block:'start'});}
+ const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.phase==='inside'&&stop.view!=='voyage')target.scrollIntoView({behavior:'smooth',block:'start'});}
  tripyTypeCopy(stop.copy);
- tripyTimer=setTimeout(()=>tripyShowStop(index+1),Math.max(9000,stop.copy.length*34+2500));
+ tripyTimer=setTimeout(()=>tripyShowStop(index+1),Math.max(7500,stop.copy.length*30+2200));
 }
 function openTripyWelcome(preview){
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
@@ -939,7 +946,7 @@ function tripyStartTour(name){
 }
 function closeTripyWelcome(){
  tripyClearTimers();tripyRemoveHighlight();
- const overlay=document.getElementById('tripy-welcome');overlay.hidden=true;document.body.style.overflow='';
+ const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
 document.getElementById('tripy-name-form').addEventListener('submit',event=>{event.preventDefault();tripyStartTour(document.getElementById('tripy-name-input').value);});
