@@ -408,6 +408,16 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 /* Masquer les cartes de régions sur l’accueil sans masquer la carte générale. */
 .trip-overview{display:block!important;padding:0;border:0}
 .trip-overview .overview-heading,.trip-overview #stage-grid,.overview-map-rail{display:none!important}
+
+/* Programme : aujourd'hui reste mis en avant, les journées passées sont compactées en bas. */
+.programme-page-list .quicknav-day.today{border:2px solid var(--palette-accent,var(--lav-dark));background:color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 15%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 12%,transparent)}
+.programme-past-section{margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+.programme-past-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.programme-page-list .programme-past-list .quicknav-day{min-height:0;padding:7px 9px;gap:7px;border-radius:11px;opacity:.62;filter:grayscale(.9)}
+.programme-page-list .programme-past-list .quicknav-day-number{width:30px;height:30px;flex:0 0 30px;border-radius:9px;font-size:.72rem;background:#d7d7dc!important;color:#666!important}
+.programme-page-list .programme-past-list .quicknav-day-copy strong{font-size:.76rem}
+.programme-page-list .programme-past-list .quicknav-day-copy small{font-size:.66rem}
+@media(max-width:390px){.programme-past-list{grid-template-columns:1fr}}
 </style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
@@ -806,6 +816,21 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
  function renderProgrammePage(){
   if(!programmePageList||!trip||!Array.isArray(trip.days))return;
   const source=document.getElementById('quicknav-list');if(source){programmePageList.innerHTML=source.innerHTML;}
+  // Les journées passées restent accessibles, mais sont regroupées en bas pour mettre en avant aujourd'hui.
+  const today=new Date();today.setHours(0,0,0,0);
+  const pastButtons=[];
+  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>{
+   const index=Number(button.dataset.quickDay),day=trip.days[index],date=parseDate(day&&day.date);
+   if(date){date.setHours(0,0,0,0);if(date.getTime()===today.getTime())button.classList.add('today');if(date<today){pastButtons.push(button);button.remove();}}
+  });
+  programmePageList.querySelectorAll('.quicknav-region').forEach(section=>{if(!section.querySelector('[data-quick-day]'))section.remove();});
+  if(pastButtons.length){
+   const pastSection=document.createElement('section');pastSection.className='quicknav-region programme-past-section';
+   const heading=document.createElement('h3');heading.className='quicknav-region-title';heading.textContent='Journées précédentes';
+   const pastList=document.createElement('div');pastList.className='programme-past-list';
+   pastButtons.forEach(button=>{button.classList.add('past');pastList.appendChild(button);});
+   pastSection.append(heading,pastList);programmePageList.appendChild(pastSection);
+  }
   programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){activeDay=index;setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});}}));
  }
  function setActiveTab(name){
