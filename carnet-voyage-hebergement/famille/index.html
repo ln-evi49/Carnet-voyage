@@ -807,6 +807,14 @@ body[data-view="voyage"] #day-content{display:none!important}
 .tripy-next{border:0;border-radius:12px;padding:9px 13px;background:linear-gradient(110deg,#70558f,#6bbab5);color:white;font-weight:800;cursor:pointer}
 @media(max-height:650px){.tripy-welcome-card{max-height:none;padding:7px 9px}.tripy-welcome-card .tripy-scene-count{margin-top:8px}.tripy-speech-bubble p{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-wing-left,.tripy-wing-right,.tripy-tail,.tripy-bubble-dots{animation:none!important}}
+/* Le formulaire de prénom reste visible au-dessus du clavier mobile */
+.tripy-welcome-overlay.tripy-keyboard-open{align-items:flex-start;justify-content:center;padding:8px 10px;overflow-y:auto}
+.tripy-welcome-overlay.tripy-keyboard-open .tripy-welcome-card{width:min(100%,440px);max-height:calc(100dvh - 16px);overflow-y:auto;margin:0 auto}
+.tripy-welcome-overlay.tripy-keyboard-open .tripy-manta{display:none}
+.tripy-welcome-overlay.tripy-keyboard-open .tripy-name-form{padding-bottom:8px}
+.tripy-welcome-overlay.tripy-keyboard-open .tripy-name-form input{font-size:16px}
+@media(max-height:500px){.tripy-welcome-overlay.tripy-keyboard-open{align-items:flex-start}.tripy-welcome-overlay.tripy-keyboard-open .tripy-welcome-card{max-height:calc(100dvh - 12px)}}
+
 </style>
 <style id="suitcase-styles">.suitcase-progress{padding:15px 16px;margin:0 0 18px;border-radius:16px;background:var(--palette-soft,#f3eafa);color:var(--ink)}.suitcase-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.suitcase-progress-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--palette-accent,#8063a8) 18%,white);overflow:hidden;margin-top:10px}.suitcase-progress-track span{display:block;height:100%;border-radius:99px;background:var(--palette-accent,#8063a8);transition:width .2s}.suitcase-group{margin:0 0 17px;padding:15px;border:1px solid var(--line,#e6deed);border-radius:17px;background:var(--paper-raised,var(--paper,#fff))}.suitcase-group h2{margin:0 0 9px;font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);color:var(--ink)}.suitcase-item{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;border-top:1px solid color-mix(in srgb,var(--line,#ddd) 65%,transparent);font-size:.92rem;line-height:1.35;color:var(--ink);cursor:pointer}.suitcase-item input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--palette-accent,#8063a8)}.suitcase-item span{display:block;min-width:0}.suitcase-item small{display:block;margin-top:4px;color:var(--muted);font-size:.73rem}.suitcase-item.checked>span{text-decoration:line-through;color:var(--muted)}.suitcase-add{display:flex;gap:8px;margin:18px 0}.suitcase-add input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);color:var(--ink);font:inherit}.suitcase-add button{border:0;border-radius:12px;padding:0 16px;background:var(--palette-accent,var(--lav-dark));color:white;font-weight:800}.suitcase-edit-actions,.suitcase-item-actions{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}.suitcase-edit-actions button,.suitcase-item-actions button{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--palette-soft,var(--paper));color:var(--ink);font:inherit;font-size:.78rem}.suitcase-edit-actions button:last-child,.suitcase-item-actions button:last-child{color:#a34858}.suitcase-add-group{padding:14px;border:1px dashed var(--palette-accent);border-radius:14px}.suitcase-add-group button{padding:10px 12px}
 .suitcase-source-note{padding:12px;border-radius:12px;background:var(--palette-soft);color:var(--muted);font-size:.84rem}</style></head>
@@ -974,11 +982,29 @@ function tripyStartTour(name){
  tripyShowStop(0);
 }
 function closeTripyWelcome(){
- tripyClearTimers();tripyRemoveHighlight();
+ tripyResetKeyboardLayout();tripyClearTimers();tripyRemoveHighlight();
  const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
 document.getElementById('tripy-intro-next').addEventListener('click',()=>{document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
+const tripyNameInput=document.getElementById('tripy-name-input');
+const tripyNameOverlay=document.getElementById('tripy-welcome');
+function tripyFitNameForKeyboard(){
+ const vv=window.visualViewport;
+ if(vv){tripyNameOverlay.style.top=vv.offsetTop+'px';tripyNameOverlay.style.height=vv.height+'px';}
+ tripyNameOverlay.classList.add('tripy-keyboard-open');
+ setTimeout(()=>tripyNameInput.scrollIntoView({behavior:'smooth',block:'center'}),180);
+}
+function tripyResetKeyboardLayout(){
+ tripyNameOverlay.classList.remove('tripy-keyboard-open');
+ tripyNameOverlay.style.top='';tripyNameOverlay.style.height='';
+}
+tripyNameInput.addEventListener('focus',tripyFitNameForKeyboard);
+tripyNameInput.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==tripyNameInput)tripyResetKeyboardLayout();},180));
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',()=>{if(document.activeElement===tripyNameInput)tripyFitNameForKeyboard();});
+}
+
 document.getElementById('tripy-name-form').addEventListener('submit',event=>{event.preventDefault();tripyStartTour(document.getElementById('tripy-name-input').value);});
 document.getElementById('tripy-tour-next').addEventListener('click',()=>{const stop=tripyStops[tripyStopIndex];if(stop&&stop.copy2&&tripyCopyPart===0){tripyCopyPart=1;tripyTypeCopy(stop.copy2);document.getElementById('tripy-tour-next').textContent=tripyStopIndex===tripyStops.length-1?'Terminer ✨':'Continuer →';return;}tripyShowStop(tripyStopIndex+1);});
 document.getElementById('tripy-welcome-skip').addEventListener('click',closeTripyWelcome);
