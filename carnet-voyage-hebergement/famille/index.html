@@ -1019,6 +1019,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
 
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:v2:'+profile+':'+shareId;
 const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
+if(profile==='soline'){try{localStorage.setItem(TRIPY_NAME_KEY,'Soline');}catch(e){}}
 
 const tripyStops=[
  {view:'voyage',phase:'inside',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Voici la carte du voyage : elle te permet de repérer les grandes étapes de notre aventure.',copy2:'Tu peux toucher les étapes pour retrouver les lieux et te repérer dans notre itinéraire.',target:'#global-map-panel'},
@@ -2379,7 +2380,7 @@ async function loadGuide(){
   document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='family'?(tripyDisplayName||quizDisplayName||'à toute la famille'):(profile==='helene'?'Hélène':profile==='david'?'David':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
-  try{if(profile==='family')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family')tripyDisplayName='';openTripyWelcome(false);}
+  try{if(profile==='family')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);else if(profile==='soline')tripyDisplayName='Soline';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family')tripyDisplayName='';else if(profile==='soline')tripyDisplayName='Soline';openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
  }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
