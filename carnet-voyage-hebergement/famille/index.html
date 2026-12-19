@@ -155,14 +155,16 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .journey-stop.is-choice.is-selected .journey-card{border:2px solid var(--palette-accent,var(--lav-dark));box-shadow:0 0 0 3px color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 15%,transparent)}
 .guide-option-select{display:block;width:100%;margin-top:9px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;cursor:pointer}
 .journey-stop.is-selected .guide-option-select{background:var(--palette-accent,var(--lav-dark));border-color:var(--palette-accent,var(--lav-dark));color:#fff}
-/* Les alternatives restent côte à côte, y compris sur téléphone. */
-.journey-stop.is-choice{display:inline-grid!important;width:calc(50% - 5px)!important;vertical-align:top!important;align-self:start;grid-template-columns:20px minmax(0,1fr)!important;gap:4px!important;padding-right:2px!important}
+/* Alternatives lisibles sur téléphone : une carte pleine largeur par ligne. */
+.journey-stop.is-choice{display:grid!important;width:100%!important;box-sizing:border-box!important;grid-template-columns:28px minmax(0,1fr)!important;gap:8px!important;vertical-align:initial!important;padding-right:0!important;align-self:stretch!important}
 .journey-stop.is-choice .journey-rail{min-width:0}
-.journey-stop.is-choice .journey-rail span{width:19px;height:19px;font-size:.58rem}
-.journey-stop.is-choice .journey-card-body{padding:9px 7px}
-.journey-stop.is-choice .journey-card h4{font-size:clamp(.78rem,3.5vw,.92rem);line-height:1.2}
-.journey-stop.is-choice .journey-time{font-size:.66rem}
-.journey-stop.is-choice .guide-option-select{font-size:.68rem;padding:7px 3px}
+.journey-stop.is-choice .journey-rail span{width:24px;height:24px;font-size:.65rem}
+.journey-stop.is-choice .journey-card{width:100%;min-width:0}
+.journey-stop.is-choice .journey-card-body{padding:13px 14px}
+.journey-stop.is-choice .journey-card h4{font-size:1.05rem;line-height:1.25;overflow-wrap:anywhere}
+.journey-stop.is-choice .journey-time{font-size:.76rem}
+.journey-stop.is-choice .journey-summary,.journey-stop.is-choice .journey-more{font-size:.84rem}
+.journey-stop.is-choice .guide-option-select{font-size:.78rem;padding:9px 10px}
 
 .journey-rail{position:relative;display:flex;justify-content:center}
 .journey-rail:after{content:"";position:absolute;top:34px;bottom:-2px;width:1px;background:var(--line)}
