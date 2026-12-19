@@ -1030,6 +1030,123 @@ body[data-view="voyage"] #day-content{display:none!important}
 }
 </style>
 
+
+<style id="dark-settings-and-guide-text-contrast">
+/* Paramètres : tous les blocs et libellés restent lisibles en thème sombre. */
+:root[data-theme="dark"] #settings-page .tab-page-title *,
+:root[data-theme="dark"] #settings-page .settings-panel,
+:root[data-theme="dark"] #settings-page .settings-panel *,
+:root[data-theme="dark"] #settings-page .offline-save-panel,
+:root[data-theme="dark"] #settings-page .offline-save-panel *,
+:root[data-theme="dark"] #settings-page .programme-date-simulator,
+:root[data-theme="dark"] #settings-page .programme-date-simulator *,
+:root[data-theme="dark"] #settings-page .cover-editor,
+:root[data-theme="dark"] #settings-page .cover-editor *,
+:root[data-theme="dark"] #settings-page .admin-tools-panel,
+:root[data-theme="dark"] #settings-page .admin-tools-panel *{
+ color:#f4eef9!important;
+}
+:root[data-theme="dark"] #settings-page .tab-page-title p,
+:root[data-theme="dark"] #settings-page .settings-panel p,
+:root[data-theme="dark"] #settings-page .offline-save-panel p,
+:root[data-theme="dark"] #settings-page .programme-date-simulator p,
+:root[data-theme="dark"] #settings-page .settings-panel .theme-control span{
+ color:#cfc4d8!important;
+}
+:root[data-theme="dark"] #settings-page .settings-panel,
+:root[data-theme="dark"] #settings-page .offline-save-panel,
+:root[data-theme="dark"] #settings-page .programme-date-simulator,
+:root[data-theme="dark"] #settings-page .cover-editor,
+:root[data-theme="dark"] #settings-page .admin-tools-panel{
+ background:#292331!important;background-image:none!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #settings-page input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="dark"] #settings-page select,
+:root[data-theme="dark"] #settings-page textarea{
+ background:#211c29!important;color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #settings-page input::placeholder,
+:root[data-theme="dark"] #settings-page textarea::placeholder{color:#b7adbf!important;opacity:1}
+:root[data-theme="dark"] #settings-page button{
+ color:#fff!important;border-color:#75618b!important;
+}
+
+/* Autres textes de l’interface : classement, navigation et informations pratiques. */
+:root[data-theme="dark"] .tab-page-title *,
+:root[data-theme="dark"] .leaderboard-panel,
+:root[data-theme="dark"] .leaderboard-panel *,
+:root[data-theme="dark"] .leaderboard-name-row *,
+:root[data-theme="dark"] .leaderboard-note,
+:root[data-theme="dark"] .guide-publication-date,
+:root[data-theme="dark"] .guide-status,
+:root[data-theme="dark"] .quicknav-drawer,
+:root[data-theme="dark"] .quicknav-drawer *{
+ color:#f4eef9!important;
+}
+:root[data-theme="dark"] .tab-page-title p,
+:root[data-theme="dark"] .leaderboard-note,
+:root[data-theme="dark"] .guide-publication-date,
+:root[data-theme="dark"] .quicknav-hint{color:#c8bfce!important}
+:root[data-theme="dark"] .leaderboard-panel,
+:root[data-theme="dark"] .quicknav-drawer{
+ background:#292331!important;color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] .leaderboard-panel input,
+:root[data-theme="dark"] .leaderboard-name-row input{
+ background:#211c29!important;color:#f4eef9!important;border-color:#655273!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #settings-page .tab-page-title *,
+ :root[data-theme="system"] #settings-page .settings-panel,
+ :root[data-theme="system"] #settings-page .settings-panel *,
+ :root[data-theme="system"] #settings-page .offline-save-panel,
+ :root[data-theme="system"] #settings-page .offline-save-panel *,
+ :root[data-theme="system"] #settings-page .programme-date-simulator,
+ :root[data-theme="system"] #settings-page .programme-date-simulator *,
+ :root[data-theme="system"] #settings-page .cover-editor,
+ :root[data-theme="system"] #settings-page .cover-editor *,
+ :root[data-theme="system"] #settings-page .admin-tools-panel,
+ :root[data-theme="system"] #settings-page .admin-tools-panel *,
+ :root[data-theme="system"] .tab-page-title *,
+ :root[data-theme="system"] .leaderboard-panel,
+ :root[data-theme="system"] .leaderboard-panel *,
+ :root[data-theme="system"] .leaderboard-name-row *,
+ :root[data-theme="system"] .leaderboard-note,
+ :root[data-theme="system"] .guide-publication-date,
+ :root[data-theme="system"] .guide-status,
+ :root[data-theme="system"] .quicknav-drawer,
+ :root[data-theme="system"] .quicknav-drawer *{color:#f4eef9!important}
+ :root[data-theme="system"] #settings-page .tab-page-title p,
+ :root[data-theme="system"] #settings-page .settings-panel p,
+ :root[data-theme="system"] #settings-page .offline-save-panel p,
+ :root[data-theme="system"] #settings-page .programme-date-simulator p,
+ :root[data-theme="system"] #settings-page .settings-panel .theme-control span,
+ :root[data-theme="system"] .tab-page-title p,
+ :root[data-theme="system"] .leaderboard-note,
+ :root[data-theme="system"] .guide-publication-date,
+ :root[data-theme="system"] .quicknav-hint{color:#c8bfce!important}
+ :root[data-theme="system"] #settings-page .settings-panel,
+ :root[data-theme="system"] #settings-page .offline-save-panel,
+ :root[data-theme="system"] #settings-page .programme-date-simulator,
+ :root[data-theme="system"] #settings-page .cover-editor,
+ :root[data-theme="system"] #settings-page .admin-tools-panel,
+ :root[data-theme="system"] .leaderboard-panel,
+ :root[data-theme="system"] .quicknav-drawer{
+  background:#292331!important;background-image:none!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #settings-page input:not([type="checkbox"]):not([type="radio"]),
+ :root[data-theme="system"] #settings-page select,
+ :root[data-theme="system"] #settings-page textarea,
+ :root[data-theme="system"] .leaderboard-panel input,
+ :root[data-theme="system"] .leaderboard-name-row input{
+  background:#211c29!important;color:#f4eef9!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #settings-page input::placeholder,
+ :root[data-theme="system"] #settings-page textarea::placeholder{color:#b7adbf!important;opacity:1}
+ :root[data-theme="system"] #settings-page button{color:#fff!important;border-color:#75618b!important}
+}
+</style>
+
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
