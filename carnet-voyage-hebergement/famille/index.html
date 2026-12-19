@@ -2243,7 +2243,7 @@ async function saveGuideForOffline(){
   worker.postMessage({type:'SAVE_OFFLINE',urls:[...urls]},[channel.port2]);
   const result=await finished;
   if(!result.ok)throw new Error(result.message||'Certains éléments n’ont pas pu être enregistrés.');
-  status.textContent='✓ Guide enregistré sur ce téléphone ('+result.saved+' éléments). Tu peux maintenant le consulter sans connexion. Les cartes interactives et les classements en direct nécessitent encore Internet.';
+  status.textContent='✓ Guide enregistré sur ce téléphone ('+result.saved+' éléments'+(result.failed?' · '+result.failed+' non disponibles':'')+'). Tu peux consulter le programme et les photos enregistrées sans connexion. Les cartes interactives et les classements en direct nécessitent encore Internet.';
   button.textContent='✓ Guide enregistré hors ligne';
  }catch(error){
   status.textContent='Enregistrement incomplet : '+(error&&error.message?error.message:'erreur inconnue')+'. Garde une connexion et réessaie.';
