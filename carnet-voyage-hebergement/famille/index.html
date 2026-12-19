@@ -1221,6 +1221,10 @@ body[data-view="voyage"] #day-content{display:none!important}
 :root[data-theme="system"] .next-departure-info{border-color:#655273!important}
 }
 </style>
+<style id="guide-weward-steps-style">
+.guide-day-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guide-weward-steps{width:30px;height:30px;flex:0 0 30px;margin:0!important;border-radius:8px}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -1913,7 +1917,7 @@ function renderRealFirstDay(day){
  const dayPhotos=(Array.isArray(day.sourceDay&&day.sourceDay.photos)?day.sourceDay.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^(https?:\/\/|data:image\/)/i.test(p.url));
  if(day.morningAddress)out+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(day.morningAddress)+'" target="_blank" rel="noopener noreferrer">📍 Adresse de départ : '+esc(day.morningAddress)+' · Ouvrir la carte</a>';
  if(dayPhotos.length)out+='<div class="day-photo-strip">'+dayPhotos.map(p=>'<figure><img src="'+esc(p.url)+'" alt="'+esc(p.title||day.title||'Photo de la journée')+'">'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+(p.sourceUrl&&safeUrl(p.sourceUrl)?'<a href="'+esc(safeUrl(p.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Source de la photo</a>':'')+'</figure>').join('')+'</div>';
- if(day.steps){const steps=Array.isArray(day.steps)?day.steps.map(x=>plainCarnetText(typeof x==='string'?x:(x&&(x.title||x.text||x.name)||''))).filter(Boolean).join(' · '):plainCarnetText(day.steps);if(steps.trim())out+='<div class="editorial-facts"><span>🧭 '+esc(steps)+'</span></div>';}
+
  if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
 
 
@@ -2009,7 +2013,7 @@ function renderRealFirstDay(day){
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
  const nextDepartureText=plainCarnetText(day.nextDeparture),nextInfoText=plainCarnetText(day.nextInfo);
- if(nextDepartureText||nextInfoText)out+='<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span><a class="guide-weward-shortcut" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard pour valider mes pas" title="Ouvrir WeWard pour valider mes pas"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard"></a></div>'+(nextDepartureText?'<div>'+renderCarnetText(day.nextDeparture)+'</div>':'')+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+'</section>';
+ if(nextDepartureText||nextInfoText)out+='<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span></div>'+(nextDepartureText?'<div>'+renderCarnetText(day.nextDeparture)+'</div>':'')+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+'</section>';
  return out;
 }
 
@@ -2577,7 +2581,7 @@ function renderGuideDayStats(day){
  const transit=[guideFormatMinutes(transitMinutes),guideFormatDistance(transitMeters)].filter(Boolean).join(' · ');if(transit)rows.push('<div class="guide-day-stat">🚌 <strong>Transports : '+esc(transit)+'</strong></div>');
  const totalMin=Object.values(expenses).reduce((sum,x)=>sum+x.min,0),totalMax=Object.values(expenses).reduce((sum,x)=>sum+x.max,0);
  if(showPrices&&(totalMin>0||totalMax>0)){const details=[];[['hebergement','Hébergements'],['activites','Activités'],['transport','Transport'],['repas','Repas']].forEach(([key,label])=>{const e=expenses[key];if(e.min>0||e.max>0){const perNight=key==='hebergement'&&e.nights?' <small>('+guideFormatBudget({min:e.min/e.nights,max:e.max/e.nights})+'/nuit · '+e.nights+' nuit'+(e.nights>1?'s':'')+')</small>':'';details.push(label+' : '+guideFormatBudget(e)+perNight);}});rows.push('<div class="guide-day-stat">💶 <strong>Dépenses : '+guideFormatBudget({min:totalMin,max:totalMax})+'</strong><br><small>Dont '+details.join(' · ')+'</small></div>');}
- if(day.weather)rows.push('<div class="guide-day-stat">🌤️ '+esc(day.weather)+'</div>');if(Number(day.steps)>0)rows.push('<div class="guide-day-stat">👣 '+Number(day.steps).toLocaleString('fr-FR')+' pas</div>');
+ if(day.weather)rows.push('<div class="guide-day-stat">🌤️ '+esc(day.weather)+'</div>');if(Number(day.steps)>0)rows.push('<div class="guide-day-stat guide-day-steps">👣 <strong>'+Number(day.steps).toLocaleString('fr-FR')+' pas</strong> <a class="guide-weward-shortcut guide-weward-steps" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard pour valider mes pas" title="Ouvrir WeWard pour valider mes pas"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard"></a></div>');
  return rows.length?'<section class="guide-day-stats"><h3>📋 Récap’ du jour</h3><div class="guide-day-stats-grid">'+rows.join('')+'</div></section>':'';
 }
 function renderDay(index){
