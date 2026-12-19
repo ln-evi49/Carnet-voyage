@@ -1854,7 +1854,8 @@ function renderHélèneCarnetExtras(activity){
   if(typeof value==='string'){const url=safeUrl(value.trim());return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(value)+'</a>':renderCarnetText(value);}
   return esc(String(value));
  };
- const extras=Object.entries(activity).filter(([key,value])=>!alreadyShown.has(key)&&!key.startsWith('_')&&key!=='endNextDay'&&value!==null&&value!==undefined&&value!==''&&(!Array.isArray(value)||value.length)&&(!(typeof value==='object'&&!Array.isArray(value))||Object.keys(value).length));
+ const technicalDisplayKey=/^(?:alert)?(?:color|colour|bgcolor|backgroundcolor|textcolor|bordercolor|style|icon|layout|display|variant|theme|css|class|className|order|sortOrder|visible|collapsed|expanded|alignment|width|height)$/i;
+ const extras=Object.entries(activity).filter(([key,value])=>!alreadyShown.has(key)&&!key.startsWith('_')&&key!=='endNextDay'&&!technicalDisplayKey.test(key)&&value!==null&&value!==undefined&&value!==''&&(!Array.isArray(value)||value.length)&&(!(typeof value==='object'&&!Array.isArray(value))||Object.keys(value).length));
  if(!extras.length)return '';
  return '<details class="carnet-extra-details"><summary><span>＋</span> Autres précisions</summary><div class="carnet-extra-grid">'+extras.map(([key,value])=>'<div class="carnet-extra-row"><small>'+esc(pretty(key))+'</small><div class="carnet-extra-value">'+valueHtml(value)+'</div></div>').join('')+'</div></details>';
 }
