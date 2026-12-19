@@ -870,10 +870,19 @@ body[data-view="voyage"] #day-content{display:none!important}
 </style>
 <style id="suitcase-styles">.suitcase-progress{padding:15px 16px;margin:0 0 18px;border-radius:16px;background:var(--palette-soft,#f3eafa);color:var(--ink)}.suitcase-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.suitcase-progress-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--palette-accent,#8063a8) 18%,white);overflow:hidden;margin-top:10px}.suitcase-progress-track span{display:block;height:100%;border-radius:99px;background:var(--palette-accent,#8063a8);transition:width .2s}.suitcase-group{margin:0 0 17px;padding:15px;border:1px solid var(--line,#e6deed);border-radius:17px;background:var(--paper-raised,var(--paper,#fff))}.suitcase-group h2{margin:0 0 9px;font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);color:var(--ink)}.suitcase-item{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;border-top:1px solid color-mix(in srgb,var(--line,#ddd) 65%,transparent);font-size:.92rem;line-height:1.35;color:var(--ink);cursor:pointer}.suitcase-item input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--palette-accent,#8063a8)}.suitcase-item span{display:block;min-width:0}.suitcase-item small{display:block;margin-top:4px;color:var(--muted);font-size:.73rem}.suitcase-item.checked>span{text-decoration:line-through;color:var(--muted)}.suitcase-add{display:flex;gap:8px;margin:18px 0}.suitcase-add input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);color:var(--ink);font:inherit}.suitcase-add button{border:0;border-radius:12px;padding:0 16px;background:var(--palette-accent,var(--lav-dark));color:white;font-weight:800}.suitcase-edit-actions,.suitcase-item-actions{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}.suitcase-edit-actions button,.suitcase-item-actions button{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--palette-soft,var(--paper));color:var(--ink);font:inherit;font-size:.78rem}.suitcase-edit-actions button:last-child,.suitcase-item-actions button:last-child{color:#a34858}.suitcase-add-group{padding:14px;border:1px dashed var(--palette-accent);border-radius:14px}.suitcase-add-group button{padding:10px 12px}
 .suitcase-source-note{padding:12px;border-radius:12px;background:var(--palette-soft);color:var(--muted);font-size:.84rem}
-/* Ombre des deux frises, identique à celle du titre Indonésie */
-.guide-cloud-frieze:before,.guide-walk-frieze:before,.guide-walk-sand{filter:drop-shadow(0 2px 4px rgba(48,40,59,.22)) drop-shadow(0 1px 1px rgba(48,40,59,.16))}
-.guide-cloud-frieze:after{filter:drop-shadow(0 2px 4px rgba(48,40,59,.22)) drop-shadow(0 1px 1px rgba(48,40,59,.16))}
-.guide-walk-frieze:after{filter:grayscale(1) brightness(0) drop-shadow(0 2px 4px rgba(48,40,59,.22)) drop-shadow(0 1px 1px rgba(48,40,59,.16))}
+/* Ombre renforcée sur les formes masquées des deux frises (WebKit et navigateurs Chromium) */
+.guide-cloud-frieze:before,.guide-walk-frieze:before,.guide-walk-sand{
+  -webkit-filter:drop-shadow(0 3px 4px rgba(48,40,59,.38)) drop-shadow(0 1px 2px rgba(48,40,59,.28)) !important;
+  filter:drop-shadow(0 3px 4px rgba(48,40,59,.38)) drop-shadow(0 1px 2px rgba(48,40,59,.28)) !important;
+}
+.guide-cloud-frieze:after{
+  -webkit-filter:drop-shadow(0 2px 3px rgba(48,40,59,.34)) !important;
+  filter:drop-shadow(0 2px 3px rgba(48,40,59,.34)) !important;
+}
+.guide-walk-frieze:after{
+  -webkit-filter:grayscale(1) brightness(0) drop-shadow(0 2px 3px rgba(48,40,59,.34)) !important;
+  filter:grayscale(1) brightness(0) drop-shadow(0 2px 3px rgba(48,40,59,.34)) !important;
+}
 </style></head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
