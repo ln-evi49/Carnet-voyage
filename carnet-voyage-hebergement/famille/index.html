@@ -637,7 +637,8 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
  font-family:var(--font-heading,'Fredoka',sans-serif);
 }
 .settings-apply{display:block;width:100%;margin-top:15px;padding:11px 16px;border:0;border-radius:12px;background:var(--palette-gradient);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #30283b20}.settings-apply:active{transform:translateY(1px)}
-.offline-save-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}.offline-save-panel h3{margin:0 0 6px;font-size:1.05rem}.offline-save-panel p{margin:7px 0;color:var(--muted);font-size:.88rem}.offline-save-panel #offline-save-status{font-weight:750}
+.offline-save-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
+.guide-readonly-note{margin:12px auto 16px;padding:10px 14px;max-width:980px;border:1px solid #c9b8df;border-radius:13px;background:color-mix(in srgb,#d8bdf0 20%,var(--paper));color:var(--ink);font-size:.82rem;line-height:1.45;text-align:center}.guide-readonly-note strong{font-weight:800}.guide-publication-date{margin:6px auto 12px;color:var(--muted);font-size:.76rem;text-align:center}.carnet-extra-details{margin-top:12px;padding:11px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--paper)}.carnet-extra-details summary{cursor:pointer;font-weight:800;color:var(--lav-dark)}.carnet-extra-grid{display:grid;gap:8px;margin-top:10px}.carnet-extra-row{padding:8px 9px;border-radius:9px;background:var(--card);font-size:.84rem;overflow-wrap:anywhere}.carnet-extra-row small{display:block;color:var(--muted);font-size:.72rem;font-weight:800;margin-bottom:3px}.carnet-extra-row a{color:var(--lav-dark);text-decoration:underline}.offline-save-panel h3{margin:0 0 6px;font-size:1.05rem}.offline-save-panel p{margin:7px 0;color:var(--muted);font-size:.88rem}.offline-save-panel #offline-save-status{font-weight:750}
 
 /* Palette du carnet : chaque journée diffuse sa vraie couleur dans tout son programme */
 :root[data-palette="carnet"] .programme-dayhead{
@@ -873,11 +874,11 @@ body[data-view="voyage"] #day-content{display:none!important}
  <div class="guide-walk-frieze" aria-hidden="true"><span class="guide-walk-sand"></span></div>
  <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
  <section id="air-journey-panel" class="air-journey-panel" hidden></section>
- <div class="guide-status" id="guide-status" role="status" aria-live="polite">Connexion au guide…</div>
+ <div class="guide-status" id="guide-status" role="status" aria-live="polite">Connexion au guide…</div><div class="guide-readonly-note"><strong>🔒 Guide en consultation</strong> · Le programme et les réservations se modifient uniquement dans le carnet de préparation. Ici, tu peux consulter et retrouver tes informations sans risquer de changer le voyage.</div>
  
  <nav class="daynav" id="day-nav" aria-label="Journées du voyage"></nav>
  <section class="day" id="day-content" aria-live="polite"></section>
- <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
+ <p class="guide-publication-date" id="guide-publication-date">Date de publication en cours de chargement…</p><p class="footer">Guide de voyage · consultation en lecture seule · les modifications du programme se font dans le carnet.</p>
 </main>
 <section class="tab-page journee-page" id="journee-page" aria-label="Programme de la journée"><div class="tab-page-inner"><button type="button" class="journee-back" id="journee-back">← Retour au programme</button><div id="journee-page-content"></div></div></section>
 <section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
@@ -933,7 +934,7 @@ const themeChoice=document.getElementById('theme-choice');
 const paletteChoice=document.getElementById('palette-choice');
 const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
 const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
- const adminToolsPanel=document.getElementById('admin-tools-panel'),adminToolsContent=document.getElementById('admin-tools-content'),dateSimulationPanel=document.getElementById('programme-date-simulator');if(profile==='helene'&&adminToolsPanel&&adminToolsContent&&dateSimulationPanel){adminToolsPanel.hidden=false;adminToolsContent.appendChild(dateSimulationPanel);}
+ const adminToolsPanel=document.getElementById('admin-tools-panel'),adminToolsContent=document.getElementById('admin-tools-content'),dateSimulationPanel=document.getElementById('programme-date-simulator');if(false&&profile==='helene'&&adminToolsPanel&&adminToolsContent&&dateSimulationPanel){adminToolsPanel.hidden=false;adminToolsContent.appendChild(dateSimulationPanel);}
  setupProgrammeDateSimulation();
  const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings'),tabSuitcase=document.getElementById('tab-suitcase');
  let currentView='voyage';document.body.dataset.view='voyage';
@@ -1141,7 +1142,7 @@ function renderSuitcase(){
  if(!suitcaseContent||!trip)return;
  let saved={checked:{},custom:[],groups:null};try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(SUITCASE_KEY)||'{}')||{});}catch(e){}
  if(!saved.checked||typeof saved.checked!=='object')saved.checked={};if(!Array.isArray(saved.custom))saved.custom=[];
- const isSuitcaseAdmin=profile==='helene';
+ const isSuitcaseAdmin=false;
  const oldRoomTitles=['📄 Documents','👕 Vêtements','🧴 Toilette','🩹 Santé','🔌 Électronique','🤿 Voyage et activités'];
  if(!Array.isArray(saved.groups))saved.groups=suitcaseDefaults.map(g=>({title:g[0],items:g.slice(1)}));
  else if(saved.groups.length===oldRoomTitles.length&&saved.groups.every((g,i)=>g&&g.title===oldRoomTitles[i])){
@@ -1194,17 +1195,7 @@ function renderSuitcase(){
  }
  saved.groups.forEach((group,index)=>makeGroup(group.title,group.items||[],'base:'+index,isSuitcaseAdmin,index));
  if(saved.custom.length)makeGroup('✍️ Ajouts personnels',saved.custom,'custom',false,-1);
- if(isSuitcaseAdmin){
-  const addGroup=document.createElement('form');addGroup.className='suitcase-add suitcase-add-group';
-  const input=document.createElement('input');input.type='text';input.maxLength=70;input.placeholder='Nom d’une nouvelle rubrique…';
-  const button=document.createElement('button');button.type='submit';button.textContent='Créer la rubrique';addGroup.append(input,button);
-  addGroup.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.groups.push({title:value,items:[]});persistSuitcase();renderSuitcase();});
-  suitcaseContent.appendChild(addGroup);
- }else{
-  const add=document.createElement('form');add.className='suitcase-add';const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder='Ajouter quelque chose à emporter…';input.setAttribute('aria-label','Nouvel objet à emporter');
-  const button=document.createElement('button');button.type='submit';button.textContent='Ajouter';add.append(input,button);
-  add.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.custom.push(value);persistSuitcase();renderSuitcase();});suitcaseContent.appendChild(add);
- }
+ // La valise est consultable et cochable, mais sa structure reste gérée dans le carnet de préparation.
  updateProgress();
 }
 
@@ -1449,6 +1440,25 @@ function toggleGuideSpeech(activityId){
  const finish=()=>{if(guideSpeakingActivity===String(activityId))stopGuideSpeech();};
  utterance.onend=finish;utterance.onerror=finish;window.speechSynthesis.speak(utterance);
 }
+function renderHélèneCarnetExtras(activity){
+ if(profile!=='helene'||!activity||typeof activity!=='object')return '';
+ const alreadyShown=new Set(['id','category','icon','timeStart','timeEnd','endNextDay','duration','walkLegs','walkFromCustomLabel','walk','walkTransport','title','address','openingHours','meetingAddress','lastEntryTime','hike','hikeElevationGain','hikeElevationLoss','hikeDifficulty','hikeWebsite','ticketLinks','websiteLinks','ticket','website','siteName','phone','bookingPlatform','accommodationRooms','accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi','accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra','accommodationAmenities','accommodationOther','cancellation','attention','info','notes','alert','alertText','surprise','surpriseQuiz','image','hikePhoto','parking','price','priceCurrency','priceRate','priceRateDate','priceEURMin','priceEURMax','priceTotal','priceParticipants','feeParking','feeGuide','feeOtherLabel','feeOther','priceType','priceInfo','paymentCards','paymentCardOther','paymentMethod','paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount','countInTotals']);
+ const pretty=key=>String(key).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toLocaleUpperCase('fr'));
+ const valueHtml=value=>{
+  if(value===null||value===undefined||value==='')return '';
+  if(Array.isArray(value))return value.map(item=>valueHtml(item)).filter(Boolean).join('<div class="carnet-extra-separator"></div>');
+  if(typeof value==='object'){
+   const url=safeUrl(value.url||value.href||value.link||'');
+   if(url)return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(value.label||value.title||value.name||url)+'</a>';
+   return Object.entries(value).map(([k,v])=>'<div><small>'+esc(pretty(k))+'</small>'+valueHtml(v)+'</div>').join('');
+  }
+  if(typeof value==='string'){const url=safeUrl(value.trim());return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(value)+'</a>':renderCarnetText(value);}
+  return esc(String(value));
+ };
+ const extras=Object.entries(activity).filter(([key,value])=>!alreadyShown.has(key)&&!key.startsWith('_')&&value!==null&&value!==undefined&&value!==''&&(!Array.isArray(value)||value.length)&&(!(typeof value==='object'&&!Array.isArray(value))||Object.keys(value).length));
+ if(!extras.length)return '';
+ return '<details class="carnet-extra-details"><summary>Voir les autres informations du carnet</summary><div class="carnet-extra-grid">'+extras.map(([key,value])=>'<div class="carnet-extra-row"><small>'+esc(pretty(key))+'</small>'+valueHtml(value)+'</div>').join('')+'</div></details>';
+}
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
  const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
@@ -1515,9 +1525,10 @@ function renderRealFirstDay(day){
    addLodging('Heure limite d’arrivée',a.lastEntryTime);
    if(lodging.length)details+='<section class="story-copy"><span>Hébergement · détails du logement</span><div class="editorial-practical">'+lodging.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
   }
-  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)].filter(l=>{try{const host=new URL(safeUrl(l.url)).hostname.toLowerCase();return !host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com');}catch(e){return false;}});
+  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)].filter(l=>{if(profile==='helene')return !!safeUrl(l.url);try{const host=new URL(safeUrl(l.url)).hostname.toLowerCase();return !host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com');}catch(e){return false;}});
   if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
-  if(a.ticket){try{const ticketUrl=safeUrl(a.ticket),host=new URL(ticketUrl).hostname.toLowerCase();if(ticketUrl&&!host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com'))links.push({label:'Billets et réservation',url:ticketUrl});}catch(e){}}
+  if(a.hikeWebsite)links.push({label:'Site de la randonnée',url:a.hikeWebsite});
+  if(a.ticket){try{const ticketUrl=safeUrl(a.ticket),host=new URL(ticketUrl).hostname.toLowerCase();if(ticketUrl&&(profile==='helene'||(!host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com'))))links.push({label:'Billets et réservation',url:ticketUrl});}catch(e){}}
   const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;if(profile==='soline'){const label=String(l.label||'').toLowerCase(),host=(()=>{try{return new URL(u).hostname.toLowerCase();}catch(e){return '';}})();if(/waze|osmand|osm\s*and/.test(label)||/(^|\.)waze\.(com|to)$/.test(host)||/(^|\.)osmand\.(net|app|com)$/.test(host))return false;}seen.add(u);return true;});
   if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
   const map=plainCarnetText(a.meetingAddress||a.address);
@@ -1526,6 +1537,7 @@ function renderRealFirstDay(day){
    const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
    details+='<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
   }
+  if(profile==='helene')details+=renderHélèneCarnetExtras(a);
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
   out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
@@ -2268,7 +2280,7 @@ async function loadGuide(){
    if(!payload)throw readError;
    statusEl.textContent='Guide enregistré sur ce téléphone · consultation hors connexion.';
   }
-  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
   loadProgress();
   document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage';document.getElementById('cover-title-display').textContent=trip.tripName||'Notre voyage';
