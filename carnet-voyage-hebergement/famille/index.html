@@ -878,7 +878,7 @@ body[data-view="voyage"] #day-content{display:none!important}
  <section class="day" id="day-content" aria-live="polite"></section>
  <p class="footer">Guide familial · consultation en lecture seule · informations publiées par l’organisatrice du voyage.</p>
 </main>
-<section class="tab-page journee-page" id="journee-page" aria-label="Programme de la journée"><div class="tab-page-inner"><button type="button" class="journee-back" id="journee-back">← Retour au programme</button><div class="tab-page-title"><span id="journee-page-date">VOTRE VOYAGE</span><h1 id="journee-page-title">Programme du jour</h1></div><div id="journee-page-content"></div></div></section>
+<section class="tab-page journee-page" id="journee-page" aria-label="Programme de la journée"><div class="tab-page-inner"><button type="button" class="journee-back" id="journee-back">← Retour au programme</button><div id="journee-page-content"></div></div></section>
 <section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
 <section class="tab-page dayfi-page" id="dayfi-page" aria-label="Défi DAY'FI"><div class="tab-page-inner"><div class="tab-page-title"><span>✨ L’AVENTURE CONTINUE</span><h1>DAY'FI</h1><p>Les défis et quiz de votre voyage.</p></div><div id="dayfi-content"></div></div></section>
 <section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez l’apparence et la couverture de votre guide.</p></div><section class="admin-tools-panel" id="admin-tools-panel" hidden><div class="admin-tools-heading"><span>🧰</span><div><h2>Outils de préparation</h2><p>Les outils de test du guide, réservés au profil Hélène.</p></div></div><div id="admin-tools-content"></div></section></div></section>
@@ -1071,7 +1071,7 @@ function renderProgrammePage(){
   currentView=name;document.body.dataset.view=name;
   document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active',b.id==='tab-'+(name==='journee'?'programme':name)));
   if(name==='programme'){renderProgrammePage();window.scrollTo({top:0,behavior:'smooth'});}
-  if(name==='journee'){const target=document.getElementById('journee-page-content');if(target&&content&&content.parentElement!==target)target.appendChild(content);const day=trip&&trip.days&&trip.days[activeDay];const title=document.getElementById('journee-page-title'),date=document.getElementById('journee-page-date');if(day){if(title)title.textContent=day.title||('Journée '+(activeDay+1));if(date)date.textContent='JOUR '+(activeDay+1)+' · '+formatDayDate(day.date);renderDay(activeDay);}}
+  if(name==='journee'){const target=document.getElementById('journee-page-content');if(target&&content&&content.parentElement!==target)target.appendChild(content);if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);}
   if(name==='dayfi'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);else syncDayfiPage();refreshLeaderboard();}
   if(name==='settings'){if(settingsPanel)settingsPanel.hidden=false;}
   if(name==='valise'){renderSuitcase();window.scrollTo({top:0,behavior:'smooth'});}
@@ -2095,7 +2095,7 @@ function renderDay(index){
  const dayTitleColor=selectedPalette==='carnet'?carnetDayColor(d,index):(palettePresets[selectedPalette]||palettePresets.guide)[index%(palettePresets[selectedPalette]||palettePresets.guide).length];
  // La couleur doit être héritée par tout le contenu de la journée, notamment le DAY'FI.
  content.style.setProperty('--day-title-color',dayTitleColor);
- let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><span class="programme-kicker">VOTRE VOYAGE · JOUR '+(index+1)+'</span><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(formatDayDate(d.date))+(daySummary(d)?' · '+esc(daySummary(d)):'')+'</p></header>';
+ let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(formatDayDate(d.date))+'</p></header>';
  html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
