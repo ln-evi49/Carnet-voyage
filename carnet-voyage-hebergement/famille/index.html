@@ -1179,6 +1179,13 @@ body[data-view="voyage"] #day-content{display:none!important}
  :root[data-theme="system"] .editorial-alert>span{color:#ffd2b8!important;font-weight:850!important}
 }
 </style>
+
+<style id="journey-card-left-rounding">
+/* Conserve les coins arrondis des fiches d'activité, y compris à gauche. */
+.journey-card{border-radius:20px!important;overflow:hidden!important;clip-path:inset(0 round 20px)}
+.journey-card>.editorial-image:first-child{border-radius:20px 20px 0 0;overflow:hidden}
+.journey-card .editorial-image img{border-radius:inherit}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
