@@ -1905,20 +1905,21 @@ function selectGuideOption(group,id,button){
  const nodes=document.querySelectorAll('.journey-stop[data-option-group="'+CSS.escape(String(group))+'"]');
  nodes.forEach(node=>{const selected=node.getAttribute('data-option-id')===String(id);node.classList.toggle('is-selected',selected);const b=node.querySelector('.guide-option-select');if(b){b.setAttribute('aria-pressed',selected?'true':'false');b.textContent=selected?'✓ Option choisie':'Choisir cette option';}});
 }
+function guideShareOn(item,key){const cfg=item&&item.guideShare;return !cfg||cfg[key]!==false;}
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
  const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
  let out='';
  const intro=[];
- if(day.weather)intro.push('<span>☀️ '+esc(plainCarnetText(day.weather))+'</span>');
- if(day.departure)intro.push('<span>✈️ Départ : '+esc(plainCarnetText(day.departure))+'</span>');
+ if(day.weather&&guideShareOn(day,'weather'))intro.push('<span>☀️ '+esc(plainCarnetText(day.weather))+'</span>');
+ if(day.departure&&guideShareOn(day,'departure'))intro.push('<span>✈️ Départ : '+esc(plainCarnetText(day.departure))+'</span>');
  if(day.region)intro.push('<span>📍 '+esc(regionLabel(day.region))+'</span>');
  if(intro.length)out+='<div class="editorial-facts">'+intro.join('')+'</div>';
- const dayPhotos=(Array.isArray(day.sourceDay&&day.sourceDay.photos)?day.sourceDay.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^(https?:\/\/|data:image\/)/i.test(p.url));
- if(day.morningAddress)out+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(day.morningAddress)+'" target="_blank" rel="noopener noreferrer">📍 Adresse de départ : '+esc(day.morningAddress)+' · Ouvrir la carte</a>';
+ const dayPhotos=guideShareOn(day,'photos')?(Array.isArray(day.sourceDay&&day.sourceDay.photos)?day.sourceDay.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^(https?:\/\/|data:image\/)/i.test(p.url)):[];
+ if(day.morningAddress&&guideShareOn(day,'address'))out+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(day.morningAddress)+'" target="_blank" rel="noopener noreferrer">📍 Adresse de départ : '+esc(day.morningAddress)+' · Ouvrir la carte</a>';
  if(dayPhotos.length)out+='<div class="day-photo-strip">'+dayPhotos.map(p=>'<figure><img src="'+esc(p.url)+'" alt="'+esc(p.title||day.title||'Photo de la journée')+'">'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+(p.sourceUrl&&safeUrl(p.sourceUrl)?'<a href="'+esc(safeUrl(p.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Source de la photo</a>':'')+'</figure>').join('')+'</div>';
 
- if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
+ if(day.attention&&guideShareOn(day,'attention'))out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
 
 
  if(activities.length)out+='<div class="journey-heading"><span>LE FIL DE VOTRE JOURNÉE</span><h3>Au programme</h3><p>'+activities.length+' étape'+(activities.length>1?'s':'')+' pour profiter de la journée.</p></div>';
@@ -1926,23 +1927,24 @@ function renderRealFirstDay(day){
  const activityCards=[];
  activities.forEach((a,index)=>{
   const title=plainCarnetText(a.title)||('Étape '+(index+1));
-  const time=[a.timeStart,a.timeEnd].filter(Boolean).join(' – ')||a.duration||'';
-  const image=String(a.image||a.hikePhoto||'');
+  const time=guideShareOn(a,'schedule')?([a.timeStart,a.timeEnd].filter(Boolean).join(' – ')||a.duration||''):'';
+  const image=guideShareOn(a,'images')?String(a.image||a.hikePhoto||''):'';
   const hasImage=/^(https?:\/\/|data:image\/)/i.test(image);
-  const description=plainCarnetText(a.info);
+  const description=guideShareOn(a,'description')?plainCarnetText(a.info):'';
   const short=description.length>155?description.slice(0,152).replace(/\s+\S*$/,'')+'…':description;
-  const walkText=plainCarnetText(a.walk),walkTransport=plainCarnetText(a.walkTransport);
+  const walkText=guideShareOn(a,'route')?plainCarnetText(a.walk):'',walkTransport=plainCarnetText(a.walkTransport);
   const route=walkText?transportIcon(walkTransport)+' '+walkText+(walkTransport?' · '+walkTransport:''):'';
   let details='';
-  if(description)details+='<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
-  const cultureText=plainCarnetText(a.notes);if(cultureText)details+='<section class="story-copy culture-story"><div class="culture-story-heading"><span>Un peu de culture...</span><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></section>';
-  const savoirText=plainCarnetText(a.alertText||a.attention);if(savoirText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
+  const proGuide=profile==='helene'||profile==='david';
+  if(description)details+=proGuide?'<details class="guide-pro-section"><summary>À découvrir</summary><div>'+renderCarnetText(a.info)+'</div></details>':'<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
+  const cultureText=guideShareOn(a,'culture')?plainCarnetText(a.notes):'';if(cultureText)details+=proGuide?'<details class="guide-pro-section culture-story"><summary>📚 Un peu de culture</summary><div class="culture-story-heading"><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></details>':'<section class="story-copy culture-story"><div class="culture-story-heading"><span>Un peu de culture...</span><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></section>';
+  const savoirText=guideShareOn(a,'attention')?plainCarnetText(a.alertText||a.attention):'';if(savoirText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
   const practical=[];
-  if(a.address)practical.push(['Adresse','📍 '+plainCarnetText(a.address)]);
-  if(a.meetingAddress)practical.push(['Rendez-vous','🤝 '+plainCarnetText(a.meetingAddress)]);
-  if(a.openingHours)practical.push(['Horaires','🕒 '+plainCarnetText(a.openingHours)]);
-  if(route)practical.push(['Déplacement',route]);
-  if(Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push(['Parcours',a.walkLegs.map(l=>[plainCarnetText(l.transport),plainCarnetText(l.text||l.duration)].filter(Boolean).join(' · ')).join(' → ')]);
+  if(guideShareOn(a,'address')&&a.address)practical.push(['Adresse','📍 '+plainCarnetText(a.address)]);
+  if(guideShareOn(a,'address')&&a.meetingAddress)practical.push(['Rendez-vous','🤝 '+plainCarnetText(a.meetingAddress)]);
+  if(guideShareOn(a,'site')&&a.openingHours)practical.push(['Horaires','🕒 '+plainCarnetText(a.openingHours)]);
+  if(guideShareOn(a,'route')&&route)practical.push(['Déplacement',route]);
+  if(guideShareOn(a,'route')&&Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push(['Parcours',a.walkLegs.map(l=>[plainCarnetText(l.transport),plainCarnetText(l.text||l.duration)].filter(Boolean).join(' · ')).join(' → ')]);
   let parkingText='';
   if(typeof a.parking==='string')parkingText=plainCarnetText(a.parking);
   else if(a.parking&&typeof a.parking==='object'){
@@ -1951,10 +1953,10 @@ function renderRealFirstDay(day){
    if(addr)parts.push(addr.split(String.fromCharCode(10)).join(' · '));
    parkingText=parts.join(' · ');
   }
-  if(parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
-  if(a.phone)practical.push(['Téléphone','☎ '+plainCarnetText(a.phone)]);
-  if(practical.length)details+='<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
-  if(a.category==='hebergement'){
+  if(guideShareOn(a,'parking')&&parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
+  if(guideShareOn(a,'site')&&a.phone)practical.push(['Téléphone','☎ '+plainCarnetText(a.phone)]);
+  if(practical.length)details+=proGuide?'<details class="guide-pro-section"><summary>📍 Adresse & déplacements</summary><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>':'<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  if(a.category==='hebergement'&&guideShareOn(a,'lodging')){
    const lodging=[];
    const addLodging=(label,value)=>{const text=plainCarnetText(value);if(text)lodging.push([label,text]);};
    addLodging('Établissement',a.siteName);
@@ -1972,15 +1974,15 @@ function renderRealFirstDay(day){
    addLodging('Autre précision',a.accommodationOther);
    addLodging('Conditions d’annulation',a.cancellation);
    addLodging('Heure limite d’arrivée',a.lastEntryTime);
-   if(lodging.length)details+='<section class="story-copy"><span>Hébergement · détails du logement</span><div class="editorial-practical">'+lodging.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+   if(lodging.length)details+=proGuide?'<details class="guide-pro-section"><summary>🏡 Hébergement · détails du logement</summary><div class="editorial-practical">'+lodging.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>':'<section class="story-copy"><span>Hébergement · détails du logement</span><div class="editorial-practical">'+lodging.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
   }
-  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)].filter(l=>{if(profile==='helene'||profile==='david')return !!safeUrl(l.url);try{const host=new URL(safeUrl(l.url)).hostname.toLowerCase();return !host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com');}catch(e){return false;}});
-  if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
-  if(a.hikeWebsite)links.push({label:'Site de la randonnée',url:a.hikeWebsite});
-  if(a.ticket){try{const ticketUrl=safeUrl(a.ticket),host=new URL(ticketUrl).hostname.toLowerCase();if(ticketUrl&&((profile==='helene'||profile==='david')||(!host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com'))))links.push({label:'Billets et réservation',url:ticketUrl});}catch(e){}}
+  const links=[...(guideShareOn(a,'site')?linkItems(a.websiteLinks):[]),...(guideShareOn(a,'tickets')?linkItems(a.ticketLinks):[])].filter(l=>{if(profile==='helene'||profile==='david')return !!safeUrl(l.url);try{const host=new URL(safeUrl(l.url)).hostname.toLowerCase();return !host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com');}catch(e){return false;}});
+  if(guideShareOn(a,'site')&&a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
+  if(guideShareOn(a,'hiking')&&a.hikeWebsite)links.push({label:'Site de la randonnée',url:a.hikeWebsite});
+  if(guideShareOn(a,'tickets')&&a.ticket){try{const ticketUrl=safeUrl(a.ticket),host=new URL(ticketUrl).hostname.toLowerCase();if(ticketUrl&&((profile==='helene'||profile==='david')||(!host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com'))))links.push({label:'Billets et réservation',url:ticketUrl});}catch(e){}}
   const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;if(profile==='soline'){const label=String(l.label||'').toLowerCase(),host=(()=>{try{return new URL(u).hostname.toLowerCase();}catch(e){return '';}})();if(/waze|osmand|osm\s*and/.test(label)||/(^|\.)waze\.(com|to)$/.test(host)||/(^|\.)osmand\.(net|app|com)$/.test(host))return false;}seen.add(u);return true;});
   if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
-  const map=plainCarnetText(a.meetingAddress||a.address);
+  const map=guideShareOn(a,'address')?plainCarnetText(a.meetingAddress||a.address):'';
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
   if((profile==='david'||profile==='helene')&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
    const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
@@ -2000,19 +2002,19 @@ function renderRealFirstDay(day){
  }
  allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a)).forEach(a=>{
   const practical=[];
-  if(a.timeStart||a.timeEnd)practical.push('🕒 '+[a.timeStart,a.timeEnd].map(plainCarnetText).filter(Boolean).join(' – '));
-  if(a.address)practical.push('📍 '+plainCarnetText(a.address));
-  if(a.meetingAddress)practical.push('🤝 Rendez-vous : '+plainCarnetText(a.meetingAddress));
-  if(a.openingHours)practical.push('Horaires : '+plainCarnetText(a.openingHours));
-  if(a.walk)practical.push(transportIcon(plainCarnetText(a.walkTransport))+' '+plainCarnetText(a.walk));
-  if(a.phone)practical.push('☎ '+plainCarnetText(a.phone));
-  if(a.attention||a.alertText)practical.push('⚠️ '+plainCarnetText(a.alertText||a.attention));
-  if(a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+plainCarnetText(a.parking.addresses));
+  if(guideShareOn(a,'schedule')&&(a.timeStart||a.timeEnd))practical.push('🕒 '+[a.timeStart,a.timeEnd].map(plainCarnetText).filter(Boolean).join(' – '));
+  if(guideShareOn(a,'address')&&a.address)practical.push('📍 '+plainCarnetText(a.address));
+  if(guideShareOn(a,'address')&&a.meetingAddress)practical.push('🤝 Rendez-vous : '+plainCarnetText(a.meetingAddress));
+  if(guideShareOn(a,'site')&&a.openingHours)practical.push('Horaires : '+plainCarnetText(a.openingHours));
+  if(guideShareOn(a,'route')&&a.walk)practical.push(transportIcon(plainCarnetText(a.walkTransport))+' '+plainCarnetText(a.walk));
+  if(guideShareOn(a,'site')&&a.phone)practical.push('☎ '+plainCarnetText(a.phone));
+  if(guideShareOn(a,'attention')&&(a.attention||a.alertText))practical.push('⚠️ '+plainCarnetText(a.alertText||a.attention));
+  if(guideShareOn(a,'parking')&&a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+plainCarnetText(a.parking.addresses));
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
   const revealHtml=profile!=='soline'?'<button type="button" class="quiz-submit reveal-surprise-now" data-surprise-id="'+esc(a.id)+'">🎁 Dévoiler la surprise</button>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
- const nextDepartureText=plainCarnetText(day.nextDeparture),nextInfoText=plainCarnetText(day.nextInfo);
+ const nextDepartureText=guideShareOn(day,'nextDeparture')?plainCarnetText(day.nextDeparture):'',nextInfoText=guideShareOn(day,'nextInfo')?plainCarnetText(day.nextInfo):'';
  if(nextDepartureText||nextInfoText)out+='<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span></div>'+(nextDepartureText?'<div>'+renderCarnetText(day.nextDeparture)+'</div>':'')+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+'</section>';
  return out;
 }
