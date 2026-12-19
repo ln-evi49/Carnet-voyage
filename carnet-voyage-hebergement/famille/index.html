@@ -1515,7 +1515,7 @@ function renderRealFirstDay(day){
    addLodging('Heure limite d’arrivée',a.lastEntryTime);
    if(lodging.length)details+='<section class="story-copy"><span>Hébergement · détails du logement</span><div class="editorial-practical">'+lodging.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
   }
-  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)].filter(l=>{try{const host=new URL(safeUrl(l.url)).hostname.toLowerCase();return !/(^|\\.)((1drv\\.ms)|(onedrive\\.live\\.com)|(sharepoint\\.com))$/.test(host)&&!host.includes('onedrive');}catch(e){return false;}});
+  const links=[...linkItems(a.websiteLinks),...linkItems(a.ticketLinks)].filter(l=>{try{const host=new URL(safeUrl(l.url)).hostname.toLowerCase();return !host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com');}catch(e){return false;}});
   if(a.website)links.push({label:a.siteName||'Site officiel',url:a.website});
   if(a.ticket){try{const ticketUrl=safeUrl(a.ticket),host=new URL(ticketUrl).hostname.toLowerCase();if(ticketUrl&&!host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com'))links.push({label:'Billets et réservation',url:ticketUrl});}catch(e){}}
   const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;if(profile==='soline'){const label=String(l.label||'').toLowerCase(),host=(()=>{try{return new URL(u).hostname.toLowerCase();}catch(e){return '';}})();if(/waze|osmand|osm\s*and/.test(label)||/(^|\.)waze\.(com|to)$/.test(host)||/(^|\.)osmand\.(net|app|com)$/.test(host))return false;}seen.add(u);return true;});
