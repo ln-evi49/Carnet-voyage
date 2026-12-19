@@ -1050,8 +1050,7 @@
           <option value="dark">Sombre</option>
         </select>
       </div>
-      <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">👨‍👩‍👧 Aperçu du guide familial</button>
-      <button class="side-menu-item" onclick="toggleSideMenu(false);openHeleneFamilyGuide()">🪷 Guide Hélène</button>
+      <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">📚 Mes quatre guides</button>
       <div class="side-menu-section">Zones géographiques</div>
       <div id="sideMenuRegions"></div>
       <div class="side-menu-divider"></div>
@@ -1495,14 +1494,14 @@
   </div>
 </div>
 
-<!-- Aperçu privé des deux guides familiaux -->
+<!-- Gestion et aperçu des quatre guides familiaux -->
 <div class="overlay" id="familyPublicationOverlay">
   <div class="modal">
-    <h3>👨‍👩‍👧 Aperçu du programme familial</h3>
-    <p style="font-size:13px;color:var(--ink-soft);">Vérifie les informations qui seraient transmises à chaque personne. Cet aperçu reste privé sur ton appareil : rien n'est publié ni envoyé.</p>
+    <h3>📚 Mes quatre guides</h3>
+    <p style="font-size:13px;color:var(--ink-soft);">Retrouve ici les quatre accès — Hélène, David, Soline et Famille — et vérifie le programme de chacun avant de publier les mises à jour.</p>
     <div style="border-top:1px solid var(--line);margin:16px 0;padding-top:14px;">
       <h4 style="margin:0 0 6px;">🎨 Apparence du guide familial</h4>
-      <p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px;">Ces réglages seront enregistrés avec ce voyage et appliqués aux deux guides lors de la prochaine publication.</p>
+      <p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px;">Ces réglages seront enregistrés avec ce voyage et appliqués aux quatre guides lors de la prochaine publication.</p>
       <div class="field"><label for="familyDesignPreset">Ambiance de départ</label>
         <select id="familyDesignPreset" onchange="applyFamilyGuidePreset(this.value)">
           <option value="custom">Personnalisation libre</option><option value="lavender">Lavande & rose</option><option value="ocean">Océan & ciel</option><option value="coral">Corail & pêche</option><option value="mint">Menthe & turquoise</option>
