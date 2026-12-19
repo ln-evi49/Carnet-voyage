@@ -772,7 +772,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 .tripy-welcome-skip{position:absolute;right:12px;top:12px;z-index:3;border:0;background:#e9edf5;color:#536176;border-radius:20px;padding:8px 11px;font-weight:800;cursor:pointer}
 .tripy-tour-stage{display:none}
 .tripy-waterline{position:absolute;inset:auto -10% 12px;height:26px;border-top:2px solid #fff9;border-radius:50%;opacity:.75}
-.tripy-manta{position:fixed;z-index:30002;display:block;width:clamp(142px,38vw,190px);max-height:24vh;left:50%;top:27%;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 8px #467f9850);animation:tripy-swim-across 4.5s ease-in-out infinite;pointer-events:none}.tripy-manta img{display:block;width:100%;height:auto;max-height:24vh;object-fit:contain;overflow:visible}.tripy-welcome-overlay.tripy-locating .tripy-manta{top:24%;width:clamp(125px,32vw,165px)}
+.tripy-manta{position:fixed;z-index:30002;display:block;width:clamp(142px,38vw,190px);max-height:24vh;left:50%;top:27%;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 8px #467f9850);animation:tripy-swim-across 4.5s ease-in-out infinite;pointer-events:none}.tripy-manta img{display:block;position:absolute;left:0;top:0;width:400%;height:200%;max-width:none;max-height:none;object-fit:fill;overflow:visible;transition:filter .2s ease}.tripy-manta{aspect-ratio:55/63;overflow:hidden}.tripy-manta[data-pose="1"] img{left:-100%}.tripy-manta[data-pose="2"] img{left:-200%}.tripy-manta[data-pose="3"] img{left:-300%}.tripy-manta[data-pose="4"] img{top:-100%}.tripy-manta[data-pose="5"] img{left:-100%;top:-100%}.tripy-manta[data-pose="6"] img{left:-200%;top:-100%}.tripy-manta[data-pose="7"] img{left:-300%;top:-100%}.tripy-welcome-overlay.tripy-locating .tripy-manta{top:24%;width:clamp(125px,32vw,165px)}
 .tripy-manta img{display:block;width:100%;height:auto;max-height:24vh;object-fit:contain;overflow:visible}
 .tripy-wing-left{transform-box:fill-box;transform-origin:100% 20%;animation:tripy-wing-left 1.15s ease-in-out infinite alternate}
 .tripy-wing-right{transform-box:fill-box;transform-origin:0% 20%;animation:tripy-wing-right 1.15s ease-in-out infinite alternate}
@@ -822,7 +822,7 @@ body[data-view="voyage"] #day-content{display:none!important}
   <div class="tripy-tour-actions" id="tripy-tour-actions" hidden><button type="button" class="tripy-next" id="tripy-tour-next">Suivant →</button></div>
   <div class="tripy-tour-progress"><span id="tripy-tour-progress-fill"></span></div>
  </div
-  <div class="tripy-manta"><img src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-mascotte.webp" alt="Tripy, petite raie manta turquoise aux ailes lavande, souriante"></div>
+  <div class="tripy-manta"><img id="tripy-expression" src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-expressions-atlas.webp" alt="Tripy, raie manta turquoise aux expressions variées"></div>
 >
 </section>
 <main class="wrap">
@@ -932,6 +932,7 @@ function tripyTypeCopy(copy){
 }
 let tripyCopyPart=0;
 function tripyShowStop(index){
+ const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose=String([0,7,2,1,6,3,7][index]??0);
  tripyClearTimers();tripyRemoveHighlight();tripyStopIndex=index;tripyCopyPart=0;
  const stop=tripyStops[index];if(!stop){closeTripyWelcome();return;}
  const overlay=document.getElementById('tripy-welcome');
@@ -952,6 +953,7 @@ function tripyShowStop(index){
  }
 }
 function openTripyWelcome(preview){
+ const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
  const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='hidden';
  document.getElementById('tripy-tour-actions').hidden=true;
