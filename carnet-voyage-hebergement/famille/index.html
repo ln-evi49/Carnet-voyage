@@ -882,7 +882,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 <section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
 <section class="tab-page dayfi-page" id="dayfi-page" aria-label="Défi DAY'FI"><div class="tab-page-inner"><div class="tab-page-title"><span>✨ L’AVENTURE CONTINUE</span><h1>DAY'FI</h1><p>Les défis et quiz de votre voyage.</p></div><div id="dayfi-content"></div></div></section>
 <section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez l’apparence et la couverture de votre guide.</p></div><section class="admin-tools-panel" id="admin-tools-panel" hidden><div class="admin-tools-heading"><span>🧰</span><div><h2>Outils de préparation</h2><p>Les outils de test du guide, réservés au profil Hélène.</p></div></div><div id="admin-tools-content"></div></section></div></section>
-<section class="tab-page suitcase-page" id="suitcase-page" aria-label="Préparer la valise"><div class="tab-page-inner"><div class="tab-page-title"><span>🧳 AVANT LE DÉPART</span><h1>La valise</h1><p>Ta liste de préparation, avec les rappels retrouvés dans les fiches du voyage.</p></div><div id="suitcase-content"></div></div></section>
+<section class="tab-page suitcase-page" id="suitcase-page" aria-label="Préparer la valise"><div class="tab-page-inner"><div class="tab-page-title"><span>🧳 AVANT LE DÉPART</span><h1>La valise</h1><p>Tout ce que tu emportes, rangé par pièce de la maison. Coche chaque affaire au fur et à mesure.</p></div><div id="suitcase-content"></div></div></section>
 <div class="quicknav-backdrop" id="quicknav-backdrop" aria-hidden="true"></div>
 <nav class="bottom-tabs" aria-label="Navigation principale"><button class="bottom-tab" id="tab-programme" type="button"><span class="tab-icon" aria-hidden="true">🗺️</span><span>Programme</span></button><button class="bottom-tab" id="tab-dayfi" type="button"><span class="tab-icon" aria-hidden="true">✨</span><span>DAY&#39;FI</span></button><button class="bottom-tab" id="tab-suitcase" type="button"><span class="tab-icon" aria-hidden="true">🧳</span><span>Valise</span></button><button class="bottom-tab" id="tab-settings" type="button"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Paramètres</span></button></nav>
 <button class="tripy-fab" id="tripy-floating-button" type="button" aria-label="Ouvrir Tripy"><img class="tripy-fab-face" src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-mascotte.webp" alt=""><span>Tripy</span></button>
@@ -1116,12 +1116,13 @@ function renderProgrammePage(){
 const suitcaseContent=document.getElementById('suitcase-content');
 const SUITCASE_KEY='familyGuideSuitcase:'+profile+':'+shareId;
 const suitcaseDefaults=[
- ['📄 Documents','Passeports et copies numériques','Assurance voyage et numéros utiles','Billets et réservations accessibles hors ligne','Cartes bancaires et un peu d’espèces'],
- ['👕 Vêtements','Vêtements légers et respirants','Sous-vêtements et chaussettes','Tenue confortable pour les trajets','Maillot de bain','Tenue couvrante pour les temples','Veste légère / protection contre la pluie'],
- ['🧴 Toilette','Trousse de toilette','Brosse à dents et dentifrice','Crème solaire','Répulsif anti-moustiques'],
- ['🩹 Santé','Traitements personnels habituels','Petite trousse de premiers soins','Lunettes ou lentilles si besoin'],
- ['🔌 Électronique','Téléphone','Chargeurs et câbles','Batterie externe','Adaptateur de prise si nécessaire'],
- ['🤿 Voyage et activités','Lunettes de soleil et chapeau','Sac léger pour la journée','Gourde réutilisable','Masque et tuba si vous emportez les vôtres']
+ ['🛁 Salle de bain','Trousse de toilette','Brosse à dents et dentifrice','Shampoing et gel douche','Brosse ou peigne','Crème solaire','Répulsif anti-moustiques'],
+ ['🛏️ Chambre','Vêtements légers et respirants','Sous-vêtements et chaussettes','Tenues confortables','Pyjama','Maillot de bain','Tenue couvrante pour les temples','Veste légère / protection contre la pluie','Chaussures de marche','Lunettes de soleil et chapeau','Valise et sacs de rangement'],
+ ['🛋️ Salon','Téléphone','Chargeurs et câbles','Batterie externe','Adaptateur de prise','Écouteurs / casque','Appareil photo et accessoires'],
+ ['🍽️ Cuisine','Gourde réutilisable','Petite boîte ou sac pour les encas','Sac réutilisable'],
+ ['🚪 Entrée / bureau','Passeports et copies numériques','Assurance voyage et numéros utiles','Billets et réservations accessibles hors ligne','Cartes bancaires et un peu d’espèces'],
+ ['🩹 Placard à pharmacie','Traitements personnels habituels','Petite trousse de premiers soins','Lunettes ou lentilles si besoin'],
+ ['🎒 Rangement / loisirs','Sac léger pour la journée','Masque et tuba si vous emportez les vôtres']
 ];
 function suitcasePlainText(value){const box=document.createElement('div');box.innerHTML=String(value||'');return (box.textContent||box.innerText||'').replace(/\u00a0/g,' ').replace(/\r/g,'\n');}
 function suitcaseSourceItems(){
@@ -1140,8 +1141,18 @@ function renderSuitcase(){
  let saved={checked:{},custom:[],groups:null};try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(SUITCASE_KEY)||'{}')||{});}catch(e){}
  if(!saved.checked||typeof saved.checked!=='object')saved.checked={};if(!Array.isArray(saved.custom))saved.custom=[];
  const isSuitcaseAdmin=profile==='helene';
+ const oldRoomTitles=['📄 Documents','👕 Vêtements','🧴 Toilette','🩹 Santé','🔌 Électronique','🤿 Voyage et activités'];
  if(!Array.isArray(saved.groups))saved.groups=suitcaseDefaults.map(g=>({title:g[0],items:g.slice(1)}));
- const imported=suitcaseSourceItems(),total=saved.groups.reduce((n,g)=>n+(Array.isArray(g.items)?g.items.length:0),0)+imported.length+saved.custom.length;
+ else if(saved.groups.length===oldRoomTitles.length&&saved.groups.every((g,i)=>g&&g.title===oldRoomTitles[i])){
+  const migrated=suitcaseDefaults.map(g=>({title:g[0],items:g.slice(1)}));
+  const destination=[4,1,0,5,2,6];
+  saved.groups.forEach((g,i)=>(Array.isArray(g.items)?g.items:[]).forEach(item=>{
+   const target=migrated[destination[i]],value=typeof item==='string'?item:item&&item.text;
+   if(value&&!target.items.includes(value))target.items.push(value);
+  }));
+  saved.groups=migrated;try{localStorage.setItem(SUITCASE_KEY,JSON.stringify(saved));}catch(e){}
+ }
+ const total=saved.groups.reduce((n,g)=>n+(Array.isArray(g.items)?g.items.length:0),0)+saved.custom.length;
  suitcaseContent.innerHTML='';
  const progress=document.createElement('div');progress.className='suitcase-progress';
  progress.innerHTML='<div class="suitcase-progress-top"><strong>La préparation avance !</strong><span>0 / '+total+'</span></div><div class="suitcase-progress-track"><span style="width:0%"></span></div>';suitcaseContent.appendChild(progress);
@@ -1180,7 +1191,6 @@ function renderSuitcase(){
   }
   suitcaseContent.appendChild(section);
  }
- if(imported.length)makeGroup('📌 À ne pas oublier — extrait des fiches',imported,'import',false,-1);
  saved.groups.forEach((group,index)=>makeGroup(group.title,group.items||[],'base:'+index,isSuitcaseAdmin,index));
  if(saved.custom.length)makeGroup('✍️ Ajouts personnels',saved.custom,'custom',false,-1);
  if(isSuitcaseAdmin){
@@ -1194,7 +1204,6 @@ function renderSuitcase(){
   const button=document.createElement('button');button.type='submit';button.textContent='Ajouter';add.append(input,button);
   add.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.custom.push(value);persistSuitcase();renderSuitcase();});suitcaseContent.appendChild(add);
  }
- if(!imported.length){const note=document.createElement('p');note.className='suitcase-source-note';note.textContent='Aucun rappel « à emporter » détecté dans les fiches publiées pour le moment. Tu peux ajouter tes propres éléments ci-dessous.';suitcaseContent.insertBefore(note,suitcaseContent.children[1]||null);}
  updateProgress();
 }
 
