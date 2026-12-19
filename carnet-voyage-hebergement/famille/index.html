@@ -985,6 +985,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
 
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:v2:'+profile+':'+shareId;
 const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
+tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':profile==='soline'?'Soline':'';
 const tripyStops=[
  {view:'voyage',phase:'inside',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Voici la carte du voyage : elle te permet de repérer les grandes étapes de notre aventure.',copy2:'Tu peux toucher les étapes pour retrouver les lieux et te repérer dans notre itinéraire.',target:'#global-map-panel'},
  {view:'voyage',phase:'locate',count:'2 · À TOI DE JOUER',title:'Découvrons le Programme',copy:'Pour voir toutes les journées, appuie maintenant sur l’onglet « Programme », tout en bas.',target:'#tab-programme',waitForClick:true},
@@ -1030,9 +1031,10 @@ function openTripyWelcome(preview){
  document.getElementById('tripy-tour-actions').hidden=true;
  document.getElementById('tripy-intro-actions').hidden=false;
  document.getElementById('tripy-name-form').hidden=true;
- document.getElementById('tripy-scene-count').textContent='FAISONS CONNAISSANCE';
- document.getElementById('tripy-welcome-title').textContent='Coucou, moi c’est Tripy !';
- document.getElementById('tripy-welcome-copy').textContent='Je suis une petite raie manta et je serai ta compagne de voyage. Je vais te faire découvrir ce guide, étape par étape. Prêt(e) ?';
+ document.getElementById('tripy-scene-count').textContent=tripyDisplayName?'CONTENT DE TE REVOIR':'FAISONS CONNAISSANCE';
+ document.getElementById('tripy-welcome-title').textContent=tripyDisplayName?'Rebonjour '+tripyDisplayName+' !':'Coucou, moi c’est Tripy !';
+ document.getElementById('tripy-welcome-copy').textContent=tripyDisplayName?'Je suis ravie de te retrouver ! Je vais te faire découvrir ce guide et ses surprises, pas à pas.':'Je suis une petite raie manta et je serai ta compagne de voyage. Je vais te faire découvrir ce guide, étape par étape. Prêt(e) ?';
+ document.getElementById('tripy-intro-next').textContent=tripyDisplayName?'Découvrir le guide →':'Et toi, comment tu t’appelles ?';
  const input=document.getElementById('tripy-name-input');input.value=tripyDisplayName||'';
 }
 function tripyStartTour(name){
@@ -1049,7 +1051,7 @@ function closeTripyWelcome(){
  const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
-document.getElementById('tripy-intro-next').addEventListener('click',()=>{document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
+document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
 const tripyNameInput=document.getElementById('tripy-name-input');
 const tripyNameOverlay=document.getElementById('tripy-welcome');
 function tripyFitNameForKeyboard(){
@@ -2339,10 +2341,10 @@ async function loadGuide(){
   document.getElementById('profile-badge').textContent=profile==='helene'?'Guide Hélène':profile==='david'?'Guide David':profile==='family'?'Guide Famille':'Guide Soline · sans tarifs';
   const visibilityEl=document.getElementById('visibility');
   if(visibilityEl)visibilityEl.textContent=(profile==='david'||profile==='helene')?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
-  document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='helene'?'Hélène':profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
+  document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='family'?(tripyDisplayName||quizDisplayName||'à toute la famille'):(profile==='helene'?'Hélène':profile==='david'?'David':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
-  try{tripyDisplayName=localStorage.getItem(TRIPY_NAME_KEY)||'';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){openTripyWelcome(false);}
+  try{if(profile==='family')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family')tripyDisplayName='';openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
  }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
