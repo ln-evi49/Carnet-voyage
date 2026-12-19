@@ -1193,7 +1193,7 @@ function parseDate(value){
 function quizRequired(d){return d&&d.dailyQuizRequired===true&&Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0;}
 function dateUnlocked(d,index){
  // Le premier jour sert de porte d'entrée au guide : il est toujours consultable.
- if(index===0||profile==='david'||profile==='family')return true;
+ if(index===0||profile==='david'||profile==='helene'||profile==='family')return true;
  const date=parseDate(d.date);if(!date)return false;
  return Date.now()>=date.getTime()-86400000;
 }
@@ -1429,7 +1429,7 @@ function renderRealFirstDay(day){
   if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
   const map=plainCarnetText(a.meetingAddress||a.address);
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
-  if(profile==='david'&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
+  if((profile==='david'||profile==='helene')&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
    const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
    details+='<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
   }
