@@ -2250,6 +2250,7 @@ async function saveGuideForOffline(){
   button.textContent='Réessayer l’enregistrement';
  }finally{button.disabled=false;}
 }
+try{if(localStorage.getItem('familyGuideOfflineTrip:'+profile+':'+shareId)){const savedStatus=document.getElementById('offline-save-status');if(savedStatus)savedStatus.textContent='Une copie du programme est conservée sur cet appareil. Relance l’enregistrement après chaque mise à jour du guide.';}}catch(e){}
 const offlineSaveButton=document.getElementById('offline-save-button');
 if(offlineSaveButton)offlineSaveButton.addEventListener('click',saveGuideForOffline);
 
