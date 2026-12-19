@@ -2433,7 +2433,7 @@ async function loadGuide(){
   }catch(readError){
    try{payload=localStorage.getItem('familyGuideOfflineTrip:'+profile+':'+shareId)||'';}catch(storageError){}
    if(!payload)throw readError;
-   statusEl.textContent='Guide enregistré sur ce téléphone · consultation hors connexion.';
+   statusEl.textContent='Guide enregistré sur ce téléphone · consultation hors connexion.';statusEl.hidden=true;
   }
   trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');window.familyClockTrip=trip;updateWorldClock();const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
   loadProgress();
@@ -2446,11 +2446,11 @@ async function loadGuide(){
   if(visibilityEl)visibilityEl.textContent=(profile==='david'||profile==='helene')?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'DAY\'FI obligatoires · lecture seule';
   document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='family'?(tripyDisplayName||quizDisplayName||'à toute la famille'):(profile==='helene'?'Hélène':profile==='david'?'David':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
-  buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
+  buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.hidden=true;
   try{if(profile==='family')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);else if(profile==='soline')tripyDisplayName='Soline';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family')tripyDisplayName='';else if(profile==='soline')tripyDisplayName='Soline';openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
- }catch(error){statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
+ }catch(error){statusEl.hidden=false;statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
 }
 
 async function saveGuideForOffline(){
