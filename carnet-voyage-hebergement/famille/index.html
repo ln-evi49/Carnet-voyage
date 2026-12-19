@@ -431,7 +431,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .admin-tools-heading h2{margin:0;color:var(--ink);font-size:1.05rem}
 .admin-tools-heading p{margin:3px 0 0;color:var(--muted);font-size:.8rem}
 .admin-tools-panel .programme-date-simulator{margin:0}
-.tripy-fab{position:fixed;z-index:1450;right:14px;top:25vh;bottom:auto;display:flex;align-items:center;gap:7px;padding:9px 14px 9px 9px;border:1px solid #a9e7e1;border-radius:999px;background:linear-gradient(135deg,#fff,#e9fbf8);color:#36576a;font:800 13px system-ui,sans-serif;box-shadow:0 5px 18px #253c4a35;cursor:pointer}
+.tripy-fab-slot{display:flex;justify-content:flex-end;margin:-5px 14px 10px 0}.tripy-fab{position:relative;z-index:5;right:auto;top:auto;bottom:auto;display:flex;align-items:center;gap:7px;padding:9px 14px 9px 9px;border:1px solid #a9e7e1;border-radius:999px;background:linear-gradient(135deg,#fff,#e9fbf8);color:#36576a;font:800 13px system-ui,sans-serif;box-shadow:0 5px 18px #253c4a35;cursor:pointer}
 .tripy-fab-face{display:block;width:38px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 2px #315c6630)}
 .tripy-fab:active{transform:scale(.96)}
 /* Masquer les cartes de régions sur l’accueil sans masquer la carte générale. */
@@ -889,6 +889,7 @@ body[data-view="voyage"] #day-content{display:none!important}
  <header class="cover-title-outside"><h1 id="cover-title-display">Notre voyage</h1></header>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <div class="guide-cloud-frieze" aria-hidden="true"></div>
+ <div class="tripy-fab-slot"><button class="tripy-fab" id="tripy-floating-button" type="button" aria-label="Ouvrir Tripy"><img class="tripy-fab-face" src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-mascotte.webp" alt=""><span>Tripy</span></button></div>
  <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2 id="welcome-title">Bienvenue dans votre voyage !</h2><p id="welcome-copy">Retrouvez les étapes, les journées et toutes les informations utiles.</p></section>
  <div class="guide-walk-frieze" aria-hidden="true"><span class="guide-walk-sand"></span></div>
  <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
@@ -906,7 +907,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 <section class="tab-page suitcase-page" id="suitcase-page" aria-label="Préparer la valise"><div class="tab-page-inner"><div class="tab-page-title"><span>🧳 AVANT LE DÉPART</span><h1>La valise</h1><p>Tout ce que tu emportes, rangé par pièce de la maison. Coche chaque affaire au fur et à mesure.</p></div><div id="suitcase-content"></div></div></section>
 <div class="quicknav-backdrop" id="quicknav-backdrop" aria-hidden="true"></div>
 <nav class="bottom-tabs" aria-label="Navigation principale"><button class="bottom-tab" id="tab-programme" type="button"><span class="tab-icon" aria-hidden="true">🗺️</span><span>Programme</span></button><button class="bottom-tab" id="tab-dayfi" type="button"><span class="tab-icon" aria-hidden="true">✨</span><span>DAY&#39;FI</span></button><button class="bottom-tab" id="tab-suitcase" type="button"><span class="tab-icon" aria-hidden="true">🧳</span><span>Valise</span></button><button class="bottom-tab" id="tab-settings" type="button"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Paramètres</span></button></nav>
-<button class="tripy-fab" id="tripy-floating-button" type="button" aria-label="Ouvrir Tripy"><img class="tripy-fab-face" src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-mascotte.webp" alt=""><span>Tripy</span></button>
+
 <aside class="quicknav-drawer" id="quicknav-drawer" aria-label="Navigation dans le programme" aria-hidden="true"><div class="quicknav-head"><h2>Où souhaitez-vous aller ?</h2><button class="quicknav-close" id="quicknav-close" type="button" aria-label="Fermer">×</button></div><p class="quicknav-hint">Toutes les journées, regroupées par région. La journée consultée est mise en évidence ; les journées passées sont grisées.</p><div class="quicknav-list" id="quicknav-list"></div></aside>
 
 <script src="../firebase-config.js"></script>
