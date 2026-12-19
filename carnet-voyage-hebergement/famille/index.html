@@ -1899,7 +1899,7 @@ function renderRealFirstDay(day){
  if(dayPhotos.length)out+='<div class="day-photo-strip">'+dayPhotos.map(p=>'<figure><img src="'+esc(p.url)+'" alt="'+esc(p.title||day.title||'Photo de la journée')+'">'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+(p.sourceUrl&&safeUrl(p.sourceUrl)?'<a href="'+esc(safeUrl(p.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Source de la photo</a>':'')+'</figure>').join('')+'</div>';
  if(day.steps){const steps=Array.isArray(day.steps)?day.steps.map(x=>plainCarnetText(typeof x==='string'?x:(x&&(x.title||x.text||x.name)||''))).filter(Boolean).join(' · '):plainCarnetText(day.steps);if(steps.trim())out+='<div class="editorial-facts"><span>🧭 '+esc(steps)+'</span></div>';}
  if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
- if(day.nextDeparture)out+='<section class="story-copy"><span>Départ vers la prochaine étape</span><div>'+renderCarnetText(day.nextDeparture)+'</div></section>';
+
  if(day.nextInfo)out+='<section class="story-copy"><span>Informations pour la suite</span><div>'+renderCarnetText(day.nextInfo)+'</div></section>';
  if(activities.length)out+='<div class="journey-heading"><span>LE FIL DE VOTRE JOURNÉE</span><h3>Au programme</h3><p>'+activities.length+' étape'+(activities.length>1?'s':'')+' pour profiter de la journée.</p></div>';
  if(!activities.length)out+='<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
@@ -1992,6 +1992,8 @@ function renderRealFirstDay(day){
   const revealHtml=profile!=='soline'?'<button type="button" class="quiz-submit reveal-surprise-now" data-surprise-id="'+esc(a.id)+'">🎁 Dévoiler la surprise</button>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
+ const nextDepartureText=plainCarnetText(day.nextDeparture);
+ if(nextDepartureText)out+='<section class="story-copy next-departure-block"><span>Demain, départ à</span><div>'+renderCarnetText(day.nextDeparture)+'</div></section>';
  return out;
 }
 
