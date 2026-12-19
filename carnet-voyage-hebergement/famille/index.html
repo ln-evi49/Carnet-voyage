@@ -1174,7 +1174,7 @@ function setupLeaderboard(){
  if(!toggle||!panel)return;
  const input=document.getElementById('leaderboard-player-name'),save=document.getElementById('leaderboard-save-name');
  const nameKey='familyQuizPlayerName:'+profile+':'+shareId;
- try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='helene'?'Hélène':profile==='david'?'David':'Soline')).trim().slice(0,30)||'Participant';}catch(e){quizDisplayName=profile==='david'?'David':'Soline';}
+ try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='helene'?'Hélène':profile==='david'?'David':'Soline')).trim().slice(0,30)||'Participant';}catch(e){quizDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':'Soline';}
  if(input)input.value=quizDisplayName;
  if(save)save.addEventListener('click',()=>{const value=String(input&&input.value||'').trim().replace(/\\s+/g,' ').slice(0,30);if(!value){if(input)input.focus();return;}quizDisplayName=value;try{localStorage.setItem(nameKey,value);}catch(e){}const welcome=document.getElementById('welcome-title');if(welcome)welcome.textContent='Bienvenue '+value+' !';const status=document.getElementById('leaderboard-status');if(status)status.textContent='Prénom enregistré. Tes prochains points seront attribués à '+value+'.';});
  toggle.addEventListener('click',()=>{const open=!panel.classList.contains('open');panel.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)refreshLeaderboard();});
