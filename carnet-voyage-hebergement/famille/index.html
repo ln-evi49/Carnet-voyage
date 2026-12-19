@@ -772,8 +772,8 @@ body[data-view="voyage"] #day-content{display:none!important}
 .tripy-welcome-skip{position:absolute;right:12px;top:12px;z-index:3;border:0;background:#e9edf5;color:#536176;border-radius:20px;padding:8px 11px;font-weight:800;cursor:pointer}
 .tripy-tour-stage{display:none}
 .tripy-waterline{position:absolute;inset:auto -10% 12px;height:26px;border-top:2px solid #fff9;border-radius:50%;opacity:.75}
-.tripy-manta{position:fixed;z-index:30002;display:block;width:clamp(142px,38vw,190px);max-height:24vh;left:50%;top:27%;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 8px #467f9850);animation:tripy-swim-across 4.5s ease-in-out infinite;pointer-events:none}.tripy-manta svg{display:block;width:100%;height:auto;max-height:24vh;overflow:visible}.tripy-welcome-overlay.tripy-locating .tripy-manta{top:24%;width:clamp(125px,32vw,165px)}
-.tripy-manta svg{display:block;width:100%;height:auto;max-height:24vh;overflow:visible}
+.tripy-manta{position:fixed;z-index:30002;display:block;width:clamp(142px,38vw,190px);max-height:24vh;left:50%;top:27%;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 8px #467f9850);animation:tripy-swim-across 4.5s ease-in-out infinite;pointer-events:none}.tripy-manta img{display:block;width:100%;height:auto;max-height:24vh;object-fit:contain;overflow:visible}.tripy-welcome-overlay.tripy-locating .tripy-manta{top:24%;width:clamp(125px,32vw,165px)}
+.tripy-manta img{display:block;width:100%;height:auto;max-height:24vh;object-fit:contain;overflow:visible}
 .tripy-wing-left{transform-box:fill-box;transform-origin:100% 20%;animation:tripy-wing-left 1.15s ease-in-out infinite alternate}
 .tripy-wing-right{transform-box:fill-box;transform-origin:0% 20%;animation:tripy-wing-right 1.15s ease-in-out infinite alternate}
 .tripy-tail{transform-origin:10% 50%;animation:tripy-tail 1.2s ease-in-out infinite}
@@ -822,17 +822,7 @@ body[data-view="voyage"] #day-content{display:none!important}
   <div class="tripy-tour-actions" id="tripy-tour-actions" hidden><button type="button" class="tripy-next" id="tripy-tour-next">Suivant →</button></div>
   <div class="tripy-tour-progress"><span id="tripy-tour-progress-fill"></span></div>
  </div
-  <div class="tripy-manta"><svg viewBox="0 0 300 190" role="img" aria-label="Tripy, petite raie manta turquoise et violette">
-  <path class="tripy-tail" d="M151 115 C176 132 209 146 253 177" fill="none" stroke="#7186bd" stroke-width="5" stroke-linecap="round"/>
-  <path class="tripy-wing-left" d="M145 83 C112 49 61 7 9 23 C17 66 44 117 105 129 C121 124 137 108 145 83Z" fill="#67c9c5" stroke="#438f9e" stroke-width="3.5"/>
-  <path class="tripy-wing-right" d="M155 83 C188 49 239 7 291 23 C283 66 256 117 195 129 C179 124 163 108 155 83Z" fill="#79b8df" stroke="#438f9e" stroke-width="3.5"/>
-  <path d="M105 111 Q150 137 195 111 Q186 161 150 170 Q114 161 105 111Z" fill="#f3fbfa" stroke="#438f9e" stroke-width="3"/>
-  <path d="M119 91 Q133 82 145 91 M155 91 Q167 82 181 91" fill="none" stroke="#315b70" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="132" cy="99" rx="4" ry="5" fill="#263e59"/><ellipse cx="168" cy="99" rx="4" ry="5" fill="#263e59"/>
-  <path d="M141 111 Q150 119 159 111" fill="none" stroke="#315b70" stroke-width="3" stroke-linecap="round"/>
-  <path d="M116 88 Q105 73 91 77 Q95 94 119 103Z M184 88 Q195 73 209 77 Q205 94 181 103Z" fill="#65c8c4" stroke="#438f9e" stroke-width="2.5"/>
-  <circle cx="119" cy="112" r="4" fill="#f4a8c7"/><circle cx="181" cy="112" r="4" fill="#f4a8c7"/>
- </svg></div>
+  <div class="tripy-manta"><img src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-mascotte.webp" alt="Tripy, petite raie manta turquoise aux ailes lavande, souriante"></div>
 >
 </section>
 <main class="wrap">
