@@ -884,10 +884,10 @@ body[data-view="voyage"] #day-content{display:none!important}
 .suitcase-source-note{padding:12px;border-radius:12px;background:var(--palette-soft);color:var(--muted);font-size:.84rem}
 </style>
 <style>
-/* Retour au marcheur d’origine, répété trois fois */
-.guide-walk-frieze:after{content:"🚶🚶🚶"!important;position:absolute;display:block;width:39px;height:16px;left:0;right:auto;top:auto;bottom:3px;font-family:system-ui,sans-serif;font-size:13px;line-height:16px;letter-spacing:-3px;white-space:nowrap;filter:grayscale(1) brightness(0) drop-shadow(0 1px 1px rgba(48,40,59,.18));animation:guideWalker 14s linear infinite;z-index:4!important;pointer-events:none}
-@keyframes guideWalker{from{left:0}to{left:calc(100% - 39px)}}
-@media(prefers-reduced-motion:reduce){.guide-walk-frieze:after{animation:none;left:50%;right:auto;transform:translateX(-50%)}}
+/* Trio de marcheurs orientés vers la gauche, avançant de droite à gauche */
+.guide-walk-frieze:after{content:"🚶🚶🚶"!important;position:absolute;display:block;width:39px;height:16px;right:0;left:auto;top:auto;bottom:3px;font-family:system-ui,sans-serif;font-size:13px;line-height:16px;letter-spacing:-3px;white-space:nowrap;filter:grayscale(1) brightness(0) drop-shadow(0 1px 1px rgba(48,40,59,.18));transform:scaleX(-1);animation:guideWalker 14s linear infinite;z-index:4!important;pointer-events:none}
+@keyframes guideWalker{from{right:0}to{right:calc(100% - 39px)}}
+@media(prefers-reduced-motion:reduce){.guide-walk-frieze:after{animation:none;right:50%;left:auto;transform:translateX(50%) scaleX(-1)}}
 </style>
 </head>
 <body>
