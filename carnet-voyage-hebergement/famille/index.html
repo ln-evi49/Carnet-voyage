@@ -983,6 +983,53 @@ body[data-view="voyage"] #day-content{display:none!important}
 }
 </style>
 
+
+<style id="dark-suitcase-contrast">
+:root[data-theme="dark"] #suitcase-page .suitcase-progress,
+:root[data-theme="dark"] #suitcase-page .suitcase-group,
+:root[data-theme="dark"] #suitcase-page .suitcase-add-group,
+:root[data-theme="dark"] #suitcase-page .suitcase-source-note{
+ background:#292331!important;background-image:none!important;
+ color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #suitcase-page .suitcase-group *,
+:root[data-theme="dark"] #suitcase-page .suitcase-progress *,
+:root[data-theme="dark"] #suitcase-page .suitcase-source-note *{color:#f4eef9!important}
+:root[data-theme="dark"] #suitcase-page .suitcase-item small{color:#c8bfce!important}
+:root[data-theme="dark"] #suitcase-page .suitcase-item.checked>span{color:#b7adbf!important}
+:root[data-theme="dark"] #suitcase-page .suitcase-progress-track{background:#494052!important}
+:root[data-theme="dark"] #suitcase-page .suitcase-add input{
+ background:#211c29!important;color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #suitcase-page .suitcase-add input::placeholder{color:#b7adbf!important;opacity:1}
+:root[data-theme="dark"] #suitcase-page .suitcase-edit-actions button,
+:root[data-theme="dark"] #suitcase-page .suitcase-item-actions button{
+ background:#40334e!important;color:#f4eef9!important;border-color:#75618b!important;
+}
+:root[data-theme="dark"] #suitcase-page .suitcase-edit-actions button:last-child,
+:root[data-theme="dark"] #suitcase-page .suitcase-item-actions button:last-child{color:#ffb6c1!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #suitcase-page .suitcase-progress,
+ :root[data-theme="system"] #suitcase-page .suitcase-group,
+ :root[data-theme="system"] #suitcase-page .suitcase-add-group,
+ :root[data-theme="system"] #suitcase-page .suitcase-source-note{
+  background:#292331!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #suitcase-page .suitcase-group *,
+ :root[data-theme="system"] #suitcase-page .suitcase-progress *,
+ :root[data-theme="system"] #suitcase-page .suitcase-source-note *{color:#f4eef9!important}
+ :root[data-theme="system"] #suitcase-page .suitcase-item small{color:#c8bfce!important}
+ :root[data-theme="system"] #suitcase-page .suitcase-item.checked>span{color:#b7adbf!important}
+ :root[data-theme="system"] #suitcase-page .suitcase-progress-track{background:#494052!important}
+ :root[data-theme="system"] #suitcase-page .suitcase-add input{background:#211c29!important;color:#f4eef9!important;border-color:#655273!important}
+ :root[data-theme="system"] #suitcase-page .suitcase-add input::placeholder{color:#b7adbf!important;opacity:1}
+ :root[data-theme="system"] #suitcase-page .suitcase-edit-actions button,
+ :root[data-theme="system"] #suitcase-page .suitcase-item-actions button{background:#40334e!important;color:#f4eef9!important;border-color:#75618b!important}
+ :root[data-theme="system"] #suitcase-page .suitcase-edit-actions button:last-child,
+ :root[data-theme="system"] #suitcase-page .suitcase-item-actions button:last-child{color:#ffb6c1!important}
+}
+</style>
+
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
