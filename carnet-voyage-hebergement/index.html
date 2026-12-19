@@ -42,6 +42,7 @@
     .app{max-width:640px;margin:0 auto;padding:14px 14px 0;}
 
   /* ---- Header / trip title ---- */
+  .trip-cover-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);font-size:12px}.trip-cover-control label{font-weight:700;color:var(--ink)}.trip-cover-control input{max-width:210px;font-size:11px}.trip-cover-control img{width:72px;height:48px;object-fit:cover;border-radius:7px}.trip-cover-control button{border:0;border-radius:8px;padding:6px 9px;background:#f7e8ee;color:#8c4260;font-weight:700}.trip-cover-control span{flex-basis:100%;font-size:10px;color:var(--ink-soft)}
   .trip-header{
     display:flex;flex-direction:column;gap:8px;
     padding:6px 4px 8px;
@@ -1071,6 +1072,13 @@
       <input type="date" id="tripEnd" onchange="onTripDatesChange()" />
     </div>
     <div class="trip-sub trip-travelers"><span class="trip-travelers-icon" style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:block"><circle cx="9" cy="7.5" r="3.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2"/><circle cx="17" cy="8.5" r="2.5" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.1"/><path d="M2.8 19.5v-1.2a6.2 6.2 0 0 1 12.4 0v1.2Z" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.2 13.8a4.8 4.8 0 0 1 6 4.6v1.1h-4.1" fill="#C4E7B8" stroke="#6F9F78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voyageurs :</span></span><input id="tripTravelers" type="number" min="1" step="1" value="3" style="width:32px;max-width:32px;flex:0 0 32px;padding-left:2px;padding-right:2px;text-align:center;" onchange="updateTripTravelers()" /><span>personnes</span><button class="backup-btn sync-inline" id="syncBtn" type="button" onclick="openSyncModal()" aria-label="Synchronisation" title="Synchronisation">☁️</button></div>
+    <div class="trip-cover-control">
+      <label for="tripCoverInput">🖼️ Photo de couverture du voyage</label>
+      <input type="file" id="tripCoverInput" accept="image/*" />
+      <img id="tripCoverPreview" alt="Aperçu de la couverture du voyage" hidden />
+      <button type="button" id="tripCoverRemove" hidden>Retirer la photo</button>
+      <span id="tripCoverStatus" role="status">Cette photo sera reprise dans les quatre guides lors de leur publication.</span>
+    </div>
     <input type="file" id="importFileInput" accept="application/json" style="display:none;" onchange="importData(this.files[0])" />
   </div>
 
@@ -1950,6 +1958,7 @@ function renderCoverPageContent(){
 }
 
 let state = {
+  coverImage: "",
   tripName: "Week-end Giverny",
   tripPlace: "Chapelle-Longueville / Giverny / Vernon",
   travelers: 3,
@@ -2957,7 +2966,7 @@ function importData(file){
 function newTrip(){
   if(!confirm("Créer un nouveau voyage ? Le voyage actuel sera conservé dans « Mes voyages »."))return;
   persistTripLibrary();
-  const fresh={tripName:"Nouveau voyage",tripPlace:"",travelers:3,paletteVersion:3,days:[{id:uid(),title:"Jour 1",date:"",color:nextDayColor(0),activities:[]}]};
+  const fresh={tripName:"Nouveau voyage",tripPlace:"",coverImage:"",travelers:3,paletteVersion:3,days:[{id:uid(),title:"Jour 1",date:"",color:nextDayColor(0),activities:[]}]};
   const id=uid();tripLibrary.push({id,name:fresh.tripName,state:fresh,syncCode:"",updatedAt:Date.now()});
   try{localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));localStorage.setItem(ACTIVE_TRIP_KEY,id);localStorage.setItem('trip-data-v2',JSON.stringify(fresh));localStorage.removeItem('trip-sync-code');localStorage.removeItem('trip-sync-dirty');}
   catch(e){alert("Impossible d'enregistrer ce nouveau voyage sur cet appareil.");return;}
@@ -3176,6 +3185,44 @@ function cacheDayForOffline(dayId){
   }).catch(()=>{status.textContent='Impossible de préparer les photos sur cet appareil.';});
 }
 
+function renderTripCover(){
+  const preview=document.getElementById('tripCoverPreview'),remove=document.getElementById('tripCoverRemove'),status=document.getElementById('tripCoverStatus');
+  if(!preview)return;
+  const url=typeof state.coverImage==='string'&&state.coverImage.startsWith('data:image/')?state.coverImage:'';
+  preview.src=url;preview.hidden=!url;if(remove)remove.hidden=!url;
+  if(status)status.textContent=url?'Photo enregistrée avec ce voyage. Elle sera reprise dans les quatre guides à la prochaine publication.':'Choisis une photo : elle sera reprise dans les quatre guides lors de leur publication.';
+}
+function prepareTripCover(file){
+  return new Promise((resolve,reject)=>{
+    if(!file||!file.type||!file.type.startsWith('image/')){reject(new Error('Choisis un fichier image.'));return;}
+    if(file.size>12*1024*1024){reject(new Error('Image trop lourde (12 Mo maximum).'));return;}
+    const reader=new FileReader();reader.onerror=()=>reject(new Error('Impossible de lire cette image.'));
+    reader.onload=()=>{
+      const img=new Image();img.onerror=()=>reject(new Error('Impossible de décoder cette image.'));
+      img.onload=()=>{
+        let scale=Math.min(1,1400/Math.max(img.width,img.height)),quality=.78,data='';
+        for(let attempt=0;attempt<7;attempt++){
+          const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+          const ctx=canvas.getContext('2d');if(!ctx){reject(new Error('Préparation de la photo impossible.'));return;}
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);data=canvas.toDataURL('image/jpeg',quality);
+          if(data.length<=360000)break;
+          if(quality>.58)quality-=.08;else scale*=.82;
+        }
+        if(data.length>360000){reject(new Error('Cette photo reste trop volumineuse. Essaie une image plus légère.'));return;}
+        resolve(data);
+      };img.src=String(reader.result);
+    };reader.readAsDataURL(file);
+  });
+}
+document.getElementById('tripCoverInput').addEventListener('change',async event=>{
+  const file=event.target.files&&event.target.files[0],status=document.getElementById('tripCoverStatus');if(!file)return;
+  if(status)status.textContent='Préparation de la photo…';
+  try{state.coverImage=await prepareTripCover(file);saveState();renderTripCover();if(status)status.textContent='Photo enregistrée dans le carnet. Elle sera envoyée aux quatre guides à la prochaine publication.';}
+  catch(error){if(status)status.textContent=error.message||'Impossible d’enregistrer cette photo.';event.target.value='';}
+});
+document.getElementById('tripCoverRemove').addEventListener('click',()=>{
+  delete state.coverImage;saveState();document.getElementById('tripCoverInput').value='';renderTripCover();
+});
 function render(){
   // Tolérer une journée ou une liste d'activités incomplète sans interrompre l'affichage du carnet.
   if(!Array.isArray(state.days))state.days=[];
@@ -3197,6 +3244,7 @@ function render(){
   setIfNotFocused('tripTravelers', String(state.travelers || 3));
   setIfNotFocused('tripStart', state.startDate || '');
   setIfNotFocused('tripEnd', state.endDate || '');
+  renderTripCover();
 
   const tabs=document.getElementById('dayTabs'); tabs.innerHTML='';
   const topNav=document.createElement('div');topNav.className='day-nav-top';
