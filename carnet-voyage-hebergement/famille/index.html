@@ -2226,7 +2226,7 @@ async function saveGuideForOffline(){
    if(!value||typeof value!=='object')return;
    if(Array.isArray(value)){value.forEach(item=>collectImages(item,key));return;}
    Object.entries(value).forEach(([childKey,child])=>{
-    if(typeof child==='string'&&/^https?:\/\//i.test(child)&&(imageKey.test(childKey)||/\.(?:png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(child)))urls.add(child);
+    if(typeof child==='string'&&/^https?:\/\//i.test(child)&&(imageKey.test(childKey)||imageKey.test(key)||/\.(?:png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(child)))urls.add(child);
     else if(child&&typeof child==='object')collectImages(child,childKey);
    });
   }
