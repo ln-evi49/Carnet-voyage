@@ -1916,7 +1916,7 @@ function renderRealFirstDay(day){
   let details='';
   if(description)details+='<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
   const cultureText=plainCarnetText(a.notes);if(cultureText)details+='<section class="story-copy culture-story"><div class="culture-story-heading"><span>Un peu de culture...</span><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></section>';
-  if(a.attention||a.alertText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
+  const savoirText=plainCarnetText(a.alertText||a.attention);if(savoirText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
   const practical=[];
   if(a.address)practical.push(['Adresse','📍 '+plainCarnetText(a.address)]);
   if(a.meetingAddress)practical.push(['Rendez-vous','🤝 '+plainCarnetText(a.meetingAddress)]);
