@@ -2063,14 +2063,20 @@ async function renderAirMap(rows){
    cancelAnimationFrame(airAnimationFrame);
    const focusLeg=plotted[startIndex];
    const focusBounds=[[focusLeg.from.lat,focusLeg.from.lng],[focusLeg.to.lat,focusLeg.to.lng]];
-   map.flyToBounds(focusBounds,{padding:[48,48],maxZoom:startIndex===0?4:(startIndex===1?7:10),duration:1.1});
+   map.flyToBounds(focusBounds,{padding:[48,48],maxZoom:startIndex===0?4:(startIndex===1?9:10),duration:1.1});
    let legIndex=startIndex,frameStart=null;const legDuration=4500;
    const step=stamp=>{
     if(!frameStart)frameStart=stamp;
     const p=Math.min(1,(stamp-frameStart)/legDuration);
     show(plotted[legIndex],p,'Simulation · vol '+(legIndex+1)+'/'+plotted.length+' · '+Math.round(p*100)+' %');
     if(p<1)airAnimationFrame=requestAnimationFrame(step);
-    else if(legIndex<endIndex){legIndex++;frameStart=null;airAnimationFrame=requestAnimationFrame(step);}
+    else if(legIndex<endIndex){
+     legIndex++;frameStart=null;
+     // Dès le deuxième tronçon, rapprocher la carte sur le vol en cours au lieu de garder la vue large du premier vol.
+     const nextLeg=plotted[legIndex];
+     map.flyToBounds([[nextLeg.from.lat,nextLeg.from.lng],[nextLeg.to.lat,nextLeg.to.lng]],{padding:[48,48],maxZoom:legIndex===1?9:10,duration:1.1});
+     airAnimationFrame=requestAnimationFrame(step);
+    }
     else if(progressText)progressText.textContent='Arrivée · '+plotted[legIndex].row.pair.to;
    };
    airAnimationFrame=requestAnimationFrame(step);
