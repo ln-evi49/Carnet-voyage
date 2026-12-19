@@ -1537,7 +1537,7 @@
         <button class="btn primary" type="button" style="margin-top:8px;" onclick="saveFamilyGuideAdultCode()">Enregistrer le code adulte</button>
         <p id="familyGuideAdultCodeStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Le code sera transmis à David et Soline à la prochaine publication des guides.</p>
       </div>
-      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les trois guides ».</p>
+      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les quatre guides ».</p>
     </div>
     <div class="field"><label for="familyPreviewProfile">Destinataire</label>
       <select id="familyPreviewProfile" onchange="renderFamilyPublicationPreview()">
@@ -1551,14 +1551,14 @@
     </div>
     <div id="familyPreviewReport" aria-live="polite"></div>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px;">
-      <h4 style="margin:0 0 8px;">☁️ Publier les trois profils</h4>
-      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication crée trois profils distincts : Hélène et David avec les tarifs, Soline sans tarifs. Le Guide Famille reste également disponible sans tarifs.</p>
+      <h4 style="margin:0 0 8px;">☁️ Publier les quatre guides</h4>
+      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication met à jour quatre guides distincts : Hélène et David avec les tarifs, Soline sans tarifs et le Guide Famille sans tarifs avec ses propres accès.</p>
       <div class="field"><label for="familyPublishEmail">Adresse e-mail du compte Firebase</label><input id="familyPublishEmail" type="email" autocomplete="username" placeholder="Ton adresse e-mail"></div>
       <div class="field"><label for="familyPublishPassword">Mot de passe Firebase</label><input id="familyPublishPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn ghost" type="button" onclick="familyPublicationLogin()">Se connecter</button>
         <button class="btn ghost" type="button" onclick="familyPublicationLogout()">Se déconnecter</button>
-        <button class="btn primary" type="button" onclick="familyPublicationPublish()">Publier les deux guides</button>
+        <button class="btn primary" type="button" onclick="familyPublicationPublish()">Publier les quatre guides</button>
       </div>
       <p id="familyPublishStatus" role="status" aria-live="polite" style="font-size:12px;margin:9px 0 0;">Aucune publication effectuée pour le moment.</p>
     </div>
