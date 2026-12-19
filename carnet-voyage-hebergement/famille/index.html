@@ -923,6 +923,32 @@ body[data-view="voyage"] #day-content{display:none!important}
  :root[data-theme="system"] #journee-page-content :is(.action-link,.detail-links a,.quiz button,.quiz-submit,.next-step button){background:#40334e!important;color:#fff!important;border-color:#75618b!important}
 }
 </style>
+
+<style id="dark-recap-savoir-contrast">
+:root[data-theme="dark"] .guide-day-stats,
+:root[data-theme="dark"] .editorial-alert,
+:root[data-theme="dark"] .guide-day-stats-grid,
+:root[data-theme="dark"] .guide-day-stats-grid>div{
+ background:#292331!important;background-image:none!important;
+ color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] .guide-day-stats *,
+:root[data-theme="dark"] .editorial-alert *{color:#f4eef9!important}
+:root[data-theme="dark"] .guide-day-stats h3{color:#e2c9f5!important}
+:root[data-theme="dark"] .editorial-alert{border-left-color:#e6a18c!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .guide-day-stats,
+ :root[data-theme="system"] .editorial-alert,
+ :root[data-theme="system"] .guide-day-stats-grid,
+ :root[data-theme="system"] .guide-day-stats-grid>div{
+  background:#292331!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] .guide-day-stats *,
+ :root[data-theme="system"] .editorial-alert *{color:#f4eef9!important}
+ :root[data-theme="system"] .guide-day-stats h3{color:#e2c9f5!important}
+ :root[data-theme="system"] .editorial-alert{border-left-color:#e6a18c!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
