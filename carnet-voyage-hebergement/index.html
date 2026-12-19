@@ -2676,7 +2676,8 @@ function renderFamilyPublicationPreview(){
   const prepared=window.FamilyPublication.prepare(state);
   const profile=document.getElementById('familyPreviewProfile').value;
   const index=Number(document.getElementById('familyPreviewDay').value||0);
-  const dataset=prepared[profile];
+  const dataset=prepared[profile]||(profile==='helene'?prepared.david:null);
+  if(!dataset||!Array.isArray(dataset.days)){host.innerHTML='<p>Impossible de préparer cet aperçu. Recharge le carnet et réessaie.</p>';return;}
   const day=dataset.days[index];
   if(!day){host.innerHTML='<p>Aucune journée disponible.</p>';return;}
   const money=profile==='david'||profile==='helene';
