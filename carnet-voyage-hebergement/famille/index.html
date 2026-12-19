@@ -1058,7 +1058,7 @@ function tripyShowStop(index){
  }
 }
 function openTripyWelcome(preview){
- if(profile==='soline')tripyDisplayName='Soline';
+ if(profile==='helene')tripyDisplayName='Hélène';else if(profile==='david')tripyDisplayName='David';else if(profile==='soline')tripyDisplayName='Soline';
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
  const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='hidden';
@@ -1107,7 +1107,7 @@ if(window.visualViewport){
 document.getElementById('tripy-name-form').addEventListener('submit',event=>{event.preventDefault();tripyStartTour(document.getElementById('tripy-name-input').value);});
 document.getElementById('tripy-tour-next').addEventListener('click',()=>{const stop=tripyStops[tripyStopIndex];if(stop&&stop.copy2&&tripyCopyPart===0){tripyCopyPart=1;tripyTypeCopy(stop.copy2);document.getElementById('tripy-tour-next').textContent=tripyStopIndex===tripyStops.length-1?'Terminer ✨':'Continuer →';return;}tripyShowStop(tripyStopIndex+1);});
 document.getElementById('tripy-welcome-skip').addEventListener('click',closeTripyWelcome);
-document.getElementById('tripy-floating-button').addEventListener('click',()=>{let saved='';try{saved=localStorage.getItem(TRIPY_NAME_KEY)||'';}catch(e){}tripyDisplayName=saved;openTripyWelcome(true);});
+document.getElementById('tripy-floating-button').addEventListener('click',()=>{let saved='';try{saved=localStorage.getItem(TRIPY_NAME_KEY)||'';}catch(e){}tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':profile==='soline'?'Soline':saved;openTripyWelcome(true);});
 function programmeReferenceDate(){try{const saved=localStorage.getItem(PROGRAMME_SIM_KEY);if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){const parts=saved.split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2]);}}catch(e){}const d=new Date();d.setHours(0,0,0,0);return d;}
 function setupProgrammeDateSimulation(){const panel=document.getElementById('programme-date-simulator');if(!panel)return;if(profile!=='helene'){panel.hidden=true;return;}panel.hidden=false;const input=document.getElementById('programme-sim-date'),reset=document.getElementById('programme-sim-reset'),status=document.getElementById('programme-sim-status');let saved='';try{saved=localStorage.getItem(PROGRAMME_SIM_KEY)||'';}catch(e){}if(input)input.value=saved;if(status)status.textContent=saved?'Simulation active : '+saved+'.':'Affichage basé sur la date réelle.';if(input)input.addEventListener('change',()=>{try{if(input.value)localStorage.setItem(PROGRAMME_SIM_KEY,input.value);else localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(status)status.textContent=input.value?'Simulation active : '+input.value+'.':'Affichage basé sur la date réelle.';renderProgrammePage();});if(reset)reset.addEventListener('click',()=>{try{localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(input)input.value='';if(status)status.textContent='Affichage basé sur la date réelle.';renderProgrammePage();});}
 function renderProgrammePage(){
