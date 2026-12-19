@@ -1101,6 +1101,7 @@ function renderProgrammePage(){
  }
  function setActiveTab(name){
   currentView=name;document.body.dataset.view=name;
+  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active',b.id==='tab-'+(name==='journee'?'programme':name)));
   if(name==='programme'){renderProgrammePage();window.scrollTo({top:0,behavior:'smooth'});}
   if(name==='journee'){const target=document.getElementById('journee-page-content');if(target&&content&&content.parentElement!==target)target.appendChild(content);if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);}
