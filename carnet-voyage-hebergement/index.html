@@ -1551,8 +1551,8 @@
     </div>
     <div id="familyPreviewReport" aria-live="polite"></div>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px;">
-      <h4 style="margin:0 0 8px;">☁️ Publier les deux guides</h4>
-      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication envoie trois versions séparées : David avec les tarifs, Soline sans tarifs.</p>
+      <h4 style="margin:0 0 8px;">☁️ Publier les trois profils</h4>
+      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication crée trois profils distincts : Hélène et David avec les tarifs, Soline sans tarifs. Le Guide Famille reste également disponible sans tarifs.</p>
       <div class="field"><label for="familyPublishEmail">Adresse e-mail du compte Firebase</label><input id="familyPublishEmail" type="email" autocomplete="username" placeholder="Ton adresse e-mail"></div>
       <div class="field"><label for="familyPublishPassword">Mot de passe Firebase</label><input id="familyPublishPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2662,7 +2662,7 @@ function openFamilyPublicationPreview(){
   loadFamilyGuideDesignControls();
   const select=document.getElementById('familyPreviewDay');
   select.innerHTML=(state.days||[]).map((d,i)=>'<option value="'+i+'">'+escapeHtml(d.title||('Jour '+(i+1)))+(d.date?' · '+escapeHtml(d.date):'')+'</option>').join('');
-  document.getElementById('familyPreviewProfile').value='david';
+  document.getElementById('familyPreviewProfile').value='helene';
   renderFamilyPublicationPreview();
   document.getElementById('familyPublicationOverlay').classList.add('active');
 }
