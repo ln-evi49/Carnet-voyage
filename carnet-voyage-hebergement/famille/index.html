@@ -1058,6 +1058,7 @@ function tripyShowStop(index){
  }
 }
 function openTripyWelcome(preview){
+ if(profile==='soline')tripyDisplayName='Soline';
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
  const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='hidden';
@@ -1084,7 +1085,7 @@ function closeTripyWelcome(){
  const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
-document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
+document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(profile==='soline')tripyDisplayName='Soline';if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
 const tripyNameInput=document.getElementById('tripy-name-input');
 const tripyNameOverlay=document.getElementById('tripy-welcome');
 function tripyFitNameForKeyboard(){
