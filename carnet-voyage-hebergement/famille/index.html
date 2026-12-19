@@ -1955,6 +1955,10 @@ function renderRealFirstDay(day){
   }
   if(guideShareOn(a,'parking')&&parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
   if(guideShareOn(a,'site')&&a.phone)practical.push(['Téléphone','☎ '+plainCarnetText(a.phone)]);
+  if(guideShareOn(a,'hiking')&&a.hike)practical.push(['Randonnée','🥾 '+plainCarnetText(a.hike)]);
+  if(guideShareOn(a,'hiking')&&a.hikeElevationGain)practical.push(['Dénivelé positif','↗️ '+plainCarnetText(a.hikeElevationGain)+' m']);
+  if(guideShareOn(a,'hiking')&&a.hikeElevationLoss)practical.push(['Dénivelé négatif','↘️ '+plainCarnetText(a.hikeElevationLoss)+' m']);
+  if(guideShareOn(a,'hiking')&&a.hikeDifficulty)practical.push(['Difficulté','⛰️ '+plainCarnetText(a.hikeDifficulty)]);
   if(practical.length)details+=proGuide?'<details class="guide-pro-section"><summary>📍 Adresse & déplacements</summary><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>':'<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
   if(a.category==='hebergement'&&guideShareOn(a,'lodging')){
    const lodging=[];
@@ -1986,11 +1990,11 @@ function renderRealFirstDay(day){
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
   if((profile==='david'||profile==='helene')&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
    const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
-   details+='<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
+   details+=proGuide?'<details class="guide-pro-section"><summary>💶 Budget de cette étape</summary><div><strong>'+costs.map(esc).join(' · ')+'</strong></div></details>':'<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
   }
   if(profile==='helene')details+=renderHélèneCarnetExtras(a);
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
-  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);activityCards.push({optionGroup:isOption?optionGroup:'',html:'<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>'});
+  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);activityCards.push({optionGroup:isOption?optionGroup:'',html:'<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<details class="journey-more"><summary>'+(proGuide?'Fiche complète · rubriques Pro':'Voir les informations')+' <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>'});
  });
  for(let i=0;i<activityCards.length;){
   const card=activityCards[i];
