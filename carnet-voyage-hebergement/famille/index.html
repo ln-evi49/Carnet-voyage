@@ -947,7 +947,14 @@ function updateWorldClock(){
  const box=document.getElementById('world-clock');if(!box)return;
  const format=zone=>new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
  if(profile==='family'){
-  box.innerHTML='<span class="world-clock-line">🇮🇩 En Indonésie · Java <time>'+format('Asia/Jakarta')+'</time></span><span class="world-clock-line">Bali / Komodo <time>'+format('Asia/Makassar')+'</time></span>';
+  const days=window.familyClockTrip&&Array.isArray(window.familyClockTrip.days)?window.familyClockTrip.days:[];
+  const today=new Date();today.setHours(0,0,0,0);
+  let current=days.length?days[0]:null;
+  days.forEach(day=>{const date=parseDate(day&&day.date);if(date){date.setHours(0,0,0,0);if(date<=today)current=day;}});
+  const region=String(current&&current.region||'')+' '+String(current&&current.title||'');
+  const inBali=/bali|ubud|nusa\\s*penida|gili|komodo|labuan\\s*bajo/i.test(region);
+  const label=inBali?'Bali':'Java',zone=inBali?'Asia/Makassar':'Asia/Jakarta';
+  box.innerHTML='<span class="world-clock-line">🇮🇩 En Indonésie · '+label+'</span><span class="world-clock-inline">il est <time>'+format(zone)+'</time></span>';
  }else{
   box.innerHTML='<span class="world-clock-line">🇫🇷 En France,</span><span class="world-clock-inline">il est <time>'+format('Europe/Paris')+'</time></span>';
  }
@@ -2334,7 +2341,7 @@ async function loadGuide(){
    if(!payload)throw readError;
    statusEl.textContent='Guide enregistré sur ce téléphone · consultation hors connexion.';
   }
-  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');window.familyClockTrip=trip;updateWorldClock();const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
   loadProgress();
   document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage';document.getElementById('cover-title-display').textContent=trip.tripName||'Notre voyage';
