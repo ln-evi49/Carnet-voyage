@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Carnet de voyage",
-  "short_name": "Voyage",
-  "description": "Mon carnet de voyage : une fiche par jour avec activités, adresses, horaires, tarifs et billets.",
+  "name": "Guide de voyage",
+  "short_name": "Guide voyage",
+  "description": "Guide de voyage avec programme, activités, adresses, horaires et informations pratiques.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
