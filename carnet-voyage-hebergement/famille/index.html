@@ -719,11 +719,11 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
 .tab-page-title>span,.dayfi-page-heading>span{font-size:.72rem;letter-spacing:.14em;font-weight:850;color:var(--lav-dark)}
 .tab-page-title h1{font:700 clamp(2rem,7vw,3rem)/1.08 var(--font-heading,'Fredoka',sans-serif);margin:7px 0;color:var(--ink)}
 .tab-page-title p{margin:0;color:var(--muted)}
-body[data-view="programme"] .wrap,body[data-view="dayfi"] .wrap,body[data-view="settings"] .wrap{display:none}
+body[data-view="programme"] .wrap,body[data-view="dayfi"] .wrap,body[data-view="settings"] .wrap,body[data-view="valise"] .wrap{display:none}
 body[data-view="journee"] .wrap{display:none}body[data-view="journee"] #journee-page{display:block}
 .journee-back{border:0;background:var(--palette-soft,#f3eafa);color:var(--palette-accent,var(--lav-dark));padding:10px 14px;border-radius:12px;font-weight:800;margin:0 0 16px;cursor:pointer}
 #journee-page-content .day{display:block}
-body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,body[data-view="settings"] #settings-page{display:block}
+body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,body[data-view="settings"] #settings-page,body[data-view="valise"] #suitcase-page{display:block}
 .programme-page-list{display:flex;flex-direction:column;gap:18px}
 .programme-page-list .quicknav-region{gap:7px}
 .programme-page-list .quicknav-region-title{font-size:.76rem;padding:0 3px}
@@ -807,7 +807,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 @media(max-height:650px){.tripy-welcome-card{max-height:none;padding:7px 9px}.tripy-welcome-card .tripy-scene-count{margin-top:8px}.tripy-speech-bubble p{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-wing-left,.tripy-wing-right,.tripy-tail,.tripy-bubble-dots{animation:none!important}}
 </style>
-</head>
+<style id="suitcase-styles">.suitcase-progress{padding:15px 16px;margin:0 0 18px;border-radius:16px;background:var(--palette-soft,#f3eafa);color:var(--ink)}.suitcase-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.suitcase-progress-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--palette-accent,#8063a8) 18%,white);overflow:hidden;margin-top:10px}.suitcase-progress-track span{display:block;height:100%;border-radius:99px;background:var(--palette-accent,#8063a8);transition:width .2s}.suitcase-group{margin:0 0 17px;padding:15px;border:1px solid var(--line,#e6deed);border-radius:17px;background:var(--paper-raised,var(--paper,#fff))}.suitcase-group h2{margin:0 0 9px;font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);color:var(--ink)}.suitcase-item{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;border-top:1px solid color-mix(in srgb,var(--line,#ddd) 65%,transparent);font-size:.92rem;line-height:1.35;color:var(--ink);cursor:pointer}.suitcase-item input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--palette-accent,#8063a8)}.suitcase-item span{display:block;min-width:0}.suitcase-item small{display:block;margin-top:4px;color:var(--muted);font-size:.73rem}.suitcase-item.checked>span{text-decoration:line-through;color:var(--muted)}.suitcase-add{display:flex;gap:8px;margin:18px 0}.suitcase-add input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);color:var(--ink);font:inherit}.suitcase-add button{border:0;border-radius:12px;padding:0 16px;background:var(--palette-accent,var(--lav-dark));color:white;font-weight:800}.suitcase-source-note{padding:12px;border-radius:12px;background:var(--palette-soft);color:var(--muted);font-size:.84rem}</style></head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
  <div class="tripy-welcome-card">
@@ -853,8 +853,9 @@ body[data-view="voyage"] #day-content{display:none!important}
 <section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
 <section class="tab-page dayfi-page" id="dayfi-page" aria-label="Défi DAY'FI"><div class="tab-page-inner"><div class="tab-page-title"><span>✨ L’AVENTURE CONTINUE</span><h1>DAY'FI</h1><p>Les défis et quiz de votre voyage.</p></div><div id="dayfi-content"></div></div></section>
 <section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez l’apparence et la couverture de votre guide.</p></div></div></section>
+<section class="tab-page suitcase-page" id="suitcase-page" aria-label="Préparer la valise"><div class="tab-page-inner"><div class="tab-page-title"><span>🧳 AVANT LE DÉPART</span><h1>La valise</h1><p>Ta liste de préparation, avec les rappels retrouvés dans les fiches du voyage.</p></div><div id="suitcase-content"></div></div></section>
 <div class="quicknav-backdrop" id="quicknav-backdrop" aria-hidden="true"></div>
-<nav class="bottom-tabs" aria-label="Navigation principale"><button class="bottom-tab" id="tab-programme" type="button"><span class="tab-icon" aria-hidden="true">🗺️</span><span>Programme</span></button><button class="bottom-tab" id="tab-dayfi" type="button"><span class="tab-icon" aria-hidden="true">✨</span><span>DAY&#39;FI</span></button><button class="bottom-tab" id="tab-settings" type="button"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Paramètres</span></button></nav>
+<nav class="bottom-tabs" aria-label="Navigation principale"><button class="bottom-tab" id="tab-programme" type="button"><span class="tab-icon" aria-hidden="true">🗺️</span><span>Programme</span></button><button class="bottom-tab" id="tab-dayfi" type="button"><span class="tab-icon" aria-hidden="true">✨</span><span>DAY&#39;FI</span></button><button class="bottom-tab" id="tab-suitcase" type="button"><span class="tab-icon" aria-hidden="true">🧳</span><span>Valise</span></button><button class="bottom-tab" id="tab-settings" type="button"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Paramètres</span></button></nav>
 <aside class="quicknav-drawer" id="quicknav-drawer" aria-label="Navigation dans le programme" aria-hidden="true"><div class="quicknav-head"><h2>Où souhaitez-vous aller ?</h2><button class="quicknav-close" id="quicknav-close" type="button" aria-label="Fermer">×</button></div><p class="quicknav-hint">Toutes les journées, regroupées par région. La journée consultée est mise en évidence ; les journées passées sont grisées.</p><div class="quicknav-list" id="quicknav-list"></div></aside>
 
 <script src="../firebase-config.js"></script>
@@ -890,9 +891,9 @@ body[data-view="voyage"] #day-content{display:none!important}
 const config=window.FIREBASE_CONFIG;
 const params=new URLSearchParams(location.search);
 const requestedProfile=params.get('role');
-const profile=requestedProfile==='david'?'david':requestedProfile==='family'?'family':requestedProfile==='soline'?'soline':'';
+const profile=['helene','david','family','soline'].includes(requestedProfile)?requestedProfile:'';
 const shareId=params.get('id')||'';
-const collection=profile==='david'?'familyGuidesDavid':'familyGuidesSoline';
+const collection=(profile==='helene'||profile==='david')?'familyGuidesDavid':'familyGuidesSoline';
 const statusEl=document.getElementById('guide-status');
 const quickNavTrigger=document.getElementById('quicknav-trigger'),quickNavBackdrop=document.getElementById('quicknav-backdrop'),quickNavDrawer=document.getElementById('quicknav-drawer');if(quickNavTrigger)quickNavTrigger.addEventListener('click',()=>{renderQuickNav();quickNavDrawer.classList.add('open');quickNavBackdrop.classList.add('open');quickNavDrawer.setAttribute('aria-hidden','false');quickNavTrigger.setAttribute('aria-expanded','true');});if(quickNavBackdrop)quickNavBackdrop.addEventListener('click',closeQuickNav);const quickNavClose=document.getElementById('quicknav-close');if(quickNavClose)quickNavClose.addEventListener('click',closeQuickNav);document.addEventListener('keydown',event=>{if(event.key==='Escape')closeQuickNav();});
 const content=document.getElementById('day-content');
@@ -902,7 +903,7 @@ const paletteChoice=document.getElementById('palette-choice');
 const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
 const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
  setupProgrammeDateSimulation();
- const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings');
+ const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings'),tabSuitcase=document.getElementById('tab-suitcase');
  let currentView='voyage';document.body.dataset.view='voyage';
  // Garder le guide ouvert avec le bouton Retour Android/navigateur.
  try{history.pushState({familyGuideStay:true},'',location.href);}catch(e){}
@@ -1022,6 +1023,7 @@ function renderProgrammePage(){
   if(name==='journee'){const target=document.getElementById('journee-page-content');if(target&&content&&content.parentElement!==target)target.appendChild(content);const day=trip&&trip.days&&trip.days[activeDay];const title=document.getElementById('journee-page-title'),date=document.getElementById('journee-page-date');if(day){if(title)title.textContent=day.title||('Journée '+(activeDay+1));if(date)date.textContent='JOUR '+(activeDay+1)+' · '+formatDayDate(day.date);renderDay(activeDay);}}
   if(name==='dayfi'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);else syncDayfiPage();refreshLeaderboard();}
   if(name==='settings'){if(settingsPanel)settingsPanel.hidden=false;}
+  if(name==='valise'){renderSuitcase();window.scrollTo({top:0,behavior:'smooth'});}
  }
  function syncDayfiPage(){
   if(!dayfiContent||!trip||!Array.isArray(trip.days))return;
@@ -1057,6 +1059,61 @@ function renderProgrammePage(){
  if(tabProgramme)tabProgramme.addEventListener('click',()=>setActiveTab('programme'));
  if(tabDayfi)tabDayfi.addEventListener('click',()=>setActiveTab('dayfi'));
  if(tabSettings)tabSettings.addEventListener('click',()=>setActiveTab('settings'));
+ if(tabSuitcase)tabSuitcase.addEventListener('click',()=>setActiveTab('valise'));
+
+
+const suitcaseContent=document.getElementById('suitcase-content');
+const SUITCASE_KEY='familyGuideSuitcase:'+profile+':'+shareId;
+const suitcaseDefaults=[
+ ['📄 Documents','Passeports et copies numériques','Assurance voyage et numéros utiles','Billets et réservations accessibles hors ligne','Cartes bancaires et un peu d’espèces'],
+ ['👕 Vêtements','Vêtements légers et respirants','Sous-vêtements et chaussettes','Tenue confortable pour les trajets','Maillot de bain','Tenue couvrante pour les temples','Veste légère / protection contre la pluie'],
+ ['🧴 Toilette','Trousse de toilette','Brosse à dents et dentifrice','Crème solaire','Répulsif anti-moustiques'],
+ ['🩹 Santé','Traitements personnels habituels','Petite trousse de premiers soins','Lunettes ou lentilles si besoin'],
+ ['🔌 Électronique','Téléphone','Chargeurs et câbles','Batterie externe','Adaptateur de prise si nécessaire'],
+ ['🤿 Voyage et activités','Lunettes de soleil et chapeau','Sac léger pour la journée','Gourde réutilisable','Masque et tuba si vous emportez les vôtres']
+];
+function suitcasePlainText(value){const box=document.createElement('div');box.innerHTML=String(value||'');return (box.textContent||box.innerText||'').replace(/\u00a0/g,' ').replace(/\r/g,'\n');}
+function suitcaseSourceItems(){
+ const found=[],seen=new Set(),marker=/à emporter|a emporter|à prendre|a prendre|à emmener|a emmener|penser à|pensez à|ne pas oublier|n'oublie pas|n’oublie pas|à apporter|a apporter|prendre avec|emmener avec|écharpe|echarpe|tour de cou|coupe-vent|veste chaude|chaussures de randonnée|chaussures de marche/i;
+ (trip&&trip.days||[]).forEach((day,di)=>(Array.isArray(day.activities)?day.activities:[]).forEach(activity=>['info','attention','notes','alertText'].forEach(field=>{
+  const raw=suitcasePlainText(activity&&activity[field]);if(!raw.trim())return;
+  raw.split(/\n|(?<=[.!?;])\s+/).map(x=>x.replace(/^\s*[-•*✓☑]+\s*/,'').trim()).filter(x=>x.length>3&&marker.test(x)).forEach(item=>{
+   const key=item.toLocaleLowerCase('fr').replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(!key||seen.has(key))return;seen.add(key);
+   found.push({text:item,source:(day.title||'Jour '+(di+1))+' · '+(activity.title||'Fiche de voyage')});
+  });
+ })));
+ return found;
+}
+function renderSuitcase(){
+ if(!suitcaseContent||!trip)return;
+ let saved={checked:{},custom:[]};try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(SUITCASE_KEY)||'{}')||{});}catch(e){}
+ if(!saved.checked||typeof saved.checked!=='object')saved.checked={};if(!Array.isArray(saved.custom))saved.custom=[];
+ const imported=suitcaseSourceItems(),total=suitcaseDefaults.reduce((n,g)=>n+g.length-1,0)+imported.length+saved.custom.length;
+ suitcaseContent.innerHTML='';
+ const progress=document.createElement('div');progress.className='suitcase-progress';
+ progress.innerHTML='<div class="suitcase-progress-top"><strong>La préparation avance !</strong><span>0 / '+total+'</span></div><div class="suitcase-progress-track"><span style="width:0%"></span></div>';suitcaseContent.appendChild(progress);
+ function updateProgress(){const count=Object.values(saved.checked).filter(Boolean).length;progress.querySelector('.suitcase-progress-top span').textContent=Math.min(count,total)+' / '+total;progress.querySelector('.suitcase-progress-track span').style.width=Math.min(100,total?count/total*100:0)+'%';}
+ function makeGroup(title,items,prefix){
+  const section=document.createElement('section');section.className='suitcase-group';const heading=document.createElement('h2');heading.textContent=title;section.appendChild(heading);
+  items.forEach((item,index)=>{
+   const value=typeof item==='string'?item:item.text,key=prefix+':'+index+':'+value.toLocaleLowerCase('fr');
+   const label=document.createElement('label');label.className='suitcase-item'+(saved.checked[key]?' checked':'');
+   const check=document.createElement('input');check.type='checkbox';check.checked=!!saved.checked[key];
+   check.addEventListener('change',()=>{saved.checked[key]=check.checked;label.classList.toggle('checked',check.checked);try{localStorage.setItem(SUITCASE_KEY,JSON.stringify(saved));}catch(e){}updateProgress();});
+   const copy=document.createElement('span');copy.textContent=value;label.append(check,copy);
+   if(item&&typeof item==='object'&&item.source){const small=document.createElement('small');small.textContent='📌 '+item.source;copy.appendChild(small);}
+   section.appendChild(label);
+  });suitcaseContent.appendChild(section);
+ }
+ if(imported.length)makeGroup('📌 À ne pas oublier — extrait des fiches',imported,'import');
+ suitcaseDefaults.forEach(group=>makeGroup(group[0],group.slice(1),'base:'+group[0]));
+ if(saved.custom.length)makeGroup('✍️ Ajouts personnels',saved.custom,'custom');
+ const add=document.createElement('form');add.className='suitcase-add';const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder='Ajouter quelque chose à emporter…';input.setAttribute('aria-label','Nouvel objet à emporter');
+ const button=document.createElement('button');button.type='submit';button.textContent='Ajouter';add.append(input,button);
+ add.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.custom.push(value);try{localStorage.setItem(SUITCASE_KEY,JSON.stringify(saved));}catch(e){}renderSuitcase();});suitcaseContent.appendChild(add);
+ if(!imported.length){const note=document.createElement('p');note.className='suitcase-source-note';note.textContent='Aucun rappel « à emporter » détecté dans les fiches publiées pour le moment. Tu peux ajouter tes propres éléments ci-dessous.';suitcaseContent.insertBefore(note,suitcaseContent.children[1]||null);}
+ updateProgress();
+}
 
 const THEME_KEY='familyGuideTheme',PALETTE_KEY='familyGuidePalette';
 const carnetPalette=['#D778A3','#568F9B','#B8C9F4','#F6BD60','#F3A58A','#C4E7B8','#D8BDF0','#A7E4D4','#F2B8D5','#A9D8F0','#9C7BB5'];
@@ -1117,7 +1174,7 @@ function setupLeaderboard(){
  if(!toggle||!panel)return;
  const input=document.getElementById('leaderboard-player-name'),save=document.getElementById('leaderboard-save-name');
  const nameKey='familyQuizPlayerName:'+profile+':'+shareId;
- try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='david'?'David':'Soline')).trim().slice(0,30)||'Participant';}catch(e){quizDisplayName=profile==='david'?'David':'Soline';}
+ try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='helene'?'Hélène':profile==='david'?'David':'Soline')).trim().slice(0,30)||'Participant';}catch(e){quizDisplayName=profile==='david'?'David':'Soline';}
  if(input)input.value=quizDisplayName;
  if(save)save.addEventListener('click',()=>{const value=String(input&&input.value||'').trim().replace(/\\s+/g,' ').slice(0,30);if(!value){if(input)input.focus();return;}quizDisplayName=value;try{localStorage.setItem(nameKey,value);}catch(e){}const welcome=document.getElementById('welcome-title');if(welcome)welcome.textContent='Bienvenue '+value+' !';const status=document.getElementById('leaderboard-status');if(status)status.textContent='Prénom enregistré. Tes prochains points seront attribués à '+value+'.';});
  toggle.addEventListener('click',()=>{const open=!panel.classList.contains('open');panel.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)refreshLeaderboard();});
@@ -2088,10 +2145,10 @@ async function loadGuide(){
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage';document.getElementById('cover-title-display').textContent=trip.tripName||'Notre voyage';
   document.getElementById('trip-place').textContent=trip.tripPlace||'VOTRE VOYAGE';
   document.getElementById('hero-subtitle').textContent=trip.tripPlace||'Votre itinéraire et ses découvertes';
-  document.getElementById('profile-badge').textContent=profile==='david'?'Guide David':profile==='family'?'Guide Famille':'Guide Soline · sans tarifs';
+  document.getElementById('profile-badge').textContent=profile==='helene'?'Guide Hélène':profile==='david'?'Guide David':profile==='family'?'Guide Famille':'Guide Soline · sans tarifs';
   const visibilityEl=document.getElementById('visibility');
-  if(visibilityEl)visibilityEl.textContent=profile==='david'?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
-  document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
+  if(visibilityEl)visibilityEl.textContent=(profile==='david'||profile==='helene')?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'Sans tarifs ni dépenses · DAY\'FI obligatoires · lecture seule';
+  document.getElementById('welcome-title').textContent='Bienvenue '+(quizDisplayName|| (profile==='helene'?'Hélène':profile==='david'?'David':profile==='family'?'à toute la famille':'Soline'))+' !';
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.textContent='Programme chargé · '+trip.days.length+' journées · accès en lecture seule.';
   try{tripyDisplayName=localStorage.getItem(TRIPY_NAME_KEY)||'';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){openTripyWelcome(false);}
