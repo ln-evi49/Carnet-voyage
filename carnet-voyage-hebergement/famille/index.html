@@ -1939,10 +1939,10 @@ function renderRealFirstDay(day){
   if(description)details+=proGuide?'<details class="guide-pro-section"><summary>À découvrir</summary><div>'+renderCarnetText(a.info)+'</div></details>':'<section class="story-copy"><span>À découvrir</span><div>'+renderCarnetText(a.info)+'</div></section>';
   const cultureText=guideShareOn(a,'culture')?plainCarnetText(a.notes):'';if(cultureText)details+=proGuide?'<details class="guide-pro-section culture-story"><summary>📚 Un peu de culture</summary><div class="culture-story-heading"><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></details>':'<section class="story-copy culture-story"><div class="culture-story-heading"><span>Un peu de culture...</span><button type="button" class="culture-speak" data-speak-activity="'+esc(a.id)+'" aria-label="Écouter Un peu de culture" title="Écouter ce texte">🔊</button></div><div>'+renderCarnetText(a.notes)+'</div></section>';
   const savoirText=guideShareOn(a,'attention')?plainCarnetText(a.alertText||a.attention):'';if(savoirText)details+='<aside class="editorial-alert compact"><span>À savoir</span><div>'+renderCarnetText(a.alertText||a.attention)+'</div></aside>';
-  const practical=[];
+  const practical=[],siteInfo=[],hikingInfo=[];
   if(guideShareOn(a,'address')&&a.address)practical.push(['Adresse','📍 '+plainCarnetText(a.address)]);
   if(guideShareOn(a,'address')&&a.meetingAddress)practical.push(['Rendez-vous','🤝 '+plainCarnetText(a.meetingAddress)]);
-  if(guideShareOn(a,'site')&&a.openingHours)practical.push(['Horaires','🕒 '+plainCarnetText(a.openingHours)]);
+  if(guideShareOn(a,'site')&&a.openingHours)siteInfo.push(['Horaires d’ouverture','🕒 '+plainCarnetText(a.openingHours)]);
   if(guideShareOn(a,'route')&&route)practical.push(['Déplacement',route]);
   if(guideShareOn(a,'route')&&Array.isArray(a.walkLegs)&&a.walkLegs.length)practical.push(['Parcours',a.walkLegs.map(l=>[plainCarnetText(l.transport),plainCarnetText(l.text||l.duration)].filter(Boolean).join(' · ')).join(' → ')]);
   let parkingText='';
@@ -1954,12 +1954,16 @@ function renderRealFirstDay(day){
    parkingText=parts.join(' · ');
   }
   if(guideShareOn(a,'parking')&&parkingText)practical.push(['Stationnement','🅿️ '+parkingText]);
-  if(guideShareOn(a,'site')&&a.phone)practical.push(['Téléphone','☎ '+plainCarnetText(a.phone)]);
-  if(guideShareOn(a,'hiking')&&a.hike)practical.push(['Randonnée','🥾 '+plainCarnetText(a.hike)]);
-  if(guideShareOn(a,'hiking')&&a.hikeElevationGain)practical.push(['Dénivelé positif','↗️ '+plainCarnetText(a.hikeElevationGain)+' m']);
-  if(guideShareOn(a,'hiking')&&a.hikeElevationLoss)practical.push(['Dénivelé négatif','↘️ '+plainCarnetText(a.hikeElevationLoss)+' m']);
-  if(guideShareOn(a,'hiking')&&a.hikeDifficulty)practical.push(['Difficulté','⛰️ '+plainCarnetText(a.hikeDifficulty)]);
-  if(practical.length)details+=proGuide?'<details class="guide-pro-section"><summary>📍 Adresse & déplacements</summary><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>':'<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  if(guideShareOn(a,'site')&&a.phone)siteInfo.push(['Téléphone','☎ '+plainCarnetText(a.phone)]);
+  if(guideShareOn(a,'site')&&a.siteName)siteInfo.push(['Lieu / établissement','🏷️ '+plainCarnetText(a.siteName)]);
+  if(guideShareOn(a,'site')&&a.lastEntryTime)siteInfo.push(['Dernière entrée','⏳ '+plainCarnetText(a.lastEntryTime)]);
+  if(guideShareOn(a,'hiking')&&a.hike)hikingInfo.push(['Durée / distance','🥾 '+plainCarnetText(a.hike)]);
+  if(guideShareOn(a,'hiking')&&a.hikeElevationGain)hikingInfo.push(['Dénivelé positif','↗️ '+plainCarnetText(a.hikeElevationGain)+' m']);
+  if(guideShareOn(a,'hiking')&&a.hikeElevationLoss)hikingInfo.push(['Dénivelé négatif','↘️ '+plainCarnetText(a.hikeElevationLoss)+' m']);
+  if(guideShareOn(a,'hiking')&&a.hikeDifficulty)hikingInfo.push(['Difficulté','⛰️ '+plainCarnetText(a.hikeDifficulty)]);
+  if(practical.length)details+=proGuide?'<details class="guide-pro-section"><summary>📍 Adresse & déplacements</summary><div class="editorial-practical">'+practical.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>':'<section class="story-copy"><span>Infos utiles</span><div class="editorial-practical">'+practical.concat(siteInfo,hikingInfo).map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></section>';
+  if(proGuide&&siteInfo.length)details+='<details class="guide-pro-section"><summary>🌐 Site & contacts</summary><div class="editorial-practical">'+siteInfo.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>';
+  if(proGuide&&hikingInfo.length)details+='<details class="guide-pro-section"><summary>🥾 Randonnée</summary><div class="editorial-practical">'+hikingInfo.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>';
   if(a.category==='hebergement'&&guideShareOn(a,'lodging')){
    const lodging=[];
    const addLodging=(label,value)=>{const text=plainCarnetText(value);if(text)lodging.push([label,text]);};
@@ -1985,7 +1989,7 @@ function renderRealFirstDay(day){
   if(guideShareOn(a,'hiking')&&a.hikeWebsite)links.push({label:'Site de la randonnée',url:a.hikeWebsite});
   if(guideShareOn(a,'tickets')&&a.ticket){try{const ticketUrl=safeUrl(a.ticket),host=new URL(ticketUrl).hostname.toLowerCase();if(ticketUrl&&((profile==='helene'||profile==='david')||(!host.includes('onedrive')&&!host.endsWith('1drv.ms')&&!host.includes('sharepoint.com'))))links.push({label:'Billets et réservation',url:ticketUrl});}catch(e){}}
   const seen=new Set(),valid=links.filter(l=>{const u=safeUrl(l.url);if(!u||seen.has(u))return false;if(profile==='soline'){const label=String(l.label||'').toLowerCase(),host=(()=>{try{return new URL(u).hostname.toLowerCase();}catch(e){return '';}})();if(/waze|osmand|osm\s*and/.test(label)||/(^|\.)waze\.(com|to)$/.test(host)||/(^|\.)osmand\.(net|app|com)$/.test(host))return false;}seen.add(u);return true;});
-  if(valid.length)details+='<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
+  if(valid.length)details+=proGuide?'<details class="guide-pro-section"><summary>🎫 Billets, sites & réservations</summary><div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div></details>':'<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
   const map=guideShareOn(a,'address')?plainCarnetText(a.meetingAddress||a.address):'';
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
   if((profile==='david'||profile==='helene')&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
