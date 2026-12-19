@@ -986,7 +986,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
 
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:v2:'+profile+':'+shareId;
 const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
-tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':profile==='soline'?'Soline':'';
+
 const tripyStops=[
  {view:'voyage',phase:'inside',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Voici la carte du voyage : elle te permet de repérer les grandes étapes de notre aventure.',copy2:'Tu peux toucher les étapes pour retrouver les lieux et te repérer dans notre itinéraire.',target:'#global-map-panel'},
  {view:'voyage',phase:'locate',count:'2 · À TOI DE JOUER',title:'Découvrons le Programme',copy:'Pour voir toutes les journées, appuie maintenant sur l’onglet « Programme », tout en bas.',target:'#tab-programme',waitForClick:true},
@@ -996,7 +996,7 @@ const tripyStops=[
  {view:'dayfi',phase:'locate',count:'6 · À TOI DE JOUER',title:'Découvrons les Paramètres',copy:'Pour terminer, appuie sur « Paramètres », le dernier onglet en bas à droite.',target:'#tab-settings',waitForClick:true},
  {view:'settings',phase:'inside',count:'7 · LES PARAMÈTRES',title:'Un guide à ton goût',copy:'Tu peux choisir l’apparence et les couleurs du guide.',copy2:'Explore les réglages en touchant les options. Et voilà, tu sais où trouver l’essentiel : je serai là pour t’accompagner !',target:'#settings-page'}
 ];
-let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName='',tripyTimer=null,tripyTypingTimer=null;
+let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':profile==='soline'?'Soline':'',tripyTimer=null,tripyTypingTimer=null;
 function tripyClearTimers(){if(tripyTimer)clearTimeout(tripyTimer);if(tripyTypingTimer)clearInterval(tripyTypingTimer);tripyTimer=null;tripyTypingTimer=null;}
 function tripyRemoveHighlight(){document.querySelectorAll('.tripy-highlight').forEach(el=>el.classList.remove('tripy-highlight'));}
 function tripyTypeCopy(copy){
