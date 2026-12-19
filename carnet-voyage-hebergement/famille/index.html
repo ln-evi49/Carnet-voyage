@@ -1205,6 +1205,22 @@ body[data-view="voyage"] #day-content{display:none!important}
 #journee-page-content .programme-dayhead,
 .programme-page-list .programme-dayhead{border-radius:18px!important;overflow:hidden!important;clip-path:inset(0 round 18px)!important}
 </style>
+<style id="guide-next-departure-weward">
+.next-departure-block{margin-top:22px!important;padding:16px!important;border:1.5px dashed #c5a6df!important;border-radius:18px!important;background:linear-gradient(135deg,rgba(216,189,240,.20),rgba(242,184,213,.14))!important}
+.next-departure-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.next-departure-heading>span{font-weight:800;color:var(--ink,#30263b)}
+.guide-weward-shortcut{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;overflow:hidden;background:#ff732b;box-shadow:0 2px 6px #0002}
+.guide-weward-shortcut img{display:block;width:100%;height:100%;object-fit:cover}
+.next-departure-info{margin-top:9px;padding-top:9px;border-top:1px solid rgba(130,100,150,.25)}
+:root[data-theme="dark"] .next-departure-block{background:#30283a!important;border-color:#9474ae!important}
+:root[data-theme="dark"] .next-departure-heading>span{color:#f4eef9!important}
+:root[data-theme="dark"] .next-departure-info{border-color:#655273!important}
+@media(prefers-color-scheme:dark){
+:root[data-theme="system"] .next-departure-block{background:#30283a!important;border-color:#9474ae!important}
+:root[data-theme="system"] .next-departure-heading>span{color:#f4eef9!important}
+:root[data-theme="system"] .next-departure-info{border-color:#655273!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -1900,7 +1916,7 @@ function renderRealFirstDay(day){
  if(day.steps){const steps=Array.isArray(day.steps)?day.steps.map(x=>plainCarnetText(typeof x==='string'?x:(x&&(x.title||x.text||x.name)||''))).filter(Boolean).join(' · '):plainCarnetText(day.steps);if(steps.trim())out+='<div class="editorial-facts"><span>🧭 '+esc(steps)+'</span></div>';}
  if(day.attention)out+='<aside class="editorial-alert"><span>À ne pas oublier</span><div>'+renderCarnetText(day.attention)+'</div></aside>';
 
- if(day.nextInfo)out+='<section class="story-copy"><span>Informations pour la suite</span><div>'+renderCarnetText(day.nextInfo)+'</div></section>';
+
  if(activities.length)out+='<div class="journey-heading"><span>LE FIL DE VOTRE JOURNÉE</span><h3>Au programme</h3><p>'+activities.length+' étape'+(activities.length>1?'s':'')+' pour profiter de la journée.</p></div>';
  if(!activities.length)out+='<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
  const activityCards=[];
@@ -1992,8 +2008,8 @@ function renderRealFirstDay(day){
   const revealHtml=profile!=='soline'?'<button type="button" class="quiz-submit reveal-surprise-now" data-surprise-id="'+esc(a.id)+'">🎁 Dévoiler la surprise</button>':'';
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
- const nextDepartureText=plainCarnetText(day.nextDeparture);
- if(nextDepartureText)out+='<section class="story-copy next-departure-block"><span>Demain, départ à</span><div>'+renderCarnetText(day.nextDeparture)+'</div></section>';
+ const nextDepartureText=plainCarnetText(day.nextDeparture),nextInfoText=plainCarnetText(day.nextInfo);
+ if(nextDepartureText||nextInfoText)out+='<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span><a class="guide-weward-shortcut" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard pour valider mes pas" title="Ouvrir WeWard pour valider mes pas"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard"></a></div>'+(nextDepartureText?'<div>'+renderCarnetText(day.nextDeparture)+'</div>':'')+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+'</section>';
  return out;
 }
 
