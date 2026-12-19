@@ -671,7 +671,7 @@ body{font-family:var(--font-body,'DM Sans',system-ui,-apple-system,"Segoe UI",sa
 }
 .settings-apply{display:block;width:100%;margin-top:15px;padding:11px 16px;border:0;border-radius:12px;background:var(--palette-gradient);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #30283b20}.settings-apply:active{transform:translateY(1px)}
 .offline-save-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
-.guide-readonly-note{margin:12px auto 16px;padding:10px 14px;max-width:980px;border:1px solid #c9b8df;border-radius:13px;background:color-mix(in srgb,#d8bdf0 20%,var(--paper));color:var(--ink);font-size:.82rem;line-height:1.45;text-align:center}.guide-readonly-note strong{font-weight:800}.guide-publication-date{margin:6px auto 12px;color:var(--muted);font-size:.76rem;text-align:center}.carnet-extra-details{margin-top:12px;padding:11px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--paper)}.carnet-extra-details summary{cursor:pointer;font-weight:800;color:var(--lav-dark)}.carnet-extra-grid{display:grid;gap:8px;margin-top:10px}.carnet-extra-row{padding:8px 9px;border-radius:9px;background:var(--card);font-size:.84rem;overflow-wrap:anywhere}.carnet-extra-row small{display:block;color:var(--muted);font-size:.72rem;font-weight:800;margin-bottom:3px}.carnet-extra-row a{color:var(--lav-dark);text-decoration:underline}.offline-save-panel h3{margin:0 0 6px;font-size:1.05rem}.offline-save-panel p{margin:7px 0;color:var(--muted);font-size:.88rem}.offline-save-panel #offline-save-status{font-weight:750}
+.guide-readonly-note{margin:12px auto 16px;padding:10px 14px;max-width:980px;border:1px solid #c9b8df;border-radius:13px;background:color-mix(in srgb,#d8bdf0 20%,var(--paper));color:var(--ink);font-size:.82rem;line-height:1.45;text-align:center}.guide-readonly-note strong{font-weight:800}.guide-publication-date{margin:6px auto 12px;color:var(--muted);font-size:.76rem;text-align:center}.carnet-extra-details{margin-top:14px;padding:0;border:1px solid color-mix(in srgb,var(--lav-dark) 20%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--lav) 8%,var(--card));overflow:hidden}.carnet-extra-details summary{display:flex;align-items:center;gap:9px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:800;color:var(--ink)}.carnet-extra-details summary::-webkit-details-marker{display:none}.carnet-extra-details summary span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--lav);color:#49365c;font-size:1.05rem}.carnet-extra-details[open] summary{border-bottom:1px solid var(--line)}.carnet-extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;padding:12px}.carnet-extra-row{min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:.86rem;overflow-wrap:anywhere}.carnet-extra-row small,.carnet-extra-nested small{display:block;color:var(--muted);font-size:.7rem;font-weight:850;letter-spacing:.035em;text-transform:uppercase;margin-bottom:4px}.carnet-extra-value{color:var(--ink);line-height:1.45}.carnet-extra-row a{color:var(--lav-dark);font-weight:750;text-decoration:underline}.carnet-extra-nested{padding:5px 0}.carnet-extra-separator{height:1px;background:var(--line);margin:7px 0}.offline-save-panel h3{margin:0 0 6px;font-size:1.05rem}.offline-save-panel p{margin:7px 0;color:var(--muted);font-size:.88rem}.offline-save-panel #offline-save-status{font-weight:750}
 
 /* Palette du carnet : chaque journée diffuse sa vraie couleur dans tout son programme */
 :root[data-palette="carnet"] .programme-dayhead{
@@ -1813,21 +1813,34 @@ function toggleGuideSpeech(activityId){
 function renderHélèneCarnetExtras(activity){
  if(profile!=='helene'||!activity||typeof activity!=='object')return '';
  const alreadyShown=new Set(['id','category','icon','timeStart','timeEnd','duration','walkLegs','walkFromCustomLabel','walk','walkTransport','title','address','openingHours','meetingAddress','lastEntryTime','hikeWebsite','ticketLinks','websiteLinks','ticket','website','siteName','phone','bookingPlatform','accommodationRooms','accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi','accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra','accommodationAmenities','accommodationOther','cancellation','attention','info','notes','alert','alertText','surprise','surpriseQuiz','image','hikePhoto','parking','price','priceCurrency','priceRate','priceRateDate','priceEURMin','priceEURMax','priceTotal','priceParticipants','feeParking','feeGuide','feeOtherLabel','feeOther','priceType','priceInfo','paymentCards','paymentCardOther','paymentMethod','paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount','countInTotals']);
- const pretty=key=>String(key).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toLocaleUpperCase('fr'));
+ const labels={
+  endNextDay:'Arrivée le lendemain',startNextDay:'Départ le lendemain',
+  checkIn:'Heure d’arrivée',checkOut:'Heure de départ',flightNumber:'Numéro de vol',
+  airline:'Compagnie aérienne',terminal:'Terminal',gate:'Porte d’embarquement',
+  bookingReference:'Référence de réservation',confirmationNumber:'Numéro de confirmation',
+  transport:'Transport',transportType:'Moyen de transport',departure:'Départ',arrival:'Arrivée',
+  startDate:'Date de début',endDate:'Date de fin',startTime:'Heure de début',endTime:'Heure de fin',
+  duration:'Durée',website:'Site internet',phone:'Téléphone',email:'Adresse e-mail',
+  notes:'Notes complémentaires',info:'Informations complémentaires',description:'Description',
+  status:'Statut',type:'Type',name:'Nom',address:'Adresse',price:'Prix',currency:'Devise',
+  reference:'Référence',provider:'Prestataire',included:'Inclus',confirmed:'Confirmé'
+ };
+ const pretty=key=>labels[key]||String(key).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toLocaleUpperCase('fr'));
  const valueHtml=value=>{
   if(value===null||value===undefined||value==='')return '';
+  if(typeof value==='boolean')return value?'Oui':'Non';
   if(Array.isArray(value))return value.map(item=>valueHtml(item)).filter(Boolean).join('<div class="carnet-extra-separator"></div>');
   if(typeof value==='object'){
    const url=safeUrl(value.url||value.href||value.link||'');
    if(url)return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(value.label||value.title||value.name||url)+'</a>';
-   return Object.entries(value).map(([k,v])=>'<div><small>'+esc(pretty(k))+'</small>'+valueHtml(v)+'</div>').join('');
+   return Object.entries(value).filter(([k,v])=>v!==null&&v!==undefined&&v!=='').map(([k,v])=>'<div class="carnet-extra-nested"><small>'+esc(pretty(k))+'</small>'+valueHtml(v)+'</div>').join('');
   }
   if(typeof value==='string'){const url=safeUrl(value.trim());return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(value)+'</a>':renderCarnetText(value);}
   return esc(String(value));
  };
- const extras=Object.entries(activity).filter(([key,value])=>!alreadyShown.has(key)&&!key.startsWith('_')&&value!==null&&value!==undefined&&value!==''&&(!Array.isArray(value)||value.length)&&(!(typeof value==='object'&&!Array.isArray(value))||Object.keys(value).length));
+ const extras=Object.entries(activity).filter(([key,value])=>!alreadyShown.has(key)&&!key.startsWith('_')&&key!=='endNextDay'&&value!==null&&value!==undefined&&value!==''&&(!Array.isArray(value)||value.length)&&(!(typeof value==='object'&&!Array.isArray(value))||Object.keys(value).length));
  if(!extras.length)return '';
- return '<details class="carnet-extra-details"><summary>Voir les autres informations du carnet</summary><div class="carnet-extra-grid">'+extras.map(([key,value])=>'<div class="carnet-extra-row"><small>'+esc(pretty(key))+'</small>'+valueHtml(value)+'</div>').join('')+'</div></details>';
+ return '<details class="carnet-extra-details"><summary><span>＋</span> Autres précisions</summary><div class="carnet-extra-grid">'+extras.map(([key,value])=>'<div class="carnet-extra-row"><small>'+esc(pretty(key))+'</small><div class="carnet-extra-value">'+valueHtml(value)+'</div></div>').join('')+'</div></details>';
 }
 function guideOptionStorageKey(group){return 'familyGuideChoice:'+profile+':'+shareId+':'+String(group);}
 function guideOptionSelected(group,id){try{return localStorage.getItem(guideOptionStorageKey(group))===String(id);}catch(e){return false;}}
