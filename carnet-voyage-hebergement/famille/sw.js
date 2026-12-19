@@ -1,0 +1,96 @@
+/* Cache hors ligne du guide familial. Chaque appareil conserve sa propre copie. */
+const CACHE_NAME = 'family-guide-offline-v1';
+
+self.addEventListener('install', event => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith('family-guide-offline-') && name !== CACHE_NAME).map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (!event.data || event.data.type !== 'SAVE_OFFLINE') return;
+  const port = event.ports && event.ports[0];
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    let saved = 0;
+    let failed = 0;
+    const urls = Array.isArray(event.data.urls) ? [...new Set(event.data.urls)] : [];
+    for (const value of urls) {
+      try {
+        const url = new URL(value, self.location.href);
+        if (!['http:', 'https:'].includes(url.protocol)) continue;
+        let response;
+        try {
+          response = await fetch(url.href, { cache: 'reload', credentials: 'omit' });
+        } catch (corsError) {
+          // Les photos provenant de certains hébergeurs ne fournissent pas CORS.
+          response = await fetch(url.href, { mode: 'no-cors', cache: 'reload', credentials: 'omit' });
+        }
+        if (response && (response.ok || response.type === 'opaque')) {
+          await cache.put(url.href, response.clone());
+          saved++;
+        } else {
+          failed++;
+        }
+      } catch (error) {
+        failed++;
+      }
+    }
+    if (port) port.postMessage({
+      ok: saved > 0,
+      saved,
+      failed,
+      message: saved ? '' : 'Aucun élément n’a pu être enregistré.'
+    });
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreVary: true });
+    if (url.origin !== self.location.origin) {
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response && (response.ok || response.type === 'opaque')) {
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch (error) {
+        return cached || Response.error();
+      }
+    }
+    if (request.mode === 'navigate') {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch (error) {
+        if (cached) return cached;
+        const fallback = await cache.match(new URL('./index.html', self.location.href).href);
+        return fallback || new Response('Ce guide n’a pas encore été enregistré hors ligne sur ce téléphone. Reconnecte-toi puis utilise « Enregistrer mon guide hors ligne ».', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+    }
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+      return response;
+    } catch (error) {
+      return cached || Response.error();
+    }
+  })());
+});
