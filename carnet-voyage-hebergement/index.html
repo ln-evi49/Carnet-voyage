@@ -634,7 +634,8 @@
     .activity-editor-sections{gap:7px;}
     .activity-editor-sections .hike-editor-summary{min-height:64px;padding:7px 2px;}
     .activity-editor-sections .editor-summary-emoji{font-size:21px;}
-    .activity-editor-sections .editor-summary-label{font-size:11.5px;}
+    .activity-editor-sections  .guide-share-intro{font-size:12px;color:var(--ink-soft);margin:0 0 10px;line-height:1.45}.guide-share-choice{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;margin:3px 0;border:1px solid var(--line);border-radius:10px;background:var(--card-bg)}.guide-share-choice input{margin-top:2px;flex:0 0 auto}
+.editor-summary-label{font-size:11.5px;}
   }
   .activity-editor-primary,.activity-editor-secondary{display:contents;}
   .activity-editor-sections .hike-editor-box{margin:0;min-width:0;box-sizing:border-box;padding:0 5px 2px;border:1px solid #F2B8D5;border-radius:12px;background:color-mix(in srgb,#F2B8D5 25%,white);}
@@ -1155,6 +1156,21 @@
       <input id="fDayNextDeparture" type="time" />
       <input id="fDayNextInfo" placeholder="Petite info pour demain matin" style="margin-top:8px;" />
     </div>
+
+    <details class="hike-editor-box modal-box editor-primary" id="dayGuideShareEditor">
+      <summary class="hike-editor-summary"><span class="editor-summary-emoji">📖</span><span class="editor-summary-label">Informations pour le guide famille</span></summary>
+      <div class="hike-editor-content">
+        <p class="guide-share-intro">Coche uniquement les informations que tu souhaites transmettre dans les guides. Les éléments décochés restent dans ton carnet.</p>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_weather" checked><span>Météo</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_departure" checked><span>Heure de départ</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_attention" checked><span>Consignes du jour</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_address" checked><span>Adresse de départ et lien Maps</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_steps" checked><span>Objectif de pas / WeWard</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_nextDeparture" checked><span>Heure de départ du lendemain</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_nextInfo" checked><span>Informations pour demain</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fDayShare_photos" checked><span>Photos de la journée</span></label>
+      </div>
+    </details>
     <div class="modal-actions">
       <button class="btn ghost" onclick="closeDayModal()">Annuler</button>
       <button class="btn primary" onclick="saveDay()">Enregistrer</button>
@@ -1493,6 +1509,25 @@
       </div>
     </div>
 
+
+    <details class="hike-editor-box modal-box editor-primary" id="activityGuideShareEditor">
+      <summary class="hike-editor-summary"><span class="editor-summary-emoji">📖</span><span class="editor-summary-label">Informations pour le guide famille</span></summary>
+      <div class="hike-editor-content">
+        <p class="guide-share-intro">Choisis les rubriques visibles dans le guide. Les informations décochées restent dans ton carnet et ne sont pas publiées.</p>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_schedule" checked><span>Horaires et durée</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_address" checked><span>Adresses et lien Google Maps</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_route" checked><span>Trajets, moyens de transport et distances</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_parking" checked><span>Stationnement</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_site" checked><span>Horaires d’ouverture, contacts et site web</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_tickets" checked><span>Billets et réservations</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_description" checked><span>Description et informations à découvrir</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_culture" checked><span>Un peu de culture</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_attention" checked><span>À savoir et consignes</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_hiking" checked><span>Informations randonnée</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_lodging" checked><span>Détails de l’hébergement</span></label>
+        <label class="checkbox-line guide-share-choice"><input type="checkbox" id="fActivityShare_images" checked><span>Photos et illustrations</span></label>
+      </div>
+    </details>
     <div class="modal-actions">
       <button class="btn delete" id="actDeleteBtn" onclick="deleteActivity()" style="display:none;">Supprimer</button>
       <button class="btn ghost" id="actUngroupBtn" onclick="ungroupActivity()" style="display:none;">↩ Sortir du groupe d'options</button>
@@ -4721,6 +4756,12 @@ async function refreshAllDayWeather(){
  if(changed){saveState();render();}
 }
 
+
+const DAY_GUIDE_SHARE_FIELDS = {weather:'Météo',departure:'Heure de départ',attention:'Consignes du jour',address:'Adresse de départ et lien Maps',steps:'Objectif de pas / WeWard',nextDeparture:'Heure de départ du lendemain',nextInfo:'Informations pour demain',photos:'Photos de la journée'};
+const ACTIVITY_GUIDE_SHARE_FIELDS = {schedule:'Horaires et durée',address:'Adresses et lien Google Maps',route:'Trajets, moyens de transport et distances',parking:'Stationnement',site:'Horaires d’ouverture, contacts et site web',tickets:'Billets et réservations',description:'Description et informations à découvrir',culture:'Un peu de culture',attention:'À savoir et consignes',hiking:'Informations randonnée',lodging:'Détails de l’hébergement',images:'Photos et illustrations'};
+function setGuideShareChecks(prefix,fields,saved){Object.keys(fields).forEach(key=>{const input=document.getElementById(prefix+key);if(input)input.checked=!saved||saved[key]!==false;});}
+function collectGuideShare(prefix,fields){const out={};Object.keys(fields).forEach(key=>{const input=document.getElementById(prefix+key);out[key]=input?!!input.checked:true;});return out;}
+
 function openNewDayModal(){
   pushCarnetBackState();
   editingDay = null;
@@ -4741,6 +4782,7 @@ function openNewDayModal(){
    document.getElementById('fDaySteps').value = '';
   document.getElementById('fDayNextDeparture').value = '';
   document.getElementById('fDayNextInfo').value = '';
+  setGuideShareChecks('fDayShare_',DAY_GUIDE_SHARE_FIELDS,null);
   renderDayColorPicker();
   document.getElementById('dayOverlay').classList.add('active');
   if(focusDayQuiz)setTimeout(()=>document.getElementById('dayDailyQuizEditor')?.scrollIntoView({behavior:'smooth',block:'center'}),120);
@@ -4766,6 +4808,7 @@ function openEditDayModal(dayId, focusDayQuiz=false){
    document.getElementById('fDaySteps').value = d.steps ?? '';
   document.getElementById('fDayNextDeparture').value = d.nextDeparture || '';
   document.getElementById('fDayNextInfo').value = d.nextInfo || '';
+  setGuideShareChecks('fDayShare_',DAY_GUIDE_SHARE_FIELDS,d.guideShare);
   renderDayColorPicker();
   document.getElementById('dayOverlay').classList.add('active');
   if(focusDayQuiz)setTimeout(()=>document.getElementById('dayDailyQuizEditor')?.scrollIntoView({behavior:'smooth',block:'center'}),120);
@@ -4864,6 +4907,7 @@ function saveDay(){
    const steps = stepsRaw === '' ? 0 : Math.max(0, Math.floor(Number(stepsRaw)||0));
   const nextDeparture = document.getElementById('fDayNextDeparture').value;
   const nextInfo = document.getElementById('fDayNextInfo').value.trim();
+  const guideShare = collectGuideShare('fDayShare_',DAY_GUIDE_SHARE_FIELDS);
   let savedDayId;
   let reordered = false;
   if(editingDay){
@@ -4872,7 +4916,7 @@ function saveDay(){
     const newIndex=Math.max(0,Math.min(state.days.length-1,Number(document.getElementById('fDayPosition').value)||0));
     d.title = title; d.date = date; d.color = pickedDayColor; d.dailyQuizRequired = dailyQuizRequired; d.dailyQuizQuestions = dailyQuizQuestions;
     d.departure = departure; d.weather = weather; d.weatherAuto = true; d.attention = attention;
-    d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo;
+    d.morningAddress = morningAddress; d.steps = steps; d.nextDeparture = nextDeparture; d.nextInfo = nextInfo; d.guideShare = guideShare;
     d.region = document.getElementById('fDayRegion').value || 'other';
     if(newIndex!==oldIndex){
       state.days.splice(oldIndex,1);
@@ -4881,7 +4925,7 @@ function saveDay(){
     }
     savedDayId = d.id;
   } else {
-    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, dailyQuizRequired, dailyQuizQuestions, activities:[]};
+    const nd = {id:uid(), title, date, color:pickedDayColor, departure, weather, weatherAuto:true, attention, morningAddress, steps, nextDeparture, nextInfo, guideShare, dailyQuizRequired, dailyQuizQuestions, activities:[]};
     nd.region=document.getElementById('fDayRegion').value || ((currentView==='region' || currentView==='day') && activeRegionId ? activeRegionId : 'other');
     state.days.push(nd);
     activeDayId = nd.id;
@@ -5222,6 +5266,7 @@ function openNewActivityModal(dayId){
   document.getElementById('fEndNextDay').checked = false;
   document.getElementById('fCountInTotals').checked = true;
   document.getElementById('fSurprise').checked = false;
+  setGuideShareChecks('fActivityShare_',ACTIVITY_GUIDE_SHARE_FIELDS,null);
   renderCatPicker();
   renderIconSelect();
   renderWalkLegs();
@@ -5262,6 +5307,7 @@ function openEditActivityModal(dayId, activityId){
   const a = d.activities.find(x=>x.id===activityId);
   pickedCat = a.category || 'visite';
   pickedIcon = a.icon || DEFAULT_ICON_FOR_CAT[pickedCat] || 'etape';
+  setGuideShareChecks('fActivityShare_',ACTIVITY_GUIDE_SHARE_FIELDS,a.guideShare);
   pickedWalkLegs = getWalkLegs(a).length ? getWalkLegs(a).map(l=>({transport:l.transport, text:l.text})) : [{transport:'voiture', text:''}];
   document.getElementById('actModalTitle').textContent = 'Modifier l’activité';
   document.getElementById('actDeleteBtn').style.display = 'block';
@@ -5492,6 +5538,7 @@ function saveActivity(){
     attention: document.getElementById('fAttention').value.trim(),
     info: document.getElementById('fInfo').value.trim(),
     notes: document.getElementById('fNotes').value.trim(),
+    guideShare: collectGuideShare('fActivityShare_',ACTIVITY_GUIDE_SHARE_FIELDS),
     alert: document.getElementById('fAlert').checked,
     alertText: document.getElementById('fAlertText').value.trim(),
     alertColor: document.getElementById('fAlertColor').value,
