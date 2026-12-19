@@ -145,6 +145,18 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .journey-heading h3{font-family:Georgia,serif;font-size:1.55rem;margin:4px 0;color:var(--ink)}
 .journey-heading p{color:var(--muted);font-size:.84rem;margin:0}
 .journey-stop{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;position:relative;padding-bottom:18px}
+.journey-stop.is-choice{display:inline-grid;width:calc(50% - 5px);grid-template-columns:24px minmax(0,1fr);gap:5px;vertical-align:top;box-sizing:border-box;padding-right:3px}
+.journey-stop.is-choice .journey-rail span{width:22px;height:22px;font-size:.62rem}
+.journey-stop.is-choice .journey-card{min-width:0}
+.journey-stop.is-choice .journey-card-body{padding:10px 9px}
+.journey-stop.is-choice .journey-card h4{font-size:.92rem;overflow-wrap:anywhere}
+.journey-stop.is-choice .journey-time{font-size:.72rem}
+.journey-stop.is-choice .journey-more{font-size:.78rem}
+.journey-stop.is-choice.is-selected .journey-card{border:2px solid var(--palette-accent,var(--lav-dark));box-shadow:0 0 0 3px color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 15%,transparent)}
+.guide-option-select{display:block;width:100%;margin-top:9px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;cursor:pointer}
+.journey-stop.is-selected .guide-option-select{background:var(--palette-accent,var(--lav-dark));border-color:var(--palette-accent,var(--lav-dark));color:#fff}
+@media(max-width:360px){.journey-stop.is-choice{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}}
+
 .journey-rail{position:relative;display:flex;justify-content:center}
 .journey-rail:after{content:"";position:absolute;top:34px;bottom:-2px;width:1px;background:var(--line)}
 .journey-stop:last-of-type .journey-rail:after{display:none}
@@ -1469,6 +1481,13 @@ function renderHélèneCarnetExtras(activity){
  if(!extras.length)return '';
  return '<details class="carnet-extra-details"><summary>Voir les autres informations du carnet</summary><div class="carnet-extra-grid">'+extras.map(([key,value])=>'<div class="carnet-extra-row"><small>'+esc(pretty(key))+'</small>'+valueHtml(value)+'</div>').join('')+'</div></details>';
 }
+function guideOptionStorageKey(group){return 'familyGuideChoice:'+profile+':'+shareId+':'+String(group);}
+function guideOptionSelected(group,id){try{return localStorage.getItem(guideOptionStorageKey(group))===String(id);}catch(e){return false;}}
+function selectGuideOption(group,id,button){
+ try{localStorage.setItem(guideOptionStorageKey(group),String(id));}catch(e){}
+ const nodes=document.querySelectorAll('.journey-stop[data-option-group="'+CSS.escape(String(group))+'"]');
+ nodes.forEach(node=>{const selected=node.getAttribute('data-option-id')===String(id);node.classList.toggle('is-selected',selected);const b=node.querySelector('.guide-option-select');if(b){b.setAttribute('aria-pressed',selected?'true':'false');b.textContent=selected?'✓ Option choisie':'Choisir cette option';}});
+}
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
  const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
@@ -1551,7 +1570,7 @@ function renderRealFirstDay(day){
   }
   if(profile==='helene')details+=renderHélèneCarnetExtras(a);
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
-  out+='<article class="journey-stop"><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
+  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);out+='<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<details class="journey-more"><summary>Voir les informations <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>';
  });
  allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a)).forEach(a=>{
   const practical=[];
