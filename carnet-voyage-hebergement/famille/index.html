@@ -775,19 +775,19 @@ body[data-view="voyage"] #day-content{display:none!important}
 .tripy-manta{position:fixed;z-index:30002;display:block;width:clamp(142px,38vw,190px);max-height:24vh;left:50%;top:27%;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 8px #467f9850);animation:tripy-swim-across 4.5s ease-in-out infinite;pointer-events:none}.tripy-manta img{display:block;width:100%;height:auto;max-height:24vh;object-fit:contain;overflow:visible}
 .tripy-manta{isolation:isolate}
 .tripy-manta img{position:relative;z-index:2;animation:tripy-body-float 3.8s ease-in-out infinite}
-.tripy-bubble{position:absolute;z-index:1;display:block;width:clamp(7px,2.4vw,13px);aspect-ratio:1;border:1px solid #d9fbffcc;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,#e9ffffaa 18%,#8de6ed66 55%,#c6b7ff55 100%);box-shadow:inset -2px -2px 4px #5dbedb33,0 0 8px #b7f5ff88;opacity:0;animation:tripy-bubble-rise 3.8s ease-in infinite}
+.tripy-bubble{position:absolute;z-index:4;display:block;width:clamp(9px,2.8vw,15px);aspect-ratio:1;border:1px solid #d9fbffcc;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,#e9ffffaa 18%,#8de6ed66 55%,#c6b7ff55 100%);box-shadow:inset -2px -2px 4px #5dbedb33,0 0 8px #b7f5ff88;opacity:0;animation:tripy-bubble-rise 3.1s ease-in infinite}
 .tripy-bubble:after{content:"";position:absolute;left:22%;top:18%;width:24%;height:24%;border-radius:50%;background:#fff;opacity:.9}
-.tripy-bubble.b1{left:5%;top:57%;animation-delay:0s}
-.tripy-bubble.b2{left:23%;top:68%;width:8px;animation-delay:1.15s}
-.tripy-bubble.b3{right:12%;top:55%;animation-delay:.65s}
-.tripy-bubble.b4{right:2%;top:72%;width:7px;animation-delay:2s}
-.tripy-bubble.b5{left:43%;top:76%;width:6px;animation-delay:2.6s}
-.tripy-bubble.b6{right:32%;top:48%;width:5px;animation-delay:1.8s}
+.tripy-bubble.b1{left:-3%;top:58%;animation-delay:0s}
+.tripy-bubble.b2{left:14%;top:76%;width:9px;animation-delay:1.15s}
+.tripy-bubble.b3{right:-2%;top:55%;animation-delay:.65s}
+.tripy-bubble.b4{right:13%;top:78%;width:8px;animation-delay:2s}
+.tripy-bubble.b5{left:42%;top:82%;width:7px;animation-delay:2.6s}
+.tripy-bubble.b6{right:34%;top:45%;width:7px;animation-delay:1.8s}
 .tripy-sparkle{position:absolute;z-index:3;color:#fff4b8;text-shadow:0 0 7px #fff,0 0 13px #8de8ee;font-size:17px;opacity:0;animation:tripy-twinkle 2.8s ease-in-out infinite}
 .tripy-sparkle.s1{left:5%;top:22%;animation-delay:.3s}
 .tripy-sparkle.s2{right:8%;top:24%;font-size:13px;animation-delay:1.4s}
-@keyframes tripy-body-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
-@keyframes tripy-bubble-rise{0%{transform:translate3d(0,12px,0) scale(.45);opacity:0}15%{opacity:.82}75%{opacity:.72}100%{transform:translate3d(8px,-43px,0) scale(1.12);opacity:0}}
+@keyframes tripy-body-float{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}50%{transform:translateY(-11px) rotate(3deg) scale(1.035)}}
+@keyframes tripy-bubble-rise{0%{transform:translate3d(0,15px,0) scale(.35);opacity:0}12%{opacity:.95}78%{opacity:.82}100%{transform:translate3d(10px,-58px,0) scale(1.2);opacity:0}}
 @keyframes tripy-twinkle{0%,100%{transform:scale(.55) rotate(-15deg);opacity:0}45%{transform:scale(1.15) rotate(15deg);opacity:.95}70%{opacity:.45}}
 .tripy-welcome-overlay.tripy-keyboard-open .tripy-bubble,.tripy-welcome-overlay.tripy-keyboard-open .tripy-sparkle{display:none}
 .tripy-welcome-overlay.tripy-locating .tripy-manta{top:24%;width:clamp(125px,32vw,165px)}
