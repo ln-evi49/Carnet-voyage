@@ -807,7 +807,8 @@ body[data-view="voyage"] #day-content{display:none!important}
 @media(max-height:650px){.tripy-welcome-card{max-height:none;padding:7px 9px}.tripy-welcome-card .tripy-scene-count{margin-top:8px}.tripy-speech-bubble p{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.tripy-welcome-card,.tripy-manta,.tripy-wing-left,.tripy-wing-right,.tripy-tail,.tripy-bubble-dots{animation:none!important}}
 </style>
-<style id="suitcase-styles">.suitcase-progress{padding:15px 16px;margin:0 0 18px;border-radius:16px;background:var(--palette-soft,#f3eafa);color:var(--ink)}.suitcase-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.suitcase-progress-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--palette-accent,#8063a8) 18%,white);overflow:hidden;margin-top:10px}.suitcase-progress-track span{display:block;height:100%;border-radius:99px;background:var(--palette-accent,#8063a8);transition:width .2s}.suitcase-group{margin:0 0 17px;padding:15px;border:1px solid var(--line,#e6deed);border-radius:17px;background:var(--paper-raised,var(--paper,#fff))}.suitcase-group h2{margin:0 0 9px;font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);color:var(--ink)}.suitcase-item{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;border-top:1px solid color-mix(in srgb,var(--line,#ddd) 65%,transparent);font-size:.92rem;line-height:1.35;color:var(--ink);cursor:pointer}.suitcase-item input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--palette-accent,#8063a8)}.suitcase-item span{display:block;min-width:0}.suitcase-item small{display:block;margin-top:4px;color:var(--muted);font-size:.73rem}.suitcase-item.checked>span{text-decoration:line-through;color:var(--muted)}.suitcase-add{display:flex;gap:8px;margin:18px 0}.suitcase-add input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);color:var(--ink);font:inherit}.suitcase-add button{border:0;border-radius:12px;padding:0 16px;background:var(--palette-accent,var(--lav-dark));color:white;font-weight:800}.suitcase-source-note{padding:12px;border-radius:12px;background:var(--palette-soft);color:var(--muted);font-size:.84rem}</style></head>
+<style id="suitcase-styles">.suitcase-progress{padding:15px 16px;margin:0 0 18px;border-radius:16px;background:var(--palette-soft,#f3eafa);color:var(--ink)}.suitcase-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.suitcase-progress-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--palette-accent,#8063a8) 18%,white);overflow:hidden;margin-top:10px}.suitcase-progress-track span{display:block;height:100%;border-radius:99px;background:var(--palette-accent,#8063a8);transition:width .2s}.suitcase-group{margin:0 0 17px;padding:15px;border:1px solid var(--line,#e6deed);border-radius:17px;background:var(--paper-raised,var(--paper,#fff))}.suitcase-group h2{margin:0 0 9px;font:700 1.05rem var(--font-heading,'Fredoka',sans-serif);color:var(--ink)}.suitcase-item{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;border-top:1px solid color-mix(in srgb,var(--line,#ddd) 65%,transparent);font-size:.92rem;line-height:1.35;color:var(--ink);cursor:pointer}.suitcase-item input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--palette-accent,#8063a8)}.suitcase-item span{display:block;min-width:0}.suitcase-item small{display:block;margin-top:4px;color:var(--muted);font-size:.73rem}.suitcase-item.checked>span{text-decoration:line-through;color:var(--muted)}.suitcase-add{display:flex;gap:8px;margin:18px 0}.suitcase-add input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised);color:var(--ink);font:inherit}.suitcase-add button{border:0;border-radius:12px;padding:0 16px;background:var(--palette-accent,var(--lav-dark));color:white;font-weight:800}.suitcase-edit-actions,.suitcase-item-actions{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}.suitcase-edit-actions button,.suitcase-item-actions button{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--palette-soft,var(--paper));color:var(--ink);font:inherit;font-size:.78rem}.suitcase-edit-actions button:last-child,.suitcase-item-actions button:last-child{color:#a34858}.suitcase-add-group{padding:14px;border:1px dashed var(--palette-accent);border-radius:14px}.suitcase-add-group button{padding:10px 12px}
+.suitcase-source-note{padding:12px;border-radius:12px;background:var(--palette-soft);color:var(--muted);font-size:.84rem}</style></head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
  <div class="tripy-welcome-card">
@@ -1086,31 +1087,63 @@ function suitcaseSourceItems(){
 }
 function renderSuitcase(){
  if(!suitcaseContent||!trip)return;
- let saved={checked:{},custom:[]};try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(SUITCASE_KEY)||'{}')||{});}catch(e){}
+ let saved={checked:{},custom:[],groups:null};try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(SUITCASE_KEY)||'{}')||{});}catch(e){}
  if(!saved.checked||typeof saved.checked!=='object')saved.checked={};if(!Array.isArray(saved.custom))saved.custom=[];
- const imported=suitcaseSourceItems(),total=suitcaseDefaults.reduce((n,g)=>n+g.length-1,0)+imported.length+saved.custom.length;
+ const isSuitcaseAdmin=profile==='helene';
+ if(!Array.isArray(saved.groups))saved.groups=suitcaseDefaults.map(g=>({title:g[0],items:g.slice(1)}));
+ const imported=suitcaseSourceItems(),total=saved.groups.reduce((n,g)=>n+(Array.isArray(g.items)?g.items.length:0),0)+imported.length+saved.custom.length;
  suitcaseContent.innerHTML='';
  const progress=document.createElement('div');progress.className='suitcase-progress';
  progress.innerHTML='<div class="suitcase-progress-top"><strong>La préparation avance !</strong><span>0 / '+total+'</span></div><div class="suitcase-progress-track"><span style="width:0%"></span></div>';suitcaseContent.appendChild(progress);
  function updateProgress(){const count=Object.values(saved.checked).filter(Boolean).length;progress.querySelector('.suitcase-progress-top span').textContent=Math.min(count,total)+' / '+total;progress.querySelector('.suitcase-progress-track span').style.width=Math.min(100,total?count/total*100:0)+'%';}
- function makeGroup(title,items,prefix){
-  const section=document.createElement('section');section.className='suitcase-group';const heading=document.createElement('h2');heading.textContent=title;section.appendChild(heading);
+ function persistSuitcase(){try{localStorage.setItem(SUITCASE_KEY,JSON.stringify(saved));}catch(e){}}
+ function updateProgress(){const count=Object.values(saved.checked).filter(Boolean).length;progress.querySelector('.suitcase-progress-top span').textContent=Math.min(count,total)+' / '+total;progress.querySelector('.suitcase-progress-track span').style.width=Math.min(100,total?count/total*100:0)+'%';}
+ function makeGroup(title,items,prefix,editable,groupIndex){
+  const section=document.createElement('section');section.className='suitcase-group';
+  const heading=document.createElement('h2');heading.textContent=title;section.appendChild(heading);
+  if(editable){
+   const actions=document.createElement('div');actions.className='suitcase-edit-actions';
+   const rename=document.createElement('button');rename.type='button';rename.textContent='Renommer la rubrique';rename.addEventListener('click',()=>{const value=prompt('Nom de la rubrique',title);if(value&&value.trim()){saved.groups[groupIndex].title=value.trim();persistSuitcase();renderSuitcase();}});
+   const removeGroup=document.createElement('button');removeGroup.type='button';removeGroup.textContent='Supprimer la rubrique';removeGroup.addEventListener('click',()=>{if(confirm('Supprimer la rubrique « '+title+' » et son contenu ?')){saved.groups.splice(groupIndex,1);persistSuitcase();renderSuitcase();}});
+   actions.append(rename,removeGroup);section.appendChild(actions);
+  }
   items.forEach((item,index)=>{
    const value=typeof item==='string'?item:item.text,key=prefix+':'+index+':'+value.toLocaleLowerCase('fr');
    const label=document.createElement('label');label.className='suitcase-item'+(saved.checked[key]?' checked':'');
    const check=document.createElement('input');check.type='checkbox';check.checked=!!saved.checked[key];
-   check.addEventListener('change',()=>{saved.checked[key]=check.checked;label.classList.toggle('checked',check.checked);try{localStorage.setItem(SUITCASE_KEY,JSON.stringify(saved));}catch(e){}updateProgress();});
+   check.addEventListener('change',()=>{saved.checked[key]=check.checked;label.classList.toggle('checked',check.checked);persistSuitcase();updateProgress();});
    const copy=document.createElement('span');copy.textContent=value;label.append(check,copy);
    if(item&&typeof item==='object'&&item.source){const small=document.createElement('small');small.textContent='📌 '+item.source;copy.appendChild(small);}
    section.appendChild(label);
-  });suitcaseContent.appendChild(section);
+   if(editable){
+    const row=document.createElement('div');row.className='suitcase-item-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Modifier';edit.addEventListener('click',()=>{const next=prompt('Modifier cet élément',value);if(next&&next.trim()){saved.groups[groupIndex].items[index]=next.trim();persistSuitcase();renderSuitcase();}});
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Enlever';remove.addEventListener('click',()=>{if(confirm('Enlever « '+value+' » de la liste ?')){saved.groups[groupIndex].items.splice(index,1);delete saved.checked[key];persistSuitcase();renderSuitcase();}});
+    row.append(edit,remove);section.appendChild(row);
+   }
+  });
+  if(editable){
+   const add=document.createElement('form');add.className='suitcase-add';const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder='Ajouter une affaire…';
+   const button=document.createElement('button');button.type='submit';button.textContent='Ajouter';add.append(input,button);
+   add.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.groups[groupIndex].items.push(value);persistSuitcase();renderSuitcase();});
+   section.appendChild(add);
+  }
+  suitcaseContent.appendChild(section);
  }
- if(imported.length)makeGroup('📌 À ne pas oublier — extrait des fiches',imported,'import');
- suitcaseDefaults.forEach(group=>makeGroup(group[0],group.slice(1),'base:'+group[0]));
- if(saved.custom.length)makeGroup('✍️ Ajouts personnels',saved.custom,'custom');
- const add=document.createElement('form');add.className='suitcase-add';const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder='Ajouter quelque chose à emporter…';input.setAttribute('aria-label','Nouvel objet à emporter');
- const button=document.createElement('button');button.type='submit';button.textContent='Ajouter';add.append(input,button);
- add.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.custom.push(value);try{localStorage.setItem(SUITCASE_KEY,JSON.stringify(saved));}catch(e){}renderSuitcase();});suitcaseContent.appendChild(add);
+ if(imported.length)makeGroup('📌 À ne pas oublier — extrait des fiches',imported,'import',false,-1);
+ saved.groups.forEach((group,index)=>makeGroup(group.title,group.items||[],'base:'+index,isSuitcaseAdmin,index));
+ if(saved.custom.length)makeGroup('✍️ Ajouts personnels',saved.custom,'custom',false,-1);
+ if(isSuitcaseAdmin){
+  const addGroup=document.createElement('form');addGroup.className='suitcase-add suitcase-add-group';
+  const input=document.createElement('input');input.type='text';input.maxLength=70;input.placeholder='Nom d’une nouvelle rubrique…';
+  const button=document.createElement('button');button.type='submit';button.textContent='Créer la rubrique';addGroup.append(input,button);
+  addGroup.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.groups.push({title:value,items:[]});persistSuitcase();renderSuitcase();});
+  suitcaseContent.appendChild(addGroup);
+ }else{
+  const add=document.createElement('form');add.className='suitcase-add';const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder='Ajouter quelque chose à emporter…';input.setAttribute('aria-label','Nouvel objet à emporter');
+  const button=document.createElement('button');button.type='submit';button.textContent='Ajouter';add.append(input,button);
+  add.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;saved.custom.push(value);persistSuitcase();renderSuitcase();});suitcaseContent.appendChild(add);
+ }
  if(!imported.length){const note=document.createElement('p');note.className='suitcase-source-note';note.textContent='Aucun rappel « à emporter » détecté dans les fiches publiées pour le moment. Tu peux ajouter tes propres éléments ci-dessous.';suitcaseContent.insertBefore(note,suitcaseContent.children[1]||null);}
  updateProgress();
 }
