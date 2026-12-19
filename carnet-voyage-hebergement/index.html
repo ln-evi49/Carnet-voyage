@@ -1537,10 +1537,11 @@
         <button class="btn primary" type="button" style="margin-top:8px;" onclick="saveFamilyGuideAdultCode()">Enregistrer le code adulte</button>
         <p id="familyGuideAdultCodeStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Le code sera transmis à David et Soline à la prochaine publication des guides.</p>
       </div>
-      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les deux guides ».</p>
+      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les trois guides ».</p>
     </div>
     <div class="field"><label for="familyPreviewProfile">Destinataire</label>
       <select id="familyPreviewProfile" onchange="renderFamilyPublicationPreview()">
+        <option value="helene">Hélène · Programme et tarifs</option>
         <option value="david">David · Programme et tarifs</option>
         <option value="soline">Soline · Programme sans tarifs</option>
       </select>
@@ -1551,7 +1552,7 @@
     <div id="familyPreviewReport" aria-live="polite"></div>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px;">
       <h4 style="margin:0 0 8px;">☁️ Publier les deux guides</h4>
-      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication envoie deux versions séparées : David avec les tarifs, Soline sans tarifs.</p>
+      <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication envoie trois versions séparées : David avec les tarifs, Soline sans tarifs.</p>
       <div class="field"><label for="familyPublishEmail">Adresse e-mail du compte Firebase</label><input id="familyPublishEmail" type="email" autocomplete="username" placeholder="Ton adresse e-mail"></div>
       <div class="field"><label for="familyPublishPassword">Mot de passe Firebase</label><input id="familyPublishPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2642,9 +2643,9 @@ function resetFamilyGuideDesign(){
 }
 
 function openHeleneFamilyGuide(){
-  const shareId=localStorage.getItem('family-guide-david-share-id-v1');
+  const shareId=localStorage.getItem('family-guide-helene-share-id-v1');
   if(!shareId){
-    alert('Le guide familial doit être publié une première fois avant de pouvoir ouvrir ton Guide Hélène.');
+    alert('Les trois guides doivent être publiés une première fois avant de pouvoir ouvrir ton Guide Hélène.');
     return;
   }
   const url=new URL('famille/index.html',window.location.href);
@@ -2678,7 +2679,7 @@ function renderFamilyPublicationPreview(){
   const dataset=prepared[profile];
   const day=dataset.days[index];
   if(!day){host.innerHTML='<p>Aucune journée disponible.</p>';return;}
-  const money=profile==='david';
+  const money=profile==='david'||profile==='helene';
   const activities=day.activities||[];
   const plain=value=>{
     if(value===null||value===undefined||typeof value==='boolean')return '';
