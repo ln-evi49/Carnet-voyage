@@ -593,6 +593,10 @@ body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in
 @keyframes guideWalker{from{right:0}to{right:calc(100% - 13px)}}
 @media(prefers-reduced-motion:reduce){.guide-cloud-frieze:before,.guide-walk-frieze:before,.guide-cloud-frieze:after,.guide-walk-frieze:after{animation:none}.guide-cloud-frieze:after{left:50%;transform:translateX(-50%)}.guide-walk-frieze:after{right:50%;transform:translateX(50%)}}
 
+/* Ombre douce assortie au titre Indonésie : relief des frises et de leurs petits personnages */
+.guide-cloud-frieze:before,.guide-walk-frieze:before,.guide-walk-sand{filter:drop-shadow(0 2px 4px rgba(48,40,59,.22)) drop-shadow(0 1px 1px rgba(48,40,59,.16))}
+.guide-cloud-frieze:after,.guide-walk-frieze:after{filter:drop-shadow(0 2px 2px rgba(48,40,59,.28))}
+
 \n
 /* Contrastes adaptes aux fonds et aux palettes */
 :root[data-palette="blue"] .daynav button,
