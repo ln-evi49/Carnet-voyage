@@ -1051,6 +1051,7 @@
         </select>
       </div>
       <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">👨‍👩‍👧 Aperçu du guide familial</button>
+      <button class="side-menu-item" onclick="toggleSideMenu(false);openHeleneFamilyGuide()">🪷 Guide Hélène</button>
       <div class="side-menu-section">Zones géographiques</div>
       <div id="sideMenuRegions"></div>
       <div class="side-menu-divider"></div>
@@ -2640,6 +2641,17 @@ function resetFamilyGuideDesign(){
  const el=document.getElementById('familyDesignStatus');if(el)el.textContent='Apparence initiale restaurée et enregistrée.';
 }
 
+function openHeleneFamilyGuide(){
+  const shareId=localStorage.getItem('family-guide-david-share-id-v1');
+  if(!shareId){
+    alert('Le guide familial doit être publié une première fois avant de pouvoir ouvrir ton Guide Hélène.');
+    return;
+  }
+  const url=new URL('famille/index.html',window.location.href);
+  url.searchParams.set('role','helene');
+  url.searchParams.set('id',shareId);
+  window.open(url.href,'_blank','noopener');
+}
 function openFamilyPublicationPreview(){
   if(!window.FamilyPublication||typeof window.FamilyPublication.prepare!=='function'){
     alert('Le module de préparation du guide familial est introuvable. Recharge le carnet.');
