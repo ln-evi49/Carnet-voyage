@@ -134,6 +134,7 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 
 
 /* Guide éditorial : un récit visuel, distinct de l'interface de préparation */
+.guide-day-stats{margin:14px 0 20px;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--day-title-color);border-radius:16px;background:var(--card);color:var(--ink)}.guide-day-stats h3{margin:0 0 10px;font-size:.92rem;color:var(--day-title-color)}.guide-day-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px}.guide-day-stat{font-size:.84rem;line-height:1.5}.guide-day-stat strong{font-weight:800}.guide-day-stat small{color:var(--muted)}
 .programme-dayhead{padding:10px 2px 20px}
 .programme-kicker,.journey-heading>span,.editorial-next>span{display:block;color:var(--lav-dark);font-size:.7rem;font-weight:850;letter-spacing:.15em}
 .programme-dayhead h2{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacing:-.035em;margin:8px 0;color:var(--ink)}
@@ -2081,6 +2082,30 @@ function renderQuiz(d,index){
  html+='<p class="quiz-points-note">Facile : 1 point · Normal : 1,5 point · Expert : 2 points. Les points sont gagnés si toutes les réponses du quiz sont justes.</p><button class="quiz-submit" type="submit">Valider mes réponses</button><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></form></div>';
  return html;
 }
+
+function guideParseDurationMinutes(value){const str=String(value||'');if(!str)return 0;const h=str.match(/(\d+)\s*h\s*(\d+)?/i);if(h)return parseInt(h[1],10)*60+(h[2]?parseInt(h[2],10):0);const m=str.match(/(\d+)\s*(?:min|mn|')/i);if(m)return parseInt(m[1],10);const n=str.match(/(\d+)/);return n?parseInt(n[1],10):0;}
+function guideParseDurationRange(value){const parts=String(value||'').split(/\s+à\s+/i);if(parts.length===2){const min=guideParseDurationMinutes(parts[0]),max=guideParseDurationMinutes(parts[1]);if(min||max)return {min,max:max||min};}const one=guideParseDurationMinutes(value);return {min:one,max:one};}
+function guideParseDistance(value){const str=String(value||'');const km=str.match(/(\d+(?:[.,]\d+)?)\s*km/i);if(km)return Math.round(parseFloat(km[1].replace(',','.'))*1000);const m=str.match(/(\d+(?:[.,]\d+)?)\s*m\b/i);return m?Math.round(parseFloat(m[1].replace(',','.'))):0;}
+function guideFormatMinutes(total){if(total<=0)return '';const h=Math.floor(total/60),m=total%60;return h&&m?h+'h'+String(m).padStart(2,'0'):h?h+'h':m+"'";}
+function guideFormatDistance(total){return total<=0?'':total>=1000?(total/1000).toFixed(total%1000===0?0:1).replace('.',',')+'km':total+'m';}
+function guideParsePriceRange(value){if(!value||/gratuit/i.test(String(value)))return {min:0,max:0};let str=String(value).replace(/(\d)[\s\u00a0\u202f]+(?=\d{3}(?:\D|$))/g,'$1');let multiplier=1;const x=str.match(/x\s*(\d+)/i);if(x){multiplier=parseInt(x[1],10);str=str.replace(x[0],'');}const nums=[...str.matchAll(/(\d+(?:[.,]\d+)?)/g)].map(m=>parseFloat(m[1].replace(',','.')));if(!nums.length)return {min:0,max:0};return nums.length===1?{min:nums[0]*multiplier,max:nums[0]*multiplier}:{min:nums[0]*multiplier,max:nums[1]*multiplier};}
+function guideActivityPrice(a){let base;if((a.priceCurrency||'EUR')==='EUR')base=guideParsePriceRange(a.price);else if(Number.isFinite(Number(a.priceEURMin))&&Number.isFinite(Number(a.priceEURMax))&&a.priceEURMin!==''&&a.priceEURMax!=='')base={min:Number(a.priceEURMin),max:Number(a.priceEURMax)};else base={min:0,max:0};if(a.priceType==='personne'&&a.priceTotal!==false){const n=Math.max(1,Number(a.priceParticipants)||Number(trip&&trip.travelers)||3);base={min:base.min*n,max:base.max*n};}const extras=[a.feeParking,a.feeGuide,a.feeOther].reduce((sum,v)=>sum+(parseFloat(String(v||'').replace(',','.'))||0),0);return {min:base.min+extras,max:base.max+extras};}
+function guideFormatEuros(n){if(!n)return '0€';return (Math.round(n*100)/100).toFixed(2).replace('.',',').replace(/,00$/,'')+'€';}
+function guideFormatBudget(b){return b.min===b.max?guideFormatEuros(b.min):'de '+guideFormatEuros(b.min)+' à '+guideFormatEuros(b.max);}
+function guideWalkLegs(a){if(Array.isArray(a.walkLegs)&&a.walkLegs.some(l=>String(l&&l.text||'').trim()))return a.walkLegs;if(a.walk&&String(a.walk).trim())return [{transport:a.walkTransport||'voiture',text:a.walk}];if(a.category==='transport'&&String(a.duration||'').trim())return [{transport:a.walkTransport||'voiture',text:String(a.duration)}];return Array.isArray(a.walkLegs)?a.walkLegs:[];}
+function renderGuideDayStats(day){
+ if(profile!=='helene'&&profile!=='david')return '';
+ let activityMin=0,activityMax=0,carMinutes=0,carMeters=0,footMinutes=0,footMeters=0;
+ const expenses={hebergement:{min:0,max:0,nights:0},transport:{min:0,max:0},repas:{min:0,max:0},activites:{min:0,max:0}};
+ (day.activities||[]).forEach(a=>{if(a.countInTotals===false)return;const duration=guideParseDurationRange(a.duration);activityMin+=duration.min;activityMax+=duration.max;guideWalkLegs(a).forEach(leg=>{const mins=guideParseDurationMinutes(leg.text),meters=guideParseDistance(leg.text);if(leg.transport==='voiture'){carMinutes+=mins;carMeters+=meters;}else if(!leg.transport||leg.transport==='marche'){footMinutes+=mins;footMeters+=meters;}});if(a.hike){footMinutes+=guideParseDurationMinutes(a.hike);footMeters+=guideParseDistance(a.hike);}const price=guideActivityPrice(a),bucket=a.category==='hebergement'?'hebergement':a.category==='transport'?'transport':a.category==='repas'?'repas':'activites';expenses[bucket].min+=price.min;expenses[bucket].max+=price.max;if(bucket==='hebergement'&&(price.min>0||price.max>0))expenses.hebergement.nights+=Math.max(1,Math.floor(Number(a.accommodationNights)||1));});
+ const rows=[];const car=[guideFormatMinutes(carMinutes),guideFormatDistance(carMeters)].filter(Boolean).join(' · ');if(car)rows.push('<div class="guide-day-stat">🚗 <strong>Voiture : '+esc(car)+'</strong></div>');
+ const activities=activityMin===activityMax?guideFormatMinutes(activityMax):activityMin||activityMax?'de '+guideFormatMinutes(activityMin)+' à '+guideFormatMinutes(activityMax):'';if(activities)rows.push('<div class="guide-day-stat">🗓️ <strong>Activités : '+esc(activities)+'</strong></div>');
+ const foot=[guideFormatMinutes(footMinutes),guideFormatDistance(footMeters)].filter(Boolean).join(' · ');if(foot)rows.push('<div class="guide-day-stat">🚶 <strong>À pied : '+esc(foot)+'</strong></div>');
+ const totalMin=Object.values(expenses).reduce((sum,x)=>sum+x.min,0),totalMax=Object.values(expenses).reduce((sum,x)=>sum+x.max,0);
+ if(totalMin>0||totalMax>0){const details=[];[['hebergement','Hébergements'],['activites','Activités'],['transport','Transport'],['repas','Repas']].forEach(([key,label])=>{const e=expenses[key];if(e.min>0||e.max>0){const perNight=key==='hebergement'&&e.nights?' <small>('+guideFormatBudget({min:e.min/e.nights,max:e.max/e.nights})+'/nuit · '+e.nights+' nuit'+(e.nights>1?'s':'')+')</small>':'';details.push(label+' : '+guideFormatBudget(e)+perNight);}});rows.push('<div class="guide-day-stat">💶 <strong>Dépenses : '+guideFormatBudget({min:totalMin,max:totalMax})+'</strong><br><small>Dont '+details.join(' · ')+'</small></div>');}
+ if(day.weather)rows.push('<div class="guide-day-stat">🌤️ '+esc(day.weather)+'</div>');if(Number(day.steps)>0)rows.push('<div class="guide-day-stat">👣 '+Number(day.steps).toLocaleString('fr-FR')+' pas</div>');
+ return rows.length?'<section class="guide-day-stats"><h3>📋 Récap’ du jour</h3><div class="guide-day-stats-grid">'+rows.join('')+'</div></section>':'';
+}
 function renderDay(index){
  stopGuideSpeech();
  if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
@@ -2096,6 +2121,7 @@ function renderDay(index){
  // La couleur doit être héritée par tout le contenu de la journée, notamment le DAY'FI.
  content.style.setProperty('--day-title-color',dayTitleColor);
  let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(formatDayDate(d.date))+'</p></header>';
+  html+=renderGuideDayStats(day);
  html+=renderDayMap(day,index);
  html+=renderRealFirstDay(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
