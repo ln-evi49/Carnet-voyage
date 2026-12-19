@@ -1147,6 +1147,29 @@ body[data-view="voyage"] #day-content{display:none!important}
 }
 </style>
 
+
+<style id="dark-savoir-highlight">
+:root[data-theme="dark"] #day-content .editorial-alert,
+:root[data-theme="dark"] #journee-page .editorial-alert,
+:root[data-theme="dark"] .day .editorial-alert{
+ background:#493752!important;background-image:linear-gradient(135deg,#493752,#3e3049)!important;
+ border:1px solid #a987bd!important;border-left:5px solid #f0ad91!important;
+ box-shadow:0 4px 16px #100b1855!important;color:#fff7ff!important;
+}
+:root[data-theme="dark"] .editorial-alert *{color:#fff7ff!important}
+:root[data-theme="dark"] .editorial-alert>span{color:#ffd2b8!important;font-weight:850!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #day-content .editorial-alert,
+ :root[data-theme="system"] #journee-page .editorial-alert,
+ :root[data-theme="system"] .day .editorial-alert{
+  background:#493752!important;background-image:linear-gradient(135deg,#493752,#3e3049)!important;
+  border:1px solid #a987bd!important;border-left:5px solid #f0ad91!important;
+  box-shadow:0 4px 16px #100b1855!important;color:#fff7ff!important;
+ }
+ :root[data-theme="system"] .editorial-alert *{color:#fff7ff!important}
+ :root[data-theme="system"] .editorial-alert>span{color:#ffd2b8!important;font-weight:850!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
