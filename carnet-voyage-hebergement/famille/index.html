@@ -890,6 +890,39 @@ body[data-view="voyage"] #day-content{display:none!important}
 @keyframes guideWalker{from{right:0}to{right:calc(100% - 39px)}}
 @media(prefers-reduced-motion:reduce){.guide-walk-frieze:after{animation:none;right:50%;left:auto;transform:translateX(50%)}}
 </style>
+
+<style id="dark-day-contrast-fix">
+/* En mode sombre, les couleurs pastel des journées restent décoratives :
+   les surfaces deviennent sombres et tous les textes gardent un contraste fort. */
+:root[data-theme="dark"] #journee-page-content :is(.day,.programme-dayhead,.activity-card,.journey-card,.gate,.quiz,.next-step,.detail-cost,.detail-alert,.day-alert,.editorial-facts span,.practical-grid>div,.day-overview span,.daily-map-disclosure,.story-copy,.editorial-practical>div),
+:root[data-theme="dark"] .programme-page-list :is(.quicknav-day,.programme-dayhead,.activity-card,.journey-card){
+ background:#292331!important;
+ background-image:none!important;
+ color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content :is(.day,.programme-dayhead,.activity-card,.journey-card,.gate,.quiz,.next-step,.detail-cost,.detail-alert,.day-alert,.editorial-facts span,.practical-grid>div,.day-overview span,.daily-map-disclosure,.story-copy,.editorial-practical>div) *,
+:root[data-theme="dark"] #journee-page-content .activity-card *,
+:root[data-theme="dark"] #journee-page-content .journey-card *,
+:root[data-theme="dark"] #journee-page-content .programme-dayhead *{
+ color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content :is(.card-main p,.card-duration,.programme-dayhead p,.muted,.practical-grid span,.detail-label,.next-step>span){color:#c8bfce!important}
+:root[data-theme="dark"] #journee-page-content :is(.card-time,.card-chevron,.journey-time,.journey-more>summary,.programme-kicker){color:#e2c9f5!important}
+:root[data-theme="dark"] #journee-page-content :is(.action-link,.detail-links a,.quiz button,.quiz-submit,.next-step button){background:#40334e!important;color:#fff!important;border-color:#75618b!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content :is(.day,.programme-dayhead,.activity-card,.journey-card,.gate,.quiz,.next-step,.detail-cost,.detail-alert,.day-alert,.editorial-facts span,.practical-grid>div,.day-overview span,.daily-map-disclosure,.story-copy,.editorial-practical>div),
+ :root[data-theme="system"] .programme-page-list :is(.quicknav-day,.programme-dayhead,.activity-card,.journey-card){
+  background:#292331!important;background-image:none!important;color:#f4eef9!important;
+ }
+ :root[data-theme="system"] #journee-page-content :is(.day,.programme-dayhead,.activity-card,.journey-card,.gate,.quiz,.next-step,.detail-cost,.detail-alert,.day-alert,.editorial-facts span,.practical-grid>div,.day-overview span,.daily-map-disclosure,.story-copy,.editorial-practical>div) *,
+ :root[data-theme="system"] #journee-page-content .activity-card *,
+ :root[data-theme="system"] #journee-page-content .journey-card *,
+ :root[data-theme="system"] #journee-page-content .programme-dayhead *{color:#f4eef9!important}
+ :root[data-theme="system"] #journee-page-content :is(.card-main p,.card-duration,.programme-dayhead p,.muted,.practical-grid span,.detail-label,.next-step>span){color:#c8bfce!important}
+ :root[data-theme="system"] #journee-page-content :is(.card-time,.card-chevron,.journey-time,.journey-more>summary,.programme-kicker){color:#e2c9f5!important}
+ :root[data-theme="system"] #journee-page-content :is(.action-link,.detail-links a,.quiz button,.quiz-submit,.next-step button){background:#40334e!important;color:#fff!important;border-color:#75618b!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
