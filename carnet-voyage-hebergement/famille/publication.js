@@ -55,7 +55,7 @@
     let box=document.getElementById('familyGuideLinks');
     if(!box){box=document.createElement('div');box.id='familyGuideLinks';box.style.cssText='margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card-bg,transparent);font-size:13px;line-height:1.6;';statusEl.insertAdjacentElement('afterend',box);}
     const base=new URL('famille/index.html',window.location.href);
-    const heleneUrl=new URL('../index.html',base.href);heleneUrl.searchParams.set('role','helene');heleneUrl.searchParams.set('id',heleneId);
+    const heleneUrl=new URL(base.href);heleneUrl.searchParams.set('role','helene');heleneUrl.searchParams.set('id',heleneId);
     const davidUrl=new URL(base.href);davidUrl.searchParams.set('role','david');davidUrl.searchParams.set('id',davidId);
     const solineUrl=new URL(base.href);solineUrl.searchParams.set('role','soline');solineUrl.searchParams.set('id',solineId);
     const familyUrl=new URL(base.href);familyUrl.searchParams.set('role','family');familyUrl.searchParams.set('id',familyId);
