@@ -2326,6 +2326,10 @@ body[data-view="journee"] #journee-page{
 }
 #journee-page-content>#day-content>.programme-dayhead{margin-top:0!important}
 
+
+/* L’icône déplier/replier reste sur la ligne du numéro, à l’extrémité droite. */
+.guide-carnet-activities .activity-top>.sec-toolbar{flex:0 0 auto!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;margin:0!important;padding:0!important;}
+.guide-carnet-activities .activity-top>.sec-toolbar button{width:29px!important;height:28px!important;margin:0!important;}
 </style>
 </head>
 <body>
@@ -3604,6 +3608,7 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
         <div class="activity-title">${displayTitle} ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
         ${isLocked ? '' : `<div class="activity-cat">${cat.label}${(!grouped && a.countInTotals === false) ? ' <span class="option-badge">🔀 Option (non comptée)</span>' : ''}</div>`}
       </div>
+      ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
     </div>
     <div class="activity-controls-row">
       <div class="activity-actions">
@@ -3615,7 +3620,7 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
         <button type="button" class="icon-btn" title="Modifier" onclick="event.preventDefault(); openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div>
     </div>
-    ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
+
     ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')"><span class="option-pick-label">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</span>${!isLocked ? `<span class="option-pick-details">${legsForGap.length ? `<span class="option-pick-route">${legsForGap.map(leg=>`➜ ${escapeHtml(leg.text || '')}`).join(' · ')}</span>` : ''}${optionPriceSummary ? `<span class="option-pick-price">${optionPriceSummary}</span>` : ''}</span>` : ''}</button>` : ''}
     ${summaryHtml}
     ${secsHtml.length ? `<div class="secs">${secsHtml.join('')}</div>` : ''}
