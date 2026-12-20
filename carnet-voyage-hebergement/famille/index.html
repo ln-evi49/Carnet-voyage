@@ -2337,6 +2337,14 @@ body[data-view="journee"] #journee-page{
 
 /* La date de la journée reste nette, sans ombre portée. */
 #journee-page-content .programme-dayhead.carnet-guide-dayhead p{text-shadow:none!important;}
+
+/* Le DAY’FI reprend la couleur réelle de la journée du carnet. */
+.dayfi-page-heading{padding:16px 18px!important;border:1px solid #A69A91!important;border-left:5px solid var(--day-chip-color,var(--lav-dark))!important;border-radius:18px!important;background:color-mix(in srgb,var(--day-chip-color,var(--lav-dark)) 15%,var(--card,#fff))!important;margin:0 0 16px!important}
+.dayfi-page-heading>span{color:var(--day-chip-color,var(--lav-dark))!important}
+.dayfi-page-heading h2{color:var(--day-chip-color,var(--ink))!important}
+#dayfi-content .gate{border-color:color-mix(in srgb,var(--day-chip-color,var(--lav-dark)) 55%,white)!important;background:color-mix(in srgb,var(--day-chip-color,var(--lav-dark)) 14%,white)!important}
+#dayfi-content .gate h3{color:var(--day-chip-color,var(--lav-dark))!important}
+#dayfi-content .quiz{border-color:color-mix(in srgb,var(--day-chip-color,var(--lav-dark)) 42%,white)!important;background:color-mix(in srgb,var(--day-chip-color,var(--lav-dark)) 8%,white)!important}
 </style>
 </head>
 <body>
@@ -2630,6 +2638,7 @@ function renderProgrammePage(){
    back.addEventListener('click',()=>{dayfiDetailOpen=false;setActiveTab('dayfi');});
    dayfiContent.appendChild(back);
    const heading=document.createElement('div');heading.className='dayfi-page-heading';
+   heading.style.setProperty('--day-chip-color',carnetDayColor(day,activeDay));
    heading.innerHTML='<span>LE DÉFI DU VOYAGE · JOUR '+(activeDay+1)+'</span><h2>'+esc(day.title||('Journée '+(activeDay+1)))+'</h2><p>'+esc(formatDayDate(day.date))+'</p>';
    dayfiContent.appendChild(heading);
    if(!canOpen(activeDay)){
@@ -2655,7 +2664,7 @@ function renderProgrammePage(){
    button.className='dayfi-day-choice'+(index===activeDay?' active':'')+(!accessible?' locked':'')+(completed?' completed':'');
    const dayLabel=String(day.title||'').toLocaleLowerCase('fr');
    const dayIcon=/volcan|bromo|ijen|merapi|montagne|crat[eè]re|lava/.test(dayLabel)?'🌋':/bateau|ferry|navigation|croisi[eè]re|komodo|[iî]le|penida|gili/.test(dayLabel)?'🚤':/snork|plong|tortue|manta|poisson|corail|mer|plage|dauphin/.test(dayLabel)?'🐢':/temple|borobudur|prambanan|culture|visite|mus[eé]e/.test(dayLabel)?'🛕':/marche|randonn|trek|rando|balade|cascade/.test(dayLabel)?'🥾':/route|transfert|trajet|voiture|jeep/.test(dayLabel)?'🚙':/ubud|rizi[eè]re|for[eê]t|nature|jungle/.test(dayLabel)?'🌿':/avion|vol|arriv[eé]e|d[eé]part/.test(dayLabel)?'✈️':'🌴';
-   const palette=document.documentElement.dataset.palette||'guide';const colors=palette==='carnet'?carnetPalette:(palettePresets[palette]||palettePresets.guide);const color=palette==='carnet'?carnetDayColor(day,index):colors[index%colors.length];
+   const color=carnetDayColor(day,index);
    button.style.setProperty('--day-chip-color',color);
    const status=completed?'✓ Terminé':!accessible?'🔒 Bientôt':hasQuiz?'✨ À relever':'🌿 Pause';
    button.setAttribute('aria-label',(day.title||'Journée '+(index+1))+'. '+status);
@@ -2672,6 +2681,7 @@ function renderProgrammePage(){
   const podium=document.createElement('div');podium.className='dayfi-podium';podium.id='dayfi-podium';podium.textContent='🏆 Le podium se remplit dès les premiers défis !';dayfiContent.appendChild(podium);selector.appendChild(list);dayfiContent.appendChild(selector);
   const day=trip.days[activeDay];
   const heading=document.createElement('div');heading.className='dayfi-page-heading';
+  heading.style.setProperty('--day-chip-color',carnetDayColor(day,activeDay));
   heading.innerHTML='<span>LE DÉFI DU VOYAGE · JOUR '+(activeDay+1)+'</span><h2>'+esc(day.title||('Journée '+(activeDay+1)))+'</h2><p>'+esc(formatDayDate(day.date))+'</p>';
   dayfiContent.appendChild(heading);
   const challenge=content.querySelector('.gate');
