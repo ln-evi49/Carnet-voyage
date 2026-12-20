@@ -1076,6 +1076,9 @@ body.family-guide-readonly::-webkit-scrollbar,body.family-guide-readonly *::-web
 /* En lecture seule, garder la commande qui replie/déplie les rubriques d’une activité */
 body.family-guide-readonly .activity-controls-row .sec-toolbar{display:flex!important;visibility:visible!important;pointer-events:auto!important}
 body.family-guide-readonly .activity-controls-row .sec-toolbar button{display:inline-flex!important;visibility:visible!important;pointer-events:auto!important}
+
+/* Sécurité : aucune frise de marcheurs dans une journée du carnet intégrée au guide */
+body.family-guide-readonly .guide-walk-frieze,body.family-guide-readonly .guide-walk-frieze *{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
 </style>
 </head>
 <body>
