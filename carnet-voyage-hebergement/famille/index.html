@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6e5791"><title>Programme de voyage – Guide familial</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Winky+Rough:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Winky+Rough:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#30283b;--muted:#71697d;--lav:#d8bdf0;--lav-dark:#70558f;--pink:#f2b8d5;--blue:#a9d8f0;--mint:#a7e4d4;--paper:#fbf9fd;--line:#e9e1ef;--shadow:0 12px 32px #49335e12}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f3ecfa 0,#fbf9fd 340px);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -63,6 +63,12 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 .settings-panel .theme-control{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0}
 .settings-panel .theme-control select{max-width:none;width:100%;background:var(--surface,#fff);color:var(--ink)}
 .settings-panel p{font-size:.75rem;color:var(--muted);margin:12px 0 0}
+.guide-personal-design{margin:16px 0 8px;padding:14px 0;border-top:1px solid var(--line)}
+.guide-personal-design h3{margin:0 0 10px;font-size:.92rem;color:var(--palette-accent,var(--lav-dark))}
+.guide-color-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:12px 0}
+.guide-color-grid label{display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:650}
+.guide-color-grid input{width:100%;height:38px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface,#fff)}
+
 .cover-editor{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.cover-editor h3{font-size:.95rem;margin:0 0 10px;color:var(--palette-accent,#70558f)}.cover-editor input[type="text"],.cover-editor input[type="file"]{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font:inherit;font-size:.82rem}.cover-editor input[type="file"]{font-size:.75rem}.cover-editor .theme-control{margin:9px 0}
 .palette-swatches{display:flex;gap:5px;margin-top:12px}
 .palette-swatches span{height:13px;flex:1;border-radius:20px;background:var(--swatch)}
@@ -2283,7 +2289,7 @@ body[data-view="voyage"] #day-content{display:none!important}
 #journee-page-content>#day-content .guide-carnet-activity-title h3,
 #journee-page-content>#day-content .activity-title,
 #journee-page-content>#day-content .section-title h2{
- font-family:"Winky Rough",var(--font-heading,sans-serif)!important;
+ font-family:var(--font-heading,"Winky Rough",sans-serif)!important;
 }
 
 /* Le fond autour du bouton reprend le gris uniforme des journées. */
@@ -2340,7 +2346,20 @@ body[data-view="journee"] #journee-page{
 <main class="wrap">
  <div class="top"><div class="brand">✦ GUIDE DE VOYAGE
  <div class="world-clock" id="world-clock" aria-live="off"></div>
-</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p>Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
+</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div>
+<div class="guide-personal-design">
+ <h3>🖋️ Polices et couleurs du guide</h3>
+ <label class="theme-control" for="guide-font-heading"><span>Police des titres</span><select id="guide-font-heading"><option value="Winky Rough">Winky Rough</option><option value="Fredoka">Fredoka</option><option value="Playfair Display">Playfair Display</option><option value="DM Sans">DM Sans</option></select></label>
+ <label class="theme-control" for="guide-font-body"><span>Police des textes</span><select id="guide-font-body"><option value="DM Sans">DM Sans</option><option value="Nunito">Nunito</option><option value="Winky Rough">Winky Rough</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select></label>
+ <div class="guide-color-grid">
+  <label>Couleur principale <input type="color" id="guide-color-primary"></label>
+  <label>Couleur secondaire <input type="color" id="guide-color-accent"></label>
+  <label>Fond du guide <input type="color" id="guide-color-paper"></label>
+  <label>Fond des encadrés <input type="color" id="guide-color-card"></label>
+  <label>Couleur du texte <input type="color" id="guide-color-ink"></label>
+ </div>
+ <p>Ces réglages sont personnels à cet appareil et ne modifient pas le carnet.</p>
+</div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p>Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><div class="dayfi-podium" id="leaderboard-podium" aria-label="Podium des trois premiers"></div><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="cover-title-outside"><h1 id="cover-title-display">Notre voyage</h1></header>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
@@ -2736,9 +2755,32 @@ let savedTheme='system',savedPalette='guide';try{savedTheme=localStorage.getItem
 function paintPaletteSwatches(mode){const colors=palettePresets[mode]||palettePresets.guide;paletteSwatches.innerHTML=colors.map(color=>'<span style="--swatch:'+color+'"></span>').join('');}
 function applyTheme(mode){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;try{localStorage.setItem(THEME_KEY,v);}catch(e){}}
 function applyPalette(mode){const v=palettePresets[mode]?mode:'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;paintPaletteSwatches(v);try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}
+const GUIDE_DESIGN_KEY='familyGuidePersonalDesign';
+const GUIDE_DESIGN_DEFAULTS={heading:'Winky Rough',body:'DM Sans',primary:'#70558f',accent:'#f2b8d5',paper:'#fbf9fd',card:'#ffffff',ink:'#30283b'};
+function readGuidePersonalDesign(){try{const d=JSON.parse(localStorage.getItem(GUIDE_DESIGN_KEY)||'{}');return {...GUIDE_DESIGN_DEFAULTS,...d};}catch(e){return {...GUIDE_DESIGN_DEFAULTS};}}
+function applyGuidePersonalDesign(save=true){
+ const d={heading:document.getElementById('guide-font-heading')?.value||GUIDE_DESIGN_DEFAULTS.heading,body:document.getElementById('guide-font-body')?.value||GUIDE_DESIGN_DEFAULTS.body};
+ ['primary','accent','paper','card','ink'].forEach(k=>{const el=document.getElementById('guide-color-'+k);d[k]=el?.value||GUIDE_DESIGN_DEFAULTS[k];});
+ const root=document.documentElement;
+ root.style.setProperty('--font-heading',"'"+d.heading+"',sans-serif");
+ root.style.setProperty('--font-body',"'"+d.body+"',sans-serif");
+ root.style.setProperty('--lav-dark',d.primary);root.style.setProperty('--lav',d.accent);root.style.setProperty('--pink',d.accent);
+ root.style.setProperty('--paper',d.paper);root.style.setProperty('--card',d.card);root.style.setProperty('--ink',d.ink);
+ root.style.setProperty('--line','color-mix(in srgb,'+d.primary+' 16%, '+d.paper+')');
+ if(save){try{localStorage.setItem(GUIDE_DESIGN_KEY,JSON.stringify(d));}catch(e){}}
+}
+function loadGuidePersonalDesign(){
+ const d=readGuidePersonalDesign();
+ const h=document.getElementById('guide-font-heading'),b=document.getElementById('guide-font-body');
+ if(h)h.value=d.heading;if(b)b.value=d.body;
+ ['primary','accent','paper','card','ink'].forEach(k=>{const el=document.getElementById('guide-color-'+k);if(el)el.value=d[k];});
+ applyGuidePersonalDesign(false);
+ ['guide-font-heading','guide-font-body','guide-color-primary','guide-color-accent','guide-color-paper','guide-color-card','guide-color-ink'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>applyGuidePersonalDesign(true)));
+}
+
 settingsToggle.addEventListener('click',()=>{const open=settingsToggle.getAttribute('aria-expanded')!=='true';settingsToggle.setAttribute('aria-expanded',String(open));settingsPanel.hidden=!open;});
 document.addEventListener('click',event=>{if(!event.target.closest('.settings-wrap')){settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=false;}});
-applyTheme(savedTheme);applyPalette(savedPalette);themeChoice.addEventListener('change',()=>{});paletteChoice.addEventListener('change',()=>{paintPaletteSwatches(paletteChoice.value);});document.getElementById('settings-apply').addEventListener('click',()=>{applyTheme(themeChoice.value);applyPalette(paletteChoice.value);if(trip&&Array.isArray(trip.days)){renderNav();renderDay(activeDay);}settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;});
+applyTheme(savedTheme);applyPalette(savedPalette);loadGuidePersonalDesign();themeChoice.addEventListener('change',()=>{});paletteChoice.addEventListener('change',()=>{paintPaletteSwatches(paletteChoice.value);});document.getElementById('settings-apply').addEventListener('click',()=>{applyTheme(themeChoice.value);applyPalette(paletteChoice.value);if(trip&&Array.isArray(trip.days)){renderNav();renderDay(activeDay);}settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;});
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
@@ -4461,7 +4503,7 @@ async function loadGuide(){
    if(!payload)throw readError;
    statusEl.textContent='Guide enregistré sur ce téléphone · consultation hors connexion.';statusEl.hidden=true;
   }
-  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');window.familyClockTrip=trip;updateWorldClock();const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign(trip.design);
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');window.familyClockTrip=trip;updateWorldClock();const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign({});applyGuidePersonalDesign(false);
   loadProgress();
   document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage';document.getElementById('cover-title-display').textContent=trip.tripName||'Notre voyage';
