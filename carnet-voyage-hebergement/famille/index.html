@@ -133,6 +133,14 @@ button,input{font:inherit}.wrap{max-width:980px;margin:auto;padding:20px 16px 64
 @media(max-width:600px){.top{align-items:flex-start}.top-actions{gap:6px}.theme-control{width:100%;justify-content:flex-end}.theme-control select{max-width:none}}
 
 
+/* Le récapitulatif du guide reprend exactement la structure visuelle du carnet. */
+.day-stats-box{border:1.5px solid #F6BD60;border-radius:var(--radius,18px);padding:10px 14px 12px;margin:0 0 14px;background:#FFF5E6;color:var(--ink)}
+.day-stats-title{font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.03em;margin-bottom:7px}
+.day-stats{display:flex;flex-wrap:wrap;gap:6px 16px}
+.day-stat{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.day-stat strong,.day-stat b{color:var(--ink)}
+.day-stat small{color:var(--ink-soft)}
+
 /* Guide éditorial : un récit visuel, distinct de l'interface de préparation */
 .guide-day-stats{margin:14px 0 20px;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--day-title-color);border-radius:16px;background:var(--card);color:var(--ink)}.guide-day-stats h3{margin:0 0 10px;font-size:.92rem;color:var(--day-title-color)}.guide-day-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px}.guide-day-stat{font-size:.84rem;line-height:1.5}.guide-day-stat strong{font-weight:800}.guide-day-stat small{color:var(--muted)}
 .programme-dayhead{padding:10px 2px 20px}
@@ -2706,7 +2714,9 @@ function renderGuideDayStats(day){
  const totalMin=Object.values(expenses).reduce((sum,x)=>sum+x.min,0),totalMax=Object.values(expenses).reduce((sum,x)=>sum+x.max,0);
  if(showPrices&&(totalMin>0||totalMax>0)){const details=[];[['hebergement','Hébergements'],['activites','Activités'],['transport','Transport'],['repas','Repas']].forEach(([key,label])=>{const e=expenses[key];if(e.min>0||e.max>0){const perNight=key==='hebergement'&&e.nights?' <small>('+guideFormatBudget({min:e.min/e.nights,max:e.max/e.nights})+'/nuit · '+e.nights+' nuit'+(e.nights>1?'s':'')+')</small>':'';details.push(label+' : '+guideFormatBudget(e)+perNight);}});rows.push('<div class="guide-day-stat">💶 <strong>Dépenses : '+guideFormatBudget({min:totalMin,max:totalMax})+'</strong><br><small>Dont '+details.join(' · ')+'</small></div>');}
  if(day.weather&&guideShareOn(day,'weather'))rows.push('<div class="guide-day-stat">🌤️ '+esc(day.weather)+'</div>');
- return rows.length?'<section class="guide-day-stats"><h3>📋 Récap’ du jour</h3><div class="guide-day-stats-grid">'+rows.join('')+'</div></section>':'';
+ if(!rows.length)return '';
+ // Même structure et mêmes classes que le récapitulatif du carnet principal.
+ return '<div class="day-stats-box"><div class="day-stats-title">📋 Récap\' du jour</div><div class="day-stats">'+rows.map(row=>row.replace(/<div class="guide-day-stat">/,'<div class="day-stat">')).join('')+'</div></div>';
 }
 function renderDay(index){
  stopGuideSpeech();
