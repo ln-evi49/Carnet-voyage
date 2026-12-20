@@ -1225,6 +1225,29 @@ body[data-view="voyage"] #day-content{display:none!important}
 <style id="guide-weward-steps-style">
 .guide-day-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
+<style id="adult-carnet-activity-layout">
+/* Navigation des journées adultes identique au carnet : liste d'étapes puis fiche sélectionnée. */
+#day-content.carnet-day-layout .adult-carnet-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 20px}
+#day-content.carnet-day-layout .adult-carnet-list{display:flex;flex-direction:column;gap:9px;min-width:0}
+#day-content.carnet-day-layout .adult-carnet-activity{display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:9px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper-raised);color:var(--ink);text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 7px rgba(48,53,75,.06)}
+#day-content.carnet-day-layout .adult-carnet-activity[aria-pressed="true"]{border:2px solid var(--lav-dark);background:color-mix(in srgb,var(--lav) 13%,var(--paper-raised))}
+#day-content.carnet-day-layout .adult-carnet-activity>img,#day-content.carnet-day-layout .adult-carnet-placeholder{width:94px;height:86px;flex:0 0 94px;object-fit:cover;border-radius:10px;background:color-mix(in srgb,var(--lav) 35%,var(--paper))}
+#day-content.carnet-day-layout .adult-carnet-placeholder{display:grid;place-items:center;font-size:23px;font-weight:800;color:var(--lav-dark)}
+#day-content.carnet-day-layout .adult-carnet-activity-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#day-content.carnet-day-layout .adult-carnet-activity-copy small{font-size:11px;font-weight:750;color:var(--muted)}
+#day-content.carnet-day-layout .adult-carnet-activity-copy strong{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+#day-content.carnet-day-layout .adult-carnet-activity-copy>span{font-size:12px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#day-content.carnet-day-layout .adult-carnet-chevron{font-size:22px;color:var(--lav-dark)}
+#day-content.carnet-day-layout .adult-carnet-option-label{padding:5px 8px 0;font-size:11px;font-weight:800;color:var(--muted)}
+#day-content.carnet-day-layout .adult-carnet-detail{min-width:0;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper-raised);box-shadow:0 3px 12px rgba(48,53,75,.08)}
+#day-content.carnet-day-layout .adult-carnet-detail .journey-stop{display:block;padding:0;margin:0}
+#day-content.carnet-day-layout .adult-carnet-detail .journey-rail{display:none}
+#day-content.carnet-day-layout .adult-carnet-detail .journey-card{display:flex;flex-direction:column;border:0;box-shadow:none;background:transparent}
+#day-content.carnet-day-layout .adult-carnet-detail .editorial-image img{width:100%;max-height:250px;object-fit:cover}
+#day-content.carnet-day-layout .adult-carnet-detail .journey-card-body{padding:14px 5px}
+@media(min-width:760px){#day-content.carnet-day-layout .adult-carnet-layout{grid-template-columns:minmax(260px,.85fr) minmax(0,1.4fr);align-items:start}#day-content.carnet-day-layout .adult-carnet-list{position:sticky;top:10px;max-height:72vh;overflow-y:auto;padding-right:3px}#day-content.carnet-day-layout .adult-carnet-detail{position:sticky;top:10px;max-height:78vh;overflow-y:auto}}
+@media(max-width:390px){#day-content.carnet-day-layout .adult-carnet-activity>img,#day-content.carnet-day-layout .adult-carnet-placeholder{width:82px;height:78px;flex-basis:82px}}
+</style>
 <style id="adult-carnet-day-layout">
 /* Dans les guides Hélène et David, seule la présentation des étapes reprend la lecture compacte du carnet. */
 #day-content.carnet-day-layout .journey-heading{margin:18px 0 12px}
@@ -2657,6 +2680,47 @@ function renderDay(index){
  html+=renderRealFirstDay(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
+ if(profile==='helene'||profile==='david'){
+  const activityNodes=Array.from(content.querySelectorAll('.journey-stop'));
+  if(activityNodes.length){
+   const heading=content.querySelector('.journey-heading');
+   const layout=document.createElement('div');layout.className='adult-carnet-layout';
+   const list=document.createElement('nav');list.className='adult-carnet-list';list.setAttribute('aria-label','Étapes de la journée');
+   const detail=document.createElement('section');detail.className='adult-carnet-detail';
+   const templates=[];
+   activityNodes.forEach((card,i)=>{
+    const optionGroup=card.dataset.optionGroup||'';
+    if(optionGroup&&(!i||activityNodes[i-1].dataset.optionGroup!==optionGroup)){
+     const label=document.createElement('div');label.className='adult-carnet-option-label';label.textContent='🔀 Au choix';list.appendChild(label);
+    }
+    const image=card.querySelector('.editorial-image img');
+    const title=card.querySelector('.journey-card h4')?.textContent||'Étape '+(i+1);
+    const time=card.querySelector('.journey-time')?.textContent||'Horaire à définir';
+    const summary=card.querySelector('.journey-summary')?.textContent||'';
+    const button=document.createElement('button');button.type='button';button.className='adult-carnet-activity';button.dataset.adultActivity=String(i);button.setAttribute('aria-pressed','false');
+    if(image){const thumb=document.createElement('img');thumb.src=image.src;thumb.alt='';thumb.loading='lazy';button.appendChild(thumb);}
+    else{const placeholder=document.createElement('span');placeholder.className='adult-carnet-placeholder';placeholder.textContent=String(i+1).padStart(2,'0');button.appendChild(placeholder);}
+    const copy=document.createElement('span');copy.className='adult-carnet-activity-copy';
+    const small=document.createElement('small');small.textContent=time;
+    const strong=document.createElement('strong');strong.textContent=title;copy.append(small,strong);
+    if(summary){const desc=document.createElement('span');desc.textContent=summary;copy.appendChild(desc);}
+    const chevron=document.createElement('span');chevron.className='adult-carnet-chevron';chevron.textContent='›';button.append(copy,chevron);list.appendChild(button);
+    templates.push(card.outerHTML);
+   });
+   const first=activityNodes[0];detail.innerHTML=templates[0];
+   layout.append(list,detail);
+   const insertAfter=heading||activityNodes[0].parentElement;
+   if(heading)heading.insertAdjacentElement('afterend',layout);else content.insertBefore(layout,activityNodes[0]);
+   activityNodes.forEach(node=>{const pair=node.closest('.journey-choice-pair');if(pair){if(!pair.dataset.adultMoved){pair.dataset.adultMoved='1';pair.remove();}}else node.remove();});
+   list.querySelectorAll('[data-adult-activity]').forEach(button=>button.addEventListener('click',()=>{
+    const selected=Number(button.dataset.adultActivity);
+    list.querySelectorAll('[data-adult-activity]').forEach((item,i)=>item.setAttribute('aria-pressed',i===selected?'true':'false'));
+    detail.innerHTML=templates[selected]||'';
+    detail.querySelectorAll('.culture-speak').forEach(speak=>speak.addEventListener('click',()=>toggleGuideSpeech(speak.dataset.speakActivity)));
+   }));
+   list.querySelector('[data-adult-activity="0"]')?.setAttribute('aria-pressed','true');
+  }
+ }
  content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
  content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
  scheduleSurpriseReveal(day,index);
