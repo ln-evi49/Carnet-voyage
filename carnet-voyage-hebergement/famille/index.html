@@ -2604,7 +2604,7 @@ function renderProgrammePage(){
   document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active',b.id==='tab-'+(name==='journee'?'programme':name)));
   if(name==='programme'){renderProgrammePage();window.scrollTo({top:0,behavior:'smooth'});}
   if(name==='journee'){const target=document.getElementById('journee-page-content');if(target&&content&&content.parentElement!==target)target.appendChild(content);if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);}
-  if(name==='dayfi'){if(trip&&trip.days&&trip.days[activeDay])renderDay(activeDay);else syncDayfiPage();refreshLeaderboard();}
+  if(name==='dayfi'){syncDayfiPage();refreshLeaderboard();}
   if(name==='settings'){if(settingsPanel)settingsPanel.hidden=false;}
   if(name==='valise'){renderSuitcase();window.scrollTo({top:0,behavior:'smooth'});}
  }
