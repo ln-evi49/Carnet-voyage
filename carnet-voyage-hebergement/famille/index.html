@@ -2444,49 +2444,119 @@ function renderCarnetStyleActivities(day){
  const all=Array.isArray(day.activities)?day.activities:[];
  const activities=all.filter(a=>a&&typeof a==='object'&&(a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a)));
  if(!activities.length)return '<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
- const labels={transport:'Transport',visite:'Visite',activite:'Activité',restaurant:'Repas',repas:'Repas',hebergement:'Hébergement',randonnee:'Randonnée',info:'Information',autre:'Étape'};
- const categoryColors={transport:'#3B6EA5',visite:'#2F8F7A',repas:'#D9603F',restaurant:'#D9603F',hebergement:'#8C5BA6',autre:'#8A7B5C',info:'#64748B',activite:'#2F8F7A',randonnee:'#2F8F7A'};
+ const adult=profile==='helene'||profile==='david';
+ const labels={transport:'Transport',visite:'Visite',activite:'Activité',restaurant:'Repas',repas:'Repas',hebergement:'Hébergement',randonnee:'Randonnée',info:'Information',autre:'Autre'};
+ const colors={transport:'#3B6EA5',visite:'#2F8F7A',activite:'#2F8F7A',randonnee:'#2F8F7A',restaurant:'#D9603F',repas:'#D9603F',hebergement:'#8C5BA6',info:'#64748B',autre:'#8A7B5C'};
  const dayColor=day.color||'#568F9B';
  const cards=activities.map((a,index)=>{
-  const title=plainCarnetText(a.title)||('Étape '+(index+1));
-  const category=labels[String(a.category||'').toLowerCase()]||String(a.category||'').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase())||'Étape';
-  const time=guideShareOn(a,'schedule')?([a.timeStart&&('de '+plainCarnetText(a.timeStart)),a.timeEnd&&('à '+plainCarnetText(a.timeEnd))].filter(Boolean).join(' ')+(a.duration?' · '+plainCarnetText(a.duration):'')):'';
-  const priceVisible=(profile==='helene'||profile==='david')&&!!a.price;
-  const meta=[];
-  if(time)meta.push('🕒 '+time);
-  if(priceVisible)meta.push('💶 '+plainCarnetText(a.price)+' '+plainCarnetText(a.priceCurrency||'EUR'));
+  const title=plainCarnetText(a.title)||'Sans titre';
+  const cat=String(a.category||'autre').toLowerCase();
+  const category=labels[cat]||'Autre';
+  const locked=!!a.surprise&&!(unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
+  const shownTitle=locked?'🎁 Surprise ??? ???':title;
+  const icon=locked?'🎁':cat==='transport'?(String(a.icon||'').includes('avion')?'✈️':String(a.icon||'').includes('train')?'🚄':String(a.icon||'').includes('bateau')?'⛴️':'🚗'):cat==='hebergement'?'🏠':cat==='repas'||cat==='restaurant'?'🍽️':cat==='randonnee'?'🥾':cat==='visite'?'🎯':cat==='info'?'ℹ️':'🔹';
   const sections=[];
-  const add=(key,icon,label,body,preview='')=>{if(body&&String(body).replace(/<[^>]*>/g,'').trim()||body&&/<(a|img|button)\b/i.test(body))sections.push('<details class="sec"><summary class="sec-head"><span class="sec-ico">'+icon+'</span><span class="sec-label">'+label+'</span><span class="sec-preview">'+esc(preview)+'</span><span class="sec-chev">›</span></summary><div class="sec-body"><div class="sec-inner">'+body+'</div></div></details>');};
-  const route=guideShareOn(a,'route')?plainCarnetText(a.walk):'';
-  const addr=guideShareOn(a,'address')?[a.address,a.meetingAddress].map(plainCarnetText).filter(Boolean):[];
-  const parking=guideShareOn(a,'parking')?(typeof a.parking==='string'?plainCarnetText(a.parking):plainCarnetText(a.parking&& (a.parking.addresses||a.parking.address))):'';
-  const routeParts=[route,...addr,...(parking?[parking]:[])].filter(Boolean);
-  if(routeParts.length)add('lieu','➜','Trajet / Adresse',routeParts.map(x=>'<p>'+esc(x)+'</p>').join(''),routeParts[0]);
-  const siteParts=[];
-  if(guideShareOn(a,'site')){if(a.siteName)siteParts.push('🏷️ '+plainCarnetText(a.siteName));if(a.phone)siteParts.push('☎ '+plainCarnetText(a.phone));if(a.openingHours)siteParts.push('🕒 '+plainCarnetText(a.openingHours));if(a.lastEntryTime)siteParts.push('⏳ Dernière entrée : '+plainCarnetText(a.lastEntryTime));}
-  const websiteLinks=guideShareOn(a,'site')?linkItems(a.websiteLinks):[];
-  if(guideShareOn(a,'site')&&a.website)websiteLinks.push({label:a.siteName||'Site officiel',url:a.website});
-  const validSites=websiteLinks.filter(l=>safeUrl(l.url));
-  add('site','ℹ️','Site',siteParts.map(x=>'<p>'+esc(x)+'</p>').join('')+(validSites.length?'<div class="guide-carnet-links">'+validSites.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">🌐 '+esc(l.label||'Site web')+'</a>').join('')+'</div>':''),siteParts[0]||'');
-  if(priceVisible){
-   const tariff=[a.priceInfo?'Précisions : '+plainCarnetText(a.priceInfo):'',a.paymentStatus?({paye:'✅ Déjà payé',surplace:'À payer sur place',autre:'Autre'}[a.paymentStatus]||plainCarnetText(a.paymentStatus)):'',a.paymentOther?plainCarnetText(a.paymentOther):'',a.cancellation?'Annulation : '+plainCarnetText(a.cancellation):''].filter(Boolean);
-   add('tarif','💶','Tarif',tariff.map(x=>'<p>'+esc(x)+'</p>').join(''),tariff[0]||'');
+  const trunc=(v,n)=>{const t=plainCarnetText(v);return t.length>n?t.slice(0,n-1)+'…':t;};
+  const add=(key,ico,label,body,preview='',cls='')=>{
+   const useful=String(body||'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;/gi,' ').trim()||/<(img|a|button)\b/i.test(String(body||''));
+   if(!useful)return;
+   sections.push('<div class="sec'+(cls?' '+cls:'')+'" data-key="'+key+'"><div class="sec-headrow"><button type="button" class="sec-head" aria-expanded="false"><span class="sec-ico">'+ico+'</span><span class="sec-label">'+label+'</span><span class="sec-preview">'+esc(preview)+'</span><span class="sec-chev">›</span></button></div><div class="sec-body"><div class="sec-inner">'+body+'</div></div></div>');
+  };
+  const timeParts=[];
+  if(guideShareOn(a,'schedule')&&!locked){
+   if(a.timeStart)timeParts.push('de '+esc(plainCarnetText(a.timeStart)));
+   if(a.timeEnd)timeParts.push('à '+esc(plainCarnetText(a.timeEnd))+(a.endNextDay?' (le lendemain)':''));
   }
-  const ticketLinks=guideShareOn(a,'tickets')?linkItems(a.ticketLinks):[];
-  if(guideShareOn(a,'tickets')&&a.ticket)ticketLinks.push({label:'Voir mes billets',url:a.ticket});
-  const validTickets=ticketLinks.filter(l=>safeUrl(l.url));
-  add('billets','🎫','Billets',validTickets.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">🎫 '+esc(l.label||'Voir mon billet')+'</a>').join(''),validTickets.length?validTickets.length+' billet(s)':'');
-  if(guideShareOn(a,'description')&&a.info)add('info','ℹ️','Informations',renderCarnetText(a.info),plainCarnetText(a.info).slice(0,55));
-  if(guideShareOn(a,'attention')&&(a.alertText||a.attention))add('attention','⚠️','Attention',renderCarnetText(a.alertText||a.attention),plainCarnetText(a.alertText||a.attention).slice(0,55));
-  if(guideShareOn(a,'culture')&&a.notes)add('culture','📚','Un peu de culture',renderCarnetText(a.notes),plainCarnetText(a.notes).slice(0,55));
-  const photo=guideShareOn(a,'images')?(a.image||a.hikePhoto):'';
-  if(photo&&/^(https?:\/\/|data:image\/)/i.test(String(photo)))add('photo','🖼️','Photo','<img class="guide-carnet-photo" src="'+esc(photo)+'" alt="'+esc(title)+'">','1 photo');
-  if(profile==='helene'||profile==='david'){
-   const extra=[];if(a.feeParking)extra.push('Parking : '+a.feeParking+' €');if(a.feeGuide)extra.push('Guide : '+a.feeGuide+' €');if(a.feeOther)extra.push((a.feeOtherLabel||'Autres frais')+' : '+a.feeOther+' €');
-   if(extra.length)add('budget','💳','Budget',extra.map(x=>'<p>'+esc(x)+'</p>').join(''),extra.join(' · '));
+  if(guideShareOn(a,'schedule')&&!locked&&a.duration&&cat!=='transport')timeParts.push('⏳ '+esc(plainCarnetText(a.duration)));
+  const summary=[];
+  if(timeParts.length)summary.push('🕐 '+timeParts.join(' '));
+  if(adult&&!locked&&a.price){
+   let price='💶 '+esc(plainCarnetText(a.price))+' '+esc(a.priceCurrency||'EUR');
+   if(a.priceType==='personne')price+=' · par personne';
+   if(a.priceInfo)price+=' · '+esc(plainCarnetText(a.priceInfo));
+   summary.push(price);
   }
-  const icon= a.category==='transport'?(a.icon==='avion'?'✈️':a.icon==='train'?'🚄':a.icon==='bateau'?'⛴️':'🚗'):a.category==='hebergement'?'🏠':a.category==='repas'?'🍽️':a.category==='randonnee'?'🥾':a.category==='visite'?'🎯':a.category==='info'?'ℹ️':'🔹';
-  return '<article class="activity" style="--cat-color:'+esc(dayColor)+';--cat-tag-color:'+esc(categoryColors[String(a.category||'autre').toLowerCase()]||categoryColors.autre)+'"><header class="activity-top"><span class="activity-number">'+(index+1)+'</span><span class="activity-icon">'+icon+'</span><div style="flex:1;min-width:0"><div class="activity-title">'+esc(title)+'</div><span class="activity-cat">'+esc(category)+'</span></div></header>'+(meta.length?'<div class="activity-quickmeta">'+meta.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(sections.length?'<div class="secs">'+sections.join('')+'</div>':'')+'</article>';
+  // Trajets, adresses, rendez-vous et stationnement : toutes les données du carnet.
+  const routeParts=[];
+  if(!locked&&guideShareOn(a,'route')){
+   (Array.isArray(a.walkLegs)?a.walkLegs:[]).forEach(l=>{const t=plainCarnetText(l.text||l.duration);if(t)routeParts.push('<div class="activity-gap-leg">'+transportIcon(l.transport)+' <b>'+esc(t)+'</b></div>');});
+   if(!routeParts.length&&a.walk)routeParts.push('<p>'+esc(plainCarnetText(a.walkTransport))+' '+esc(plainCarnetText(a.walk))+'</p>');
+   if(a.walkFromCustomLabel)routeParts.unshift('<p><b>'+esc(plainCarnetText(a.walkFromCustomLabel))+'</b></p>');
+  }
+  if(!locked&&guideShareOn(a,'address')){
+   [a.address,a.meetingAddress].forEach((v,i)=>{if(v){const t=plainCarnetText(v),q=encodeURIComponent(t);routeParts.push('<p>'+(i?'🤝 Rendez-vous : ':'📍 ')+esc(t)+'</p><div class="link-row"><a class="link-btn maps" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener noreferrer">🗺️ Maps</a></div>');}});
+  }
+  if(!locked&&guideShareOn(a,'parking')&&a.parking){
+   const pk=typeof a.parking==='string'?a.parking:[a.parking.type==='gratuit'?'Gratuit':a.parking.type==='payant'?'Payant':'',a.parking.price,a.parking.addresses||a.parking.address].filter(Boolean).join(' · ');
+   if(pk)routeParts.push('<p>🅿️ Parking : '+esc(plainCarnetText(pk))+'</p>');
+  }
+  add('lieu',routeParts.some(x=>x.includes('Maps'))?'📍':'➜',routeParts.some(x=>x.includes('Maps'))?'Adresse':'Trajet',routeParts.join(''),trunc([a.walk,a.address,a.meetingAddress].filter(Boolean).join(' · '),64));
+  // Randonnée.
+  if(!locked&&guideShareOn(a,'hiking')){
+   const hike=[];
+   if(a.hike)hike.push('<p>🥾 '+renderCarnetText(a.hike)+'</p>');
+   if(a.hikeElevationGain)hike.push('<p>↗️ Dénivelé positif : <b>'+esc(a.hikeElevationGain)+' m</b></p>');
+   if(a.hikeElevationLoss)hike.push('<p>↘️ Dénivelé négatif : <b>'+esc(a.hikeElevationLoss)+' m</b></p>');
+   if(a.hikeDifficulty)hike.push('<p>⛰️ Difficulté : <b>'+esc(plainCarnetText(a.hikeDifficulty))+'</b></p>');
+   if(a.hikeWebsite&&safeUrl(a.hikeWebsite))hike.push('<p><a href="'+esc(safeUrl(a.hikeWebsite))+'" target="_blank" rel="noopener noreferrer">🌐 Site de la randonnée</a></p>');
+   if(a.hikePhoto&&safeUrl(a.hikePhoto))hike.push('<img class="activity-image" src="'+esc(safeUrl(a.hikePhoto))+'" alt="Photo de la randonnée" loading="lazy">');
+   add('randonnee','🥾','Randonnée',hike.join(''),trunc(a.hike,40));
+  }
+  // Site, contacts, horaires, plateformes de réservation et liens.
+  if(!locked&&guideShareOn(a,'site')){
+   const site=[];
+   const platforms={booking:'🛎️ Booking.com',airbnb:'🏡 Airbnb',abritel:'🔑 Abritel / Vrbo',expedia:'✈️ Expedia',hotels:'🏨 Hotels.com',agoda:'🌏 Agoda',direct:'📞 Réservation directe',autre:'Autre'};
+   if(a.bookingPlatform&&platforms[a.bookingPlatform])site.push('<p>'+platforms[a.bookingPlatform]+'</p>');
+   if(a.siteName)site.push('<p>🏷️ '+esc(plainCarnetText(a.siteName))+'</p>');
+   if(a.phone)site.push('<p>📞 '+esc(plainCarnetText(a.phone))+'</p>');
+   if(a.openingHours)site.push('<p>🕒 Horaires d’ouverture : '+esc(plainCarnetText(a.openingHours))+'</p>');
+   if(a.lastEntryTime)site.push('<p>⏳ Dernière entrée : '+esc(plainCarnetText(a.lastEntryTime))+'</p>');
+   const links=linkItems(a.websiteLinks);if(a.website)links.push({label:a.siteName||'Site web',url:a.website});
+   links.filter(l=>safeUrl(l.url)).forEach(l=>site.push('<p><a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">🌐 '+esc(l.label||'Web')+'</a></p>'));
+   add('site','ℹ️','Site',site.join(''),trunc([a.siteName,a.openingHours,a.lastEntryTime].filter(Boolean).join(' · ')||a.phone,42));
+  }
+  // Tarifs et paiements uniquement pour les profils adultes.
+  if(adult&&!locked){
+   const tariff=[];
+   if(a.price)tariff.push('<p>💶 '+esc(plainCarnetText(a.price))+' '+esc(a.priceCurrency||'EUR')+(a.priceType==='personne'?' par personne':'')+'</p>');
+   if(a.priceInfo)tariff.push('<p>ℹ️ '+renderCarnetText(a.priceInfo)+'</p>');
+   if(a.paymentCards&&a.paymentCards.length)tariff.push('<p>Moyens de paiement : '+esc(a.paymentCards.join(' · '))+'</p>');
+   if(a.paymentStatus)tariff.push('<p>Paiement : '+esc(({paye:'Déjà payé',surplace:'À payer sur place',autre:'Autre'}[a.paymentStatus]||a.paymentStatus))+'</p>');
+   if(a.paymentOther)tariff.push('<p>'+esc(plainCarnetText(a.paymentOther))+'</p>');
+   if(a.cancellation)tariff.push('<p>🔁 Annulation : '+esc(plainCarnetText(a.cancellation))+'</p>');
+   if(a.cashbackSite||a.cashbackPercent||a.cashbackAmount)tariff.push('<p>💸 Cashback : '+esc([a.cashbackSite,a.cashbackPercent&&a.cashbackPercent+'%',a.cashbackAmount].filter(Boolean).join(' · '))+'</p>');
+   add('tarif','💶','Tarif',tariff.join(''),trunc(a.price||a.paymentStatus,42));
+  }
+  // Billets et réservations.
+  if(!locked&&guideShareOn(a,'tickets')){
+   const tickets=linkItems(a.ticketLinks);if(a.ticket)tickets.push({label:'Voir mon billet',url:a.ticket});
+   add('billets','🎫','Billets',tickets.filter(l=>safeUrl(l.url)).map(l=>'<p><a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">🎫 '+esc(l.label||'Voir mon billet')+'</a></p>').join(''),tickets.length+' billet(s)');
+  }
+  // Informations, consignes, culture.
+  if(!locked&&guideShareOn(a,'description')&&a.info)add('info','ℹ️','Informations','<div class="activity-notes">'+renderCarnetText(a.info)+'</div>',trunc(a.info,46));
+  const attention=a.alertText||a.attention;
+  if(!locked&&guideShareOn(a,'attention')&&attention)add('attention','⚠️','Attention','<div class="activity-attention">⚠️ '+renderCarnetText(attention)+'</div>',trunc(attention,42),'sec-warn');
+  if(!locked&&guideShareOn(a,'culture')&&a.notes)add('culture','📚','Un peu de culture...','<div class="activity-notes activity-notes-alt">'+renderCarnetText(a.notes)+'</div>',trunc(a.notes,46));
+  // Equipements et services des hébergements.
+  if(!locked&&cat==='hebergement'&&guideShareOn(a,'lodging')){
+   const items=[];
+   [['Chambres',a.accommodationRooms],['Lits',a.accommodationBeds],['Petit-déjeuner',a.accommodationBreakfast],['Wi-Fi',a.accommodationWifi],['Ménage',a.accommodationCleaning],['Stationnement',a.accommodationParking],['Machine à café',a.accommodationCoffee],['Autres équipements',a.accommodationExtra],['Autre',a.accommodationOther]].forEach(([label,value])=>{if(value)items.push('<p><b>'+label+' :</b> '+renderCarnetText(Array.isArray(value)?value.join(', '):value)+'</p>');});
+   (Array.isArray(a.accommodationAmenities)?a.accommodationAmenities:[]).forEach(v=>items.push('<p>• '+renderCarnetText(v)+'</p>'));
+   add('logement','🏡','Équipements et services',items.join(''),trunc(items.map(x=>x.replace(/<[^>]*>/g,'')).join(' · '),46));
+  }
+  // Photos d'activité et de randonnée.
+  if(!locked&&guideShareOn(a,'images')){
+   const photos=[];
+   [a.image,a.hikePhoto].filter((v,i,arr)=>v&&safeUrl(v)&&arr.indexOf(v)===i).forEach((src,i)=>photos.push('<img class="activity-image" src="'+esc(safeUrl(src))+'" alt="'+esc(title+(i?' · randonnée':''))+'" loading="lazy">'));
+   add('photo','🖼️','Photo',photos.join(''),photos.length?photos.length+' photo(s)':'');
+  }
+  // Informations budgétaires complémentaires visibles aux adultes seulement.
+  if(adult&&!locked){
+   const extras=[];if(a.feeParking)extras.push('Parking : '+a.feeParking+' €');if(a.feeGuide)extras.push('Guide : '+a.feeGuide+' €');if(a.feeOther)extras.push((a.feeOtherLabel||'Autres frais')+' : '+a.feeOther+' €');
+   add('budget','💳','Frais complémentaires',extras.map(x=>'<p>'+esc(x)+'</p>').join(''),extras.join(' · '));
+  }
+  const siren=!locked&&a.alert?'<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>':'';
+  return '<article class="activity" id="guide-activity-'+esc(a.id||index)+'" style="--cat-color:'+esc(dayColor)+';--cat-tag-color:'+esc(colors[cat]||colors.autre)+'"><header class="activity-top">'+(cat==='info'?'':'<span class="activity-number">'+(index+1)+'</span>')+'<span class="activity-icon'+(cat==='info'?' info-icon':'')+'">'+icon+'</span><div style="flex:1;min-width:0"><div class="activity-title">'+esc(shownTitle)+' '+siren+'</div>'+(locked?'':'<span class="activity-cat">'+esc(category)+'</span>')+'</div></header>'+(summary.length?'<div class="activity-quickmeta act-summary">'+summary.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+(sections.length?'<div class="activity-controls-row"><div class="activity-actions"></div></div><div class="secs">'+sections.join('')+'</div>':'')+'</article>';
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
