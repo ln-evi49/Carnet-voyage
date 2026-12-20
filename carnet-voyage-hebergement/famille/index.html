@@ -2645,6 +2645,39 @@ body[data-view="journee"] #journee-page{
 
 
 
+
+<style id="dark-mode-activity-two-details">
+/* Détails de l’activité : fond sombre et texte clair, y compris les informations pratiques. */
+:root[data-theme="dark"] #journee-page-content .journey-card,
+:root[data-theme="dark"] #journee-page-content .journey-card-body,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks .editorial-practical,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks .editorial-practical>div,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks .story-copy,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks .guide-pro-section,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks .guide-pro-section>div,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks .david-costs{
+ background:#342b40!important;background-color:#342b40!important;color:#f4eef9!important;
+ border-color:#655273!important;box-shadow:none!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks :is(p,span,small,strong,b,summary,div,a){color:#f4eef9!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-blocks a{background:#40334e!important;border-color:#9474ae!important}
+@media(prefers-color-scheme:dark){
+:root[data-theme="system"] #journee-page-content .journey-card,
+:root[data-theme="system"] #journee-page-content .journey-card-body,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks .editorial-practical,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks .editorial-practical>div,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks .story-copy,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks .guide-pro-section,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks .guide-pro-section>div,
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks .david-costs{
+ background:#342b40!important;background-color:#342b40!important;color:#f4eef9!important;border-color:#655273!important;box-shadow:none!important;
+}
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks :is(p,span,small,strong,b,summary,div,a){color:#f4eef9!important}
+:root[data-theme="system"] #journee-page-content .guide-carnet-blocks a{background:#40334e!important;border-color:#9474ae!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
