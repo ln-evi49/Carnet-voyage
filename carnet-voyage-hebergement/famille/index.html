@@ -3851,6 +3851,16 @@ function renderRealFirstDay(day){
  return out;
 }
 
+function renderNextDepartureBlock(day){
+ const nextDepartureText=guideShareOn(day,'nextDeparture')?plainCarnetText(day.nextDeparture):'';
+ const nextInfoText=guideShareOn(day,'nextInfo')?plainCarnetText(day.nextInfo):'';
+ const showSteps=guideShareOn(day,'steps')&&day.steps!==undefined;
+ if(!nextDepartureText&&!nextInfoText&&!showSteps)return '';
+ const weward=showSteps?'<a class="guide-weward-shortcut" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard pour valider les pas" title="Ouvrir WeWard"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard"></a>':'';
+ const stepText=showSteps&&Number(day.steps)>0?'<div class="next-departure-steps">👣 '+Number(day.steps).toLocaleString('fr-FR')+' pas aujourd’hui</div>':'';
+ return '<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span>'+(nextDepartureText?'<strong>'+renderCarnetText(day.nextDeparture)+'</strong>':'')+weward+'</div>'+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+stepText+'</section>';
+}
+
 function daySummary(d){return [d.departure?'Départ '+plainCarnetText(d.departure):'',d.region?regionLabel(d.region):''].filter(Boolean).join(' · ')||'Programme de la journée';}
 
 let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0,globalDayMarkers={};
@@ -4453,6 +4463,7 @@ function renderDay(index){
  let html='<header class="programme-dayhead carnet-guide-dayhead" style="--day-title-color:'+dayTitleColor+'"><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(dayDateLabel)+'</p></header>';
  html+=renderGuideDayStats(day);
  html+=renderCarnetStyleActivities(day);
+ html+=renderNextDepartureBlock(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  html+='<div class="dayfi-day-shortcut-wrap"><button type="button" class="dayfi-day-shortcut" id="open-current-dayfi">✨ Accéder au DAY’FI de cette journée <span aria-hidden="true">→</span></button></div>';
  content.innerHTML=html;
