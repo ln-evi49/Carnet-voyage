@@ -2633,6 +2633,13 @@ function renderDay(index){
   const date=parseDate(d.date);const unlockDate=date?new Date(date.getTime()-86400000):null;
   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(profile==='soline'&&unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
  }
+ // Ouvrir la journée dans la page du guide, sans iframe ni interface du carnet.
+ currentView='journee';document.body.dataset.view='journee';
+ document.querySelectorAll('.bottom-tab').forEach(button=>button.classList.toggle('active',button.id==='tab-programme'));
+ const dayPage=document.getElementById('journee-page-content');
+ if(dayPage&&content&&content.parentElement!==dayPage)dayPage.appendChild(content);
+ window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+
  const day={...d,sourceDay:d};
  const selectedPalette=document.documentElement.dataset.palette||'guide';
  const dayTitleColor=selectedPalette==='carnet'?carnetDayColor(d,index):(palettePresets[selectedPalette]||palettePresets.guide)[index%(palettePresets[selectedPalette]||palettePresets.guide).length];
