@@ -2686,13 +2686,18 @@ function loadFamilyGuideDesignControls(){
  const adultCode=document.getElementById('familyGuideAdultCode');if(adultCode)adultCode.value=String(state.familyGuideAdultCode||'');
  const d=getFamilyGuideDesign();
  Object.entries({Primary:d.primary,Accent:d.accent,Paper:d.paper,Card:d.card,Ink:d.ink}).forEach(([k,v])=>{const el=document.getElementById('familyDesign'+k);if(el)el.value=v;});
- document.getElementById('familyDesignHeading').value=d.heading;
- document.getElementById('familyDesignBody').value=d.body;
- document.getElementById('familyDesignRadius').value=d.radius;
+ const heading=document.getElementById('familyDesignHeading');if(heading)heading.value=d.heading;
+ const body=document.getElementById('familyDesignBody');if(body)body.value=d.body;
+ const radius=document.getElementById('familyDesignRadius');if(radius)radius.value=d.radius;
  updateFamilyGuideDesignPreview();
 }
 function readFamilyGuideDesignControls(){
- return {primary:document.getElementById('familyDesignPrimary').value,accent:document.getElementById('familyDesignAccent').value,paper:document.getElementById('familyDesignPaper').value,card:document.getElementById('familyDesignCard').value,ink:document.getElementById('familyDesignInk').value,heading:document.getElementById('familyDesignHeading').value,body:document.getElementById('familyDesignBody').value,radius:Math.max(8,Math.min(32,Number(document.getElementById('familyDesignRadius').value)||22))};
+ const ids=['Primary','Accent','Paper','Card','Ink','Heading','Body','Radius'];
+ const controls=ids.map(id=>document.getElementById('familyDesign'+id));
+ // Les anciens contrôles de personnalisation ont été retirés de cette fenêtre.
+ // Dans ce cas, conserver les réglages déjà enregistrés plutôt que lire des éléments absents.
+ if(controls.some(el=>!el))return getFamilyGuideDesign();
+ return {primary:controls[0].value,accent:controls[1].value,paper:controls[2].value,card:controls[3].value,ink:controls[4].value,heading:controls[5].value,body:controls[6].value,radius:Math.max(8,Math.min(32,Number(controls[7].value)||22))};
 }
 function updateFamilyGuideDesignPreview(){
  const d=readFamilyGuideDesignControls(),outer=document.getElementById('familyDesignPreview'),hero=document.getElementById('familyDesignPreviewHero'),card=document.getElementById('familyDesignPreviewCard'),title=document.getElementById('familyDesignPreviewTitle');
