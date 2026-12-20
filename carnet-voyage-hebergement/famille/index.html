@@ -2468,6 +2468,8 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
   if(currentView!=='voyage'){setActiveTab('voyage');return;}
  });
  const programmePageList=document.getElementById('programme-page-list');
+// Un seul gestionnaire délégué : l'index vient toujours du bouton réellement touché.
+programmePageList?.addEventListener('click',event=>{const button=event.target.closest('[data-quick-day]');if(!button||!programmePageList.contains(button))return;const selectedIndex=Number(button.dataset.quickDay);if(!Number.isInteger(selectedIndex)||!canOpen(selectedIndex))return;activeDay=selectedIndex;if(profile==='helene'||profile==='david')renderDay(selectedIndex);else setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});});
  const dayfiPage=document.getElementById('dayfi-page'),dayfiContent=document.getElementById('dayfi-content'),settingsPage=document.getElementById('settings-page');
  const PROGRAMME_SIM_KEY='familyGuideProgrammeDateSimulation:'+profile+':'+shareId;
 
@@ -2600,7 +2602,7 @@ function renderProgrammePage(){
    pastButtons.forEach(button=>{button.classList.add('past');pastList.appendChild(button);});
    pastSection.append(heading,pastList);programmePageList.appendChild(pastSection);
   }
-  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){activeDay=index;if(profile==='helene'||profile==='david')renderDay(index);else setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});}}));
+  
  }
  function setActiveTab(name){
   currentView=name;document.body.dataset.view=name;
@@ -4346,18 +4348,19 @@ function renderGuideDayStats(day){
  return '<div class="day-stats-box"><div class="day-stats-title">📋 Récap\' du jour</div><div class="day-stats">'+rows.map(row=>row.replace(/<div class="guide-day-stat">/,'<div class="day-stat">')).join('')+'</div></div>';
 }
 function renderDay(index){
+ const requestedIndex=Number(index);
+ if(!Number.isInteger(requestedIndex)||!trip||!Array.isArray(trip.days)||requestedIndex<0||requestedIndex>=trip.days.length)return;
+ index=requestedIndex;
  stopGuideSpeech();
  if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
- activeDay=index;
- renderNav();
-
- if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
- activeDay=index;content.classList.toggle('carnet-day-layout',profile==='helene'||profile==='david');renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
  const d=trip.days[index];
  if(!canOpen(index)){
   const date=parseDate(d.date);const unlockDate=date?new Date(date.getTime()-86400000):null;
   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(profile==='soline'&&unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
  }
+ activeDay=index;
+ content.classList.toggle('carnet-day-layout',profile==='helene'||profile==='david');
+ renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
  // Ouvrir la journée dans la page du guide, sans iframe ni interface du carnet.
  currentView='journee';document.body.dataset.view='journee';
  document.querySelectorAll('.bottom-tab').forEach(button=>button.classList.toggle('active',button.id==='tab-programme'));
