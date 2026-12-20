@@ -3342,7 +3342,7 @@ let guideAppearanceDraft=null;
 function readGuideAppearanceSnapshot(){return {theme:document.documentElement.dataset.theme||savedTheme,palette:document.documentElement.dataset.palette||savedPalette,design:readGuidePersonalDesign()};}
 function writeGuideDesignControls(d){const h=document.getElementById('guide-font-heading'),b=document.getElementById('guide-font-body');if(h)h.value=d.heading;if(b)b.value=d.body;['primary','accent','paper','card','ink'].forEach(k=>{const el=document.getElementById('guide-color-'+k);if(el)el.value=d[k];});}
 function beginGuideAppearanceDraft(){guideAppearanceDraft=readGuideAppearanceSnapshot();const status=document.getElementById('guide-appearance-status');if(status)status.textContent='Les modifications ne seront conservées qu’après validation.';const button=document.getElementById('settings-apply');if(button){button.textContent='Valider les changements';button.setAttribute('aria-label','Valider les changements d’apparence');}}
-function previewGuideAppearance(){applyGuidePersonalDesign(false);}
+function previewGuideAppearance(){if(!guideAppearanceDraft)beginGuideAppearanceDraft();applyGuidePersonalDesign(false);const status=document.getElementById('guide-appearance-status');if(status)status.textContent='Aperçu temporaire : valide pour conserver, ou fais Retour pour annuler.';const button=document.getElementById('settings-apply');if(button){button.textContent='Valider les changements';button.setAttribute('aria-label','Valider les changements d’apparence');}}
 function cancelGuideAppearanceDraft(){if(!guideAppearanceDraft)return;const d=guideAppearanceDraft;applyTheme(d.theme,false);applyPalette(d.palette,false);writeGuideDesignControls(d.design);applyGuidePersonalDesign(false);guideAppearanceDraft=null;const status=document.getElementById('guide-appearance-status');if(status)status.textContent='Modifications annulées. L’apparence précédente est restaurée.';const button=document.getElementById('settings-apply');if(button){button.textContent='Valider les changements';button.setAttribute('aria-label','Valider les changements d’apparence');}}
 function loadGuidePersonalDesign(){
  const d=readGuidePersonalDesign();writeGuideDesignControls(d);applyGuidePersonalDesign(false);
@@ -3359,7 +3359,7 @@ document.getElementById('settings-apply').addEventListener('click',()=>{
  applyTheme(themeChoice.value,true);
  applyPalette(paletteChoice.value,true);
  applyGuidePersonalDesign(true);
- savedTheme=themeChoice.value;savedPalette=paletteChoice.value;guideAppearanceDraft=null;
+ savedTheme=themeChoice.value;savedPalette=paletteChoice.value;guideAppearanceDraft=readGuideAppearanceSnapshot();
  const status=document.getElementById('guide-appearance-status');if(status)status.textContent='✓ Apparence enregistrée sur cet appareil.';
  const button=document.getElementById('settings-apply');if(button){button.textContent='Apparence enregistrée ✓';button.setAttribute('aria-label','Apparence enregistrée');}
 });
