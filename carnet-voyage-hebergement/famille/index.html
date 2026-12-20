@@ -1209,8 +1209,9 @@ body[data-view="voyage"] #day-content{display:none!important}
 .next-departure-block{margin-top:22px!important;padding:16px!important;border:1.5px dashed #c5a6df!important;border-radius:18px!important;background:linear-gradient(135deg,rgba(216,189,240,.20),rgba(242,184,213,.14))!important}
 .next-departure-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .next-departure-heading>span{font-weight:800;color:var(--ink,#30263b)}
-.guide-weward-shortcut{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;overflow:hidden;background:#ff732b;box-shadow:0 2px 6px #0002}
-.guide-weward-shortcut img{display:block;width:100%;height:100%;object-fit:cover}.guide-weward-mark{display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-size:23px;font-weight:1000;letter-spacing:-2px;font-family:Arial,sans-serif;text-shadow:0 1px 2px #8e3b13}
+.guide-weward-shortcut{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;margin-left:auto;border-radius:9px;overflow:hidden;background:#ff732b;box-shadow:0 2px 6px #0002}
+.guide-weward-shortcut img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.next-departure-heading>strong{font-size:1rem;color:var(--ink,#30263b)}.next-departure-steps{margin-top:8px;font-size:.82rem;color:var(--muted,#756b7d)}
 .next-departure-info{margin-top:9px;padding-top:9px;border-top:1px solid rgba(130,100,150,.25)}
 :root[data-theme="dark"] .next-departure-block{background:#30283a!important;border-color:#9474ae!important}
 :root[data-theme="dark"] .next-departure-heading>span{color:#f4eef9!important}
@@ -1223,7 +1224,6 @@ body[data-view="voyage"] #day-content{display:none!important}
 </style>
 <style id="guide-weward-steps-style">
 .guide-day-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.guide-weward-steps{width:30px;height:30px;flex:0 0 30px;margin:0!important;border-radius:8px}
 </style>
 </head>
 <body>
@@ -2034,7 +2034,11 @@ function renderRealFirstDay(day){
   out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
  });
  const nextDepartureText=guideShareOn(day,'nextDeparture')?plainCarnetText(day.nextDeparture):'',nextInfoText=guideShareOn(day,'nextInfo')?plainCarnetText(day.nextInfo):'';
- if(nextDepartureText||nextInfoText)out+='<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span></div>'+(nextDepartureText?'<div>'+renderCarnetText(day.nextDeparture)+'</div>':'')+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+'</section>';
+ if(nextDepartureText||nextInfoText||(guideShareOn(day,'steps')&&day.steps!==undefined)){
+  const weward=guideShareOn(day,'steps')?'<a class="guide-weward-shortcut" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard pour valider les pas" title="Ouvrir WeWard"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/01/0a/bd010ac7-762f-127b-52c4-dfb99e788d07/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/1200x630wa.png" alt="WeWard"></a>':'';
+  const stepText=guideShareOn(day,'steps')&&Number(day.steps)>0?'<div class="next-departure-steps">👣 '+Number(day.steps).toLocaleString('fr-FR')+' pas aujourd’hui</div>':'';
+  out+='<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span>'+(nextDepartureText?'<strong>'+renderCarnetText(day.nextDeparture)+'</strong>':'')+weward+'</div>'+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+stepText+'</section>';
+ }
  return out;
 }
 
@@ -2603,7 +2607,7 @@ function renderGuideDayStats(day){
  const transit=[guideFormatMinutes(transitMinutes),guideFormatDistance(transitMeters)].filter(Boolean).join(' · ');if(transit)rows.push('<div class="guide-day-stat">🚌 <strong>Transports : '+esc(transit)+'</strong></div>');
  const totalMin=Object.values(expenses).reduce((sum,x)=>sum+x.min,0),totalMax=Object.values(expenses).reduce((sum,x)=>sum+x.max,0);
  if(showPrices&&(totalMin>0||totalMax>0)){const details=[];[['hebergement','Hébergements'],['activites','Activités'],['transport','Transport'],['repas','Repas']].forEach(([key,label])=>{const e=expenses[key];if(e.min>0||e.max>0){const perNight=key==='hebergement'&&e.nights?' <small>('+guideFormatBudget({min:e.min/e.nights,max:e.max/e.nights})+'/nuit · '+e.nights+' nuit'+(e.nights>1?'s':'')+')</small>':'';details.push(label+' : '+guideFormatBudget(e)+perNight);}});rows.push('<div class="guide-day-stat">💶 <strong>Dépenses : '+guideFormatBudget({min:totalMin,max:totalMax})+'</strong><br><small>Dont '+details.join(' · ')+'</small></div>');}
- if(day.weather&&guideShareOn(day,'weather'))rows.push('<div class="guide-day-stat">🌤️ '+esc(day.weather)+'</div>');if(guideShareOn(day,'steps'))rows.push('<div class="guide-day-stat guide-day-steps">'+(Number(day.steps)>0?'<strong>👣 '+Number(day.steps).toLocaleString('fr-FR')+' pas · </strong>':'<strong>👣 Valider mes pas · </strong>')+'<a class="guide-weward-shortcut guide-weward-steps" href="intent://#Intent;scheme=weward;package=com.weward;end" aria-label="Ouvrir WeWard pour valider mes pas" title="Ouvrir WeWard pour valider mes pas"><span class="guide-weward-mark" aria-hidden="true">W</span></a></div>');
+ if(day.weather&&guideShareOn(day,'weather'))rows.push('<div class="guide-day-stat">🌤️ '+esc(day.weather)+'</div>');
  return rows.length?'<section class="guide-day-stats"><h3>📋 Récap’ du jour</h3><div class="guide-day-stats-grid">'+rows.join('')+'</div></section>':'';
 }
 function renderDay(index){
