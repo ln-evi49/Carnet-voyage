@@ -2236,26 +2236,26 @@ body[data-view="voyage"] #day-content{display:none!important}
 #journee-page-content .guide-carnet-activities .sec-head{padding-top:6px!important;padding-bottom:6px!important;line-height:1.3!important}
 #journee-page-content .guide-carnet-activities .sec.open .sec-inner{padding-bottom:7px!important}
 
-/* Espacement uniforme entre tous les blocs d'une journée : en-tête, récapitulatif et activités. */
-#journee-page-content{
+/* Espacement uniforme : les blocs sont dans #day-content, déplacé dans #journee-page-content. */
+#journee-page-content>#day-content{
  display:flex!important;
  flex-direction:column!important;
  gap:10px!important;
 }
-#journee-page-content>.programme-dayhead,
-#journee-page-content>.day-stats-box,
-#journee-page-content>.guide-carnet-activities,
-#journee-page-content>.quiz{
+#journee-page-content>#day-content>.programme-dayhead,
+#journee-page-content>#day-content>.day-stats-box,
+#journee-page-content>#day-content>.guide-carnet-activities,
+#journee-page-content>#day-content>.quiz{
  margin:0!important;
 }
-#journee-page-content>.programme-dayhead{padding:10px 2px 0!important;}
-#journee-page-content>.guide-carnet-activities{
+#journee-page-content>#day-content>.programme-dayhead{padding:10px 2px 0!important;}
+#journee-page-content>#day-content>.guide-carnet-activities{
  display:flex!important;
  flex-direction:column!important;
  gap:10px!important;
 }
-#journee-page-content>.guide-carnet-activities>.activity,
-#journee-page-content>.guide-carnet-activities>.activity+.activity{
+#journee-page-content>#day-content>.guide-carnet-activities>.activity,
+#journee-page-content>#day-content>.guide-carnet-activities>.activity+.activity{
  margin:0!important;
 }
 
