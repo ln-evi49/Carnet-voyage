@@ -30,35 +30,6 @@
     --title-font:var(--body-font);
     --body-font:"Winky Rough","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   }
-  html.carnet-readonly body{padding-bottom:24px;}
-  html.carnet-readonly .side-menu-settings,
-  html.carnet-readonly .side-menu-mode,
-  html.carnet-readonly button[onclick*="openFamilyPublicationPreview"],
-  html.carnet-readonly button[onclick*="restore"]{display:none!important;}
-  html.carnet-readonly .trip-cover-control,
-  html.carnet-readonly .backup-row,
-  html.carnet-readonly .add-day-btn,
-  html.carnet-readonly .day-header-actions,
-  html.carnet-readonly .day-pdf-actions,
-  html.carnet-readonly .add-activity-btn,
-  html.carnet-readonly .activity-actions,
-  html.carnet-readonly .option-head button,
-  html.carnet-readonly #sideMenuTrips,
-  html.carnet-readonly .activity-editor-trigger,
-  html.carnet-readonly .edit-control{display:none!important;}
-  html.carnet-readonly .activity-controls-row{justify-content:flex-end!important;}
-  html.carnet-readonly .activity-controls-row .sec-toolbar{display:flex!important;}
-  html.carnet-readonly .day-photos-add,
-  html.carnet-readonly .day-photo-remove,
-  html.carnet-readonly .day-photo-local-btn,
-  html.carnet-readonly .day-photo-search-row,
-  html.carnet-readonly .backup-btn,
-  html.carnet-readonly .option-pick,
-  html.carnet-readonly .sec-speak{display:none!important;}
-  html.carnet-readonly .region-info-field{pointer-events:none;border-color:transparent!important;background:transparent!important;resize:none;}
-  html.carnet-readonly input,
-  html.carnet-readonly textarea,
-  html.carnet-readonly [contenteditable="true"]{pointer-events:none;}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
@@ -2355,43 +2326,7 @@ function renderDayColorPicker(){
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-const carnetReadOnlyParams=new URLSearchParams(location.search);
-const carnetReadOnlyMode=carnetReadOnlyParams.get('role')==='helene'&&/^[a-f0-9]{48}$/i.test(carnetReadOnlyParams.get('id')||'');
-if(carnetReadOnlyMode){
-  document.documentElement.classList.add('carnet-readonly');
-  document.addEventListener('click',function(event){
-    const button=event.target&&event.target.closest?event.target.closest('button'):null;
-    if(!button)return;
-    const action=String(button.getAttribute('onclick')||'');
-    if(/open(?:Edit|New)|delete(?:Day|Activity)|duplicateActivity|moveActivity|newTrip|switchTrip|remove|add(?:Day|Activity)/i.test(action)){
-      event.preventDefault();event.stopImmediatePropagation();
-    }
-  },true);
-}
 function loadState(){
-  if(carnetReadOnlyMode){
-    (async()=>{
-      try{
-        const id=carnetReadOnlyParams.get('id'),config=window.FIREBASE_CONFIG;
-        if(!config)throw new Error('Configuration de lecture indisponible.');
-        const base='https://www.gstatic.com/firebasejs/10.12.2/';
-        const [appMod,dbMod]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js')]);
-        const app=appMod.getApps().find(a=>a.name==='carnetReadonly')||appMod.initializeApp(config,'carnetReadonly');
-        const snap=await dbMod.getDoc(dbMod.doc(dbMod.getFirestore(app),'familyGuidesDavid',id));
-        if(!snap.exists())throw new Error('Ce guide n’existe plus ou le lien est incorrect.');
-        const payload=snap.data().payload;
-        if(typeof payload!=='string')throw new Error('Données du guide illisibles.');
-        const published=JSON.parse(payload);
-        if(!published||!Array.isArray(published.days)||!published.days.length)throw new Error('Aucune journée publiée dans ce guide.');
-        state=published;activeDayId='__cover__';currentView='home';activeRegionId='';
-        document.title=(state.tripName||'Carnet de voyage')+' – Guide Hélène';
-        render();
-      }catch(error){
-        document.body.innerHTML='<main style="max-width:560px;margin:12vh auto;padding:24px;font:16px system-ui;color:#30354B;background:#F6F5FA;border-radius:18px"><h2>Guide momentanément indisponible</h2><p>'+String(error&&error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>Vérifie ta connexion puis réessaie.</p></main>';
-      }
-    })();
-    return;
-  }
   try{
     const raw=localStorage.getItem('trip-data-v2');if(raw)state=Object.assign(state,JSON.parse(raw));
   }catch(e){}
@@ -2477,7 +2412,6 @@ function removeLegacySurpriseQuizzes(){
   }));
 }
 function saveState(){
-  if(carnetReadOnlyMode)return;
   removeLegacySurpriseQuizzes();
   deferredRemote = null; // une modification locale l'emporte sur une mise à jour distante en attente
   try{
@@ -5764,7 +5698,7 @@ document.addEventListener('toggle', event=>{
 window.getFamilyPrivateState = function(){ return state; };
 initRichEditors();
 loadState();
-if(!carnetReadOnlyMode)refreshAllDayWeather();
+refreshAllDayWeather();
 // Entrée d'historique initiale : le bouton Retour reste dans le carnet dès l'écran d'accueil.
 pushCarnetViewState();
 updateSyncUi();
@@ -5774,9 +5708,6 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
 }
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
-<script>
-if(new URLSearchParams(location.search).get("role")==="helene"){const syncScript=document.querySelector('script[type="module"][src="sync.js"]');if(syncScript)syncScript.remove();const pubScript=document.querySelector('script[src*="famille/publication.js"]');if(pubScript)pubScript.remove();}
-</script>
 <script type="module" src="sync.js"></script>
 </body>
 </html>
