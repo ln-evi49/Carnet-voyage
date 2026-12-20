@@ -2621,6 +2621,26 @@ function renderProgrammePage(){
  function syncDayfiPage(){
   if(!dayfiContent||!trip||!Array.isArray(trip.days))return;
   dayfiContent.innerHTML='';
+  if(dayfiDetailOpen){
+   const day=trip.days[activeDay];
+   const back=document.createElement('button');back.type='button';back.className='journee-back dayfi-detail-back';back.textContent='← Retour aux journées DAY’FI';
+   back.addEventListener('click',()=>{dayfiDetailOpen=false;setActiveTab('dayfi');});
+   dayfiContent.appendChild(back);
+   const heading=document.createElement('div');heading.className='dayfi-page-heading';
+   heading.innerHTML='<span>LE DÉFI DU VOYAGE · JOUR '+(activeDay+1)+'</span><h2>'+esc(day.title||('Journée '+(activeDay+1)))+'</h2><p>'+esc(formatDayDate(day.date))+'</p>';
+   dayfiContent.appendChild(heading);
+   if(!canOpen(activeDay)){
+    const date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null;
+    const note=document.createElement('div');note.className='dayfi-empty';
+    note.textContent=profile==='soline'&&unlockDate?'Cette journée sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY’FI obligatoire des journées précédentes doit d’abord être validé.';
+    dayfiContent.appendChild(note);
+   }else{
+    const challenge=content.querySelector('.gate');
+    if(challenge)dayfiContent.appendChild(challenge);
+    else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY’FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY’FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
+   }
+   return;
+  }
   const selector=document.createElement('div');selector.className='dayfi-all-days';
   selector.innerHTML='<h2>À toi de jouer ! ✨</h2><p>Chaque carte est une petite aventure. Choisis ton DAY\'FI !</p>';
   const list=document.createElement('div');list.className='dayfi-day-list';
@@ -2639,18 +2659,9 @@ function renderProgrammePage(){
    button.innerHTML='<span class="dayfi-day-art">'+dayIcon+'</span><span class="dayfi-day-number">J'+String(index+1).padStart(2,'0')+'</span><span class="dayfi-day-copy"><strong>'+esc(day.title||('Journée '+(index+1)))+'</strong><small>'+esc(formatDayDate(day.date))+'</small></span><span class="dayfi-day-status">'+status+'</span>';
    button.addEventListener('click',()=>{
     activeDay=index;
+    dayfiDetailOpen=true;
+    if(canOpen(index))renderDay(index);
     setActiveTab('dayfi');
-    if(!canOpen(index)){
-     const date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null;
-     const note=dayfiContent.querySelector('.dayfi-empty');
-     if(note)note.textContent=profile==='soline'&&unlockDate?'Cette journée sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY’FI obligatoire des journées précédentes doit d’abord être validé.';
-     window.scrollTo({top:0,behavior:'smooth'});
-     return;
-    }
-    renderDay(index);
-    currentView='dayfi';document.body.dataset.view='dayfi';
-    document.querySelectorAll('.bottom-tab').forEach(tab=>tab.classList.toggle('active',tab.id==='tab-dayfi'));
-    syncDayfiPage();
     window.scrollTo({top:0,behavior:'smooth'});
    });
    list.appendChild(button);
@@ -2823,6 +2834,7 @@ document.getElementById('settings-apply').addEventListener('click',()=>{
  settingsPanel.hidden=true;
 });
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
+let dayfiDetailOpen=false;
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
 let dayButtons=[];
