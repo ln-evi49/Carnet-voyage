@@ -5185,4 +5185,22 @@ if(offlineSaveButton)offlineSaveButton.addEventListener('click',saveGuideForOffl
 
 loadGuide();
 </script>
+
+<style id="dark-mode-option-badge-fix">
+/* Badge « Option (non comptée) » : contraste adapté au thème sombre. */
+:root[data-theme="dark"] #journee-page-content .option-badge{
+  color:#ffe5a6!important;
+  background:#493b22!important;
+  border:1px solid #80652f!important;
+  -webkit-text-fill-color:#ffe5a6!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .option-badge{
+    color:#ffe5a6!important;
+    background:#493b22!important;
+    border:1px solid #80652f!important;
+    -webkit-text-fill-color:#ffe5a6!important;
+  }
+}
+</style>
 </body></html>
