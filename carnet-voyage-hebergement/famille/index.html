@@ -4239,11 +4239,14 @@ async function renderAirMap(rows){
 }
 let airMapInstance=null;
 function airJourneyViewedKey(){return 'familyGuideAirJourneyViewed:'+profile+':'+shareId;}
+// Marge de sécurité : on conserve les informations de chaque trajet
+// pendant 3 heures après l'heure d'arrivée prévue, pour absorber les retards.
+const AIR_JOURNEY_ARRIVAL_GRACE_MS=3*60*60*1000;
 function airJourneyHasArrived(rows){
  const timed=rows.map(row=>flightTimes(row)).filter(times=>times.end);
  if(!timed.length)return false;
  const finalArrival=Math.max(...timed.map(times=>times.end));
- return Date.now()>=finalArrival;
+ return Date.now()>=finalArrival+AIR_JOURNEY_ARRIVAL_GRACE_MS;
 }
 function renderAirJourney(){
  const panel=document.getElementById('air-journey-panel');if(!panel)return;
@@ -4252,7 +4255,7 @@ function renderAirJourney(){
  const arrived=airJourneyHasArrived(rows);
  let alreadyViewed=false;
  try{alreadyViewed=localStorage.getItem(airJourneyViewedKey())==='1';}catch(e){}
- if(arrived&&alreadyViewed){panel.hidden=true;return;}
+ if(arrived){panel.hidden=true;return;}
  panel.hidden=false;
  let plottedCardIndex=0;
  const cards=rows.map(row=>{
