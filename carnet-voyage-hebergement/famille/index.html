@@ -1239,12 +1239,17 @@ body[data-view="voyage"] #day-content{display:none!important}
 #day-content.carnet-day-layout .adult-carnet-activity-copy>span{font-size:12px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #day-content.carnet-day-layout .adult-carnet-chevron{font-size:22px;color:var(--lav-dark)}
 #day-content.carnet-day-layout .adult-carnet-option-label{padding:5px 8px 0;font-size:11px;font-weight:800;color:var(--muted)}
+#day-content.carnet-day-layout .adult-carnet-detail[hidden]{display:none}
+#day-content.carnet-day-layout .adult-carnet-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--ink)}
+#day-content.carnet-day-layout .adult-carnet-detail-head strong{min-width:0;overflow-wrap:anywhere;font-size:15px}
+#day-content.carnet-day-layout .adult-carnet-back{flex:none;border:1px solid var(--lav-dark);border-radius:9px;padding:7px 10px;background:color-mix(in srgb,var(--lav) 28%,var(--paper-raised));color:var(--lav-dark);font:700 12px var(--font-body);cursor:pointer}
 #day-content.carnet-day-layout .adult-carnet-detail{min-width:0;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper-raised);box-shadow:0 3px 12px rgba(48,53,75,.08)}
 #day-content.carnet-day-layout .adult-carnet-detail .journey-stop{display:block;padding:0;margin:0}
 #day-content.carnet-day-layout .adult-carnet-detail .journey-rail{display:none}
 #day-content.carnet-day-layout .adult-carnet-detail .journey-card{display:flex;flex-direction:column;border:0;box-shadow:none;background:transparent}
 #day-content.carnet-day-layout .adult-carnet-detail .editorial-image img{width:100%;max-height:250px;object-fit:cover}
 #day-content.carnet-day-layout .adult-carnet-detail .journey-card-body{padding:14px 5px}
+@media(max-width:759px){#day-content.carnet-day-layout .adult-carnet-layout.has-selection .adult-carnet-list{display:none}}
 @media(min-width:760px){#day-content.carnet-day-layout .adult-carnet-layout{grid-template-columns:minmax(260px,.85fr) minmax(0,1.4fr);align-items:start}#day-content.carnet-day-layout .adult-carnet-list{position:sticky;top:10px;max-height:72vh;overflow-y:auto;padding-right:3px}#day-content.carnet-day-layout .adult-carnet-detail{position:sticky;top:10px;max-height:78vh;overflow-y:auto}}
 @media(max-width:390px){#day-content.carnet-day-layout .adult-carnet-activity>img,#day-content.carnet-day-layout .adult-carnet-placeholder{width:82px;height:78px;flex-basis:82px}}
 </style>
@@ -2686,7 +2691,7 @@ function renderDay(index){
    const heading=content.querySelector('.journey-heading');
    const layout=document.createElement('div');layout.className='adult-carnet-layout';
    const list=document.createElement('nav');list.className='adult-carnet-list';list.setAttribute('aria-label','Étapes de la journée');
-   const detail=document.createElement('section');detail.className='adult-carnet-detail';
+   const detail=document.createElement('section');detail.className='adult-carnet-detail';detail.hidden=true;
    const templates=[];
    activityNodes.forEach((card,i)=>{
     const optionGroup=card.dataset.optionGroup||'';
@@ -2707,7 +2712,6 @@ function renderDay(index){
     const chevron=document.createElement('span');chevron.className='adult-carnet-chevron';chevron.textContent='›';button.append(copy,chevron);list.appendChild(button);
     templates.push(card.outerHTML);
    });
-   const first=activityNodes[0];detail.innerHTML=templates[0];
    layout.append(list,detail);
    const insertAfter=heading||activityNodes[0].parentElement;
    if(heading)heading.insertAdjacentElement('afterend',layout);else content.insertBefore(layout,activityNodes[0]);
@@ -2715,10 +2719,17 @@ function renderDay(index){
    list.querySelectorAll('[data-adult-activity]').forEach(button=>button.addEventListener('click',()=>{
     const selected=Number(button.dataset.adultActivity);
     list.querySelectorAll('[data-adult-activity]').forEach((item,i)=>item.setAttribute('aria-pressed',i===selected?'true':'false'));
-    detail.innerHTML=templates[selected]||'';
+    detail.hidden=false;layout.classList.add('has-selection');
+    const chosen=activityNodes[selected];
+    const heading=document.createElement('div');heading.className='adult-carnet-detail-head';
+    const title=document.createElement('strong');title.textContent=chosen?.querySelector('.journey-card h4')?.textContent||'Détail de l’étape';
+    const back=document.createElement('button');back.type='button';back.className='adult-carnet-back';back.textContent='← Retour à la liste';
+    back.addEventListener('click',()=>{layout.classList.remove('has-selection');detail.hidden=true;list.querySelectorAll('[data-adult-activity]').forEach(item=>item.setAttribute('aria-pressed','false'));});
+    heading.append(title,back);
+    detail.innerHTML='';detail.appendChild(heading);
+    const article=document.createElement('div');article.innerHTML=templates[selected]||'';detail.appendChild(article);
     detail.querySelectorAll('.culture-speak').forEach(speak=>speak.addEventListener('click',()=>toggleGuideSpeech(speak.dataset.speakActivity)));
    }));
-   list.querySelector('[data-adult-activity="0"]')?.setAttribute('aria-pressed','true');
   }
  }
  content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
