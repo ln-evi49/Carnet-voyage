@@ -473,7 +473,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .guide-walk-frieze:after{z-index:3!important}
 .guide-cloud-frieze:before,.guide-walk-frieze:before{z-index:1!important}
 .guide-cloud-shadow,.guide-walk-shadow{z-index:0!important}
-</style>
+.stage-description{display:block;margin-top:7px;color:var(--muted);font-size:.78rem;line-height:1.35;font-style:normal;text-align:left;white-space:normal}</style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
 .daynav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}
@@ -2481,7 +2481,8 @@ function buildOverview(){
   const days=trip.days.filter(d=>regionKey(d.region)===region.id);
   const dates=days.map(d=>d.date).filter(Boolean);
   const count=days.length?days.length+' journée'+(days.length>1?'s':''):'Journées à compléter';
-  return '<button type="button" class="stage-card'+(i===0?' selected':'')+'" data-region="'+esc(region.id)+'"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small><em>'+esc(dates.length?dates[0]:'')+'</em></button>';
+  const regionDescription=trip.regionInfo&&trip.regionInfo[region.id]&&trip.regionInfo[region.id].description?String(trip.regionInfo[region.id].description).trim():'';
+  return '<button type="button" class="stage-card'+(i===0?' selected':'')+'" data-region="'+esc(region.id)+'"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(region.label)+'</strong><small>'+count+'</small>'+(regionDescription?'<span class="stage-description">'+esc(regionDescription)+'</span>':'')+'<em>'+esc(dates.length?dates[0]:'')+'</em></button>';
  }).join('')||'<p class="muted">Votre itinéraire détaillé est présenté journée par journée ci-dessous.</p>';
  const grid=document.getElementById('stage-grid');
  renderAirJourney();
