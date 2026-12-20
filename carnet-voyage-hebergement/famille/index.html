@@ -2830,6 +2830,34 @@ body[data-view="journee"] #journee-page{
   }
 }
 </style>
+<style id="dark-mode-all-activity-sections-fix">
+/* Les rubriques dépliées des activités reprennent les fonds clairs du carnet :
+   on force ici un fond sombre sur toute la zone, quel que soit le type de rubrique. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-body,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-inner,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-inner > *{
+  background-color:#30283a!important;background-image:none!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-inner *{
+  color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-inner .link-btn{
+  background:#40334e!important;color:#fff!important;border-color:#9474ae!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-inner .parking-badge{
+  background:#49345d!important;color:#fff!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-body,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-inner,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-inner > *{
+  background-color:#30283a!important;background-image:none!important;color:#f4eef9!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-inner *{color:#f4eef9!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-inner .link-btn{background:#40334e!important;color:#fff!important;border-color:#9474ae!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-inner .parking-badge{background:#49345d!important;color:#fff!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
