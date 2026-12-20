@@ -2430,26 +2430,30 @@ body[data-view="journee"] #journee-page{
 
 
 <style id="guide-section-chevron-visibility">
-/* Chevron plier/deplier : pastille sombre permanente, symbole blanc très contrasté. */
-#journee-page-content .guide-carnet-activities .sec-head .sec-chev{
- flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- margin-left:9px!important;border-radius:50%!important;
- background:#49345d!important;border:2px solid #342443!important;
- color:#fff!important;-webkit-text-fill-color:#fff!important;
- font-family:Arial,sans-serif!important;font-size:30px!important;font-weight:900!important;
- line-height:1!important;opacity:1!important;text-shadow:0 1px 2px #21152c!important;
- box-shadow:0 2px 5px #21152c55!important;transform:none!important;
+/* Icône plier/déplier du guide : dessin CSS blanc sur pastille violette, indépendant du thème. */
+.guide-carnet-activities .sec-chev{
+ position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+ margin-left:auto!important;padding:0!important;border-radius:50%!important;
+ background:#49345d!important;background-color:#49345d!important;
+ border:2px solid #342443!important;box-shadow:0 2px 5px #21152c66!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ font-size:0!important;line-height:0!important;opacity:1!important;
 }
-#journee-page-content .guide-carnet-activities .sec.open .sec-head .sec-chev{
- transform:rotate(90deg)!important;background:#30213f!important;
+.guide-carnet-activities .sec-chev::after{
+ content:""!important;display:block!important;width:9px!important;height:9px!important;
+ border-right:3px solid #fff!important;border-top:3px solid #fff!important;
+ transform:rotate(45deg)!important;margin-left:-4px!important;
 }
-#journee-page-content .guide-carnet-activities .sec-head:focus-visible{
- outline:3px solid #8b69ad!important;outline-offset:3px!important;border-radius:10px;
+.guide-carnet-activities .sec.open .sec-chev::after{
+ transform:rotate(135deg)!important;margin-left:0!important;margin-top:-4px!important;
 }
-:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-head .sec-chev,
-:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-head .sec-chev{
- background:#49345d!important;border-color:#c8b3dc!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+.guide-carnet-activities .sec-head:focus-visible{
+ outline:3px solid #a98ac6!important;outline-offset:3px!important;border-radius:10px;
+}
+:root[data-theme="dark"] .guide-carnet-activities .sec-chev,
+:root[data-theme="system"] .guide-carnet-activities .sec-chev{
+ background:#49345d!important;background-color:#49345d!important;border-color:#c8b3dc!important;
 }
 </style>
 
