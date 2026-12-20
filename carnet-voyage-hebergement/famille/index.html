@@ -3464,8 +3464,10 @@ function renderCarnetStyleActivities(day){
  const all=Array.isArray(day.activities)?day.activities:[];
  const visible=all.filter(a=>a&&typeof a==='object'&&(!a.surprise||unlockedSurprises.has(a.id)||isSurpriseTimeUnlocked(day,a)));
  if(!visible.length)return '<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
+ const carnetDayIndex=trip.days.findIndex(item=>item.id===day.id);
+ const exactDayColor=carnetDayColor(day,carnetDayIndex<0?0:carnetDayIndex);
  const cards=visible.map((a,index)=>{
-  const el=renderGuideCopiedActivity(day.id,day.color||'#568F9B',a,index,visible.length,'',day.date,false,index+1);
+  const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length,'',day.date,false,index+1);
   return el.outerHTML;
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
@@ -4196,8 +4198,8 @@ function renderDay(index){
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
 
  const day={...d,sourceDay:d};
- const selectedPalette=document.documentElement.dataset.palette||'guide';
- const dayTitleColor=selectedPalette==='carnet'?carnetDayColor(d,index):(palettePresets[selectedPalette]||palettePresets.guide)[index%(palettePresets[selectedPalette]||palettePresets.guide).length];
+ // La couleur d'une journée doit être identique à celle du carnet, quelle que soit la palette décorative du guide.
+ const dayTitleColor=carnetDayColor(d,index);
  // La couleur doit être héritée par tout le contenu de la journée, notamment le DAY'FI.
  content.style.setProperty('--day-title-color',dayTitleColor);
  const parsedDayDate=parseDate(d.date);
