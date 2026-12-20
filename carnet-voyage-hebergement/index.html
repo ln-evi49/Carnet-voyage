@@ -5752,7 +5752,7 @@ document.addEventListener('toggle', event=>{
 window.getFamilyPrivateState = function(){ return state; };
 initRichEditors();
 loadState();
-refreshAllDayWeather();
+if(!carnetReadOnlyMode)refreshAllDayWeather();
 // Entrée d'historique initiale : le bouton Retour reste dans le carnet dès l'écran d'accueil.
 pushCarnetViewState();
 updateSyncUi();
@@ -5763,7 +5763,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
 <script>
-if(carnetReadOnlyMode){const syncScript=document.querySelector('script[type="module"][src="sync.js"]');if(syncScript)syncScript.remove();}
+if(carnetReadOnlyMode){const syncScript=document.querySelector('script[type="module"][src="sync.js"]');if(syncScript)syncScript.remove();}if(carnetReadOnlyMode){const pubScript=document.querySelector('script[src*="famille/publication.js"]');if(pubScript)pubScript.remove();}
 </script>
 <script type="module" src="sync.js"></script>
 </body>
