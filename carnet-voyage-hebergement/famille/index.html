@@ -2813,7 +2813,15 @@ document.addEventListener('click',event=>{if(!event.target.closest('.settings-wr
 applyTheme(savedTheme);applyPalette(savedPalette);loadGuidePersonalDesign();themeChoice.addEventListener('change',()=>{});
 function syncGuidePaletteToControls(mode){const colors=palettePresets[mode]||palettePresets.guide;const values={primary:colors[0],accent:colors[1]||colors[0],paper:colors[4]||'#fbf9fd',card:'#ffffff',ink:'#30283b'};Object.entries(values).forEach(([k,v])=>{const el=document.getElementById('guide-color-'+k);if(el)el.value=v;});applyGuidePersonalDesign(true);}
 paletteChoice.addEventListener('change',()=>{paintPaletteSwatches(paletteChoice.value);syncGuidePaletteToControls(paletteChoice.value);});
-document.getElementById('settings-apply').addEventListener('click',()=>{applyTheme(themeChoice.value);applyPalette(paletteChoice.value);applyGuidePersonalDesign(true);if(trip&&Array.isArray(trip.days)){renderNav();renderDay(activeDay);}settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;});
+document.getElementById('settings-apply').addEventListener('click',()=>{
+ applyTheme(themeChoice.value);
+ applyPalette(paletteChoice.value);
+ applyGuidePersonalDesign(true);
+ // Les styles s'appliquent immédiatement via les variables CSS : ne pas relancer renderDay(),
+ // qui force la navigation vers la page des activités et peut faire perdre la vue en cours.
+ settingsToggle.setAttribute('aria-expanded','false');
+ settingsPanel.hidden=true;
+});
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let quizDb=null,quizUid='',quizFirestore=null,quizDisplayName='',leaderboardId='';
 let surpriseRevealTimer=null;
