@@ -4206,19 +4206,34 @@ function renderCarnetStyleActivities(day){
  if(!visible.length)return '<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
  const carnetDayIndex=trip.days.findIndex(item=>item.id===day.id);
  const exactDayColor=carnetDayColor(day,carnetDayIndex<0?0:carnetDayIndex);
- const cards=visible.map((a,index)=>{
-  try{
-   const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length,'',day.date,false,index+1);
-   if(el&&el.outerHTML)return el.outerHTML;
-   throw new Error('Le rendu de cette activité est vide');
-  }catch(error){
-   console.error('Erreur de rendu activité du guide', {dayId:day.id,activityId:a&&a.id,title:a&&a.title,error});
-   const title=plainCarnetText(a&&a.title)||('Étape '+(index+1));
-   const time=[a&&a.timeStart,a&&a.timeEnd].filter(Boolean).join(' – ');
-   const description=plainCarnetText(a&&(a.info||a.description||a.notes));
-   const image=safeUrl(a&&(a.image||a.hikePhoto));
-   return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div>'+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-description">'+renderCarnetText(description)+'</div>':'')+'</article>';
-  }
+ const blocks=[];
+ visible.forEach(a=>{
+  const last=blocks[blocks.length-1];
+  if(a.optionGroup&&last&&last[0].optionGroup===a.optionGroup)last.push(a);
+  else blocks.push([a]);
+ });
+ let activityNumber=0;
+ const cards=blocks.map((block,blockIndex)=>{
+  const grouped=block.length>1;
+  const isInfoBlock=block.every(a=>a.category==='info');
+  if(!isInfoBlock)activityNumber++;
+  const renderOne=(a,index)=>{
+   try{
+    const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length, '',day.date,grouped,activityNumber);
+    if(el&&el.outerHTML)return el.outerHTML;
+    throw new Error('Le rendu de cette activité est vide');
+   }catch(error){
+    console.error('Erreur de rendu activité du guide', {dayId:day.id,activityId:a&&a.id,title:a&&a.title,error});
+    const title=plainCarnetText(a&&a.title)||('Étape '+(index+1));
+    const time=[a&&a.timeStart,a&&a.timeEnd].filter(Boolean).join(' – ');
+    const description=plainCarnetText(a&&(a.info||a.description||a.notes));
+    const image=safeUrl(a&&(a.image||a.hikePhoto));
+    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div>'+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-description">'+renderCarnetText(description)+'</div>':'')+'</article>';
+   }
+  };
+  if(!grouped)return renderOne(block[0],blockIndex);
+  const choices=block.map((a,index)=>renderOne(a,blockIndex+index)).join('');
+  return '<div class="option-block guide-option-block"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div><div class="option-row">'+choices+'</div></div>';
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
@@ -5201,6 +5216,17 @@ loadGuide();
     border:1px solid #80652f!important;
     -webkit-text-fill-color:#ffe5a6!important;
   }
+}
+</style>
+
+<style id="guide-option-pair-layout">
+/* Deux activités d'un même groupe d'options restent côte à côte, sans défilement horizontal. */
+#journee-page-content .guide-carnet-activities .guide-option-block .option-row{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;overflow:visible!important;padding-bottom:0!important;
+}
+#journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity{
+ width:100%!important;min-width:0!important;max-width:100%!important;flex:initial!important;
 }
 </style>
 </body></html>
