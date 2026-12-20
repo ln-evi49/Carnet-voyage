@@ -2797,6 +2797,35 @@ body[data-view="journee"] #journee-page{
  }
 }
 </style>
+
+<style id="dark-mode-info-activity-direct-fix">
+/* Les activités de type « Information » ont un rendu spécifique :
+   .info-free-text est directement dans .activity, pas dans .sec-inner. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity > .info-free-text{
+  background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;border:1px solid #655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity > .info-free-text *{
+  background-color:transparent!important;color:#f4eef9!important;
+  -webkit-text-fill-color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity > .info-free-text a{
+  color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity > .info-free-text{
+    background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+    color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;border:1px solid #655273!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity > .info-free-text *{
+    background-color:transparent!important;color:#f4eef9!important;
+    -webkit-text-fill-color:#f4eef9!important;border-color:#655273!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity > .info-free-text a{
+    color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+  }
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
