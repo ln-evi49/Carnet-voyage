@@ -3116,6 +3116,10 @@ function toggleActivitySections(btn, actId){
 }
 
 
+/* Les boutons du renderer du carnet utilisent des onclick HTML : rendre ces fonctions visibles depuis le module du guide. */
+window.toggleSec=toggleSec;
+window.toggleActivitySections=toggleActivitySections;
+
 function categoryHasSection(category, section){
   const visible = {
     hebergement: ['hebergement'],
