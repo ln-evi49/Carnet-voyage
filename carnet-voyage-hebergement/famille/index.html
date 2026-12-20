@@ -1732,8 +1732,8 @@ function esc(value){
   if(mode.includes('marche')||mode.includes('pied')||mode.includes('walk'))return '🚶';
   return '📍';
  }
- function renderCarnetText(value){
-  const str=richContentSource(value);
+ function cleanGuideTechnicalText(value){return String(value||'').replace(/(?:^|\\s)(?:Option\\s*Group|optionGroup)\\s*:?\\s*[a-z0-9_-]{6,}(?=\\s|$)/gi,' ').replace(/\\s{2,}/g,' ').trim();}\nfunction renderCarnetText(value){
+  const str=cleanGuideTechnicalText(richContentSource(value));
   if(!/<[a-z][^>]*>/i.test(str))return esc(str).split(String.fromCharCode(10)).join('<br>');
   const doc=new DOMParser().parseFromString(str,'text/html');
   const allowed=new Set(['B','STRONG','I','EM','U','BR','DIV','P','SPAN','MARK']);
