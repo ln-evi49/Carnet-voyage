@@ -5229,4 +5229,47 @@ loadGuide();
  width:100%!important;min-width:0!important;max-width:100%!important;flex:initial!important;
 }
 </style>
+
+<style id="dark-mode-option-cards-fix">
+/* Les deux fiches du bloc « Au choix » utilisent les cartes natives du carnet.
+   Leur thème sombre doit être appliqué explicitement dans le guide familial. */
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity{
+  background:#30283a!important;color:#f4eef9!important;border-color:#665477!important;
+  box-shadow:0 2px 8px #0005!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity *{
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity .activity-cat{
+  background:#493b59!important;color:#eadcf5!important;-webkit-text-fill-color:#eadcf5!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity .sec-head,
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity .sec-headrow{
+  background:#40334e!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity .sec-body,
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-row>.activity .sec-inner{
+  background:#342b40!important;color:#f4eef9!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity{
+    background:#30283a!important;color:#f4eef9!important;border-color:#665477!important;box-shadow:0 2px 8px #0005!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity *{
+    color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity .activity-cat{
+    background:#493b59!important;color:#eadcf5!important;-webkit-text-fill-color:#eadcf5!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity .sec-head,
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity .sec-headrow{
+    background:#40334e!important;color:#f4eef9!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity .sec-body,
+  :root[data-theme="system"] #journee-page-content .guide-option-block .option-row>.activity .sec-inner{
+    background:#342b40!important;color:#f4eef9!important;
+  }
+}
+</style>
+
 </body></html>
