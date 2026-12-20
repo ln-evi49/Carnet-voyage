@@ -1966,7 +1966,7 @@ function renderCarnetStyleActivities(day){
   const title=plainCarnetText(a.title)||('Étape '+(index+1));
   const category=labels[String(a.category||'').toLowerCase()]||String(a.category||'').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase())||'Étape';
   const time=guideShareOn(a,'schedule')?([a.timeStart&&('de '+plainCarnetText(a.timeStart)),a.timeEnd&&('à '+plainCarnetText(a.timeEnd))].filter(Boolean).join(' ')+(a.duration?' · '+plainCarnetText(a.duration):'')):'';
-  const priceVisible=(profile==='helene'||profile==='david')&&a.price&&guideShareOn(a,'tariff')!==false;
+  const priceVisible=(profile==='helene'||profile==='david')&&!!a.price;
   const meta=[];
   if(time)meta.push('🕒 '+time);
   if(priceVisible)meta.push('💶 '+plainCarnetText(a.price)+' '+plainCarnetText(a.priceCurrency||'EUR'));
