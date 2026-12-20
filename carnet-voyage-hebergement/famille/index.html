@@ -3298,6 +3298,7 @@ function renderDay(index){
  html+=renderCarnetStyleActivities(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
+ content.querySelectorAll('.guide-carnet-activities .sec-head').forEach(button=>button.addEventListener('click',()=>{const section=button.closest('.sec');if(!section)return;const open=section.classList.toggle('open');button.setAttribute('aria-expanded',open?'true':'false');}));
  content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
  content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
  scheduleSurpriseReveal(day,index);
