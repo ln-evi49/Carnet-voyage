@@ -2755,6 +2755,48 @@ body[data-view="journee"] #journee-page{
 }
 }
 </style>
+<style id="dark-mode-activity-content-final">
+/* En thème sombre, neutralise les fonds blancs hérités du carnet dans le contenu déplié des activités. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-body,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner{
+  background:#30283a!important;
+  background-color:#30283a!important;
+  color:#f5effa!important;
+  -webkit-text-fill-color:#f5effa!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner *{
+  background-color:transparent!important;
+  color:#f5effa!important;
+  -webkit-text-fill-color:#f5effa!important;
+  border-color:#655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner a,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .link-btn{
+  color:#e4d3f5!important;
+  -webkit-text-fill-color:#e4d3f5!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .parking-badge{
+  background:#49345d!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-body,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner{
+  background:#30283a!important;background-color:#30283a!important;color:#f5effa!important;-webkit-text-fill-color:#f5effa!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner *{
+  background-color:transparent!important;color:#f5effa!important;-webkit-text-fill-color:#f5effa!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner a,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .link-btn{
+  color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .parking-badge{
+  background:#49345d!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+ }
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
