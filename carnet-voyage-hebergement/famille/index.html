@@ -473,7 +473,15 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .guide-walk-frieze:after{z-index:3!important}
 .guide-cloud-frieze:before,.guide-walk-frieze:before{z-index:1!important}
 .guide-cloud-shadow,.guide-walk-shadow{z-index:0!important}
-.stage-description{display:block;margin-top:7px;color:var(--muted);font-size:.78rem;line-height:1.35;font-style:normal;text-align:left;white-space:normal}</style>
+.stage-description{display:block;margin-top:7px;color:var(--muted);font-size:.78rem;line-height:1.35;font-style:normal;text-align:left;white-space:normal}
+/* Rubriques du carnet : encadrés autonomes dans le guide. */
+.guide-carnet-blocks{display:grid;gap:9px;margin-top:12px}
+.guide-carnet-blocks>.guide-pro-section{display:block;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff);overflow:hidden}
+.guide-carnet-blocks>.guide-pro-section>summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:750;color:var(--ink)}
+.guide-carnet-blocks>.guide-pro-section>summary::-webkit-details-marker{display:none}
+.guide-carnet-blocks>.guide-pro-section>div{padding:0 14px 14px;color:var(--ink);font-size:.9rem;line-height:1.55}
+.guide-carnet-blocks>.story-copy{margin:0}
+</style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
 .daynav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}
@@ -2019,7 +2027,7 @@ function renderRealFirstDay(day){
   }
   if(profile==='helene')details+=renderHélèneCarnetExtras(a);
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
-  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);activityCards.push({optionGroup:isOption?optionGroup:'',html:'<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<details class="journey-more"><summary>'+(proGuide?'Fiche complète · rubriques Pro':'Voir les informations')+' <span>＋</span></summary><div>'+details+'</div></details>':'')+'</div></div></article>'});
+  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);activityCards.push({optionGroup:isOption?optionGroup:'',html:'<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<div class="journey-more guide-carnet-blocks">'+details+'</div>':'')+'</div></div></article>'});
  });
  for(let i=0;i<activityCards.length;){
   const card=activityCards[i];
