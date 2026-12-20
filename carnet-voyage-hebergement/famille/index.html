@@ -1741,6 +1741,20 @@ body[data-view="voyage"] #day-content{display:none!important}
 .guide-carnet-activities .sec-inner{padding:0 2px 10px}
 .guide-carnet-activities .activity-quickmeta{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--ink);margin-top:9px}
 
+
+/* Correctifs d'intégration : le bloc du carnet doit rester dans le flux du guide */
+.guide-carnet-activities{display:block;width:100%;min-width:0}
+.guide-carnet-activities .activity{display:block;grid-template-columns:none;gap:0;width:100%;min-width:0;box-sizing:border-box}
+.guide-carnet-activities .activity-top{display:flex;justify-content:flex-start;align-items:center;gap:9px;width:100%;min-width:0}
+.guide-carnet-activities .activity-top>div{flex:1 1 auto;min-width:0}
+.guide-carnet-activities .activity-title{min-width:0;overflow-wrap:anywhere}
+.guide-carnet-activities .activity-icon{flex:0 0 38px}
+.guide-carnet-activities .activity-number{flex:0 0 22px}
+.guide-carnet-activities .secs{width:100%;min-width:0}
+.guide-carnet-activities .sec-head{display:flex;justify-content:flex-start;align-items:center;gap:8px;width:100%;min-width:0}
+.guide-carnet-activities .sec-label{flex:0 0 auto}
+.guide-carnet-activities .sec-preview{flex:1 1 auto;min-width:0}
+.guide-carnet-activities .sec-chev{flex:0 0 auto;margin-left:auto}
 </style>
 </head>
 <body>
@@ -2467,8 +2481,8 @@ function renderCarnetStyleActivities(day){
    const extra=[];if(a.feeParking)extra.push('Parking : '+a.feeParking+' €');if(a.feeGuide)extra.push('Guide : '+a.feeGuide+' €');if(a.feeOther)extra.push((a.feeOtherLabel||'Autres frais')+' : '+a.feeOther+' €');
    if(extra.length)add('budget','💳','Budget',extra.map(x=>'<p>'+esc(x)+'</p>').join(''),extra.join(' · '));
   }
-  const icon= a.category==='transport'?'✈️':a.category==='hebergement'?'🏡':a.category==='repas'?'🍽️':a.category==='randonnee'?'🥾':a.category==='visite'?'📍':'🔹';
-  return '<article class="activity" style="--cat-color:var(--guide-activity-color,#8aa8a0);--cat-tag-color:var(--guide-activity-color,#8aa8a0)"><header class="activity-top"><span class="activity-number">'+(index+1)+'</span><span class="activity-icon">'+icon+'</span><div style="flex:1;min-width:0"><div class="activity-title">'+esc(title)+'</div><span class="activity-cat">'+esc(category)+'</span></div></header>'+(meta.length?'<div class="activity-quickmeta">'+meta.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(sections.length?'<div class="secs">'+sections.join('')+'</div>':'')+'</article>';
+  const icon= a.category==='transport'?(a.icon==='avion'?'✈️':a.icon==='train'?'🚄':a.icon==='bateau'?'⛴️':'🚗'):a.category==='hebergement'?'🏠':a.category==='repas'?'🍽️':a.category==='randonnee'?'🥾':a.category==='visite'?'🎯':a.category==='info'?'ℹ️':'🔹';
+  return '<article class="activity" style="--cat-color:'+esc(dayColor)+';--cat-tag-color:'+esc(categoryColors[String(a.category||'autre').toLowerCase()]||categoryColors.autre)+'"><header class="activity-top"><span class="activity-number">'+(index+1)+'</span><span class="activity-icon">'+icon+'</span><div style="flex:1;min-width:0"><div class="activity-title">'+esc(title)+'</div><span class="activity-cat">'+esc(category)+'</span></div></header>'+(meta.length?'<div class="activity-quickmeta">'+meta.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(sections.length?'<div class="secs">'+sections.join('')+'</div>':'')+'</article>';
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
