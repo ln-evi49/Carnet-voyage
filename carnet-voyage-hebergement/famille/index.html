@@ -2443,6 +2443,8 @@ function renderCarnetStyleActivities(day){
  const activities=all.filter(a=>a&&typeof a==='object'&&(a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a)));
  if(!activities.length)return '<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
  const labels={transport:'Transport',visite:'Visite',activite:'Activité',restaurant:'Repas',repas:'Repas',hebergement:'Hébergement',randonnee:'Randonnée',info:'Information',autre:'Étape'};
+ const categoryColors={transport:'#3B6EA5',visite:'#2F8F7A',repas:'#D9603F',restaurant:'#D9603F',hebergement:'#8C5BA6',autre:'#8A7B5C',info:'#64748B',activite:'#2F8F7A',randonnee:'#2F8F7A'};
+ const dayColor=day.color||'#568F9B';
  const cards=activities.map((a,index)=>{
   const title=plainCarnetText(a.title)||('Étape '+(index+1));
   const category=labels[String(a.category||'').toLowerCase()]||String(a.category||'').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase())||'Étape';
