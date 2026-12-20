@@ -3134,6 +3134,9 @@ function ttsSupported(){return false;}
 function toggleSpeak(){}
 
 function isAutoUnlocked(dayDate,timeStart){if(!dayDate||!timeStart)return false;const target=new Date(String(dayDate)+'T'+String(timeStart)+':00');if(Number.isNaN(target.getTime()))return false;return Date.now()>=(target.getTime()-10*60*1000);}
+// Adaptateur du renderer du carnet : le guide utilise le même nettoyage du texte riche.
+function guidePlainText(value){return plainCarnetText(value);}
+
 function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
   const cat = catById(a.category);
   const icon = iconById(activityIconId(a));
