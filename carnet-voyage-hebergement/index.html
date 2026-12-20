@@ -1054,7 +1054,6 @@ body.family-guide-readonly .overlay,
 body.family-guide-readonly .day-photos-add,
 body.family-guide-readonly .day-photo-remove,
 body.family-guide-readonly .activity-actions,
-body.family-guide-readonly .sec-toolbar,
 body.family-guide-readonly .option-pick,
 body.family-guide-readonly .activity-edit,
 body.family-guide-readonly .activity-delete,
@@ -1073,6 +1072,10 @@ body.family-guide-readonly #dayPanels .guide-walk-frieze *{display:none!importan
 /* Guide familial : conserver le défilement tactile, sans afficher la barre grise */
 body.family-guide-readonly,body.family-guide-readonly *{scrollbar-width:none!important;-ms-overflow-style:none!important}
 body.family-guide-readonly::-webkit-scrollbar,body.family-guide-readonly *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* En lecture seule, garder la commande qui replie/déplie les rubriques d’une activité */
+body.family-guide-readonly .activity-controls-row .sec-toolbar{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+body.family-guide-readonly .activity-controls-row .sec-toolbar button{display:inline-flex!important;visibility:visible!important;pointer-events:auto!important}
 </style>
 </head>
 <body>
