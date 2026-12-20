@@ -3063,16 +3063,6 @@ function formatBudget(b){
 
 
 function computeCashbackAmount(price,percent){const p=parseFloat(String(percent||'').replace(',','.'));if(!p)return '';const r=parsePriceRange(price);if(!r.min&&!r.max)return '';const lo=r.min*p/100,hi=r.max*p/100;return lo===hi?formatEuros(lo):'de '+formatEuros(lo)+' à '+formatEuros(hi);}
-function renderIconSvg(iconId, extraClass){
-  if(ICON_MODE === 'emoji'){
-    if(EXTRA_EMOJI[iconId]) return EXTRA_EMOJI[iconId];
-    const found = ICONS.find(i=>i.id===iconId);
-    if(found) return found.symbol;
-  }
-  const svg = ICON_SVGS[iconId];
-  if(!svg) return iconById(iconId).symbol;
-  return `<svg class="icon-svg${extraClass?' '+extraClass:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
-}
 
 let openSections = {};
 // Nouvelle clé : les anciennes ouvertures enregistrées par les boutons globaux sont ignorées.
