@@ -5444,6 +5444,70 @@ loadGuide();
  :root[data-theme="system"] #dayfi-page .quiz-theme,
  :root[data-theme="system"] #dayfi-page .quiz-authored-level{background:#493b59!important;color:#f4eef9!important;border:1px solid #75618b!important}
 }
+
+/* Carte « Notre itinéraire » : harmonisation complète avec le thème sombre. */
+:root[data-theme="dark"] .overview-map-shell{
+ background:#211c29!important;border-color:#393142!important;
+ box-shadow:0 16px 38px #0005!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] .overview-map-top h3,
+:root[data-theme="dark"] .overview-map-top p,
+:root[data-theme="dark"] .overview-map-eyebrow{color:#f4eef9!important}
+:root[data-theme="dark"] .overview-map-top p{color:#c8bfce!important}
+:root[data-theme="dark"] .overview-map-rail{
+ background:#292331!important;background-image:none!important;
+ border-color:#393142!important;
+}
+:root[data-theme="dark"] .overview-map-stop{
+ background:#30283b!important;color:#f4eef9!important;border-color:#51465f!important;
+ box-shadow:0 4px 12px #0004!important;
+}
+:root[data-theme="dark"] .overview-map-stop small,
+:root[data-theme="dark"] .overview-map-chevron{color:#c8bfce!important}
+:root[data-theme="dark"] .overview-days-disclosure,
+:root[data-theme="dark"] .overview-day-rail{
+ background:#292331!important;background-image:none!important;border-color:#393142!important;
+}
+:root[data-theme="dark"] .overview-days-disclosure>summary strong,
+:root[data-theme="dark"] .overview-day-rail-heading strong,
+:root[data-theme="dark"] .overview-day-stop,
+:root[data-theme="dark"] .overview-day-stop-copy strong{color:#f4eef9!important}
+:root[data-theme="dark"] .overview-days-disclosure>summary small,
+:root[data-theme="dark"] .overview-day-rail-heading small,
+:root[data-theme="dark"] .overview-day-stop-copy small,
+:root[data-theme="dark"] .overview-day-stop-state{color:#c8bfce!important}
+:root[data-theme="dark"] .overview-day-stop{border-top-color:#51465f!important}
+:root[data-theme="dark"] .overview-day-stop:active,
+:root[data-theme="dark"] .overview-day-stop.is-selected{background:#40334e!important}
+:root[data-theme="dark"] .guide-map-status{color:#c8bfce!important}
+:root[data-theme="dark"] .static-satellite-empty{background:#292331!important;color:#f4eef9!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .overview-map-shell{
+  background:#211c29!important;border-color:#393142!important;box-shadow:0 16px 38px #0005!important;color:#f4eef9!important;
+ }
+ :root[data-theme="system"] .overview-map-top h3,
+ :root[data-theme="system"] .overview-map-eyebrow{color:#f4eef9!important}
+ :root[data-theme="system"] .overview-map-top p{color:#c8bfce!important}
+ :root[data-theme="system"] .overview-map-rail{background:#292331!important;background-image:none!important;border-color:#393142!important}
+ :root[data-theme="system"] .overview-map-stop{background:#30283b!important;color:#f4eef9!important;border-color:#51465f!important;box-shadow:0 4px 12px #0004!important}
+ :root[data-theme="system"] .overview-map-stop small,
+ :root[data-theme="system"] .overview-map-chevron{color:#c8bfce!important}
+ :root[data-theme="system"] .overview-days-disclosure,
+ :root[data-theme="system"] .overview-day-rail{background:#292331!important;background-image:none!important;border-color:#393142!important}
+ :root[data-theme="system"] .overview-days-disclosure>summary strong,
+ :root[data-theme="system"] .overview-day-rail-heading strong,
+ :root[data-theme="system"] .overview-day-stop,
+ :root[data-theme="system"] .overview-day-stop-copy strong{color:#f4eef9!important}
+ :root[data-theme="system"] .overview-days-disclosure>summary small,
+ :root[data-theme="system"] .overview-day-rail-heading small,
+ :root[data-theme="system"] .overview-day-stop-copy small,
+ :root[data-theme="system"] .overview-day-stop-state{color:#c8bfce!important}
+ :root[data-theme="system"] .overview-day-stop{border-top-color:#51465f!important}
+ :root[data-theme="system"] .overview-day-stop:active,
+ :root[data-theme="system"] .overview-day-stop.is-selected{background:#40334e!important}
+ :root[data-theme="system"] .guide-map-status{color:#c8bfce!important}
+ :root[data-theme="system"] .static-satellite-empty{background:#292331!important;color:#f4eef9!important}
+}
 </style>
 
 </body></html>
