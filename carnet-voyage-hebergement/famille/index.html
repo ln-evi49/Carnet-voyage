@@ -2277,22 +2277,33 @@ body[data-view="voyage"] #day-content{display:none!important}
 }
 
 
-/* Bouton de retour bien visible, rapproché du bandeau de la journée. */
+/* Retour au programme : commande discrète, nette et cohérente avec une interface éditoriale. */
 #journee-page .tab-page-inner>.journee-back{
  display:inline-flex!important;
  align-items:center!important;
- gap:8px!important;
+ gap:10px!important;
  margin:0 0 4px!important;
- padding:11px 17px!important;
- border:1px solid color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 38%,transparent)!important;
- border-radius:14px!important;
- background:var(--palette-accent,var(--lav-dark))!important;
- color:#fff!important;
- font-weight:850!important;
- font-size:.92rem!important;
- box-shadow:0 4px 12px color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 24%,transparent)!important;
+ padding:8px 13px 8px 9px!important;
+ min-height:40px!important;
+ border:1px solid #D9D5E2!important;
+ border-radius:10px!important;
+ background:#FFFFFF!important;
+ color:#51436B!important;
+ font-weight:700!important;
+ font-size:.88rem!important;
+ letter-spacing:.01em!important;
+ box-shadow:0 1px 3px rgba(35,27,48,.07)!important;
+ transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
 }
-#journee-page .tab-page-inner>.journee-back:active{transform:translateY(1px)}
+#journee-page .tab-page-inner>.journee-back:hover{
+ background:#F8F6FB!important;
+ border-color:#BEB3D0!important;
+ box-shadow:0 2px 6px rgba(35,27,48,.09)!important;
+}
+#journee-page .tab-page-inner>.journee-back:active{
+ transform:translateY(1px);
+ box-shadow:0 1px 2px rgba(35,27,48,.06)!important;
+}
 #journee-page-content>#day-content>.programme-dayhead{margin-top:0!important}
 
 </style>
