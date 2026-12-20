@@ -584,6 +584,44 @@
   .activity-editor-header h3{margin:0;flex:1;min-width:0;}
   .activity-editor-header{justify-content:flex-start;}
   .activity-editor-header h3{font-size:21px;line-height:1.15;}
+  /* Fenêtre dédiée aux quatre guides : pleine largeur utile, indépendante des petites fenêtres du carnet. */
+  #familyPublicationOverlay{
+    align-items:center!important;
+    padding:12px!important;
+    box-sizing:border-box!important;
+  }
+  #familyPublicationOverlay > .modal{
+    display:block!important;
+    width:100%!important;
+    max-width:860px!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    margin:0 auto!important;
+    border-radius:20px!important;
+    max-height:calc(100dvh - 24px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  #familyPublicationOverlay .field,
+  #familyPublicationOverlay input,
+  #familyPublicationOverlay select,
+  #familyPublicationOverlay button,
+  #familyPublicationOverlay #familyPreviewReport{
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+  #familyPublicationOverlay #familyPreviewReport > *{width:100%;min-width:0;box-sizing:border-box;}
+  @media(max-width:600px){
+    #familyPublicationOverlay{padding:8px!important;align-items:flex-end!important;}
+    #familyPublicationOverlay > .modal{
+      width:100%!important;
+      max-width:none!important;
+      max-height:calc(100dvh - 16px)!important;
+      padding:18px 14px 24px!important;
+      border-radius:18px 18px 0 0!important;
+    }
+  }
   .modal h3{
     font-family:Georgia,serif;font-size:19px;margin:0 0 16px;color:var(--ink);
   }
