@@ -2428,6 +2428,30 @@ body[data-view="journee"] #journee-page{
 }
 </style>
 
+
+<style id="guide-section-chevron-visibility">
+/* Repère plier/déplier : chevron plus grand, contrasté et dans une pastille. */
+.guide-carnet-activities .sec-head .sec-chev{
+ flex:0 0 30px!important;width:30px!important;height:30px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin-left:8px!important;border-radius:50%!important;
+ border:1.5px solid color-mix(in srgb,var(--cat-color,var(--lav-dark)) 72%,#fff)!important;
+ background:color-mix(in srgb,var(--cat-color,var(--lav-dark)) 18%,#fff)!important;
+ color:var(--cat-color,var(--lav-dark))!important;
+ font-size:25px!important;font-weight:900!important;line-height:1!important;
+ text-shadow:none!important;box-shadow:0 1px 3px #241a321c!important;
+}
+.guide-carnet-activities .sec-head:focus-visible{outline:3px solid var(--cat-color,var(--lav-dark))!important;outline-offset:3px!important;border-radius:10px}
+:root[data-theme="dark"] .guide-carnet-activities .sec-head .sec-chev{
+ background:#40334e!important;border-color:#b9a2d0!important;color:#fff!important;box-shadow:0 0 0 1px #ffffff18!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .guide-carnet-activities .sec-head .sec-chev{
+  background:#40334e!important;border-color:#b9a2d0!important;color:#fff!important;box-shadow:0 0 0 1px #ffffff18!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
