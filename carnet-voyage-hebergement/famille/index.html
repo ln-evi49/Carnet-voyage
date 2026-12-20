@@ -5272,4 +5272,42 @@ loadGuide();
 }
 </style>
 
+
+<style id="dark-mode-dayfi-cards-fix">
+/* Raccourcis et encadrés DAY’FI intégrés en bas des journées. */
+:root[data-theme="dark"] #journee-page-content .dayfi-day-shortcut,
+:root[data-theme="dark"] #journee-page-content .dayfi-day-shortcut-wrap,
+:root[data-theme="dark"] #journee-page-content .gate,
+:root[data-theme="dark"] #journee-page-content .quiz,
+:root[data-theme="dark"] #journee-page-content .dayfi-empty{
+  background:#30283a!important;background-image:none!important;
+  color:#f4eef9!important;border-color:#665477!important;
+  -webkit-text-fill-color:#f4eef9!important;box-shadow:0 2px 8px #0004!important;
+}
+:root[data-theme="dark"] #journee-page-content .dayfi-day-shortcut *,
+:root[data-theme="dark"] #journee-page-content .gate *,
+:root[data-theme="dark"] #journee-page-content .quiz *,
+:root[data-theme="dark"] #journee-page-content .dayfi-empty *{
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .dayfi-day-shortcut span{color:#eadcf5!important;-webkit-text-fill-color:#eadcf5!important}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .dayfi-day-shortcut,
+  :root[data-theme="system"] #journee-page-content .dayfi-day-shortcut-wrap,
+  :root[data-theme="system"] #journee-page-content .gate,
+  :root[data-theme="system"] #journee-page-content .quiz,
+  :root[data-theme="system"] #journee-page-content .dayfi-empty{
+    background:#30283a!important;background-image:none!important;color:#f4eef9!important;
+    border-color:#665477!important;-webkit-text-fill-color:#f4eef9!important;box-shadow:0 2px 8px #0004!important;
+  }
+  :root[data-theme="system"] #journee-page-content .dayfi-day-shortcut *,
+  :root[data-theme="system"] #journee-page-content .gate *,
+  :root[data-theme="system"] #journee-page-content .quiz *,
+  :root[data-theme="system"] #journee-page-content .dayfi-empty *{
+    color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+  }
+  :root[data-theme="system"] #journee-page-content .dayfi-day-shortcut span{color:#eadcf5!important;-webkit-text-fill-color:#eadcf5!important}
+}
+</style>
+
 </body></html>
