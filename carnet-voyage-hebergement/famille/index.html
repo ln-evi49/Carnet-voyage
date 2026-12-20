@@ -2633,10 +2633,26 @@ function renderProgrammePage(){
    const dayLabel=String(day.title||'').toLocaleLowerCase('fr');
    const dayIcon=/volcan|bromo|ijen|merapi|montagne|crat[eè]re|lava/.test(dayLabel)?'🌋':/bateau|ferry|navigation|croisi[eè]re|komodo|[iî]le|penida|gili/.test(dayLabel)?'🚤':/snork|plong|tortue|manta|poisson|corail|mer|plage|dauphin/.test(dayLabel)?'🐢':/temple|borobudur|prambanan|culture|visite|mus[eé]e/.test(dayLabel)?'🛕':/marche|randonn|trek|rando|balade|cascade/.test(dayLabel)?'🥾':/route|transfert|trajet|voiture|jeep/.test(dayLabel)?'🚙':/ubud|rizi[eè]re|for[eê]t|nature|jungle/.test(dayLabel)?'🌿':/avion|vol|arriv[eé]e|d[eé]part/.test(dayLabel)?'✈️':'🌴';
    const palette=document.documentElement.dataset.palette||'guide';const colors=palette==='carnet'?carnetPalette:(palettePresets[palette]||palettePresets.guide);const color=palette==='carnet'?carnetDayColor(day,index):colors[index%colors.length];
-   button.style.setProperty('--day-chip-color',color);button.disabled=!accessible;
+   button.style.setProperty('--day-chip-color',color);
    const status=completed?'✓ Terminé':!accessible?'🔒 Bientôt':hasQuiz?'✨ À relever':'🌿 Pause';
+   button.setAttribute('aria-label',(day.title||'Journée '+(index+1))+'. '+status);
    button.innerHTML='<span class="dayfi-day-art">'+dayIcon+'</span><span class="dayfi-day-number">J'+String(index+1).padStart(2,'0')+'</span><span class="dayfi-day-copy"><strong>'+esc(day.title||('Journée '+(index+1)))+'</strong><small>'+esc(formatDayDate(day.date))+'</small></span><span class="dayfi-day-status">'+status+'</span>';
-   button.addEventListener('click',()=>{if(!canOpen(index))return;activeDay=index;renderDay(index);setActiveTab('dayfi');window.scrollTo({top:0,behavior:'smooth'});});
+   button.addEventListener('click',()=>{
+    activeDay=index;
+    setActiveTab('dayfi');
+    if(!canOpen(index)){
+     const date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null;
+     const note=dayfiContent.querySelector('.dayfi-empty');
+     if(note)note.textContent=profile==='soline'&&unlockDate?'Cette journée sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY’FI obligatoire des journées précédentes doit d’abord être validé.';
+     window.scrollTo({top:0,behavior:'smooth'});
+     return;
+    }
+    renderDay(index);
+    currentView='dayfi';document.body.dataset.view='dayfi';
+    document.querySelectorAll('.bottom-tab').forEach(tab=>tab.classList.toggle('active',tab.id==='tab-dayfi'));
+    syncDayfiPage();
+    window.scrollTo({top:0,behavior:'smooth'});
+   });
    list.appendChild(button);
   });
   const podium=document.createElement('div');podium.className='dayfi-podium';podium.id='dayfi-podium';podium.textContent='🏆 Le podium se remplit dès les premiers défis !';dayfiContent.appendChild(podium);selector.appendChild(list);dayfiContent.appendChild(selector);
@@ -2645,8 +2661,12 @@ function renderProgrammePage(){
   heading.innerHTML='<span>LE DÉFI DU VOYAGE · JOUR '+(activeDay+1)+'</span><h2>'+esc(day.title||('Journée '+(activeDay+1)))+'</h2><p>'+esc(formatDayDate(day.date))+'</p>';
   dayfiContent.appendChild(heading);
   const challenge=content.querySelector('.gate');
-  if(challenge){dayfiContent.appendChild(challenge);}
-  else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY\'FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY\'FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
+  if(!canOpen(activeDay)){
+   const note=document.createElement('div');note.className='dayfi-empty';const date=parseDate(day.date),unlockDate=date?new Date(date.getTime()-86400000):null;
+   note.textContent=profile==='soline'&&unlockDate?'Cette journée sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY’FI obligatoire des journées précédentes doit d’abord être validé.';
+   dayfiContent.appendChild(note);
+  }else if(challenge){dayfiContent.appendChild(challenge);}
+  else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY\\'FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY\\'FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
  }
  const journeeBack=document.getElementById('journee-back');if(journeeBack)journeeBack.addEventListener('click',()=>setActiveTab('programme'));
  if(tabProgramme)tabProgramme.addEventListener('click',()=>setActiveTab('programme'));
