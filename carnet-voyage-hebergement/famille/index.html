@@ -2909,6 +2909,26 @@ body[data-view="journee"] #journee-page{
  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-inner .parking-badge{background:#49345d!important;color:#fff!important}
 }
 </style>
+
+<style id="dark-frieze-figures">
+/* En mode sombre, les silhouettes ressortent en prune sur les frises pastel. */
+:root[data-theme="dark"] .guide-cloud-frieze:after{
+ color:#49365f!important;
+ text-shadow:0 1px 1px rgba(255,255,255,.28);
+}
+:root[data-theme="dark"] .guide-walk-frieze:after{
+ filter:invert(20%) sepia(14%) saturate(1400%) hue-rotate(230deg) brightness(85%) contrast(90%) drop-shadow(0 1px 1px rgba(255,255,255,.25))!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .guide-cloud-frieze:after{
+  color:#49365f!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.28);
+ }
+ :root[data-theme="system"] .guide-walk-frieze:after{
+  filter:invert(20%) sepia(14%) saturate(1400%) hue-rotate(230deg) brightness(85%) contrast(90%) drop-shadow(0 1px 1px rgba(255,255,255,.25))!important;
+ }
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
