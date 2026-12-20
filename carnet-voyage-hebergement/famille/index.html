@@ -2537,6 +2537,37 @@ body[data-view="journee"] #journee-page{
  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-head .sec-chev{background:#49345d!important;background-color:#49345d!important;border:2px solid #c8b3dc!important}
 }
 </style>
+<style id="dark-last-activity-text-zones">
+/* Contenus des dernières rubriques d'activité, juste avant « Demain, départ à… ». */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes-alt,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .info-free-text{
+ background:#342b40!important;background-image:none!important;color:#f4eef9!important;border:1px solid #655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes *,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes-alt *,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .info-free-text *{color:#f4eef9!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner :is(.activity-subline,.activity-annulation,.activity-block-label,.activity-nextday-info,.activity-parking,.activity-address,.activity-quickmeta,.activity-meta){color:#ddd3e8!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-nextday{background:#30283b!important;color:#f4eef9!important;border-color:#75618b!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-attention{background:#49302d!important;color:#ffe9e2!important;border:1px solid #986b60!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .activity-attention *{color:#ffe9e2!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .link-row .link-btn{background:#393044!important;color:#eee5f6!important;border-color:#75618b!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .parking-badge{background:#40334e!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes-alt,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .info-free-text{background:#342b40!important;background-image:none!important;color:#f4eef9!important;border:1px solid #655273!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes *,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-notes-alt *,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .info-free-text *{color:#f4eef9!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner :is(.activity-subline,.activity-annulation,.activity-block-label,.activity-nextday-info,.activity-parking,.activity-address,.activity-quickmeta,.activity-meta){color:#ddd3e8!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-nextday{background:#30283b!important;color:#f4eef9!important;border-color:#75618b!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-attention{background:#49302d!important;color:#ffe9e2!important;border:1px solid #986b60!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .activity-attention *{color:#ffe9e2!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .link-row .link-btn{background:#393044!important;color:#eee5f6!important;border-color:#75618b!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .parking-badge{background:#40334e!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
