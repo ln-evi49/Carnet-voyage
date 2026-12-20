@@ -1038,6 +1038,31 @@
 .guide-share-choice{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;margin:3px 0;border:1px solid var(--line);border-radius:10px;background:var(--card-bg,white)}
 .guide-share-choice input{margin-top:2px;flex:0 0 auto}
 </style>
+<style id="family-guide-readonly-day">
+body.family-guide-readonly .trip-header,
+body.family-guide-readonly #dayTabs,
+body.family-guide-readonly .day-top-nav,
+body.family-guide-readonly .day-header-actions,
+body.family-guide-readonly .day-pdf-actions,
+body.family-guide-readonly .add-activity-btn,
+body.family-guide-readonly .save-hint,
+body.family-guide-readonly #sideMenuBackdrop,
+body.family-guide-readonly .overlay,
+body.family-guide-readonly .day-photos-add,
+body.family-guide-readonly .day-photo-remove,
+body.family-guide-readonly .activity-actions,
+body.family-guide-readonly .sec-toolbar,
+body.family-guide-readonly .option-pick,
+body.family-guide-readonly .activity-edit,
+body.family-guide-readonly .activity-delete,
+body.family-guide-readonly .activity-move{display:none!important}
+body.family-guide-readonly .app{max-width:100%;margin:0;padding:0}
+body.family-guide-readonly #dayPanels{margin:0;padding:0}
+body.family-guide-readonly .day-panel{width:100%;margin:0;border-radius:0;box-shadow:none}
+body.family-guide-readonly .day-evening{cursor:default!important;pointer-events:none}
+body.family-guide-readonly .day-photo-caption{border:0;background:transparent;pointer-events:none}
+body.family-guide-readonly .activity{break-inside:avoid}
+</style>
 </head>
 <body>
   <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
@@ -2327,6 +2352,28 @@ function renderDayColorPicker(){
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
 function loadState(){
+  const familyParams=new URLSearchParams(location.search);
+  if(familyParams.get('familyGuideDay')==='1'){
+    try{
+      const published=JSON.parse(localStorage.getItem('family-guide-carnet-render-state')||'null');
+      if(!published||!Array.isArray(published.days))throw new Error('Programme publié indisponible.');
+      state=Object.assign(state,published);
+      const requestedDay=familyParams.get('dayId')||'';
+      activeDayId=state.days.some(day=>day.id===requestedDay)?requestedDay:(state.days[0]?.id||'__cover__');
+      currentView=activeDayId==='__cover__'?'home':'day';
+      const selected=state.days.find(day=>day.id===activeDayId);
+      if(selected)activeRegionId=getDayRegion(selected);
+      document.body.classList.add('family-guide-readonly');
+      tripLibraryReady=false;activeTripId='';
+      render();
+      return;
+    }catch(error){
+      document.body.classList.add('family-guide-readonly');
+      const panels=document.getElementById('dayPanels');
+      if(panels)panels.innerHTML='<div class="cover-empty">Impossible de charger cette journée depuis le guide publié.</div>';
+      return;
+    }
+  }
   try{
     const raw=localStorage.getItem('trip-data-v2');if(raw)state=Object.assign(state,JSON.parse(raw));
   }catch(e){}
@@ -5698,16 +5745,18 @@ document.addEventListener('toggle', event=>{
 window.getFamilyPrivateState = function(){ return state; };
 initRichEditors();
 loadState();
-refreshAllDayWeather();
-// Entrée d'historique initiale : le bouton Retour reste dans le carnet dès l'écran d'accueil.
-pushCarnetViewState();
-updateSyncUi();
-setInterval(render, 60000);
+if(new URLSearchParams(location.search).get('familyGuideDay')!=='1'){
+  refreshAllDayWeather();
+  // Entrée d'historique initiale : le bouton Retour reste dans le carnet dès l'écran d'accueil.
+  pushCarnetViewState();
+  updateSyncUi();
+  setInterval(render, 60000);
+}
 if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
-<script type="module" src="sync.js"></script>
+<script type="module">if(new URLSearchParams(location.search).get('familyGuideDay')!=='1')import('./sync.js');</script>
 </body>
 </html>
