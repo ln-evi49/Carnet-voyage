@@ -2654,7 +2654,7 @@ function renderDay(index){
   content.classList.remove('carnet-day-layout');
   const day=trip.days[index];
   const frameUrl='../index.html?familyGuideDay=1&dayId='+encodeURIComponent(day.id)+'&v='+Date.now();
-  content.innerHTML='<div class="adult-carnet-exact-view"><button type="button" class="adult-carnet-return" onclick="setActiveTab(\'programme\')">← Retour à la liste des journées</button><iframe title="Journée du carnet" src="'+frameUrl+'" loading="eager"></iframe></div>';
+  content.innerHTML='<div class="adult-carnet-exact-view"><iframe title="Journée du carnet" src="'+frameUrl+'" loading="eager"></iframe></div>';
   return;
  }
 
