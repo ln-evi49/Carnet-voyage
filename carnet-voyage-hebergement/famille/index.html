@@ -1995,8 +1995,6 @@ function renderRealFirstDay(day){
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
   if(profile==='david'||profile==='helene'){
    const finance=[];
-   const currency=plainCarnetText(a.priceCurrency||'EUR');
-   if(a.price){let priceText='Prix : '+plainCarnetText(a.price)+' '+currency;if(currency!=='EUR'&&Number(a.priceRate)>0){const min=Number(a.priceEURMin)||0,max=Number(a.priceEURMax)||min;priceText+=' · environ '+(min===max?guideFormatBudget({min,max}):'de '+guideFormatBudget({min,max}))+' €';}if(a.priceType)priceText+=' · '+plainCarnetText(a.priceType);finance.push(priceText);}
    if(a.priceInfo)finance.push('Précisions tarifaires : '+plainCarnetText(a.priceInfo));
    if(a.paymentStatus)finance.push('Paiement : '+plainCarnetText(a.paymentStatus));
    if(Array.isArray(a.paymentCards)&&a.paymentCards.length)finance.push('Cartes / moyens : '+a.paymentCards.map(plainCarnetText).join(', '));
