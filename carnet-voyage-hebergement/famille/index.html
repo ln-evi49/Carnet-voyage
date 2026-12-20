@@ -1228,8 +1228,8 @@ body[data-view="voyage"] #day-content{display:none!important}
 <style id="adult-carnet-exact-view">
 .adult-carnet-exact-view{display:flex;flex-direction:column;gap:10px;width:100%;min-height:75vh}
 .adult-carnet-return{align-self:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card-bg,var(--paper));color:var(--ink);font:700 14px var(--font-body);cursor:pointer}
-.adult-carnet-exact-view iframe{display:block;width:100%;height:calc(100vh - 135px);min-height:650px;border:0;border-radius:14px;background:var(--paper)}
-@media(max-width:600px){.adult-carnet-exact-view{min-height:0}.adult-carnet-exact-view iframe{height:calc(100dvh - 125px);min-height:650px;border-radius:10px}}
+.adult-carnet-exact-view iframe{display:block;width:100%;height:calc(100vh - 135px);min-height:650px;border:0;border-radius:0;background:transparent}
+@media(max-width:600px){.adult-carnet-exact-view{min-height:0}.adult-carnet-exact-view iframe{height:calc(100dvh - 125px);min-height:650px;border-radius:0;background:transparent}}
 </style>
 </head>
 <body>
@@ -2822,7 +2822,9 @@ async function loadGuide(){
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.hidden=true;
   try{if(profile==='family')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);else if(profile==='soline')tripyDisplayName='Soline';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family')tripyDisplayName='';else if(profile==='soline')tripyDisplayName='Soline';openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
-  if(firstAvailable>=0)renderDay(firstAvailable);else renderDay(0);
+  activeDay=firstAvailable>=0?firstAvailable:0;
+  renderNav();
+  setActiveTab('voyage');
  }catch(error){statusEl.hidden=false;statusEl.textContent='Impossible de charger le guide : '+(error.code||error.message||'erreur inconnue');}
 }
 
