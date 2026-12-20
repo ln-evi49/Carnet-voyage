@@ -1996,8 +1996,8 @@ function renderRealFirstDay(day){
   if(profile==='david'||profile==='helene'){
    const finance=[];
    if(a.priceInfo)finance.push('Précisions tarifaires : '+plainCarnetText(a.priceInfo));
-   if(a.paymentStatus)finance.push('Paiement : '+plainCarnetText(a.paymentStatus));
-   if(Array.isArray(a.paymentCards)&&a.paymentCards.length)finance.push('Cartes / moyens : '+a.paymentCards.map(plainCarnetText).join(', '));
+   if(a.paymentStatus){const labels={paye:'Déjà payé',surplace:'À payer sur place',autre:'Autre'};finance.push('Paiement : '+(labels[a.paymentStatus]||plainCarnetText(a.paymentStatus)));}
+   if(Array.isArray(a.paymentCards)&&a.paymentCards.length){const labels={fortuneo:'Fortuneo',bourso:'Bourso',autre:plainCarnetText(a.paymentCardOther||'Autre')};finance.push('Cartes / moyens : '+a.paymentCards.map(x=>labels[x]||plainCarnetText(x)).join(', '));}
    if(a.paymentOther)finance.push('Autre précision paiement : '+plainCarnetText(a.paymentOther));
    if(a.cancellation)finance.push('Annulation : '+plainCarnetText(a.cancellation));
    if(a.cashbackSite||a.cashbackPercent||a.cashbackAmount)finance.push('Cashback : '+[a.cashbackSite,a.cashbackPercent?(a.cashbackPercent+' %'):a.cashbackAmount].filter(Boolean).map(plainCarnetText).join(' · '));
