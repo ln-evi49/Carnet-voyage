@@ -1065,6 +1065,10 @@ body.family-guide-readonly .day-panel{width:100%;max-width:none;margin:0;padding
 body.family-guide-readonly .day-evening{cursor:default!important;pointer-events:none}
 body.family-guide-readonly .day-photo-caption{border:0;background:transparent;pointer-events:none}
 body.family-guide-readonly .activity{break-inside:avoid}
+
+/* Le décor des marcheurs appartient à l’accueil, jamais à une journée du carnet */
+body.family-guide-readonly #dayPanels .guide-walk-frieze,
+body.family-guide-readonly #dayPanels .guide-walk-frieze *{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
 </style>
 </head>
 <body>
