@@ -2740,23 +2740,37 @@ function openHeleneFamilyGuide(){
   window.open(url.href,'_blank','noopener');
 }
 function openFamilyPublicationPreview(){
+  const overlay=document.getElementById('familyPublicationOverlay');
+  const select=document.getElementById('familyPreviewDay');
+  const profile=document.getElementById('familyPreviewProfile');
+  const host=document.getElementById('familyPreviewReport');
+  if(!overlay||!select||!profile||!host){
+    alert('La fenêtre « Mes quatre guides » est incomplète. Recharge le carnet (actualisation forcée) et réessaie.');
+    return;
+  }
   if(!window.FamilyPublication||typeof window.FamilyPublication.prepare!=='function'){
     alert('Le module de préparation du guide familial est introuvable. Recharge le carnet.');
     return;
   }
-  pushCarnetBackState();
-  loadFamilyGuideDesignControls();
-  const select=document.getElementById('familyPreviewDay');
-  select.innerHTML=(state.days||[]).map((d,i)=>'<option value="'+i+'">'+escapeHtml(d.title||('Jour '+(i+1)))+(d.date?' · '+escapeHtml(d.date):'')+'</option>').join('');
-  document.getElementById('familyPreviewProfile').value='helene';
-  renderFamilyPublicationPreview();
-  document.getElementById('familyPublicationOverlay').classList.add('active');
+  try{
+    pushCarnetBackState();
+    loadFamilyGuideDesignControls();
+    select.innerHTML=(state.days||[]).map((d,i)=>'<option value="'+i+'">'+escapeHtml(d.title||('Jour '+(i+1)))+(d.date?' · '+escapeHtml(d.date):'')+'</option>').join('');
+    profile.value='helene';
+    overlay.classList.add('active');
+    renderFamilyPublicationPreview();
+  }catch(error){
+    overlay.classList.add('active');
+    host.innerHTML='<div role="alert" style="padding:12px;border:1px solid #d66;border-radius:10px;color:var(--ink);background:var(--card-bg);"><strong>Erreur à l’ouverture des quatre guides</strong><p style="margin:6px 0 0;">'+escapeHtml(error&&error.message?error.message:String(error))+'</p><p style="margin:6px 0 0;font-size:12px;">Le carnet reste ouvert : cette erreur est isolée à l’aperçu des guides.</p></div>';
+    console.error('Mes quatre guides :',error);
+  }
 }
 function closeFamilyPublicationPreview(){
   syncCarnetModalBack();
   document.getElementById('familyPublicationOverlay').classList.remove('active');
 }
 function renderFamilyPublicationPreview(){
+ try{
   const host=document.getElementById('familyPreviewReport');
   if(!host||!window.FamilyPublication)return;
   const prepared=window.FamilyPublication.prepare(state);
@@ -2886,6 +2900,11 @@ function renderFamilyPublicationPreview(){
     +warning
     +'<p style="font-size:11px;color:var(--ink-soft);margin-top:12px;">'+(money?'Les champs tarifaires présents dans le carnet sont inclus dans la version préparée pour David.':'Aucun champ tarifaire ou de paiement n’est inclus dans les données préparées pour Soline.')+'</p>'
     +'</div>';
+ }catch(error){
+  const host=document.getElementById('familyPreviewReport');
+  if(host)host.innerHTML='<div role="alert" style="padding:12px;border:1px solid #d66;border-radius:10px;color:var(--ink);background:var(--card-bg);"><strong>Impossible de préparer cet aperçu</strong><p style="margin:6px 0 0;">'+escapeHtml(error&&error.message?error.message:String(error))+'</p></div>';
+  console.error('Aperçu des quatre guides :',error);
+ }
 }
 function openFontModal(){
   pushCarnetBackState();applyColorMode();renderFontSettings();renderThemeSettings();const presetId=Object.keys(THEME_PRESETS).find(id=>THEME_FIELDS.every(g=>themeSettings[g.id]===THEME_PRESETS[id][g.id]));document.getElementById('themePreset').value=presetId||'custom';document.getElementById('fontOverlay').classList.add('active');
