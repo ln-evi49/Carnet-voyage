@@ -2506,6 +2506,37 @@ body[data-view="journee"] #journee-page{
 #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::after{content:none!important;display:none!important}
 #journee-page-content .guide-carnet-activities .sec.open .sec-head .sec-chev{transform:rotate(90deg)!important}
 </style>
+<style id="dark-guide-recap-and-rubrics-final">
+/* Correctifs ciblés du guide : récapitulatif sous la date et contenus des rubriques. */
+:root[data-theme="dark"] #journee-page-content .day-stats-box,
+:root[data-theme="dark"] #journee-page-content .day-stats-box .day-stats,
+:root[data-theme="dark"] #journee-page-content .day-stats-box .day-stat,
+:root[data-theme="dark"] #journee-page-content .day-stats-box .day-stats-title,
+:root[data-theme="dark"] #journee-page-content .day-stats-box .day-stat *,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner :is(.activity-box,.stats-group,.activity-info,.practical-grid>div,.detail-alert,.detail-cost,.next-step,.activity-details){
+ background:#292331!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner :is(p,li,strong,small,span,label,b,em){color:#eee8f5!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner :is(.detail-label,.practical-grid span,.muted){color:#c8bfce!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-head .sec-chev{
+ background:#49345d!important;background-color:#49345d!important;border:2px solid #c8b3dc!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .day-stats-box,
+ :root[data-theme="system"] #journee-page-content .day-stats-box .day-stats,
+ :root[data-theme="system"] #journee-page-content .day-stats-box .day-stat,
+ :root[data-theme="system"] #journee-page-content .day-stats-box .day-stats-title,
+ :root[data-theme="system"] #journee-page-content .day-stats-box .day-stat *,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner :is(.activity-box,.stats-group,.activity-info,.practical-grid>div,.detail-alert,.detail-cost,.next-step,.activity-details){
+  background:#292331!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner :is(p,li,strong,small,span,label,b,em){color:#eee8f5!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner :is(.detail-label,.practical-grid span,.muted){color:#c8bfce!important}
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-head .sec-chev{background:#49345d!important;background-color:#49345d!important;border:2px solid #c8b3dc!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -4808,7 +4839,7 @@ async function saveGuideForOffline(){
    });
   }
   collectImages(trip,'');
-  const registration=await navigator.serviceWorker.register('./sw.js');
+  const registration=await navigator.serviceWorker.register('./sw.js?v=20261220-2',{updateViaCache:'none'});
   const ready=await navigator.serviceWorker.ready;
   const worker=ready.active||registration.active;
   if(!worker)throw new Error('Le service de sauvegarde ne démarre pas. Recharge le guide puis réessaie.');
