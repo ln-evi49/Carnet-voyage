@@ -2334,6 +2334,9 @@ body[data-view="journee"] #journee-page{
 /* L’icône déplier/replier reste sur la ligne du numéro, à l’extrémité droite. */
 .guide-carnet-activities .activity-top>.sec-toolbar{flex:0 0 auto!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;margin:0!important;padding:0!important;}
 .guide-carnet-activities .activity-top>.sec-toolbar button{width:29px!important;height:28px!important;margin:0!important;}
+
+/* La date de la journée reste nette, sans ombre portée. */
+#journee-page-content .programme-dayhead.carnet-guide-dayhead p{text-shadow:none!important;}
 </style>
 </head>
 <body>
@@ -2367,7 +2370,7 @@ body[data-view="journee"] #journee-page{
   <label>Couleur du texte <input type="color" id="guide-color-ink"></label>
  </div>
  <p>Ces réglages sont personnels à cet appareil et ne modifient pas le carnet.</p>
-</div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p>Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
+</div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p id="guide-appearance-status" role="status" aria-live="polite">Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><div class="dayfi-podium" id="leaderboard-podium" aria-label="Podium des trois premiers"></div><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
  <header class="cover-title-outside"><h1 id="cover-title-display">Notre voyage</h1></header>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
@@ -2828,10 +2831,11 @@ document.getElementById('settings-apply').addEventListener('click',()=>{
  applyTheme(themeChoice.value);
  applyPalette(paletteChoice.value);
  applyGuidePersonalDesign(true);
- // Les styles s'appliquent immédiatement via les variables CSS : ne pas relancer renderDay(),
- // qui force la navigation vers la page des activités et peut faire perdre la vue en cours.
- settingsToggle.setAttribute('aria-expanded','false');
- settingsPanel.hidden=true;
+ // Les styles s'appliquent immédiatement : rester dans les paramètres et confirmer l'enregistrement.
+ const status=document.getElementById('guide-appearance-status');
+ if(status)status.textContent='✓ Apparence appliquée et enregistrée sur cet appareil.';
+ const button=document.getElementById('settings-apply');
+ if(button){button.textContent='Apparence appliquée ✓';button.setAttribute('aria-label','Apparence appliquée et enregistrée');}
 });
 let trip=null,activeDay=0,dailyPassed=new Set(),unlockedSurprises=new Set(),quizAttempts={},totalPoints=0,scoreEntries=[];
 let dayfiDetailOpen=false;
@@ -4644,5 +4648,3 @@ if(offlineSaveButton)offlineSaveButton.addEventListener('click',saveGuideForOffl
 loadGuide();
 </script>
 </body></html>
-/* La date de la journée reste nette, sans ombre portée. */
-#journee-page-content .programme-dayhead.carnet-guide-dayhead p{text-shadow:none!important;}
