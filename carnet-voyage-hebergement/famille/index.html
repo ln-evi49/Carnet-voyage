@@ -2678,6 +2678,51 @@ body[data-view="journee"] #journee-page{
 :root[data-theme="system"] #journee-page-content .guide-carnet-blocks a{background:#40334e!important;border-color:#9474ae!important}
 }
 </style>
+
+<style id="dark-mode-carnet-activity-sections">
+/* Dans les fiches reprises du carnet, toutes les rubriques (dont Trajet/transport) doivent rester lisibles en thème sombre. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-body,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-address,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-parking,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-box,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .stats-group,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-annulation,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-subline,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-attention,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-notes-alt,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-nextday,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-nextday-info{
+ background:#342b40!important;background-color:#342b40!important;color:#f4eef9!important;
+ border-color:#655273!important;box-shadow:none!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner :is(p,span,small,strong,b,div,li){color:#f4eef9!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner .link-btn{
+ background:#40334e!important;color:#fff!important;border-color:#9474ae!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .parking-badge{
+ background:#49345d!important;color:#fff!important;
+}
+@media(prefers-color-scheme:dark){
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-body,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-address,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-parking,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-box,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .stats-group,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-annulation,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-subline,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-attention,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-notes-alt,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-nextday,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-nextday-info{
+ background:#342b40!important;background-color:#342b40!important;color:#f4eef9!important;border-color:#655273!important;box-shadow:none!important;
+}
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner :is(p,span,small,strong,b,div,li){color:#f4eef9!important}
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .link-btn{background:#40334e!important;color:#fff!important;border-color:#9474ae!important}
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .parking-badge{background:#49345d!important;color:#fff!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
