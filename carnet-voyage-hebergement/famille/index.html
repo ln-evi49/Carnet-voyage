@@ -341,6 +341,57 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 }
 
 /* Carte générale immersive, inspirée des planificateurs de voyage. */
+
+/* Encadré des vols : contraste cohérent avec le guide en mode sombre. */
+:root[data-theme="dark"] .air-journey-panel{
+ background:#211c29!important;border-color:#393142!important;
+ box-shadow:0 16px 38px #0005!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] .air-journey-heading h3,
+:root[data-theme="dark"] .air-journey-heading .overview-map-eyebrow{color:#f4eef9!important}
+:root[data-theme="dark"] .air-journey-heading p{color:#c8bfce!important}
+:root[data-theme="dark"] .air-journey-badge{
+ background:#40334e!important;color:#eee4f7!important;
+}
+:root[data-theme="dark"] .air-animation-controls{
+ background:#292331!important;border-color:#393142!important;
+}
+:root[data-theme="dark"] .air-progress-wrap small{color:#c8bfce!important}
+:root[data-theme="dark"] .air-leg-card{
+ background:#30283b!important;color:#f4eef9!important;
+ border-color:#51465f!important;box-shadow:0 3px 10px #0003!important;
+}
+:root[data-theme="dark"] .air-leg-copy strong,
+:root[data-theme="dark"] .air-route-line{color:#f4eef9!important}
+:root[data-theme="dark"] .air-leg-copy small,
+:root[data-theme="dark"] .air-leg-copy p{color:#c8bfce!important}
+:root[data-theme="dark"] .air-checkin-note{
+ background:#40334e!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] .air-leg-replay{
+ background:#292331!important;color:#eee4f7!important;border-color:#665477!important;
+}
+:root[data-theme="dark"] .air-route-line b{color:#d8bdf0!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .air-journey-panel{
+  background:#211c29!important;border-color:#393142!important;
+  box-shadow:0 16px 38px #0005!important;color:#f4eef9!important;
+ }
+ :root[data-theme="system"] .air-journey-heading h3,
+ :root[data-theme="system"] .air-journey-heading .overview-map-eyebrow{color:#f4eef9!important}
+ :root[data-theme="system"] .air-journey-heading p{color:#c8bfce!important}
+ :root[data-theme="system"] .air-journey-badge{background:#40334e!important;color:#eee4f7!important}
+ :root[data-theme="system"] .air-animation-controls{background:#292331!important;border-color:#393142!important}
+ :root[data-theme="system"] .air-progress-wrap small{color:#c8bfce!important}
+ :root[data-theme="system"] .air-leg-card{background:#30283b!important;color:#f4eef9!important;border-color:#51465f!important;box-shadow:0 3px 10px #0003!important}
+ :root[data-theme="system"] .air-leg-copy strong,
+ :root[data-theme="system"] .air-route-line{color:#f4eef9!important}
+ :root[data-theme="system"] .air-leg-copy small,
+ :root[data-theme="system"] .air-leg-copy p{color:#c8bfce!important}
+ :root[data-theme="system"] .air-checkin-note{background:#40334e!important;color:#f4eef9!important}
+ :root[data-theme="system"] .air-leg-replay{background:#292331!important;color:#eee4f7!important;border-color:#665477!important}
+ :root[data-theme="system"] .air-route-line b{color:#d8bdf0!important}
+}
 .overview-map-shell{margin:18px 0 20px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 18px 42px rgba(35,42,55,.12)}
 .overview-map-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:17px 18px 12px}
 .overview-map-eyebrow{font-size:.64rem;letter-spacing:.15em;font-weight:900;color:var(--muted)}
