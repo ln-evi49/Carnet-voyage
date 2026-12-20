@@ -1588,37 +1588,7 @@ body.family-guide-readonly .guide-walk-frieze,body.family-guide-readonly .guide-
   <div class="modal">
     <h3>📚 Mes quatre guides</h3>
     <p style="font-size:13px;color:var(--ink-soft);">Retrouve ici les quatre accès — Hélène, David, Soline et Famille — et vérifie le programme de chacun avant de publier les mises à jour.</p>
-    <div style="border-top:1px solid var(--line);margin:16px 0;padding-top:14px;">
-      <h4 style="margin:0 0 6px;">🎨 Apparence du guide familial</h4>
-      <p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px;">Ces réglages seront enregistrés avec ce voyage et appliqués aux quatre guides lors de la prochaine publication.</p>
-      <div class="field"><label for="familyDesignPreset">Ambiance de départ</label>
-        <select id="familyDesignPreset" onchange="applyFamilyGuidePreset(this.value)">
-          <option value="custom">Personnalisation libre</option><option value="lavender">Lavande & rose</option><option value="ocean">Océan & ciel</option><option value="coral">Corail & pêche</option><option value="mint">Menthe & turquoise</option>
-        </select>
-      </div>
-      <div class="field-row">
-        <div class="field"><label for="familyDesignPrimary">Couleur principale</label><input id="familyDesignPrimary" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
-        <div class="field"><label for="familyDesignAccent">Couleur secondaire</label><input id="familyDesignAccent" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label for="familyDesignPaper">Fond du guide</label><input id="familyDesignPaper" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
-        <div class="field"><label for="familyDesignCard">Fond des cartes</label><input id="familyDesignCard" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
-      </div>
-      <div class="field"><label for="familyDesignInk">Couleur du texte</label><input id="familyDesignInk" type="color" oninput="updateFamilyGuideDesignPreview()"></div>
-      <div class="field-row">
-        <div class="field"><label for="familyDesignHeading">Police des titres</label><select id="familyDesignHeading" onchange="updateFamilyGuideDesignPreview()"><option value="'Fredoka',sans-serif">Fredoka</option><option value="'Playfair Display',serif">Playfair Display</option><option value="'DM Sans',sans-serif">DM Sans</option><option value="Georgia,serif">Georgia</option><option value="Arial,sans-serif">Arial</option></select></div>
-        <div class="field"><label for="familyDesignBody">Police des textes</label><select id="familyDesignBody" onchange="updateFamilyGuideDesignPreview()"><option value="'DM Sans',sans-serif">DM Sans</option><option value="'Fredoka',sans-serif">Fredoka</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="Verdana,sans-serif">Verdana</option></select></div>
-      </div>
-      <div class="field"><label for="familyDesignRadius">Arrondi des cartes : <strong id="familyDesignRadiusValue">22 px</strong></label><input id="familyDesignRadius" type="range" min="8" max="32" value="22" oninput="updateFamilyGuideDesignPreview()"></div>
-      <div id="familyDesignPreview" style="border:1px solid #e9e1ef;border-radius:22px;padding:14px;background:#fbf9fd;color:#30283b;margin:10px 0;">
-        <div id="familyDesignPreviewHero" style="border-radius:16px;padding:15px;background:#70558f;color:white;font-weight:700;font-size:20px;">Notre voyage en famille</div>
-        <div id="familyDesignPreviewCard" style="margin-top:10px;border:1px solid #e9e1ef;border-radius:16px;padding:12px;background:white;"><strong id="familyDesignPreviewTitle" style="color:#70558f;">Jour 1 · Les grandes découvertes</strong><p style="margin:5px 0 0;font-size:13px;">Une belle journée à explorer, apprendre et profiter du voyage.</p></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn primary" type="button" onclick="saveFamilyGuideDesign()">Enregistrer l'apparence</button>
-        <button class="btn ghost" type="button" onclick="resetFamilyGuideDesign()">Réinitialiser</button>
-      </div>
-      <div class="field" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+    <div class="field" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
         <label for="familyGuideAdultCode">🔐 Code adulte commun aux deux guides</label>
         <input id="familyGuideAdultCode" type="password" autocomplete="new-password" maxlength="40" placeholder="Choisis ton code adulte">
         <small style="display:block;color:var(--ink-soft);margin-top:5px;">Le même code permet de révéler une surprise en avance ou de débloquer une journée sans répondre au DAY'FI obligatoire.</small>
