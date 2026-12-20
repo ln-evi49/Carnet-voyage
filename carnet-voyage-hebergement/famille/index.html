@@ -1928,7 +1928,7 @@ function renderRealFirstDay(day){
  const activityCards=[];
  activities.forEach((a,index)=>{
   const title=plainCarnetText(a.title)||('Étape '+(index+1));
-  const time=guideShareOn(a,'schedule')?([a.timeStart,a.timeEnd].filter(Boolean).join(' – ')||a.duration||''):'';
+  const time=guideShareOn(a,'schedule')?([a.timeStart,a.timeEnd].filter(Boolean).join(' – ')+(a.duration?([a.timeStart,a.timeEnd].some(Boolean)?' · durée ':'')+plainCarnetText(a.duration):'')):'';
   const image=guideShareOn(a,'images')?String(a.image||a.hikePhoto||''):'';
   const hasImage=/^(https?:\/\/|data:image\/)/i.test(image);
   const description=guideShareOn(a,'description')?plainCarnetText(a.info):'';
@@ -1993,6 +1993,18 @@ function renderRealFirstDay(day){
   if(valid.length)details+=proGuide?'<details class="guide-pro-section"><summary>🎫 Billets, sites & réservations</summary><div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div></details>':'<div class="editorial-links">'+valid.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>').join('')+'</div>';
   const map=guideShareOn(a,'address')?plainCarnetText(a.meetingAddress||a.address):'';
   if(map)details+='<a class="editorial-map" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map)+'" target="_blank" rel="noopener noreferrer">↗ Voir le lieu sur la carte</a>';
+  if(profile==='david'||profile==='helene'){
+   const finance=[];
+   const currency=plainCarnetText(a.priceCurrency||'EUR');
+   if(a.price){let priceText='Prix : '+plainCarnetText(a.price)+' '+currency;if(currency!=='EUR'&&Number(a.priceRate)>0){const min=Number(a.priceEURMin)||0,max=Number(a.priceEURMax)||min;priceText+=' · environ '+(min===max?guideFormatBudget({min,max}):'de '+guideFormatBudget({min,max}))+' €';}if(a.priceType)priceText+=' · '+plainCarnetText(a.priceType);finance.push(priceText);}
+   if(a.priceInfo)finance.push('Précisions tarifaires : '+plainCarnetText(a.priceInfo));
+   if(a.paymentStatus)finance.push('Paiement : '+plainCarnetText(a.paymentStatus));
+   if(Array.isArray(a.paymentCards)&&a.paymentCards.length)finance.push('Cartes / moyens : '+a.paymentCards.map(plainCarnetText).join(', '));
+   if(a.paymentOther)finance.push('Autre précision paiement : '+plainCarnetText(a.paymentOther));
+   if(a.cancellation)finance.push('Annulation : '+plainCarnetText(a.cancellation));
+   if(a.cashbackSite||a.cashbackPercent||a.cashbackAmount)finance.push('Cashback : '+[a.cashbackSite,a.cashbackPercent?(a.cashbackPercent+' %'):a.cashbackAmount].filter(Boolean).map(plainCarnetText).join(' · '));
+   if(finance.length)details+='<details class="guide-pro-section"><summary>💳 Paiement, tarifs & conditions</summary><div class="editorial-practical">'+finance.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div></details>';
+  }
   if((profile==='david'||profile==='helene')&&(a.price||a.feeParking||a.feeGuide||a.feeOther)){
    const costs=[a.price?('Activité : '+a.price+(a.priceCurrency?' '+a.priceCurrency:'')):'',a.feeParking?'Stationnement : '+a.feeParking+' €':'',a.feeGuide?'Guide : '+a.feeGuide+' €':'',a.feeOther?'Autres frais : '+a.feeOther+' €':''].filter(Boolean);
    details+=proGuide?'<details class="guide-pro-section"><summary>💶 Budget de cette étape</summary><div><strong>'+costs.map(esc).join(' · ')+'</strong></div></details>':'<section class="david-costs"><span>Budget de cette étape</span><strong>'+costs.map(esc).join(' · ')+'</strong></section>';
