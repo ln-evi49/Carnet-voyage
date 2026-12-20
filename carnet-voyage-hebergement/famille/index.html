@@ -2492,6 +2492,20 @@ body[data-view="journee"] #journee-page{
  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner .parking-badge{background:#40334e!important;color:#fff!important}
 }
 </style>
+<style id="guide-chevron-final-override">
+/* Ciblage direct du chevron réellement rendu dans les fiches d'une journée du guide. */
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev{
+ display:inline-flex!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+ height:34px!important;min-height:34px!important;align-items:center!important;justify-content:center!important;
+ margin:0 2px 0 auto!important;padding:0!important;box-sizing:border-box!important;border-radius:50%!important;
+ background:#352044!important;background-color:#352044!important;border:2px solid #bda4d5!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:Arial,sans-serif!important;
+ font-size:27px!important;font-weight:900!important;line-height:1!important;text-shadow:0 1px 2px #160d20!important;
+ opacity:1!important;visibility:visible!important;box-shadow:0 0 0 2px #352044,0 2px 5px #0008!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::after{content:none!important;display:none!important}
+#journee-page-content .guide-carnet-activities .sec.open .sec-head .sec-chev{transform:rotate(90deg)!important}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
