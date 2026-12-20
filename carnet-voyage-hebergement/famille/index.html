@@ -2666,7 +2666,7 @@ function renderProgrammePage(){
    note.textContent=profile==='soline'&&unlockDate?'Cette journée sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY’FI obligatoire des journées précédentes doit d’abord être validé.';
    dayfiContent.appendChild(note);
   }else if(challenge){dayfiContent.appendChild(challenge);}
-  else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY\\'FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY\\'FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
+  else{const note=document.createElement('div');note.className='dayfi-empty';note.textContent=Array.isArray(day.dailyQuizQuestions)&&day.dailyQuizQuestions.length?'Ce DAY\'FI a déjà été validé ou n’est pas disponible pour le moment.':'Aucun défi DAY\'FI n’est prévu pour cette journée.';dayfiContent.appendChild(note);}
  }
  const journeeBack=document.getElementById('journee-back');if(journeeBack)journeeBack.addEventListener('click',()=>setActiveTab('programme'));
  if(tabProgramme)tabProgramme.addEventListener('click',()=>setActiveTab('programme'));
