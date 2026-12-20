@@ -1225,6 +1225,33 @@ body[data-view="voyage"] #day-content{display:none!important}
 <style id="guide-weward-steps-style">
 .guide-day-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
+<style id="adult-carnet-day-layout">
+/* Dans les guides Hélène et David, seule la présentation des étapes reprend la lecture compacte du carnet. */
+#guide-content.carnet-day-layout .journey-heading{margin:18px 0 12px}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice){display:block;padding:0;margin:0 0 11px}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-rail{display:none}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card{display:flex;align-items:stretch;min-height:104px;border-radius:14px;overflow:hidden;box-shadow:0 2px 7px rgba(48,53,75,.06)}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image{width:112px;min-width:112px;max-width:112px;flex:0 0 112px;margin:8px;border-radius:10px;overflow:hidden;align-self:stretch}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image img{width:100%;height:100%;min-height:88px;max-height:150px;object-fit:cover}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image small{font-size:9px;padding:3px}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card-body{flex:1;min-width:0;padding:12px 12px 11px;display:flex;flex-direction:column;justify-content:center}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-time{font-size:11px;letter-spacing:0}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card h4{font-family:var(--font-heading,inherit);font-size:1rem;line-height:1.25;margin:4px 0;color:var(--ink)}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-summary{font-size:.78rem;line-height:1.4;margin:3px 0 0}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-transport{margin-top:5px;font-size:.68rem;padding:4px 8px;align-self:flex-start}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-more{margin-top:8px;padding-top:7px}
+#guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-more>summary{font-size:.74rem}
+@media(max-width:420px){
+ #guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card{min-height:92px}
+ #guide-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image{width:88px;min-width:88px;max-width:88px;flex-basis:88px;margin:7px}
+ #guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card-body{padding:9px 9px 8px}
+ #guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card h4{font-size:.9rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ #guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card{transition:transform .16s ease,box-shadow .16s ease}
+ #guide-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card:active{transform:scale(.99)}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -2613,7 +2640,7 @@ function renderGuideDayStats(day){
 function renderDay(index){
  stopGuideSpeech();
  if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
- activeDay=index;renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
+ activeDay=index;content.classList.toggle('carnet-day-layout',profile==='helene'||profile==='david');renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
  const d=trip.days[index];
  if(!canOpen(index)){
   const date=parseDate(d.date);const unlockDate=date?new Date(date.getTime()-86400000):null;
