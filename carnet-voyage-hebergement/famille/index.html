@@ -3642,8 +3642,18 @@ function renderCarnetStyleActivities(day){
  const carnetDayIndex=trip.days.findIndex(item=>item.id===day.id);
  const exactDayColor=carnetDayColor(day,carnetDayIndex<0?0:carnetDayIndex);
  const cards=visible.map((a,index)=>{
-  const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length,'',day.date,false,index+1);
-  return el.outerHTML;
+  try{
+   const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length,'',day.date,false,index+1);
+   if(el&&el.outerHTML)return el.outerHTML;
+   throw new Error('Le rendu de cette activité est vide');
+  }catch(error){
+   console.error('Erreur de rendu activité du guide', {dayId:day.id,activityId:a&&a.id,title:a&&a.title,error});
+   const title=plainCarnetText(a&&a.title)||('Étape '+(index+1));
+   const time=[a&&a.timeStart,a&&a.timeEnd].filter(Boolean).join(' – ');
+   const description=plainCarnetText(a&&(a.info||a.description||a.notes));
+   const image=safeUrl(a&&(a.image||a.hikePhoto));
+   return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div>'+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-description">'+renderCarnetText(description)+'</div>':'')+'</article>';
+  }
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
