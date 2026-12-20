@@ -5775,7 +5775,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
 <script>
-if(carnetReadOnlyMode){const syncScript=document.querySelector('script[type="module"][src="sync.js"]');if(syncScript)syncScript.remove();}if(carnetReadOnlyMode){const pubScript=document.querySelector('script[src*="famille/publication.js"]');if(pubScript)pubScript.remove();}
+if(new URLSearchParams(location.search).get("role")==="helene"){const syncScript=document.querySelector('script[type="module"][src="sync.js"]');if(syncScript)syncScript.remove();const pubScript=document.querySelector('script[src*="famille/publication.js"]');if(pubScript)pubScript.remove();}
 </script>
 <script type="module" src="sync.js"></script>
 </body>
