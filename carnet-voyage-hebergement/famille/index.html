@@ -2637,7 +2637,7 @@ function renderProgrammePage(){
    button.style.setProperty('--day-chip-color',color);button.disabled=!accessible;
    const status=completed?'✓ Terminé':!accessible?'🔒 Bientôt':hasQuiz?'✨ À relever':'🌿 Pause';
    button.innerHTML='<span class="dayfi-day-art">'+dayIcon+'</span><span class="dayfi-day-number">J'+String(index+1).padStart(2,'0')+'</span><span class="dayfi-day-copy"><strong>'+esc(day.title||('Journée '+(index+1)))+'</strong><small>'+esc(formatDayDate(day.date))+'</small></span><span class="dayfi-day-status">'+status+'</span>';
-   button.addEventListener('click',()=>{if(!canOpen(index))return;activeDay=index;renderDay(index);syncDayfiPage();window.scrollTo({top:0,behavior:'smooth'});});
+   button.addEventListener('click',()=>{if(!canOpen(index))return;activeDay=index;renderDay(index);setActiveTab('dayfi');window.scrollTo({top:0,behavior:'smooth'});});
    list.appendChild(button);
   });
   const podium=document.createElement('div');podium.className='dayfi-podium';podium.id='dayfi-podium';podium.textContent='🏆 Le podium se remplit dès les premiers défis !';dayfiContent.appendChild(podium);selector.appendChild(list);dayfiContent.appendChild(selector);
