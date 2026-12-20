@@ -2612,6 +2612,36 @@ body[data-view="journee"] #journee-page{
  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .link-btn{background:#40334e!important;color:#fff!important;border-color:#9474ae!important}
 }
 </style>
+
+<style id="dark-site-panel-background-v2">
+/* Le fond clair provenait du conteneur de la rubrique, pas seulement des lignes téléphone. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-body,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner{
+  background:#342b40!important;background-color:#342b40!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner > *,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .activity-annulation,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .activity-subline,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .link-row{
+  background-color:#342b40!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner :is(div,p,span,b,strong,small,a){
+  color:#f4eef9!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-body,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner{
+  background:#342b40!important;background-color:#342b40!important;color:#f4eef9!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner > *,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .activity-annulation,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .activity-subline,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner .link-row{
+  background-color:#342b40!important;color:#f4eef9!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner :is(div,p,span,b,strong,small,a){color:#f4eef9!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
