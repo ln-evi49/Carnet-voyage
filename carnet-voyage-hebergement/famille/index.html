@@ -2277,6 +2277,15 @@ body[data-view="voyage"] #day-content{display:none!important}
 }
 
 
+/* Titres des journées et des encadrés en Fredoka, comme dans l'identité du carnet. */
+#journee-page-content>#day-content :is(h1,h2,h3,h4),
+#journee-page-content>#day-content .programme-dayhead,
+#journee-page-content>#day-content .guide-carnet-activity-title h3,
+#journee-page-content>#day-content .activity-title,
+#journee-page-content>#day-content .section-title h2{
+ font-family:"Fredoka",var(--font-heading,sans-serif)!important;
+}
+
 /* Le fond autour du bouton reprend le gris uniforme des journées. */
 body[data-view="journee"] #journee-page{
  background:#DADADD!important;
