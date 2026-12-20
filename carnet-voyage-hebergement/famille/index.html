@@ -474,6 +474,38 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .guide-cloud-frieze:before,.guide-walk-frieze:before{z-index:1!important}
 .guide-cloud-shadow,.guide-walk-shadow{z-index:0!important}
 .stage-description{display:block;margin-top:7px;color:var(--muted);font-size:.78rem;line-height:1.35;font-style:normal;text-align:left;white-space:normal}
+/* Présentation des journées du guide calquée sur les blocs du carnet, en lecture seule. */
+.carnet-guide-dayhead{margin:0 0 18px!important;padding:24px 22px!important;border-radius:22px!important;background:color-mix(in srgb,var(--day-title-color) 13%,#fff)!important;border-left:7px solid var(--day-title-color)!important}
+.carnet-guide-dayhead h2{margin:0!important;font-family:var(--font-heading)!important;color:var(--day-title-color)!important}
+.carnet-guide-dayhead p{margin:8px 0 0!important}
+.guide-day-stats{margin:0 0 20px!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:20px!important;background:#fff!important}
+.guide-day-stats h3{margin:0 0 10px!important}
+.guide-day-stats-grid{display:flex!important;flex-wrap:wrap!important;gap:8px 18px!important}
+.guide-day-stat{margin:0!important;font-size:.94rem!important}
+.guide-carnet-activities{display:grid;gap:16px;margin:18px 0}
+.guide-carnet-activity{overflow:hidden;border:1px solid var(--line);border-left:6px solid var(--lav);border-radius:20px;background:#fff;padding:14px}
+.guide-carnet-activity-head{display:flex;align-items:center;gap:12px}
+.guide-carnet-number{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:50%;background:var(--lav);color:#fff;font-weight:800}
+.guide-carnet-activity-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--lav) 18%,#fff);font-size:25px}
+.guide-carnet-activity-title{min-width:0}
+.guide-carnet-activity-title h3{margin:0;color:var(--ink);font-size:1.12rem}
+.guide-carnet-activity-title>span{display:inline-block;margin-top:5px;padding:4px 11px;border-radius:20px;background:#e7edf7;color:#49627e;font-size:.76rem;font-weight:750}
+.guide-carnet-meta{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0;font-weight:650;color:var(--ink)}
+.guide-carnet-sections{display:grid;gap:0;margin-top:10px;border-top:1px solid var(--line)}
+.guide-carnet-section{border-bottom:1px solid var(--line)}
+.guide-carnet-section>summary{display:flex;align-items:center;gap:9px;min-height:48px;cursor:pointer;list-style:none}
+.guide-carnet-section>summary::-webkit-details-marker{display:none}
+.guide-carnet-section-icon{font-size:18px}
+.guide-carnet-section>summary strong{flex:0 0 auto;color:var(--ink)}
+.guide-carnet-preview{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.86rem}
+.guide-carnet-chevron{color:var(--lav-dark);font-size:24px;transition:transform .2s}
+.guide-carnet-section[open] .guide-carnet-chevron{transform:rotate(90deg)}
+.guide-carnet-section-body{padding:4px 8px 14px 34px;color:var(--ink);font-size:.92rem;line-height:1.5}
+.guide-carnet-section-body p{margin:5px 0}
+.guide-carnet-links{display:grid;gap:8px;margin-top:8px}
+.guide-carnet-links a,.guide-carnet-section-body>a{color:var(--lav-dark);font-weight:700}
+.guide-carnet-photo{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px}
+
 /* Rubriques du carnet : encadrés autonomes dans le guide. */
 .guide-carnet-blocks{display:grid;gap:9px;margin-top:12px}
 .guide-carnet-blocks>.guide-pro-section{display:block;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff);overflow:hidden}
@@ -1925,6 +1957,54 @@ function selectGuideOption(group,id,button){
  nodes.forEach(node=>{const selected=node.getAttribute('data-option-id')===String(id);node.classList.toggle('is-selected',selected);const b=node.querySelector('.guide-option-select');if(b){b.setAttribute('aria-pressed',selected?'true':'false');b.textContent=selected?'✓ Option choisie':'Choisir cette option';}});
 }
 function guideShareOn(item,key){const cfg=item&&item.guideShare;return !cfg||cfg[key]!==false;}
+function renderCarnetStyleActivities(day){
+ const all=Array.isArray(day.activities)?day.activities:[];
+ const activities=all.filter(a=>a&&typeof a==='object'&&(a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a)));
+ if(!activities.length)return '<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
+ const labels={transport:'Transport',visite:'Visite',activite:'Activité',restaurant:'Repas',repas:'Repas',hebergement:'Hébergement',randonnee:'Randonnée',info:'Information',autre:'Étape'};
+ const cards=activities.map((a,index)=>{
+  const title=plainCarnetText(a.title)||('Étape '+(index+1));
+  const category=labels[String(a.category||'').toLowerCase()]||String(a.category||'').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase())||'Étape';
+  const time=guideShareOn(a,'schedule')?([a.timeStart&&('de '+plainCarnetText(a.timeStart)),a.timeEnd&&('à '+plainCarnetText(a.timeEnd))].filter(Boolean).join(' ')+(a.duration?' · '+plainCarnetText(a.duration):'')):'';
+  const priceVisible=(profile==='helene'||profile==='david')&&a.price&&guideShareOn(a,'tariff')!==false;
+  const meta=[];
+  if(time)meta.push('🕒 '+time);
+  if(priceVisible)meta.push('💶 '+plainCarnetText(a.price)+' '+plainCarnetText(a.priceCurrency||'EUR'));
+  const sections=[];
+  const add=(key,icon,label,body,preview='')=>{if(body&&String(body).replace(/<[^>]*>/g,'').trim()||body&&/<(a|img|button)\b/i.test(body))sections.push('<details class="guide-carnet-section"><summary><span class="guide-carnet-section-icon">'+icon+'</span><strong>'+label+'</strong><span class="guide-carnet-preview">'+esc(preview)+'</span><span class="guide-carnet-chevron">›</span></summary><div class="guide-carnet-section-body">'+body+'</div></details>');};
+  const route=guideShareOn(a,'route')?plainCarnetText(a.walk):'';
+  const addr=guideShareOn(a,'address')?[a.address,a.meetingAddress].map(plainCarnetText).filter(Boolean):[];
+  const parking=guideShareOn(a,'parking')?(typeof a.parking==='string'?plainCarnetText(a.parking):plainCarnetText(a.parking&& (a.parking.addresses||a.parking.address))):'';
+  const routeParts=[route,...addr,...(parking?[parking]:[])].filter(Boolean);
+  if(routeParts.length)add('lieu','➜','Trajet / Adresse',routeParts.map(x=>'<p>'+esc(x)+'</p>').join(''),routeParts[0]);
+  const siteParts=[];
+  if(guideShareOn(a,'site')){if(a.siteName)siteParts.push('🏷️ '+plainCarnetText(a.siteName));if(a.phone)siteParts.push('☎ '+plainCarnetText(a.phone));if(a.openingHours)siteParts.push('🕒 '+plainCarnetText(a.openingHours));if(a.lastEntryTime)siteParts.push('⏳ Dernière entrée : '+plainCarnetText(a.lastEntryTime));}
+  const websiteLinks=guideShareOn(a,'site')?linkItems(a.websiteLinks):[];
+  if(guideShareOn(a,'site')&&a.website)websiteLinks.push({label:a.siteName||'Site officiel',url:a.website});
+  const validSites=websiteLinks.filter(l=>safeUrl(l.url));
+  add('site','ℹ️','Site',siteParts.map(x=>'<p>'+esc(x)+'</p>').join('')+(validSites.length?'<div class="guide-carnet-links">'+validSites.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">🌐 '+esc(l.label||'Site web')+'</a>').join('')+'</div>':''),siteParts[0]||'');
+  if(priceVisible){
+   const tariff=[a.priceInfo?'Précisions : '+plainCarnetText(a.priceInfo):'',a.paymentStatus?({paye:'✅ Déjà payé',surplace:'À payer sur place',autre:'Autre'}[a.paymentStatus]||plainCarnetText(a.paymentStatus)):'',a.paymentOther?plainCarnetText(a.paymentOther):'',a.cancellation?'Annulation : '+plainCarnetText(a.cancellation):''].filter(Boolean);
+   add('tarif','💶','Tarif',tariff.map(x=>'<p>'+esc(x)+'</p>').join(''),tariff[0]||'');
+  }
+  const ticketLinks=guideShareOn(a,'tickets')?linkItems(a.ticketLinks):[];
+  if(guideShareOn(a,'tickets')&&a.ticket)ticketLinks.push({label:'Voir mes billets',url:a.ticket});
+  const validTickets=ticketLinks.filter(l=>safeUrl(l.url));
+  add('billets','🎫','Billets',validTickets.map(l=>'<a href="'+esc(safeUrl(l.url))+'" target="_blank" rel="noopener noreferrer">🎫 '+esc(l.label||'Voir mon billet')+'</a>').join(''),validTickets.length?validTickets.length+' billet(s)':'');
+  if(guideShareOn(a,'description')&&a.info)add('info','ℹ️','Informations',renderCarnetText(a.info),plainCarnetText(a.info).slice(0,55));
+  if(guideShareOn(a,'attention')&&(a.alertText||a.attention))add('attention','⚠️','Attention',renderCarnetText(a.alertText||a.attention),plainCarnetText(a.alertText||a.attention).slice(0,55));
+  if(guideShareOn(a,'culture')&&a.notes)add('culture','📚','Un peu de culture',renderCarnetText(a.notes),plainCarnetText(a.notes).slice(0,55));
+  const photo=guideShareOn(a,'images')?(a.image||a.hikePhoto):'';
+  if(photo&&/^(https?:\/\/|data:image\/)/i.test(String(photo)))add('photo','🖼️','Photo','<img class="guide-carnet-photo" src="'+esc(photo)+'" alt="'+esc(title)+'">','1 photo');
+  if(profile==='helene'||profile==='david'){
+   const extra=[];if(a.feeParking)extra.push('Parking : '+a.feeParking+' €');if(a.feeGuide)extra.push('Guide : '+a.feeGuide+' €');if(a.feeOther)extra.push((a.feeOtherLabel||'Autres frais')+' : '+a.feeOther+' €');
+   if(extra.length)add('budget','💳','Budget',extra.map(x=>'<p>'+esc(x)+'</p>').join(''),extra.join(' · '));
+  }
+  const icon= a.category==='transport'?'✈️':a.category==='hebergement'?'🏡':a.category==='repas'?'🍽️':a.category==='randonnee'?'🥾':a.category==='visite'?'📍':'🔹';
+  return '<article class="guide-carnet-activity"><header class="guide-carnet-activity-head"><span class="guide-carnet-number">'+(index+1)+'</span><span class="guide-carnet-activity-icon">'+icon+'</span><div class="guide-carnet-activity-title"><h3>'+esc(title)+'</h3><span>'+esc(category)+'</span></div></header>'+(meta.length?'<div class="guide-carnet-meta">'+meta.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(sections.length?'<div class="guide-carnet-sections">'+sections.join('')+'</div>':'')+'</article>';
+ }).join('');
+ return '<section class="guide-carnet-activities">'+cards+'</section>';
+}
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
  const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
@@ -2653,10 +2733,12 @@ function renderDay(index){
  const dayTitleColor=selectedPalette==='carnet'?carnetDayColor(d,index):(palettePresets[selectedPalette]||palettePresets.guide)[index%(palettePresets[selectedPalette]||palettePresets.guide).length];
  // La couleur doit être héritée par tout le contenu de la journée, notamment le DAY'FI.
  content.style.setProperty('--day-title-color',dayTitleColor);
- let html='<header class="programme-dayhead" style="--day-title-color:'+dayTitleColor+'"><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(formatDayDate(d.date))+'</p></header>';
-  html+=renderGuideDayStats(day);
- html+=renderDayMap(day,index);
- html+=renderRealFirstDay(day);
+ const parsedDayDate=parseDate(d.date);
+ const weekdayDate=parsedDayDate?parsedDayDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):formatDayDate(d.date);
+ const dayDateLabel=weekdayDate?weekdayDate.charAt(0).toLocaleUpperCase('fr-FR')+weekdayDate.slice(1):weekdayDate;
+ let html='<header class="programme-dayhead carnet-guide-dayhead" style="--day-title-color:'+dayTitleColor+'"><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(dayDateLabel)+'</p></header>';
+ html+=renderGuideDayStats(day);
+ html+=renderCarnetStyleActivities(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
  content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
