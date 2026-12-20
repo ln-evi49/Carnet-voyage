@@ -2625,42 +2625,6 @@ function renderDay(index){
  if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
  activeDay=index;
  renderNav();
- if((profile==='helene'||profile==='david')&&trip.days[index]){
-  if(!canOpen(index)){
-   const d=trip.days[index],date=parseDate(d.date),unlockDate=date?new Date(date.getTime()-86400000):null;
-   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
-  }
-  try{
-   const carnetViewState=JSON.parse(JSON.stringify(trip));
-   (carnetViewState.days||[]).forEach(day=>{
-    const hide=(item,key)=>item&&item.guideShare&&item.guideShare[key]===false;
-    if(hide(day,'weather'))delete day.weather;
-    if(hide(day,'departure'))delete day.departure;
-    if(hide(day,'photos'))delete day.photos;
-    if(hide(day,'address'))delete day.morningAddress;
-    if(hide(day,'attention'))delete day.attention;
-    if(hide(day,'steps'))delete day.steps;
-    if(hide(day,'nextDeparture'))delete day.nextDeparture;
-    if(hide(day,'nextInfo'))delete day.nextInfo;
-    (day.activities||[]).forEach(activity=>{
-     const fields={schedule:['timeStart','timeEnd','duration','endNextDay'],images:['image','hikePhoto'],description:['info'],route:['walk','walkLegs','walkTransport','walkFromCustomLabel'],culture:['notes'],attention:['attention','alertText','alertColor'],address:['address','meetingAddress'],parking:['parking'],site:['openingHours','phone','siteName','website','websiteLinks','lastEntryTime'],tickets:['ticket','ticketLinks'],hiking:['hike','hikeElevationGain','hikeElevationLoss','hikeDifficulty','hikeWebsite','hikePhoto'],lodging:['bookingPlatform','accommodationRooms','accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi','accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra','accommodationAmenities','accommodationOther','cancellation']};
-     Object.entries(fields).forEach(([key,names])=>{if(hide(activity,key))names.forEach(name=>delete activity[name]);});
-    });
-   });
-   localStorage.setItem('family-guide-carnet-render-state',JSON.stringify(carnetViewState));
-  }
-  catch(error){content.innerHTML='<p class="muted">Impossible de préparer la journée pour son affichage.</p>';return;}
-  currentView='journee';document.body.dataset.view='journee';
-  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
-  document.querySelectorAll('.bottom-tab').forEach(button=>button.classList.toggle('active',button.id==='tab-programme'));
-  const dayPage=document.getElementById('journee-page-content');
-  if(dayPage&&content&&content.parentElement!==dayPage)dayPage.appendChild(content);
-  content.classList.remove('carnet-day-layout');
-  const day=trip.days[index];
-  const frameUrl='../index.html?familyGuideDay=1&dayId='+encodeURIComponent(day.id)+'&v='+Date.now();
-  content.innerHTML='<div class="adult-carnet-exact-view"><iframe title="Journée du carnet" src="'+frameUrl+'" loading="eager"></iframe></div>';
-  return;
- }
 
  if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
  activeDay=index;content.classList.toggle('carnet-day-layout',profile==='helene'||profile==='david');renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
