@@ -1069,6 +1069,10 @@ body.family-guide-readonly .activity{break-inside:avoid}
 /* Le décor des marcheurs appartient à l’accueil, jamais à une journée du carnet */
 body.family-guide-readonly #dayPanels .guide-walk-frieze,
 body.family-guide-readonly #dayPanels .guide-walk-frieze *{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
+
+/* Guide familial : conserver le défilement tactile, sans afficher la barre grise */
+body.family-guide-readonly,body.family-guide-readonly *{scrollbar-width:none!important;-ms-overflow-style:none!important}
+body.family-guide-readonly::-webkit-scrollbar,body.family-guide-readonly *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
 </head>
 <body>
