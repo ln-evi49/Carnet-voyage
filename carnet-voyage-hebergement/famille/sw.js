@@ -1,5 +1,5 @@
 /* Cache hors ligne du guide familial. Chaque appareil conserve sa propre copie. */
-const CACHE_NAME = 'family-guide-offline-v2';
+const CACHE_NAME = 'family-guide-offline-v3';
 
 self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
