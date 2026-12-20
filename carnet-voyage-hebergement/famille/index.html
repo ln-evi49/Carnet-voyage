@@ -2642,6 +2642,28 @@ body[data-view="journee"] #journee-page{
  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec[data-key="site"] .sec-inner :is(div,p,span,b,strong,small,a){color:#f4eef9!important}
 }
 </style>
+
+<style id="day-stats-dark-mode-final">
+:root[data-theme="dark"] #journee-page-content .day-stats-box{
+ background:#292331!important;background-color:#292331!important;background-image:none!important;
+ color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .day-stats-box :is(.day-stats,.day-stats-title,.day-stat,.day-stat strong,.day-stat b,.day-stat small){
+ background:transparent!important;background-color:transparent!important;
+ color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .day-stats-box{
+  background:#292331!important;background-color:#292331!important;background-image:none!important;
+  color:#f4eef9!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #journee-page-content .day-stats-box :is(.day-stats,.day-stats-title,.day-stat,.day-stat strong,.day-stat b,.day-stat small){
+  background:transparent!important;background-color:transparent!important;
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
