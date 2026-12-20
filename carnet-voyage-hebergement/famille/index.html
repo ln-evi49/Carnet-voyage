@@ -1225,60 +1225,11 @@ body[data-view="voyage"] #day-content{display:none!important}
 <style id="guide-weward-steps-style">
 .guide-day-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
-<style id="adult-carnet-activity-layout">
-/* Navigation des journées adultes identique au carnet : liste d'étapes puis fiche sélectionnée. */
-#day-content.carnet-day-layout .adult-carnet-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 20px}
-#day-content.carnet-day-layout .adult-carnet-list{display:flex;flex-direction:column;gap:9px;min-width:0}
-#day-content.carnet-day-layout .adult-carnet-activity{display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:9px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper-raised);color:var(--ink);text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 7px rgba(48,53,75,.06)}
-#day-content.carnet-day-layout .adult-carnet-activity[aria-pressed="true"]{border:2px solid var(--lav-dark);background:color-mix(in srgb,var(--lav) 13%,var(--paper-raised))}
-#day-content.carnet-day-layout .adult-carnet-activity>img,#day-content.carnet-day-layout .adult-carnet-placeholder{width:94px;height:86px;flex:0 0 94px;object-fit:cover;border-radius:10px;background:color-mix(in srgb,var(--lav) 35%,var(--paper))}
-#day-content.carnet-day-layout .adult-carnet-placeholder{display:grid;place-items:center;font-size:23px;font-weight:800;color:var(--lav-dark)}
-#day-content.carnet-day-layout .adult-carnet-activity-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-#day-content.carnet-day-layout .adult-carnet-activity-copy small{font-size:11px;font-weight:750;color:var(--muted)}
-#day-content.carnet-day-layout .adult-carnet-activity-copy strong{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
-#day-content.carnet-day-layout .adult-carnet-activity-copy>span{font-size:12px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#day-content.carnet-day-layout .adult-carnet-chevron{font-size:22px;color:var(--lav-dark)}
-#day-content.carnet-day-layout .adult-carnet-option-label{padding:5px 8px 0;font-size:11px;font-weight:800;color:var(--muted)}
-#day-content.carnet-day-layout .adult-carnet-detail[hidden]{display:none}
-#day-content.carnet-day-layout .adult-carnet-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--ink)}
-#day-content.carnet-day-layout .adult-carnet-detail-head strong{min-width:0;overflow-wrap:anywhere;font-size:15px}
-#day-content.carnet-day-layout .adult-carnet-back{flex:none;border:1px solid var(--lav-dark);border-radius:9px;padding:7px 10px;background:color-mix(in srgb,var(--lav) 28%,var(--paper-raised));color:var(--lav-dark);font:700 12px var(--font-body);cursor:pointer}
-#day-content.carnet-day-layout .adult-carnet-detail{min-width:0;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper-raised);box-shadow:0 3px 12px rgba(48,53,75,.08)}
-#day-content.carnet-day-layout .adult-carnet-detail .journey-stop{display:block;padding:0;margin:0}
-#day-content.carnet-day-layout .adult-carnet-detail .journey-rail{display:none}
-#day-content.carnet-day-layout .adult-carnet-detail .journey-card{display:flex;flex-direction:column;border:0;box-shadow:none;background:transparent}
-#day-content.carnet-day-layout .adult-carnet-detail .editorial-image img{width:100%;max-height:250px;object-fit:cover}
-#day-content.carnet-day-layout .adult-carnet-detail .journey-card-body{padding:14px 5px}
-@media(max-width:759px){#day-content.carnet-day-layout .adult-carnet-layout.has-selection .adult-carnet-list{display:none}}
-@media(min-width:760px){#day-content.carnet-day-layout .adult-carnet-layout{grid-template-columns:minmax(260px,.85fr) minmax(0,1.4fr);align-items:start}#day-content.carnet-day-layout .adult-carnet-list{position:sticky;top:10px;max-height:72vh;overflow-y:auto;padding-right:3px}#day-content.carnet-day-layout .adult-carnet-detail{position:sticky;top:10px;max-height:78vh;overflow-y:auto}}
-@media(max-width:390px){#day-content.carnet-day-layout .adult-carnet-activity>img,#day-content.carnet-day-layout .adult-carnet-placeholder{width:82px;height:78px;flex-basis:82px}}
-</style>
-<style id="adult-carnet-day-layout">
-/* Dans les guides Hélène et David, seule la présentation des étapes reprend la lecture compacte du carnet. */
-#day-content.carnet-day-layout .journey-heading{margin:18px 0 12px}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice){display:block;padding:0;margin:0 0 11px}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-rail{display:none}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card{display:flex;align-items:stretch;min-height:104px;border-radius:14px;overflow:hidden;box-shadow:0 2px 7px rgba(48,53,75,.06)}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image{width:112px;min-width:112px;max-width:112px;flex:0 0 112px;margin:8px;border-radius:10px;overflow:hidden;align-self:stretch}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image img{width:100%;height:100%;min-height:88px;max-height:150px;object-fit:cover}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image small{font-size:9px;padding:3px}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card-body{flex:1;min-width:0;padding:12px 12px 11px;display:flex;flex-direction:column;justify-content:center}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-time{font-size:11px;letter-spacing:0}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card h4{font-family:var(--font-heading,inherit);font-size:1rem;line-height:1.25;margin:4px 0;color:var(--ink)}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-summary{font-size:.78rem;line-height:1.4;margin:3px 0 0}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-transport{margin-top:5px;font-size:.68rem;padding:4px 8px;align-self:flex-start}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-more{margin-top:8px;padding-top:7px}
-#day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-more>summary{font-size:.74rem}
-@media(max-width:420px){
- #day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card{min-height:92px}
- #day-content.carnet-day-layout .journey-stop:not(.is-choice) .editorial-image{width:88px;min-width:88px;max-width:88px;flex-basis:88px;margin:7px}
- #day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card-body{padding:9px 9px 8px}
- #day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card h4{font-size:.9rem}
-}
-@media(prefers-reduced-motion:no-preference){
- #day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card{transition:transform .16s ease,box-shadow .16s ease}
- #day-content.carnet-day-layout .journey-stop:not(.is-choice) .journey-card:active{transform:scale(.99)}
-}
+<style id="adult-carnet-exact-view">
+.adult-carnet-exact-view{display:flex;flex-direction:column;gap:10px;width:100%;min-height:75vh}
+.adult-carnet-return{align-self:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card-bg,var(--paper));color:var(--ink);font:700 14px var(--font-body);cursor:pointer}
+.adult-carnet-exact-view iframe{display:block;width:100%;height:calc(100vh - 135px);min-height:650px;border:0;border-radius:14px;background:var(--paper)}
+@media(max-width:600px){.adult-carnet-exact-view{min-height:0}.adult-carnet-exact-view iframe{height:calc(100dvh - 125px);min-height:650px;border-radius:10px}}
 </style>
 </head>
 <body>
@@ -1536,7 +1487,7 @@ function renderProgrammePage(){
    pastButtons.forEach(button=>{button.classList.add('past');pastList.appendChild(button);});
    pastSection.append(heading,pastList);programmePageList.appendChild(pastSection);
   }
-  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){activeDay=index;setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});}}));
+  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)&&canOpen(index)){activeDay=index;if(profile==='helene'||profile==='david')renderDay(index);else setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});}}));
  }
  function setActiveTab(name){
   currentView=name;document.body.dataset.view=name;
@@ -2668,6 +2619,28 @@ function renderGuideDayStats(day){
 function renderDay(index){
  stopGuideSpeech();
  if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
+ activeDay=index;
+ renderNav();
+ if((profile==='helene'||profile==='david')&&trip.days[index]){
+  if(!canOpen(index)){
+   const d=trip.days[index],date=parseDate(d.date),unlockDate=date?new Date(date.getTime()-86400000):null;
+   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
+  }
+  try{localStorage.setItem('family-guide-carnet-render-state',JSON.stringify(trip));}
+  catch(error){content.innerHTML='<p class="muted">Impossible de préparer la journée pour son affichage.</p>';return;}
+  currentView='journee';document.body.dataset.view='journee';
+  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+  document.querySelectorAll('.bottom-tab').forEach(button=>button.classList.toggle('active',button.id==='tab-programme'));
+  const dayPage=document.getElementById('journee-page-content');
+  if(dayPage&&content&&content.parentElement!==dayPage)dayPage.appendChild(content);
+  content.classList.remove('carnet-day-layout');
+  const day=trip.days[index];
+  const frameUrl='../index.html?familyGuideDay=1&dayId='+encodeURIComponent(day.id)+'&v='+Date.now();
+  content.innerHTML='<div class="adult-carnet-exact-view"><button type="button" class="adult-carnet-return" onclick="setActiveTab(\'programme\')">← Retour à la liste des journées</button><iframe title="Journée du carnet" src="'+frameUrl+'" loading="eager"></iframe></div>';
+  return;
+ }
+
+ if(surpriseRevealTimer){clearTimeout(surpriseRevealTimer);surpriseRevealTimer=null;}
  activeDay=index;content.classList.toggle('carnet-day-layout',profile==='helene'||profile==='david');renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
  const d=trip.days[index];
  if(!canOpen(index)){
@@ -2685,53 +2658,6 @@ function renderDay(index){
  html+=renderRealFirstDay(day);
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  content.innerHTML=html;
- if(profile==='helene'||profile==='david'){
-  const activityNodes=Array.from(content.querySelectorAll('.journey-stop'));
-  if(activityNodes.length){
-   const heading=content.querySelector('.journey-heading');
-   const layout=document.createElement('div');layout.className='adult-carnet-layout';
-   const list=document.createElement('nav');list.className='adult-carnet-list';list.setAttribute('aria-label','Étapes de la journée');
-   const detail=document.createElement('section');detail.className='adult-carnet-detail';detail.hidden=true;
-   const templates=[];
-   activityNodes.forEach((card,i)=>{
-    const optionGroup=card.dataset.optionGroup||'';
-    if(optionGroup&&(!i||activityNodes[i-1].dataset.optionGroup!==optionGroup)){
-     const label=document.createElement('div');label.className='adult-carnet-option-label';label.textContent='🔀 Au choix';list.appendChild(label);
-    }
-    const image=card.querySelector('.editorial-image img');
-    const title=card.querySelector('.journey-card h4')?.textContent||'Étape '+(i+1);
-    const time=card.querySelector('.journey-time')?.textContent||'Horaire à définir';
-    const summary=card.querySelector('.journey-summary')?.textContent||'';
-    const button=document.createElement('button');button.type='button';button.className='adult-carnet-activity';button.dataset.adultActivity=String(i);button.setAttribute('aria-pressed','false');
-    if(image){const thumb=document.createElement('img');thumb.src=image.src;thumb.alt='';thumb.loading='lazy';button.appendChild(thumb);}
-    else{const placeholder=document.createElement('span');placeholder.className='adult-carnet-placeholder';placeholder.textContent=String(i+1).padStart(2,'0');button.appendChild(placeholder);}
-    const copy=document.createElement('span');copy.className='adult-carnet-activity-copy';
-    const small=document.createElement('small');small.textContent=time;
-    const strong=document.createElement('strong');strong.textContent=title;copy.append(small,strong);
-    if(summary){const desc=document.createElement('span');desc.textContent=summary;copy.appendChild(desc);}
-    const chevron=document.createElement('span');chevron.className='adult-carnet-chevron';chevron.textContent='›';button.append(copy,chevron);list.appendChild(button);
-    templates.push(card.outerHTML);
-   });
-   layout.append(list,detail);
-   const insertAfter=heading||activityNodes[0].parentElement;
-   if(heading)heading.insertAdjacentElement('afterend',layout);else content.insertBefore(layout,activityNodes[0]);
-   activityNodes.forEach(node=>{const pair=node.closest('.journey-choice-pair');if(pair){if(!pair.dataset.adultMoved){pair.dataset.adultMoved='1';pair.remove();}}else node.remove();});
-   list.querySelectorAll('[data-adult-activity]').forEach(button=>button.addEventListener('click',()=>{
-    const selected=Number(button.dataset.adultActivity);
-    list.querySelectorAll('[data-adult-activity]').forEach((item,i)=>item.setAttribute('aria-pressed',i===selected?'true':'false'));
-    detail.hidden=false;layout.classList.add('has-selection');
-    const chosen=activityNodes[selected];
-    const heading=document.createElement('div');heading.className='adult-carnet-detail-head';
-    const title=document.createElement('strong');title.textContent=chosen?.querySelector('.journey-card h4')?.textContent||'Détail de l’étape';
-    const back=document.createElement('button');back.type='button';back.className='adult-carnet-back';back.textContent='← Retour à la liste';
-    back.addEventListener('click',()=>{layout.classList.remove('has-selection');detail.hidden=true;list.querySelectorAll('[data-adult-activity]').forEach(item=>item.setAttribute('aria-pressed','false'));});
-    heading.append(title,back);
-    detail.innerHTML='';detail.appendChild(heading);
-    const article=document.createElement('div');article.innerHTML=templates[selected]||'';detail.appendChild(article);
-    detail.querySelectorAll('.culture-speak').forEach(speak=>speak.addEventListener('click',()=>toggleGuideSpeech(speak.dataset.speakActivity)));
-   }));
-  }
- }
  content.querySelectorAll('.culture-speak').forEach(button=>button.addEventListener('click',()=>toggleGuideSpeech(button.dataset.speakActivity)));
  content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
  scheduleSurpriseReveal(day,index);
