@@ -2276,6 +2276,25 @@ body[data-view="voyage"] #day-content{display:none!important}
  box-shadow:none!important;
 }
 
+
+/* Bouton de retour bien visible, rapproché du bandeau de la journée. */
+#journee-page .tab-page-inner>.journee-back{
+ display:inline-flex!important;
+ align-items:center!important;
+ gap:8px!important;
+ margin:0 0 4px!important;
+ padding:11px 17px!important;
+ border:1px solid color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 38%,transparent)!important;
+ border-radius:14px!important;
+ background:var(--palette-accent,var(--lav-dark))!important;
+ color:#fff!important;
+ font-weight:850!important;
+ font-size:.92rem!important;
+ box-shadow:0 4px 12px color-mix(in srgb,var(--palette-accent,var(--lav-dark)) 24%,transparent)!important;
+}
+#journee-page .tab-page-inner>.journee-back:active{transform:translateY(1px)}
+#journee-page-content>#day-content>.programme-dayhead{margin-top:0!important}
+
 </style>
 </head>
 <body>
