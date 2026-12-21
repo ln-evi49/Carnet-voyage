@@ -3499,7 +3499,7 @@ const palettePresets={
  nature:['#356B58','#579779','#8CBD9B','#C3DCAE','#E5EDC8']
 };
 const carnetDayColor=(day,index)=>{const color=String(day&&day.color||'');return /^#[0-9a-f]{6}$/i.test(color)?color:carnetPalette[index%carnetPalette.length];};
-let savedTheme='system',savedPalette='guide';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'guide';}catch(e){}
+let savedTheme='system',savedPalette='carnet';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'carnet';if(savedPalette==='guide'){savedPalette='carnet';localStorage.setItem(PALETTE_KEY,'carnet');}}catch(e){}
 function paintPaletteSwatches(mode){const colors=palettePresets[mode]||palettePresets.guide;paletteSwatches.innerHTML=colors.map(color=>'<span style="--swatch:'+color+'"></span>').join('');}
 function applyTheme(mode,save=true){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;if(save){try{localStorage.setItem(THEME_KEY,v);}catch(e){}}}
 function applyPalette(mode,save=true){const v=palettePresets[mode]?mode:'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;paintPaletteSwatches(v);if(save){try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}}
