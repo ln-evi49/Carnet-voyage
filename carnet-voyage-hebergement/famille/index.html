@@ -3033,7 +3033,7 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 <main class="wrap">
  <div class="top"><div class="brand">✦ GUIDE DE VOYAGE
  <div class="world-clock" id="world-clock" aria-live="off"></div>
-</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="system">📱 Automatique</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div>
+</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div>
 <div class="guide-personal-design">
  <h3>🖋️ Polices et couleurs du guide</h3>
  <label class="theme-control" for="guide-font-heading"><span>Police des titres</span><select id="guide-font-heading"><option value="Winky Rough">Winky Rough</option><option value="Fredoka">Fredoka</option><option value="Playfair Display">Playfair Display</option><option value="DM Sans">DM Sans</option></select></label>
@@ -3514,9 +3514,9 @@ const palettePresets={
  nature:['#356B58','#579779','#8CBD9B','#C3DCAE','#E5EDC8']
 };
 const carnetDayColor=(day,index)=>{const color=String(day&&day.color||'');return /^#[0-9a-f]{6}$/i.test(color)?color:carnetPalette[index%carnetPalette.length];};
-let savedTheme='system',savedPalette='carnet';try{savedTheme=localStorage.getItem(THEME_KEY)||'system';savedPalette=localStorage.getItem(PALETTE_KEY)||'carnet';if(savedPalette==='guide'){savedPalette='carnet';localStorage.setItem(PALETTE_KEY,'carnet');}}catch(e){}
+let savedTheme='light',savedPalette='carnet';try{const storedTheme=localStorage.getItem(THEME_KEY);savedTheme=storedTheme==='dark'?'dark':'light';if(storedTheme!=='light'&&storedTheme!=='dark')localStorage.setItem(THEME_KEY,'light');savedPalette=localStorage.getItem(PALETTE_KEY)||'carnet';if(savedPalette==='guide'){savedPalette='carnet';localStorage.setItem(PALETTE_KEY,'carnet');}}catch(e){}
 function paintPaletteSwatches(mode){const colors=palettePresets[mode]||palettePresets.guide;paletteSwatches.innerHTML=colors.map(color=>'<span style="--swatch:'+color+'"></span>').join('');}
-function applyTheme(mode,save=true){const v=['system','light','dark'].includes(mode)?mode:'system';document.documentElement.dataset.theme=v;themeChoice.value=v;if(save){try{localStorage.setItem(THEME_KEY,v);}catch(e){}}}
+function applyTheme(mode,save=true){const v=mode==='dark'?'dark':'light';document.documentElement.dataset.theme=v;themeChoice.value=v;if(save){try{localStorage.setItem(THEME_KEY,v);}catch(e){}}}
 function applyPalette(mode,save=true){const v=palettePresets[mode]?mode:'guide';document.documentElement.dataset.palette=v;paletteChoice.value=v;paintPaletteSwatches(v);if(save){try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}}}
 const GUIDE_DESIGN_KEY='familyGuidePersonalDesign';
 const GUIDE_DESIGN_DEFAULTS={heading:'Winky Rough',body:'DM Sans',primary:'#70558f',accent:'#f2b8d5',paper:'#fbf9fd',card:'#ffffff',ink:'#30283b'};
@@ -5732,6 +5732,16 @@ loadGuide();
  :root[data-theme="system"] .guide-map-status{color:#c8bfce!important}
  :root[data-theme="system"] .static-satellite-empty{background:#292331!important;color:#f4eef9!important}
 }
+
+/* Deux thèmes explicites : les couleurs structurelles du mode sombre restent prioritaires sur les couleurs personnalisées enregistrées en ligne. */
+:root[data-theme="light"]{color-scheme:light;}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --ink:#eee8f5!important;--muted:#b7adbf!important;--paper:#17141d!important;
+ --card:#211c29!important;--line:#393142!important;--shadow:0 12px 32px #0005!important;
+}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#211a2b 0,#17141d 360px)!important;color:#eee8f5!important;}
+:root[data-theme="dark"] .theme-control select{color-scheme:dark;background:#25202d;color:#eee8f5;border-color:#51465e;}
 </style>
 
 </body></html>
