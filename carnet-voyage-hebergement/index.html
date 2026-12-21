@@ -1133,7 +1133,7 @@ body.family-guide-readonly .guide-walk-frieze,body.family-guide-readonly .guide-
       <div class="side-menu-item side-menu-mode">
         <label for="colorModeQuickSelect">🌗 Thème du carnet</label>
         <select id="colorModeQuickSelect" onchange="setColorMode(this.value)">
-          <option value="auto">Automatique</option>
+          
           <option value="light">Clair</option>
           <option value="dark">Sombre</option>
         </select>
@@ -2617,27 +2617,20 @@ function closeSyncModal(){
 const FONT_STORAGE_KEY='carnet-font-settings-v1';
 const THEME_STORAGE_KEY='carnet-theme-settings-v1';
 const COLOR_MODE_KEY='carnet-color-mode-v1';
-function readColorMode(){try{const v=localStorage.getItem(COLOR_MODE_KEY);return ['auto','light','dark'].includes(v)?v:'auto';}catch(e){return 'auto';}}
+function readColorMode(){try{const v=localStorage.getItem(COLOR_MODE_KEY);return v==='dark'?'dark':'light';}catch(e){return 'light';}}
 let colorMode=readColorMode();
-function systemPrefersDark(){return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
 function applyColorMode(){
-  const effective=colorMode==='auto'?(systemPrefersDark()?'dark':'light'):colorMode;
-  document.documentElement.dataset.colorMode=effective;
+  document.documentElement.dataset.colorMode=colorMode;
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta && currentView!=='day')meta.setAttribute('content',effective==='dark'?'#171923':'#F6F5FA');
+  if(meta && currentView!=='day')meta.setAttribute('content',colorMode==='dark'?'#171923':'#F6F5FA');
   const select=document.getElementById('colorModeSelect');
   if(select)select.value=colorMode;
 }
 function setColorMode(mode){
-  if(!['auto','light','dark'].includes(mode))return;
+  if(!['light','dark'].includes(mode))return;
   colorMode=mode;
   try{localStorage.setItem(COLOR_MODE_KEY,mode);}catch(e){}
   applyColorMode();
-}
-if(window.matchMedia){
-  const colorSchemeQuery=window.matchMedia('(prefers-color-scheme: dark)');
-  if(colorSchemeQuery.addEventListener)colorSchemeQuery.addEventListener('change',()=>{if(colorMode==='auto')applyColorMode();});
-  else if(colorSchemeQuery.addListener)colorSchemeQuery.addListener(()=>{if(colorMode==='auto')applyColorMode();});
 }
 applyColorMode();
 
