@@ -5254,6 +5254,10 @@ function renderDay(index){
     const block=document.createElement('section');block.className='simple-guide-detail';
     const heading=document.createElement('div');heading.className='simple-guide-detail-title';
     const label=section.querySelector('.sec-label');heading.textContent=label?label.textContent.trim():'';
+    if(key==='culture' && inner.textContent.trim()){
+     const speaker=document.createElement('button');speaker.type='button';speaker.className='culture-speak';speaker.dataset.speakActivity=(card.id||'').replace(/^activity-/,'');speaker.textContent='🔊';speaker.setAttribute('aria-label','Écouter Un peu de culture');speaker.title='Écouter ce texte';
+     heading.appendChild(speaker);
+    }
     block.append(heading,inner.cloneNode(true));details.append(block);
    });
    const secs=card.querySelector(':scope > .secs');if(secs)secs.replaceWith(details);else if(details.children.length)card.append(details);
