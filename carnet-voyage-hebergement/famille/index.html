@@ -3110,6 +3110,7 @@ const config=window.FIREBASE_CONFIG;
 const params=new URLSearchParams(location.search);
 const requestedProfile=params.get('role');
 const profile=['helene','david','family','soline'].includes(requestedProfile)?requestedProfile:'';
+document.body.classList.toggle('simple-family-guide',profile==='soline'||profile==='family');
 function updateWorldClock(){
  const box=document.getElementById('world-clock');if(!box)return;
  const format=zone=>new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
@@ -5769,6 +5770,52 @@ loadGuide();
 :root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg,
 :root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg path{
  stroke:#c8b3dc!important;color:#c8b3dc!important;
+}
+
+/* Présentation sobre des guides Soline et Famille : les données du carnet restent inchangées. */
+body.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
+  padding:16px 18px;margin:0 0 16px;border-radius:16px;
+  background:color-mix(in srgb,var(--day-title-color) 24%,white);
+  border:1px solid color-mix(in srgb,var(--day-title-color) 48%,white);
+}
+body.simple-family-guide .programme-dayhead.carnet-guide-dayhead h2{
+  margin:0;color:#30283b;font-family:var(--font-heading,'DM Sans',sans-serif);
+  font-size:1.55rem;line-height:1.2;letter-spacing:0;
+}
+body.simple-family-guide .programme-dayhead.carnet-guide-dayhead p{margin:5px 0 0;color:#62586c}
+body.simple-family-guide .guide-carnet-activities{display:block}
+body.simple-family-guide .guide-carnet-activities>.activity,
+body.simple-family-guide .guide-carnet-activities .activity{
+  display:block;min-width:0;margin:12px 0;padding:15px;
+  border:1px solid var(--line);border-radius:16px;background:var(--card,#fff);
+  box-shadow:0 3px 12px #30283b0a;
+}
+body.simple-family-guide .guide-carnet-activities .activity-top{
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;
+}
+body.simple-family-guide .guide-carnet-activities .activity-title{font-size:1rem;line-height:1.3}
+body.simple-family-guide .guide-carnet-activities .activity-image{
+  display:block;width:100%;max-height:230px;object-fit:cover;
+  border-radius:11px;margin:10px 0 12px;
+}
+body.simple-family-guide .guide-carnet-activities .activity-description,
+body.simple-family-guide .guide-carnet-activities .info-free-text{
+  font-size:.92rem;line-height:1.6;
+}
+body.simple-family-guide .guide-carnet-activities .sec-headrow{margin-top:8px}
+body.simple-family-guide .guide-carnet-activities .activity-controls-row,
+body.simple-family-guide .guide-carnet-activities .activity-actions,
+body.simple-family-guide .guide-carnet-activities .sec-toolbar{display:none!important}
+body.simple-family-guide .guide-carnet-activities .activity-gap,
+body.simple-family-guide .guide-carnet-activities .activity-quickmeta,
+body.simple-family-guide .guide-carnet-activities .activity-address,
+body.simple-family-guide .guide-carnet-activities .activity-parking{margin-top:9px}
+body.simple-family-guide .guide-carnet-activities .link-row{display:flex;flex-wrap:wrap;gap:7px}
+body.simple-family-guide .day-stats-box{margin:12px 0 18px;padding:12px 14px;border-radius:14px}
+body.simple-family-guide .day-stats-title{font-size:.88rem}
+body.simple-family-guide .next-departure-block{margin-top:16px;padding:14px;border-radius:14px}
+@media(min-width:700px){
+ body.simple-family-guide .guide-carnet-activities .activity{padding:18px;margin:14px 0}
 }
 </style>
 </body></html>
