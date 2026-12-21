@@ -6015,3 +6015,25 @@ html.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
 }
 </style>
 </body></html>
+
+<style id="guide-chevron-square-root-fix">
+/* Neutraliser l'ancienne règle sombre qui ajoutait explicitement un fond et une bordure au chevron. */
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ outline:0!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::before,
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::after{
+ content:none!important;display:none!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev svg{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+</style>
