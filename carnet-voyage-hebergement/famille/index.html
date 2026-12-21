@@ -3319,7 +3319,7 @@ programmePageList?.addEventListener('click',event=>{const button=event.target.cl
 
 const TRIPY_WELCOME_KEY='familyGuideTripyWelcome:v2:'+profile+':'+shareId;
 const TRIPY_NAME_KEY='familyGuideTripyName:'+profile+':'+shareId;
-if(profile==='soline'){try{localStorage.setItem(TRIPY_NAME_KEY,'Soline');}catch(e){}}
+// Aucun prénom n'est présumé : il est renseigné uniquement par la personne qui ouvre ce guide.
 
 const tripyStops=[
  {view:'voyage',phase:'inside',count:'1 · LE VOYAGE',title:()=> 'Bienvenue '+tripyDisplayName+' !',copy:'Voici la carte du voyage : elle te permet de repérer les grandes étapes de notre aventure.',copy2:'Tu peux toucher les étapes pour retrouver les lieux et te repérer dans notre itinéraire.',target:'#global-map-panel'},
@@ -3330,7 +3330,7 @@ const tripyStops=[
  {view:'dayfi',phase:'locate',count:'6 · À TOI DE JOUER',title:'Découvrons les Paramètres',copy:'Pour terminer, appuie sur « Paramètres », le dernier onglet en bas à droite.',target:'#tab-settings',waitForClick:true},
  {view:'settings',phase:'inside',count:'7 · LES PARAMÈTRES',title:'Un guide à ton goût',copy:'Tu peux choisir l’apparence et les couleurs du guide.',copy2:'Explore les réglages en touchant les options. Et voilà, tu sais où trouver l’essentiel : je serai là pour t’accompagner !',target:'#settings-page'}
 ];
-let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':profile==='soline'?'Soline':'',tripyTimer=null,tripyTypingTimer=null;
+let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':'',tripyTimer=null,tripyTypingTimer=null;
 function tripyClearTimers(){if(tripyTimer)clearTimeout(tripyTimer);if(tripyTypingTimer)clearInterval(tripyTypingTimer);tripyTimer=null;tripyTypingTimer=null;}
 function tripyRemoveHighlight(){document.querySelectorAll('.tripy-highlight').forEach(el=>el.classList.remove('tripy-highlight'));}
 function tripyTypeCopy(copy){
@@ -3370,7 +3370,7 @@ function tripyShowStop(index){
  }
 }
 function openTripyWelcome(preview){
- if(profile==='helene')tripyDisplayName='Hélène';else if(profile==='david')tripyDisplayName='David';else if(profile==='soline')tripyDisplayName='Soline';
+ if(profile==='helene')tripyDisplayName='Hélène';else if(profile==='david')tripyDisplayName='David';
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
  const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='hidden';
@@ -3397,7 +3397,7 @@ function closeTripyWelcome(){
  const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
-document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(profile==='soline')tripyDisplayName='Soline';if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
+document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
 const tripyNameInput=document.getElementById('tripy-name-input');
 const tripyNameOverlay=document.getElementById('tripy-welcome');
 function tripyFitNameForKeyboard(){
@@ -3421,7 +3421,7 @@ document.getElementById('tripy-tour-next').addEventListener('click',()=>{const s
 document.getElementById('tripy-welcome-skip').addEventListener('click',closeTripyWelcome);
 document.getElementById('tripy-change-name').addEventListener('click',()=>{tripyDisplayName='';try{localStorage.removeItem(TRIPY_NAME_KEY);}catch(e){}openTripyWelcome(true);document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').value='';document.getElementById('tripy-name-input').focus({preventScroll:true});});
 document.getElementById('tripy-replay-welcome').addEventListener('click',()=>{openTripyWelcome(true);});
-document.getElementById('tripy-floating-button').addEventListener('click',()=>{let saved='';try{saved=localStorage.getItem(TRIPY_NAME_KEY)||'';}catch(e){}tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':profile==='soline'?'Soline':saved;openTripyWelcome(true);});
+document.getElementById('tripy-floating-button').addEventListener('click',()=>{let saved='';try{saved=localStorage.getItem(TRIPY_NAME_KEY)||'';}catch(e){}tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':saved;openTripyWelcome(true);});
 function programmeReferenceDate(){try{const saved=localStorage.getItem(PROGRAMME_SIM_KEY);if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){const parts=saved.split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2]);}}catch(e){}const d=new Date();d.setHours(0,0,0,0);return d;}
 function setupProgrammeDateSimulation(){const panel=document.getElementById('programme-date-simulator');if(!panel)return;if(profile!=='helene'){panel.hidden=true;return;}panel.hidden=false;const input=document.getElementById('programme-sim-date'),reset=document.getElementById('programme-sim-reset'),status=document.getElementById('programme-sim-status');let saved='';try{saved=localStorage.getItem(PROGRAMME_SIM_KEY)||'';}catch(e){}if(input)input.value=saved;if(status)status.textContent=saved?'Simulation active : '+saved+'.':'Affichage basé sur la date réelle.';if(input)input.addEventListener('change',()=>{try{if(input.value)localStorage.setItem(PROGRAMME_SIM_KEY,input.value);else localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(status)status.textContent=input.value?'Simulation active : '+input.value+'.':'Affichage basé sur la date réelle.';renderProgrammePage();});if(reset)reset.addEventListener('click',()=>{try{localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(input)input.value='';if(status)status.textContent='Affichage basé sur la date réelle.';renderProgrammePage();});}
 function renderProgrammePage(){
@@ -3723,7 +3723,7 @@ function setupLeaderboard(){
  if(!toggle||!panel)return;
  const input=document.getElementById('leaderboard-player-name'),save=document.getElementById('leaderboard-save-name');
  const nameKey='familyQuizPlayerName:'+profile+':'+shareId;
- try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='helene'?'Hélène':profile==='david'?'David':'Soline')).trim().slice(0,30)||'Participant';}catch(e){quizDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':'Soline';}
+ try{quizDisplayName=(localStorage.getItem(nameKey)|| (profile==='helene'?'Hélène':profile==='david'?'David':'')).trim().slice(0,30);}catch(e){quizDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':'';}
  if(input)input.value=quizDisplayName;
  if(save)save.addEventListener('click',()=>{const value=String(input&&input.value||'').trim().replace(/\\s+/g,' ').slice(0,30);if(!value){if(input)input.focus();return;}quizDisplayName=value;try{localStorage.setItem(nameKey,value);}catch(e){}const welcome=document.getElementById('welcome-title');if(welcome)welcome.textContent='Bienvenue '+value+' !';const status=document.getElementById('leaderboard-status');if(status)status.textContent='Prénom enregistré. Tes prochains points seront attribués à '+value+'.';});
  toggle.addEventListener('click',()=>{const open=!panel.classList.contains('open');panel.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)refreshLeaderboard();});
@@ -5519,10 +5519,10 @@ async function loadGuide(){
   renderGuideSwitcher();
   const visibilityEl=document.getElementById('visibility');
   if(visibilityEl)visibilityEl.textContent=(profile==='david'||profile==='helene')?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'DAY\'FI obligatoires · lecture seule';
-  document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='family'?(tripyDisplayName||quizDisplayName||'à toute la famille'):(profile==='helene'?'Hélène':profile==='david'?'David':'Soline'))+' !';
+  document.getElementById('welcome-title').textContent=tripyDisplayName?'Bienvenue '+tripyDisplayName+' !':(profile==='family'?'Bienvenue à toute la famille !':'Bienvenue dans votre voyage !');
   document.getElementById('welcome-copy').textContent='Retrouvez les étapes, les journées et toutes les informations utiles.';
   buildOverview();applyGuidePhotos();applyCoverSettings();statusEl.hidden=true;
-  try{if(profile==='family')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);else if(profile==='soline')tripyDisplayName='Soline';if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family')tripyDisplayName='';else if(profile==='soline')tripyDisplayName='Soline';openTripyWelcome(false);}
+  try{if(profile==='family'||profile==='soline')tripyDisplayName=(localStorage.getItem(TRIPY_NAME_KEY)||'').trim().slice(0,18);if(localStorage.getItem(TRIPY_WELCOME_KEY)!=='1')openTripyWelcome(false);}catch(e){if(profile==='family'||profile==='soline')tripyDisplayName='';openTripyWelcome(false);}
   const firstAvailable=trip.days.findIndex((d,i)=>canOpen(i));
   activeDay=firstAvailable>=0?firstAvailable:0;
   renderNav();
