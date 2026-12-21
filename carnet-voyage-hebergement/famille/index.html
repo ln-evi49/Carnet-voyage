@@ -5177,27 +5177,36 @@ function applyGuidePhotos(){
 
 function renderGuideSwitcher(){
  const badge=document.getElementById('profile-badge');
- // Le sélecteur est intégré à l'encadré du profil Hélène uniquement.
  if(!badge||profile!=='helene'||!trip)return;
- const links=trip.guideLinks||{};
  const labels={helene:'🪷 Guide Hélène',david:'👨 Guide David',soline:'🌺 Guide de Soline',family:'👨‍👩‍👧 Guide Famille'};
- const available=Object.entries(labels).filter(([role])=>/^[a-f0-9]{48}$/i.test(String(links[role]||'')));
- if(!available.length)return;
+ const storageKeys={helene:'family-guide-helene-share-id-v1',david:'family-guide-david-share-id-v1',soline:'family-guide-soline-share-id-v1',family:'family-guide-family-share-id-v1'};
+ const links=Object.assign({},trip.guideLinks||{});
+ // Secours : les identifiants créés lors de la publication sont aussi conservés
+ // dans le stockage local du même navigateur que le carnet.
+ Object.entries(storageKeys).forEach(([role,key])=>{
+  if(!/^[a-f0-9]{48}$/i.test(String(links[role]||''))){
+   try{const saved=localStorage.getItem(key);if(/^[a-f0-9]{48}$/i.test(String(saved||'')))links[role]=saved;}catch(e){}
+  }
+ });
+ if(!/^[a-f0-9]{48}$/i.test(String(links.helene||'')))links.helene=shareId;
  let host=badge.querySelector('.guide-switcher');
  if(!host){host=document.createElement('span');host.className='guide-switcher';badge.appendChild(host);}
  host.replaceChildren();
  const label=document.createElement('label');label.textContent='Changer de guide';label.setAttribute('for','guide-switcher-select');
  const select=document.createElement('select');select.id='guide-switcher-select';select.setAttribute('aria-label','Choisir un guide');
- available.forEach(([role,name])=>{
-  const option=document.createElement('option');option.value=role+'|'+links[role];option.textContent=name;option.selected=role===profile;select.appendChild(option);
+ Object.entries(labels).forEach(([role,name])=>{
+  const id=links[role];
+  const option=document.createElement('option');option.value=id?' '+role+'|'+id:'';option.textContent=name;option.selected=role===profile;option.disabled=!id;select.appendChild(option);
  });
  select.addEventListener('change',()=>{
-  const [role,id]=select.value.split('|');
+  const [role,id]=select.value.trim().split('|');
   if(!role||!id||role===profile)return;
   const target=new URL(location.href);target.searchParams.set('role',role);target.searchParams.set('id',id);
   location.href=target.href;
  });
  host.append(label,select);
+ const missing=Object.keys(labels).some(role=>!links[role]);
+ if(missing){const note=document.createElement('small');note.textContent='Certains liens manquent : republie les quatre guides depuis le carnet sur cet appareil.';host.appendChild(note);}
 }
 
 async function loadGuide(){
