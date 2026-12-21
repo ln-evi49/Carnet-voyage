@@ -650,6 +650,28 @@ html[data-theme="dark"] .day-stat b{color:var(--ink)!important}
  html[data-theme="system"] .day-stat b{color:var(--ink)!important}
 }
 
+
+/* Encadré d'horloge « En France » sur la page principale : adaptation au thème sombre. */
+:root[data-theme="dark"] #world-clock{
+ background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+ color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #world-clock .world-clock-line,
+:root[data-theme="dark"] #world-clock .world-clock-inline,
+:root[data-theme="dark"] #world-clock time{
+ color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #world-clock{
+  background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+  color:#f4eef9!important;border-color:#655273!important;
+ }
+ :root[data-theme="system"] #world-clock .world-clock-line,
+ :root[data-theme="system"] #world-clock .world-clock-inline,
+ :root[data-theme="system"] #world-clock time{
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;
+ }
+}
 </style>
 <style>
 .guide-status{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--muted);font-size:.9rem}
