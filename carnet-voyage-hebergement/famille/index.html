@@ -5233,13 +5233,14 @@ async function loadGuide(){
    if(!payload)throw readError;
    statusEl.textContent='Guide enregistré sur ce téléphone · consultation hors connexion.';statusEl.hidden=true;
   }
-  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');window.familyClockTrip=trip;updateWorldClock();const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);renderGuideSwitcher();applyGuideDesign({});applyGuidePersonalDesign(false);
+  trip=JSON.parse(payload);if(!trip||!Array.isArray(trip.days)||!trip.days.length)throw new Error('Aucune journée publiée dans ce guide.');window.familyClockTrip=trip;updateWorldClock();const publicationEl=document.getElementById('guide-publication-date');if(publicationEl){const published=trip.publishedAt?new Date(trip.publishedAt):null;publicationEl.textContent=published&&!Number.isNaN(published.getTime())?'Dernière publication : '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(published):'Date de publication non disponible.';}leaderboardId=String(trip.leaderboardId||shareId);applyGuideDesign({});applyGuidePersonalDesign(false);
   loadProgress();
   document.title=(trip.tripName||'Programme de voyage')+' – Guide familial';
   document.getElementById('trip-name').textContent=trip.tripName||'Notre voyage';document.getElementById('cover-title-display').textContent=trip.tripName||'Notre voyage';
   document.getElementById('trip-place').textContent=trip.tripPlace||'VOTRE VOYAGE';
   document.getElementById('hero-subtitle').textContent=trip.tripPlace||'Votre itinéraire et ses découvertes';
   document.getElementById('profile-badge').textContent=profile==='helene'?'Guide Hélène':profile==='david'?'Guide David':profile==='family'?'Guide Famille':'Guide Soline';
+  renderGuideSwitcher();
   const visibilityEl=document.getElementById('visibility');
   if(visibilityEl)visibilityEl.textContent=(profile==='david'||profile==='helene')?'Tarifs et dépenses visibles · lecture seule':profile==='family'?'Sans tarifs · DAY\'FI facultatifs · journées en accès libre':'DAY\'FI obligatoires · lecture seule';
   document.getElementById('welcome-title').textContent='Bienvenue '+(profile==='family'?(tripyDisplayName||quizDisplayName||'à toute la famille'):(profile==='helene'?'Hélène':profile==='david'?'David':'Soline'))+' !';
