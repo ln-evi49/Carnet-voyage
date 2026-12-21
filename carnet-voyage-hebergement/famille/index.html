@@ -2492,30 +2492,27 @@ body[data-view="journee"] #journee-page{
 
 
 <style id="guide-section-chevron-visibility">
-/* Icône plier/déplier du guide : dessin CSS blanc sur pastille violette, indépendant du thème. */
+/* En mode clair, reprendre exactement le chevron coloré du carnet. */
 .guide-carnet-activities .sec-chev{
  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
- margin-left:auto!important;padding:0!important;border-radius:50%!important;
- background:#49345d!important;background-color:#49345d!important;
- border:2px solid #342443!important;box-shadow:0 2px 5px #21152c66!important;
- color:transparent!important;-webkit-text-fill-color:transparent!important;
- font-size:0!important;line-height:0!important;opacity:1!important;
+ flex:0 0 auto!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+ margin-left:auto!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ color:var(--cat-color,var(--ink-soft,var(--ink)))!important;
+ -webkit-text-fill-color:currentColor!important;font-size:18px!important;line-height:1!important;opacity:1!important;
 }
-.guide-carnet-activities .sec-chev::after{
- content:""!important;display:block!important;width:9px!important;height:9px!important;
- border-right:3px solid #fff!important;border-top:3px solid #fff!important;
- transform:rotate(45deg)!important;margin-left:-4px!important;
-}
-.guide-carnet-activities .sec.open .sec-chev::after{
- transform:rotate(135deg)!important;margin-left:0!important;margin-top:-4px!important;
-}
+.guide-carnet-activities .sec-chev::after{content:none!important;display:none!important}
 .guide-carnet-activities .sec-head:focus-visible{
  outline:3px solid #a98ac6!important;outline-offset:3px!important;border-radius:10px;
 }
-:root[data-theme="dark"] .guide-carnet-activities .sec-chev,
-:root[data-theme="system"] .guide-carnet-activities .sec-chev{
- background:#49345d!important;background-color:#49345d!important;border-color:#c8b3dc!important;
+/* En sombre : lavande douce, sans pastille foncée ni flèche blanche éblouissante. */
+:root[data-theme="dark"] .guide-carnet-activities .sec-chev{
+ color:#c8b3dc!important;-webkit-text-fill-color:#c8b3dc!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .guide-carnet-activities .sec-chev{
+  color:#c8b3dc!important;-webkit-text-fill-color:#c8b3dc!important;
+ }
 }
 </style>
 
