@@ -4110,8 +4110,8 @@ function accommodationPlainText(value){
   return (doc.body.textContent||'').replace(/\u00a0/g,' ').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 
-function ttsSupported(){return false;}
-function toggleSpeak(){}
+function ttsSupported(){return typeof window!=='undefined' && ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance!=='undefined';}
+function toggleSpeak(activityId){toggleGuideSpeech(activityId);}
 
 function isAutoUnlocked(dayDate,timeStart){if(!dayDate||!timeStart)return false;const target=new Date(String(dayDate)+'T'+String(timeStart)+':00');if(Number.isNaN(target.getTime()))return false;return Date.now()>=(target.getTime()-10*60*1000);}
 // Adaptateur du renderer du carnet : le guide utilise le même nettoyage du texte riche.
