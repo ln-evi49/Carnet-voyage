@@ -5748,4 +5748,27 @@ loadGuide();
 :root[data-theme="dark"] .theme-control select{color-scheme:dark;background:#25202d;color:#eee8f5;border-color:#51465e;}
 </style>
 
+
+<style id="guide-global-fold-icon-theme">
+/* Icône globale tout plier / tout déplier : elle suit elle aussi le thème choisi. */
+:root[data-theme="light"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;box-shadow:none!important;border-radius:8px!important;
+ color:var(--cat-color,var(--ink-soft,var(--ink)))!important;
+ -webkit-text-fill-color:currentColor!important;
+}
+:root[data-theme="light"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg,
+:root[data-theme="light"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg path{
+ stroke:currentColor!important;color:currentColor!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button{
+ background:#352b40!important;background-color:#352b40!important;
+ border:1px solid #665477!important;box-shadow:0 1px 3px #0005!important;
+ color:#c8b3dc!important;-webkit-text-fill-color:#c8b3dc!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg path{
+ stroke:#c8b3dc!important;color:#c8b3dc!important;
+}
+</style>
 </body></html>
