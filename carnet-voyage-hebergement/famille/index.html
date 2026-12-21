@@ -2641,21 +2641,31 @@ body[data-view="journee"] #journee-page{
 }
 </style>
 <style id="guide-chevron-final-override">
-/* Le chevron suit réellement le thème : couleur de rubrique en clair, lavande douce en sombre. */
+/* Chevron SVG : conserver uniquement la flèche, sans boîte ni fond, dans les deux thèmes. */
 #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev{
  display:inline-flex!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
  height:34px!important;min-height:34px!important;align-items:center!important;justify-content:center!important;
- margin:0 2px 0 auto!important;padding:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;
- background:transparent!important;background-color:transparent!important;color:var(--cat-color,var(--ink-soft,var(--ink)))!important;
- -webkit-text-fill-color:currentColor!important;font-size:0!important;line-height:1!important;text-shadow:none!important;
- opacity:1!important;visibility:visible!important;box-shadow:none!important;
+ margin:0 2px 0 auto!important;padding:0!important;box-sizing:border-box!important;
+ border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;
+ color:var(--cat-color,var(--ink-soft,var(--ink)))!important;-webkit-text-fill-color:currentColor!important;
+ font-size:0!important;line-height:0!important;text-shadow:none!important;opacity:1!important;visibility:visible!important;
+ box-shadow:none!important;outline:0!important;appearance:none!important;-webkit-appearance:none!important;
 }
-#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev svg{display:block!important}
-#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev svg path{stroke:currentColor!important}
-:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev{
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::before,
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::after{
+ content:none!important;display:none!important;background:none!important;box-shadow:none!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev svg{
+ display:block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+ flex:0 0 18px!important;overflow:visible!important;background:transparent!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev svg path{
+ fill:none!important;stroke:currentColor!important;stroke-width:3.5!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev{
  color:#c8b3dc!important;-webkit-text-fill-color:#c8b3dc!important;
 }
-#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev::after{content:none!important;display:none!important}
 #journee-page-content .guide-carnet-activities .sec.open .sec-head .sec-chev{transform:rotate(90deg)!important}
 </style>
 <style id="dark-guide-recap-and-rubrics-final">
