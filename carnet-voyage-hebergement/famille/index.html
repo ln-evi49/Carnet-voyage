@@ -4353,7 +4353,7 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
 
   if(a.category === 'info' && !isLocked){
     if(profile==='soline'||profile==='family'){
-      const isPhoneDataCard=/data\\s+téléphones?/i.test(guidePlainText(a.title));
+      const isPhoneDataCard=/data\s+téléphones?/i.test(guidePlainText(a.title));
       el.innerHTML=`<div class="activity-top"><div class="activity-title">${displayTitle}</div></div><div class="simple-guide-detail${isPhoneDataCard?' phone-data-detail':''}"><div class="simple-guide-detail-title">Informations</div><div class="info-free-text">${a.info?renderRichText(a.info):''}</div></div>`;
     }else{
       el.innerHTML = `
