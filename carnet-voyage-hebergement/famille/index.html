@@ -3100,29 +3100,39 @@ const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=do
 const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
  const tabsDiagnosticButton=document.getElementById('tabs-diagnostic-run');
  const tabsDiagnosticHistory={};
+ const tabsViewLabels={voyage:'Accueil',programme:'Programme',journee:'Journée',dayfi:"DAY'FI",valise:'Valise',settings:'Paramètres'};
+ let tabsCaptureTimer=0;
  const captureTabsDiagnostic=()=>{
   const bar=document.querySelector('nav.bottom-tabs');if(!bar)return;
   const rect=bar.getBoundingClientRect(),css=getComputedStyle(bar),vv=window.visualViewport;
-  tabsDiagnosticHistory[document.body.dataset.view||'inconnu']=[
+  const view=document.body.dataset.view||'inconnu';
+  tabsDiagnosticHistory[view]=[
    'Onglets : haut '+Math.round(rect.top)+' px, bas '+Math.round(rect.bottom)+' px, hauteur '+Math.round(rect.height)+' px.',
    'Fenêtre : '+window.innerHeight+' px ; zone visible : '+(vv?Math.round(vv.height)+' px':'indisponible')+(vv?' ; décalage '+Math.round(vv.offsetTop)+' px':'')+'.',
    'CSS : bas '+css.bottom+' ; position '+css.position+'.',
    'Espace sous la barre : '+Math.round(window.innerHeight-rect.bottom)+' px.'
   ].join('\\n');
  };
- captureTabsDiagnostic();
- const tabsViewObserver=new MutationObserver(captureTabsDiagnostic);
+ const scheduleTabsCapture=()=>{
+  clearTimeout(tabsCaptureTimer);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{captureTabsDiagnostic();tabsCaptureTimer=setTimeout(captureTabsDiagnostic,180);}));
+ };
+ scheduleTabsCapture();
+ const tabsViewObserver=new MutationObserver(scheduleTabsCapture);
  tabsViewObserver.observe(document.body,{attributes:true,attributeFilter:['data-view']});
- window.addEventListener('resize',captureTabsDiagnostic,{passive:true});
- window.addEventListener('scroll',captureTabsDiagnostic,{passive:true});
- if(window.visualViewport){window.visualViewport.addEventListener('resize',captureTabsDiagnostic,{passive:true});window.visualViewport.addEventListener('scroll',captureTabsDiagnostic,{passive:true});}
+ window.addEventListener('resize',scheduleTabsCapture,{passive:true});
+ window.addEventListener('scroll',scheduleTabsCapture,{passive:true});
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',scheduleTabsCapture,{passive:true});window.visualViewport.addEventListener('scroll',scheduleTabsCapture,{passive:true});}
  if(tabsDiagnosticButton)tabsDiagnosticButton.addEventListener('click',()=>{
-  captureTabsDiagnostic();
-  const out=document.getElementById('tabs-diagnostic-result');
-  if(!out)return;
-  const order=['voyage','programme','journee','dayfi','valise','settings'];
-  out.textContent=order.filter(view=>tabsDiagnosticHistory[view]).map(view=>'--- '+view+' ---\\n'+tabsDiagnosticHistory[view]).join('\\n\\n')+'\\n\\nÉcran : '+screen.width+' × '+screen.height+' px ; pixel ratio : '+(window.devicePixelRatio||'inconnu')+'.';
-  out.hidden=false;
+  scheduleTabsCapture();
+  setTimeout(()=>{
+   const out=document.getElementById('tabs-diagnostic-result');
+   if(!out)return;
+   const order=['voyage','programme','journee','dayfi','valise','settings'];
+   const rows=order.filter(view=>tabsDiagnosticHistory[view]).map(view=>'--- '+(tabsViewLabels[view]||view)+' ---\\n'+tabsDiagnosticHistory[view]);
+   out.textContent=(rows.length?rows.join('\\n\\n'):'Aucune mesure enregistrée pour le moment.')+'\\n\\nÉcran : '+screen.width+' × '+screen.height+' px ; pixel ratio : '+(window.devicePixelRatio||'inconnu')+'.';
+   out.hidden=false;
+  },80);
  });
  const adminToolsPanel=document.getElementById('admin-tools-panel'),adminToolsContent=document.getElementById('admin-tools-content'),dateSimulationPanel=document.getElementById('programme-date-simulator');if(false&&profile==='helene'&&adminToolsPanel&&adminToolsContent&&dateSimulationPanel){adminToolsPanel.hidden=false;adminToolsContent.appendChild(dateSimulationPanel);}
  setupProgrammeDateSimulation();
