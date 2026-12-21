@@ -3088,16 +3088,30 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 </style>
 
 <style id="dark-phone-data-card">
-/* Jour 1 – texte sous « Data téléphones » : correction isolée, sans toucher aux autres encadrés. */
-:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail{
- background:#342b40!important;background-image:none!important;color:#f4eef9!important;border:1px solid #655273!important;
+/* Même méthode que le correctif validé hier : cibler directement le contenu texte intérieur, pas le conteneur de la fiche. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text{
+  background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;border:1px solid #655273!important;
 }
-:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail :is(.simple-guide-detail-title,.info-free-text,.info-free-text *){color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text *{
+  background-color:transparent!important;color:#f4eef9!important;
+  -webkit-text-fill-color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text a{
+  color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+}
 @media(prefers-color-scheme:dark){
- :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail{
-  background:#342b40!important;background-image:none!important;color:#f4eef9!important;border:1px solid #655273!important;
- }
- :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail :is(.simple-guide-detail-title,.info-free-text,.info-free-text *){color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important}
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text{
+    background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+    color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;border:1px solid #655273!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text *{
+    background-color:transparent!important;color:#f4eef9!important;
+    -webkit-text-fill-color:#f4eef9!important;border-color:#655273!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text a{
+    color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+  }
 }
 </style>
 </head>
