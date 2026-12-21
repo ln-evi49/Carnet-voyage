@@ -3086,6 +3086,20 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 :root[data-theme="dark"] .trip-welcome,:root[data-theme="system"] .trip-welcome{border-bottom:0!important}
 .guide-walk-frieze{top:-23px!important}
 </style>
+
+<style id="dark-phone-data-card">
+/* Jour 1 – texte sous « Data téléphones » : correction isolée, sans toucher aux autres encadrés. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail{
+ background:#342b40!important;background-image:none!important;color:#f4eef9!important;border:1px solid #655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail :is(.simple-guide-detail-title,.info-free-text,.info-free-text *){color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail{
+  background:#342b40!important;background-image:none!important;color:#f4eef9!important;border:1px solid #655273!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail :is(.simple-guide-detail-title,.info-free-text,.info-free-text *){color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important}
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -4339,7 +4353,8 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
 
   if(a.category === 'info' && !isLocked){
     if(profile==='soline'||profile==='family'){
-      el.innerHTML=`<div class="activity-top"><div class="activity-title">${displayTitle}</div></div><div class="simple-guide-detail"><div class="simple-guide-detail-title">Informations</div><div class="info-free-text">${a.info?renderRichText(a.info):''}</div></div>`;
+      const isPhoneDataCard=/data\\s+téléphones?/i.test(guidePlainText(a.title));
+      el.innerHTML=`<div class="activity-top"><div class="activity-title">${displayTitle}</div></div><div class="simple-guide-detail${isPhoneDataCard?' phone-data-detail':''}"><div class="simple-guide-detail-title">Informations</div><div class="info-free-text">${a.info?renderRichText(a.info):''}</div></div>`;
     }else{
       el.innerHTML = `
       <div class="activity-top">
