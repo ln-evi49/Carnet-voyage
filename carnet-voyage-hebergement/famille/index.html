@@ -3099,20 +3099,30 @@ const paletteChoice=document.getElementById('palette-choice');
 const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
 const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
  const tabsDiagnosticButton=document.getElementById('tabs-diagnostic-run');
- if(tabsDiagnosticButton)tabsDiagnosticButton.addEventListener('click',()=>{
-  const bar=document.querySelector('nav.bottom-tabs'),out=document.getElementById('tabs-diagnostic-result');
-  if(!bar||!out){if(out){out.hidden=false;out.textContent='Barre de navigation introuvable.';}return;}
+ const tabsDiagnosticHistory={};
+ const captureTabsDiagnostic=()=>{
+  const bar=document.querySelector('nav.bottom-tabs');if(!bar)return;
   const rect=bar.getBoundingClientRect(),css=getComputedStyle(bar),vv=window.visualViewport;
-  const lines=[
-   'Position des onglets : haut '+Math.round(rect.top)+' px, bas '+Math.round(rect.bottom)+' px.',
-   'Hauteur de la barre : '+Math.round(rect.height)+' px.',
-   'Hauteur de la fenêtre : '+window.innerHeight+' px.',
-   'Zone visible Android : '+(vv?Math.round(vv.height)+' px':'indisponible')+(vv?' ; décalage vertical '+Math.round(vv.offsetTop)+' px':'')+'.',
-   'Position CSS du bas : '+css.bottom+' ; position : '+css.position+'.',
-   'Écran physique : '+screen.width+' × '+screen.height+' px ; pixel ratio : '+(window.devicePixelRatio||'inconnu')+'.',
+  tabsDiagnosticHistory[document.body.dataset.view||'inconnu']=[
+   'Onglets : haut '+Math.round(rect.top)+' px, bas '+Math.round(rect.bottom)+' px, hauteur '+Math.round(rect.height)+' px.',
+   'Fenêtre : '+window.innerHeight+' px ; zone visible : '+(vv?Math.round(vv.height)+' px':'indisponible')+(vv?' ; décalage '+Math.round(vv.offsetTop)+' px':'')+'.',
+   'CSS : bas '+css.bottom+' ; position '+css.position+'.',
    'Espace sous la barre : '+Math.round(window.innerHeight-rect.bottom)+' px.'
-  ];
-  out.textContent=lines.join('\\n');out.hidden=false;
+  ].join('\\n');
+ };
+ captureTabsDiagnostic();
+ const tabsViewObserver=new MutationObserver(captureTabsDiagnostic);
+ tabsViewObserver.observe(document.body,{attributes:true,attributeFilter:['data-view']});
+ window.addEventListener('resize',captureTabsDiagnostic,{passive:true});
+ window.addEventListener('scroll',captureTabsDiagnostic,{passive:true});
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',captureTabsDiagnostic,{passive:true});window.visualViewport.addEventListener('scroll',captureTabsDiagnostic,{passive:true});}
+ if(tabsDiagnosticButton)tabsDiagnosticButton.addEventListener('click',()=>{
+  captureTabsDiagnostic();
+  const out=document.getElementById('tabs-diagnostic-result');
+  if(!out)return;
+  const order=['voyage','programme','journee','dayfi','valise','settings'];
+  out.textContent=order.filter(view=>tabsDiagnosticHistory[view]).map(view=>'--- '+view+' ---\\n'+tabsDiagnosticHistory[view]).join('\\n\\n')+'\\n\\nÉcran : '+screen.width+' × '+screen.height+' px ; pixel ratio : '+(window.devicePixelRatio||'inconnu')+'.';
+  out.hidden=false;
  });
  const adminToolsPanel=document.getElementById('admin-tools-panel'),adminToolsContent=document.getElementById('admin-tools-content'),dateSimulationPanel=document.getElementById('programme-date-simulator');if(false&&profile==='helene'&&adminToolsPanel&&adminToolsContent&&dateSimulationPanel){adminToolsPanel.hidden=false;adminToolsContent.appendChild(dateSimulationPanel);}
  setupProgrammeDateSimulation();
