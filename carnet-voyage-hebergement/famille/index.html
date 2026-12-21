@@ -2954,18 +2954,28 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 </style>
 <script id="bottom-tabs-visual-viewport">
 (()=>{
+ const nav=()=>document.querySelector('nav.bottom-tabs');
  const update=()=>{
   const vv=window.visualViewport;
   const gap=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
   document.documentElement.style.setProperty('--guide-viewport-bottom',Math.min(gap,120)+'px');
+  const panel=document.getElementById('bottom-tabs-diagnostic'),bar=nav();
+  if(panel&&bar){
+   const r=bar.getBoundingClientRect(),c=getComputedStyle(bar);
+   panel.textContent='Onglets : haut '+Math.round(r.top)+' / bas '+Math.round(r.bottom)+' / hauteur '+Math.round(r.height)+' px | écran intérieur '+window.innerHeight+' px | zone visible '+(vv?Math.round(vv.height)+' px, décalage '+Math.round(vv.offsetTop):'non disponible')+' | bas CSS '+c.bottom+' | écran physique '+screen.height+' px';
+  }
+ };
+ const show=()=>{
+  if(new URLSearchParams(location.search).get('debugTabs')!=='1')return;
+  const p=document.createElement('div');p.id='bottom-tabs-diagnostic';
+  p.style.cssText='position:fixed;z-index:50000;top:8px;left:8px;right:8px;padding:10px 12px;border-radius:10px;background:#20182b;color:#fff;font:12px/1.45 monospace;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px 14px #0006';
+  document.body.appendChild(p);update();
  };
  update();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
  window.addEventListener('resize',update,{passive:true});
  window.addEventListener('orientationchange',()=>setTimeout(update,100),{passive:true});
- if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',update,{passive:true});
-  window.visualViewport.addEventListener('scroll',update,{passive:true});
- }
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',update,{passive:true});window.visualViewport.addEventListener('scroll',update,{passive:true});}
 })();
 </script>
 </head>
