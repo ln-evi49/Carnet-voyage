@@ -617,7 +617,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 
 /* Apparence personnalisable depuis le carnet privé */
 :root{--card:#fff;--font-heading:'Fredoka',sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--guide-radius:22px}
-body{font-family:var(--font-body);background:linear-gradient(180deg,color-mix(in srgb,var(--paper),var(--lav) 35%) 0,var(--paper) 340px);color:var(--ink)}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink)}
 .hero{background:linear-gradient(125deg,var(--lav-dark),color-mix(in srgb,var(--lav-dark),var(--pink) 42%));border-radius:var(--guide-radius)}
 .hero h1,.brand,.section-title h2,.dayhead h2,.activity h3,.card-main h3,.programme-dayhead h2,.journey-heading h3,.journey-card h4{font-family:var(--font-heading)}
 .notice,.access,.day,.activity-card,.journey-card{background:var(--card);border-radius:var(--guide-radius);border-color:var(--line)}
@@ -3532,7 +3532,7 @@ settingsToggle.addEventListener('click',()=>{const open=settingsToggle.getAttrib
 document.addEventListener('click',event=>{if(!event.target.closest('.settings-wrap')&&!settingsPanel.contains(event.target)&&settingsToggle.getAttribute('aria-expanded')==='true'){cancelGuideAppearanceDraft();settingsToggle.setAttribute('aria-expanded','false');settingsPanel.hidden=true;}});
 applyTheme(savedTheme,false);applyPalette(savedPalette,false);loadGuidePersonalDesign();
 themeChoice.addEventListener('change',()=>applyTheme(themeChoice.value,false));
-function syncGuidePaletteToControls(mode){const colors=palettePresets[mode]||palettePresets.guide;const values={primary:colors[0],accent:colors[1]||colors[0],paper:colors[4]||'#fbf9fd',card:'#ffffff',ink:'#30283b'};writeGuideDesignControls({...readGuidePersonalDesign(),...values});previewGuideAppearance();}
+function syncGuidePaletteToControls(mode){const colors=palettePresets[mode]||palettePresets.guide;const paper=mode==='carnet'?'#F6F5FA':(colors[4]||'#fbf9fd');const values={primary:colors[0],accent:colors[1]||colors[0],paper,card:'#ffffff',ink:'#30283b'};writeGuideDesignControls({...readGuidePersonalDesign(),...values});previewGuideAppearance();}
 paletteChoice.addEventListener('change',()=>{applyPalette(paletteChoice.value,false);syncGuidePaletteToControls(paletteChoice.value);});
 document.getElementById('settings-apply').addEventListener('click',()=>{
  applyTheme(themeChoice.value,true);
