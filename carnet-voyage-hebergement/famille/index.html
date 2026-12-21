@@ -3509,6 +3509,8 @@ function readGuidePersonalDesign(){try{const d=JSON.parse(localStorage.getItem(G
 function applyGuidePersonalDesign(save=true){
  const d={heading:document.getElementById('guide-font-heading')?.value||GUIDE_DESIGN_DEFAULTS.heading,body:document.getElementById('guide-font-body')?.value||GUIDE_DESIGN_DEFAULTS.body};
  ['primary','accent','paper','card','ink'].forEach(k=>{const el=document.getElementById('guide-color-'+k);d[k]=el?.value||GUIDE_DESIGN_DEFAULTS[k];});
+ /* La palette carnet doit conserver le fond général réel du carnet, sans réutiliser une ancienne teinte personnalisée du guide. */
+ if(document.documentElement.dataset.palette==='carnet'){d.paper='#F6F5FA';const paperControl=document.getElementById('guide-color-paper');if(paperControl)paperControl.value=d.paper;}
  const root=document.documentElement;
  root.style.setProperty('--font-heading',"'"+d.heading+"',sans-serif");
  root.style.setProperty('--font-body',"'"+d.body+"',sans-serif");
