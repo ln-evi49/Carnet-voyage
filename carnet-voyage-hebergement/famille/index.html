@@ -2930,11 +2930,11 @@ body[data-view="journee"] #journee-page{
 }
 </style>
 <style id="guide-switcher-style">
-.guide-switcher{margin:12px 0 18px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:16px;background:var(--card-bg,var(--paper,#fff));color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.guide-switcher strong{font-size:.88rem}
-.guide-switcher select{flex:1;min-width:170px;max-width:100%;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:11px;background:var(--paper,#fff);color:var(--ink);font:inherit}
-:root[data-theme="dark"] .guide-switcher{background:#30283a;border-color:#655273;color:#f4eef9}
-:root[data-theme="dark"] .guide-switcher select{background:#241e2c;color:#f4eef9;border-color:#655273}
+#profile-badge{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#profile-badge .guide-switcher{display:inline-flex;align-items:center;gap:7px;margin:0;padding:0;border:0;background:transparent;color:inherit}
+#profile-badge .guide-switcher label{font-size:.82rem;font-weight:700}
+#profile-badge .guide-switcher select{max-width:190px;padding:6px 9px;border:1px solid currentColor;border-radius:10px;background:var(--paper,#fff);color:var(--ink);font:inherit;font-size:.82rem}
+:root[data-theme="dark"] #profile-badge .guide-switcher select{background:#241e2c;color:#f4eef9;border-color:#a99ab8}
 </style>
 </head>
 <body>
@@ -5177,15 +5177,19 @@ function applyGuidePhotos(){
 
 function renderGuideSwitcher(){
  const badge=document.getElementById('profile-badge');
- // Le changement de guide est réservé à l'espace personnel d'Hélène.
- if(profile!=='helene'||!badge||!trip||!trip.guideLinks)return;
- const labels={david:'👨 Guide David',soline:'🌺 Guide de Soline',family:'👨‍👩‍👧 Guide Famille'};
- const host=document.createElement('div');host.className='guide-switcher';
- const label=document.createElement('strong');label.textContent='Changer de guide';
- const select=document.createElement('select');select.setAttribute('aria-label','Choisir un autre guide');
- Object.entries(labels).forEach(([role,name])=>{
-  const id=trip.guideLinks[role];if(!id)return;
-  const option=document.createElement('option');option.value=role+'|'+id;option.textContent=name;option.selected=role===profile;select.appendChild(option);
+ // Le sélecteur est intégré à l'encadré du profil Hélène uniquement.
+ if(!badge||profile!=='helene'||!trip)return;
+ const links=trip.guideLinks||{};
+ const labels={helene:'🪷 Guide Hélène',david:'👨 Guide David',soline:'🌺 Guide de Soline',family:'👨‍👩‍👧 Guide Famille'};
+ const available=Object.entries(labels).filter(([role])=>/^[a-f0-9]{48}$/i.test(String(links[role]||'')));
+ if(!available.length)return;
+ let host=badge.querySelector('.guide-switcher');
+ if(!host){host=document.createElement('span');host.className='guide-switcher';badge.appendChild(host);}
+ host.replaceChildren();
+ const label=document.createElement('label');label.textContent='Changer de guide';label.setAttribute('for','guide-switcher-select');
+ const select=document.createElement('select');select.id='guide-switcher-select';select.setAttribute('aria-label','Choisir un guide');
+ available.forEach(([role,name])=>{
+  const option=document.createElement('option');option.value=role+'|'+links[role];option.textContent=name;option.selected=role===profile;select.appendChild(option);
  });
  select.addEventListener('change',()=>{
   const [role,id]=select.value.split('|');
@@ -5193,7 +5197,7 @@ function renderGuideSwitcher(){
   const target=new URL(location.href);target.searchParams.set('role',role);target.searchParams.set('id',id);
   location.href=target.href;
  });
- host.append(label,select);badge.insertAdjacentElement('afterend',host);
+ host.append(label,select);
 }
 
 async function loadGuide(){
