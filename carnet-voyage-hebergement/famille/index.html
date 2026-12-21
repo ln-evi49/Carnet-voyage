@@ -2936,6 +2936,21 @@ body[data-view="journee"] #journee-page{
 #profile-badge .guide-switcher select{max-width:190px;padding:6px 9px;border:1px solid currentColor;border-radius:10px;background:var(--paper,#fff);color:var(--ink);font:inherit;font-size:.82rem}
 :root[data-theme="dark"] #profile-badge .guide-switcher select{background:#241e2c;color:#f4eef9;border-color:#a99ab8}
 </style>
+
+<style id="bottom-tabs-fixed-viewport">
+/* Les onglets restent ancrés à la fenêtre, indépendamment du défilement et du contenu. */
+html body nav.bottom-tabs{
+  position:fixed!important;
+  inset:auto 0 0 0!important;
+  top:auto!important;
+  bottom:0!important;
+  transform:none!important;
+  margin:0!important;
+  width:100%!important;
+  z-index:14000!important;
+}
+html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
