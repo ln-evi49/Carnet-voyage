@@ -2984,8 +2984,13 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
  const viewObserver=new MutationObserver(scheduleUpdate);
  if(document.body)viewObserver.observe(document.body,{attributes:true,attributeFilter:['data-view']});
  window.addEventListener('resize',scheduleUpdate,{passive:true});
+ window.addEventListener('scroll',scheduleUpdate,{passive:true});
+ window.addEventListener('load',scheduleUpdate,{once:true});
+ window.addEventListener('pageshow',scheduleUpdate);
  window.addEventListener('orientationchange',()=>setTimeout(scheduleUpdate,120),{passive:true});
  if(window.visualViewport){window.visualViewport.addEventListener('resize',scheduleUpdate,{passive:true});window.visualViewport.addEventListener('scroll',scheduleUpdate,{passive:true});}
+ /* Android peut stabiliser la hauteur visible après le premier affichage de la PWA. */
+ [100,350,800,1400].forEach(delay=>setTimeout(scheduleUpdate,delay));
 })();
 </script>
 </head>
