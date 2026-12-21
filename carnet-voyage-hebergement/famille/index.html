@@ -2930,11 +2930,13 @@ body[data-view="journee"] #journee-page{
 }
 </style>
 <style id="guide-switcher-style">
-#profile-badge{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-right:18px!important;box-sizing:border-box}
-#profile-badge .guide-switcher{display:inline-flex;align-items:center;gap:7px;margin:0;padding:0;border:0;background:transparent;color:inherit}
-#profile-badge .guide-switcher label{font-size:.82rem;font-weight:700}
-#profile-badge .guide-switcher select{max-width:190px;padding:6px 9px;border:1px solid currentColor;border-radius:10px;background:var(--paper,#fff);color:var(--ink);font:inherit;font-size:.82rem}
-:root[data-theme="dark"] #profile-badge .guide-switcher select{background:#241e2c;color:#f4eef9;border-color:#a99ab8}
+#profile-badge{display:flex;justify-content:center;align-items:center;margin:10px auto 18px;width:max-content;max-width:100%;position:relative;background:transparent;color:var(--lav-dark);padding:0}
+#profile-badge .profile-guide-trigger{border:0;background:transparent;color:inherit;padding:4px 8px;font:inherit;font-size:.82rem;font-weight:800;letter-spacing:.04em;cursor:pointer}
+#profile-badge .profile-guide-menu{position:absolute;z-index:100;top:100%;left:50%;transform:translateX(-50%);min-width:180px;padding:6px;background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #30283b25}
+#profile-badge .profile-guide-menu[hidden]{display:none}
+#profile-badge .profile-guide-menu button{display:block;width:100%;border:0;border-radius:8px;background:transparent;color:var(--ink);padding:9px 12px;text-align:left;font:inherit;font-size:.88rem;cursor:pointer}
+#profile-badge .profile-guide-menu button:disabled{opacity:.55}
+#profile-badge .profile-guide-menu button:not(:disabled):hover{background:var(--lav)}
 </style>
 
 <style id="bottom-tabs-fixed-viewport">
@@ -3032,8 +3034,9 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
   <label>Couleur du texte <input type="color" id="guide-color-ink"></label>
  </div>
  <p>Ces réglages sont personnels à cet appareil et ne modifient pas le carnet.</p>
-</div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button><button class="settings-apply" id="tripy-replay-welcome" type="button">✨ Revoir la présentation animée de Tripy</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p id="guide-appearance-status" role="status" aria-live="polite">Les réglages sont personnels à cet appareil.</p></section></div><div class="demo" id="profile-badge">Guide familial</div></div></div>
+</div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button><button class="settings-apply" id="tripy-replay-welcome" type="button">✨ Revoir la présentation animée de Tripy</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p id="guide-appearance-status" role="status" aria-live="polite">Les réglages sont personnels à cet appareil.</p></section></div></div></div>
  <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><div class="dayfi-podium" id="leaderboard-podium" aria-label="Podium des trois premiers"></div><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
+  <div class="demo" id="profile-badge">Guide Hélène</div>
  <header class="cover-title-outside"><h1 id="cover-title-display">Notre voyage</h1></header>
  <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
  <div class="guide-cloud-frieze" aria-hidden="true"><span class="guide-cloud-shadow"></span><div class="tripy-fab-slot"><button class="tripy-fab" id="tripy-floating-button" type="button" aria-label="Ouvrir Tripy"><img class="tripy-fab-face" src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/tripy-mascotte.webp" alt=""><span>Tripy</span></button></div></div>
@@ -5284,32 +5287,24 @@ function renderGuideSwitcher(){
  const labels={helene:'🪷 Guide Hélène',david:'👨 Guide David',soline:'🌺 Guide de Soline',family:'👨‍👩‍👧 Guide Famille'};
  const storageKeys={helene:'family-guide-helene-share-id-v1',david:'family-guide-david-share-id-v1',soline:'family-guide-soline-share-id-v1',family:'family-guide-family-share-id-v1'};
  const links=Object.assign({},trip.guideLinks||{});
- // Secours : les identifiants créés lors de la publication sont aussi conservés
- // dans le stockage local du même navigateur que le carnet.
  Object.entries(storageKeys).forEach(([role,key])=>{
   if(!/^[a-f0-9]{48}$/i.test(String(links[role]||''))){
    try{const saved=localStorage.getItem(key);if(/^[a-f0-9]{48}$/i.test(String(saved||'')))links[role]=saved;}catch(e){}
   }
  });
  if(!/^[a-f0-9]{48}$/i.test(String(links.helene||'')))links.helene=shareId;
- let host=badge.querySelector('.guide-switcher');
- if(!host){host=document.createElement('span');host.className='guide-switcher';badge.appendChild(host);}
- host.replaceChildren();
- const label=document.createElement('label');label.textContent='Changer de guide';label.setAttribute('for','guide-switcher-select');
- const select=document.createElement('select');select.id='guide-switcher-select';select.setAttribute('aria-label','Choisir un guide');
+ badge.replaceChildren();
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='profile-guide-trigger';
+ trigger.textContent=labels.helene+' ▾';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-haspopup','true');
+ const menu=document.createElement('div');menu.className='profile-guide-menu';menu.hidden=true;
  Object.entries(labels).forEach(([role,name])=>{
-  const id=links[role];
-  const option=document.createElement('option');option.value=id?' '+role+'|'+id:'';option.textContent=name;option.selected=role===profile;option.disabled=!id;select.appendChild(option);
+  const id=links[role];if(!id)return;
+  const item=document.createElement('button');item.type='button';item.textContent=name;item.disabled=role==='helene';
+  item.addEventListener('click',()=>{if(role==='helene')return;const target=new URL(location.href);target.searchParams.set('role',role);target.searchParams.set('id',id);location.href=target.href;});
+  menu.appendChild(item);
  });
- select.addEventListener('change',()=>{
-  const [role,id]=select.value.trim().split('|');
-  if(!role||!id||role===profile)return;
-  const target=new URL(location.href);target.searchParams.set('role',role);target.searchParams.set('id',id);
-  location.href=target.href;
- });
- host.append(label,select);
- const missing=Object.keys(labels).some(role=>!links[role]);
- if(missing){const note=document.createElement('small');note.textContent='Certains liens manquent : republie les quatre guides depuis le carnet sur cet appareil.';host.appendChild(note);}
+ trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
+ badge.append(trigger,menu);
 }
 
 async function loadGuide(){
