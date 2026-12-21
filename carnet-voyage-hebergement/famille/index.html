@@ -2938,12 +2938,13 @@ body[data-view="journee"] #journee-page{
 </style>
 
 <style id="bottom-tabs-fixed-viewport">
-/* Les onglets restent ancrés à la fenêtre, indépendamment du défilement et du contenu. */
+/* Ancre les onglets au bord visible du téléphone, même si Android réduit le visual viewport. */
 html body nav.bottom-tabs{
   position:fixed!important;
-  inset:auto 0 0 0!important;
+  left:0!important;
+  right:0!important;
   top:auto!important;
-  bottom:0!important;
+  bottom:var(--guide-viewport-bottom,0px)!important;
   transform:none!important;
   margin:0!important;
   width:100%!important;
@@ -2951,6 +2952,22 @@ html body nav.bottom-tabs{
 }
 html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 </style>
+<script id="bottom-tabs-visual-viewport">
+(()=>{
+ const update=()=>{
+  const vv=window.visualViewport;
+  const gap=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
+  document.documentElement.style.setProperty('--guide-viewport-bottom',Math.min(gap,120)+'px');
+ };
+ update();
+ window.addEventListener('resize',update,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(update,100),{passive:true});
+ if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',update,{passive:true});
+  window.visualViewport.addEventListener('scroll',update,{passive:true});
+ }
+})();
+</script>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -3003,10 +3020,6 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 <section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez uniquement l’apparence de votre guide. Le contenu et la couverture viennent du carnet.</p></div><section class="admin-tools-panel" id="admin-tools-panel" hidden><div class="admin-tools-heading"><span>🧰</span><div><h2>Outils de préparation</h2><p>Les outils de test du guide, réservés au profil Hélène.</p></div></div><div id="admin-tools-content"></div></section></div></section>
 <section class="tab-page suitcase-page" id="suitcase-page" aria-label="Préparer la valise"><div class="tab-page-inner"><div class="tab-page-title"><span>🧳 AVANT LE DÉPART</span><h1>La valise</h1><p>Tout ce que tu emportes, rangé par pièce de la maison. Coche chaque affaire au fur et à mesure.</p></div><div id="suitcase-content"></div></div></section>
 <div class="quicknav-backdrop" id="quicknav-backdrop" aria-hidden="true"></div>
-<script id="detach-bottom-tabs">
-/* Sort la barre du conteneur de page : elle reste ainsi indépendante de tout déplacement du contenu. */
-(()=>{const move=()=>{const nav=document.querySelector('nav.bottom-tabs');if(nav&&nav.parentElement!==document.body)document.body.appendChild(nav);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',move,{once:true});else move();})();
-</script>
 <nav class="bottom-tabs" aria-label="Navigation principale"><button class="bottom-tab" id="tab-programme" type="button"><span class="tab-icon" aria-hidden="true">🗺️</span><span>Programme</span></button><button class="bottom-tab" id="tab-dayfi" type="button"><span class="tab-icon" aria-hidden="true">✨</span><span>DAY&#39;FI</span></button><button class="bottom-tab" id="tab-suitcase" type="button"><span class="tab-icon" aria-hidden="true">🧳</span><span>Valise</span></button><button class="bottom-tab" id="tab-settings" type="button"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Paramètres</span></button></nav>
 
 <aside class="quicknav-drawer" id="quicknav-drawer" aria-label="Navigation dans le programme" aria-hidden="true"><div class="quicknav-head"><h2>Où souhaitez-vous aller ?</h2><button class="quicknav-close" id="quicknav-close" type="button" aria-label="Fermer">×</button></div><p class="quicknav-hint">Toutes les journées, regroupées par région. La journée consultée est mise en évidence ; les journées passées sont grisées.</p><div class="quicknav-list" id="quicknav-list"></div></aside>
