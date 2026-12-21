@@ -5795,14 +5795,62 @@ html.simple-family-guide .guide-day-stats-grid{gap:7px 12px!important}
 html.simple-family-guide .next-departure-block{margin-top:14px!important;padding:13px!important;border-radius:14px!important}
 @media(min-width:700px){html.simple-family-guide .guide-carnet-activities .activity{padding:17px!important;margin:13px 0!important}}
 
-/* Renfort de présentation : règles placées en fin de feuille pour primer sur les anciens thèmes. */
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities{display:block!important;grid-template-columns:1fr!important}
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity{display:block!important;width:100%!important;max-width:none!important;grid-template-columns:1fr!important;padding:16px!important;margin:14px 0!important;background:#fff!important;border:1px solid #e8e0ee!important;border-radius:16px!important;box-shadow:0 3px 12px #30283b12!important}
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .secs{display:block!important}
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec{display:block!important}
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec-body{display:block!important;max-height:none!important;opacity:1!important;visibility:visible!important}
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec-head{cursor:default!important}
-html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec-chev{display:none!important}
-html.simple-family-guide body.simple-family-guide #day-content .programme-dayhead.carnet-guide-dayhead{border-left:6px solid var(--day-title-color)!important;background:color-mix(in srgb,var(--day-title-color) 28%,white)!important;box-shadow:none!important}
+/* Présentation simple Soline/Famille : ciblage du vrai conteneur déplacé dans la vue journée. */
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;margin:16px 0!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities>.activity,
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity{
+ display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+ margin:0!important;padding:14px!important;background:#fff!important;border:1px solid #e8e0ee!important;
+ border-left:4px solid var(--cat-color,var(--day-title-color))!important;border-radius:15px!important;
+ box-shadow:0 2px 9px rgba(48,40,59,.06)!important;overflow:hidden!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-top{
+ display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 9px!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-title{
+ font-size:1.02rem!important;line-height:1.35!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-controls-row,
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-actions,
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-toolbar{
+ display:none!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .secs{
+ display:flex!important;flex-direction:column!important;gap:7px!important;margin-top:8px!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec{
+ display:block!important;margin:0!important;border:0!important;border-radius:10px!important;background:#f8f7fb!important;overflow:visible!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec[data-key="photo"]{order:-1!important;background:transparent!important}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-headrow{display:block!important}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-head{
+ display:flex!important;width:100%!important;min-height:38px!important;padding:8px 10px!important;cursor:default!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec[data-key="photo"] .sec-head{
+ display:none!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-preview,
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-chev{display:none!important}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-body{
+ display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;
+ opacity:1!important;visibility:visible!important;padding:0 10px 10px!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec[data-key="photo"] .sec-body{padding:0!important}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .sec-inner{
+ display:block!important;max-height:none!important;overflow:visible!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-image{
+ display:block!important;width:100%!important;max-height:250px!important;object-fit:cover!important;
+ border-radius:11px!important;margin:0 0 10px!important
+}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-quickmeta,
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-address,
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .activity-parking{margin-top:8px!important}
+html.simple-family-guide #journee-page-content #day-content .guide-carnet-activities .link-row{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+html.simple-family-guide #journee-page-content #day-content .programme-dayhead.carnet-guide-dayhead{
+ border-left:6px solid var(--day-title-color)!important;background:color-mix(in srgb,var(--day-title-color) 28%,white)!important;box-shadow:none!important
+}
 </style>
 </body></html>
