@@ -5177,8 +5177,9 @@ function applyGuidePhotos(){
 
 function renderGuideSwitcher(){
  const badge=document.getElementById('profile-badge');
- if(!badge||!trip||!trip.guideLinks)return;
- const labels={helene:'🪷 Guide Hélène',david:'👨 Guide David',soline:'🌺 Guide de Soline',family:'👨‍👩‍👧 Guide Famille'};
+ // Le changement de guide est réservé à l'espace personnel d'Hélène.
+ if(profile!=='helene'||!badge||!trip||!trip.guideLinks)return;
+ const labels={david:'👨 Guide David',soline:'🌺 Guide de Soline',family:'👨‍👩‍👧 Guide Famille'};
  const host=document.createElement('div');host.className='guide-switcher';
  const label=document.createElement('strong');label.textContent='Changer de guide';
  const select=document.createElement('select');select.setAttribute('aria-label','Choisir un autre guide');
