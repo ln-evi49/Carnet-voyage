@@ -3111,6 +3111,7 @@ const params=new URLSearchParams(location.search);
 const requestedProfile=params.get('role');
 const profile=['helene','david','family','soline'].includes(requestedProfile)?requestedProfile:'';
 document.documentElement.classList.toggle('simple-family-guide',profile==='soline'||profile==='family');
+document.body.classList.toggle('simple-family-guide',profile==='soline'||profile==='family');
 function updateWorldClock(){
  const box=document.getElementById('world-clock');if(!box)return;
  const format=zone=>new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
@@ -4324,7 +4325,7 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
       const hasMediaOrControl = !!contentDoc.body.querySelector('img, video, audio, iframe, canvas, svg, a[href], button, input');
       if(!hasText && !hasMediaOrControl) return;
     }
-    const open = isSecOpen(a.id, key);
+    const open = (profile==='soline'||profile==='family') ? true : isSecOpen(a.id, key);
     const sectionIcon = key === 'info' ? '<span class="sec-ico sec-ico-info">i</span>' : `<span class="sec-ico">${ico}</span>`;
     secsHtml.push(`<div class="sec${open ? ' open' : ''}${cls ? ' ' + cls : ''}" data-key="${key}">
       <div class="sec-headrow"><button type="button" class="sec-head" aria-expanded="${open}" onclick="toggleSec(this,'${a.id}','${key}')">${sectionIcon}<span class="sec-label">${label}</span><span class="sec-preview">${escapeHtml(preview || '')}</span><span class="sec-chev" style="display:inline-flex!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;align-items:center!important;justify-content:center!important;margin-left:auto!important;padding:0!important;font-size:0!important;line-height:0!important;opacity:1!important;visibility:visible!important"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" style="display:block!important;flex:none!important"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>${actionHtml || ''}</div>
@@ -5793,5 +5794,15 @@ html.simple-family-guide .guide-day-stats h3{font-size:.9rem!important}
 html.simple-family-guide .guide-day-stats-grid{gap:7px 12px!important}
 html.simple-family-guide .next-departure-block{margin-top:14px!important;padding:13px!important;border-radius:14px!important}
 @media(min-width:700px){html.simple-family-guide .guide-carnet-activities .activity{padding:17px!important;margin:13px 0!important}}
+
+/* Renfort de présentation : règles placées en fin de feuille pour primer sur les anciens thèmes. */
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities{display:block!important;grid-template-columns:1fr!important}
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity{display:block!important;width:100%!important;max-width:none!important;grid-template-columns:1fr!important;padding:16px!important;margin:14px 0!important;background:#fff!important;border:1px solid #e8e0ee!important;border-radius:16px!important;box-shadow:0 3px 12px #30283b12!important}
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .secs{display:block!important}
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec{display:block!important}
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec-body{display:block!important;max-height:none!important;opacity:1!important;visibility:visible!important}
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec-head{cursor:default!important}
+html.simple-family-guide body.simple-family-guide #day-content .guide-carnet-activities .activity .sec-chev{display:none!important}
+html.simple-family-guide body.simple-family-guide #day-content .programme-dayhead.carnet-guide-dayhead{border-left:6px solid var(--day-title-color)!important;background:color-mix(in srgb,var(--day-title-color) 28%,white)!important;box-shadow:none!important}
 </style>
 </body></html>
