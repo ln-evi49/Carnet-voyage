@@ -1,5 +1,5 @@
 /* Cache hors ligne du guide familial. Chaque appareil conserve sa propre copie. */
-const CACHE_NAME = 'family-guide-offline-v4';
+const CACHE_NAME = 'family-guide-offline-v5';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -10,7 +10,9 @@ self.addEventListener('install', event => {
       './Fait%20coeur%20doigts.webp',
       './Lunettes%20soleil.webp',
       './Met%20des%20lunettes.webp',
-      './Pouce.webp'
+      './Pouce.webp',
+      './Chasse%20poisson.gif',
+      './Traction.gif'
     ];
     await Promise.all(animations.map(url => cache.add(url).catch(() => null)));
     await self.skipWaiting();
