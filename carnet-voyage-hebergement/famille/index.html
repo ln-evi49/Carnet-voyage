@@ -3338,7 +3338,9 @@ const tripyStops=[
  {view:'programme',phase:'locate',count:'4 · À TOI DE JOUER',title:'Découvrons DAY’FI',copy:'Maintenant, appuie sur l’onglet « DAY’FI », en bas de l’écran.',target:'#tab-dayfi',waitForClick:true},
  {view:'dayfi',phase:'inside',count:'5 · DAY’FI',title:'Les défis du voyage !',copy:'Ici, tu trouveras les quiz et les défis à relever pendant le voyage.',copy2:'Tu peux aussi suivre tes points et découvrir le podium familial. Appuie sur une journée pour voir son défi.',target:'#dayfi-content .dayfi-day-choice:not(:disabled)',waitForClick:true},
  {view:'dayfi',phase:'locate',count:'6 · À TOI DE JOUER',title:'Découvrons les Paramètres',copy:'Pour terminer, appuie sur « Paramètres », le dernier onglet en bas à droite.',target:'#tab-settings',waitForClick:true},
- {view:'settings',phase:'inside',count:'7 · LES PARAMÈTRES',title:'Un guide à ton goût',copy:'Tu peux choisir l’apparence et les couleurs du guide.',copy2:'Explore les réglages en touchant les options. Et voilà, tu sais où trouver l’essentiel : je serai là pour t’accompagner !',target:'#settings-page'}
+ {view:'settings',phase:'inside',count:'7 · LES PARAMÈTRES',title:'Un guide à ton goût',copy:'Tu peux choisir l’apparence et les couleurs du guide.',copy2:'Explore les réglages en touchant les options. Et voilà, tu sais où trouver l’essentiel : je serai là pour t’accompagner !',target:'#settings-page'},
+ {view:'settings',phase:'inside',count:'8 · UNE DERNIÈRE SURPRISE',title:'À la chasse au poisson !',copy:'Hop, je pars explorer les fonds marins… et voir si je trouve quelque chose à grignoter !',target:'#settings-page'},
+ {view:'settings',phase:'inside',count:'9 · ET UN PEU DE SPORT',title:'Même pas peur de la traction !',copy:'Après cette chasse, un peu d’exercice pour garder la forme. Merci d’avoir découvert le guide avec moi !',target:'#settings-page'}
 ];
 let tripyPreviewMode=false,tripyStopIndex=0,tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':'',tripyTimer=null,tripyTypingTimer=null;
 function tripyClearTimers(){if(tripyTimer)clearTimeout(tripyTimer);if(tripyTypingTimer)clearInterval(tripyTypingTimer);tripyTimer=null;tripyTypingTimer=null;}
@@ -3346,7 +3348,7 @@ function tripySetExpression(file){
  const img=document.getElementById('tripy-expression');if(!img)return;
  img.src=file;img.alt='Tripy, la petite raie manta animée';
 }
-const tripyExpressions=['Coucou.webp','Fait%20coeur%20doigts.webp','Pouce.webp','Met%20des%20lunettes.webp','Lunettes%20soleil.webp','Pouce.webp','Apparition.webp'];
+const tripyExpressions=['Coucou.webp','Fait%20coeur%20doigts.webp','Pouce.webp','Met%20des%20lunettes.webp','Lunettes%20soleil.webp','Pouce.webp','Apparition.webp','Chasse%20poisson.gif','Traction.gif'];
 function tripyRemoveHighlight(){document.querySelectorAll('.tripy-highlight').forEach(el=>el.classList.remove('tripy-highlight'));}
 function tripyTypeCopy(copy){
  const el=document.getElementById('tripy-welcome-copy');el.textContent='';
