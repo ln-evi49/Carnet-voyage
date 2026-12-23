@@ -2708,7 +2708,6 @@ function getFamilyGuideDesign(){
  };
 }
 function loadFamilyGuideDesignControls(){
- const adultCode=document.getElementById('familyGuideAdultCode');if(adultCode)adultCode.value=String(state.familyGuideAdultCode||'');
  const d=getFamilyGuideDesign();
  Object.entries({Primary:d.primary,Accent:d.accent,Paper:d.paper,Card:d.card,Ink:d.ink}).forEach(([k,v])=>{const el=document.getElementById('familyDesign'+k);if(el)el.value=v;});
  const heading=document.getElementById('familyDesignHeading');if(heading)heading.value=d.heading;
