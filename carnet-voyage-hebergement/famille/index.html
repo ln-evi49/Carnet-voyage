@@ -5375,15 +5375,6 @@ function renderDay(index){
  content.querySelectorAll('.quiz-difficulty').forEach(select=>select.addEventListener('change',()=>{const form=select.closest('form');const wrap=select.closest('.quiz-question');const prompt=wrap?wrap.querySelector('.quiz-question-prompt'):form&&form.querySelector('.quiz-question-prompt');if(prompt)prompt.hidden=!select.value; }));
  scheduleSurpriseReveal(day,index);
  const dailyStops=dayMapStops(day,index);const dailyMap=document.querySelector('.daily-map-disclosure');if(dailyStops.length&&dailyMap){dailyMap.addEventListener('toggle',()=>{if(dailyMap.open){if(!dailyMap.dataset.loaded){dailyMap.dataset.loaded='1';renderGuideMap('day-map',dailyStops,'street',day.region||trip.tripPlace||'Indonésie');}else if(dayMapInstance)dayMapInstance.invalidateSize();}});}
- const adultForm=document.getElementById('adult-day-code-form');
- if(adultForm)adultForm.addEventListener('submit',event=>{
-  event.preventDefault();const entered=String(new FormData(adultForm).get('adultCode')||'').trim();
-  const feedback=document.getElementById('adult-day-code-feedback');
-  if(!trip.adultCode){feedback.textContent='Le code adulte n’a pas encore été défini dans le carnet.';return;}
-  if(entered!==String(trip.adultCode)){feedback.textContent='Code incorrect. Réessaie.';return;}
-  dailyPassed.add(index);saveProgress();feedback.textContent='Code accepté ! La journée suivante est débloquée.';feedback.classList.add('success');
-  setTimeout(()=>{renderNav();if(index+1<trip.days.length&&canOpen(index+1))renderDay(index+1);else renderDay(index);},450);
- });
  content.querySelectorAll('.reveal-surprise-now').forEach(revealButton=>revealButton.addEventListener('click',()=>{
   unlockedSurprises.add(String(revealButton.dataset.surpriseId));saveProgress();renderDay(index);
  }));
