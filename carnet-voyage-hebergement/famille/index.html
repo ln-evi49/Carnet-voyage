@@ -3159,7 +3159,7 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
   <div class="tripy-tour-actions" id="tripy-tour-actions" hidden><button type="button" class="tripy-next" id="tripy-tour-next">Suivant →</button></div>
   <div class="tripy-tour-progress"><span id="tripy-tour-progress-fill"></span></div>
  </div>
- <div class="tripy-manta" aria-label="Tripy, petite raie manta animée"><img class="tripy-original-mascot" id="tripy-expression" src="Coucou.webp" alt="Tripy, la petite raie manta animée" /><span class="tripy-bubble b1"></span><span class="tripy-bubble b2"></span><span class="tripy-bubble b3"></span><span class="tripy-bubble b4"></span><span class="tripy-bubble b5"></span><span class="tripy-bubble b6"></span><span class="tripy-sparkle s1">✦</span><span class="tripy-sparkle s2">✧</span></div>
+ <div class="tripy-manta" aria-label="Tripy, petite raie manta animée"><img class="tripy-original-mascot" id="tripy-expression" src="Renew%20coucou.gif" alt="Tripy, la petite raie manta animée" /><span class="tripy-bubble b1"></span><span class="tripy-bubble b2"></span><span class="tripy-bubble b3"></span><span class="tripy-bubble b4"></span><span class="tripy-bubble b5"></span><span class="tripy-bubble b6"></span><span class="tripy-sparkle s1">✦</span><span class="tripy-sparkle s2">✧</span></div>
 </section>
 <main class="wrap">
  <div class="top"><div class="brand">✦ GUIDE DE VOYAGE
@@ -3350,7 +3350,7 @@ function tripySetExpression(file){
  const img=document.getElementById('tripy-expression');if(!img)return;
  img.src=file;img.alt='Tripy, la petite raie manta animée';
 }
-const tripyExpressions=['Coucou.webp','Fait%20coeur%20doigts.webp','Pouce.webp','Met%20des%20lunettes.webp','Lunettes%20soleil.webp','Pouce.webp','Apparition.webp','Chasse%20poisson.gif','Traction.gif','Pompe3.gif','Point%20interrogation.gif'];
+const tripyExpressions=['Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif'];
 function tripyRemoveHighlight(){document.querySelectorAll('.tripy-highlight').forEach(el=>el.classList.remove('tripy-highlight'));}
 function tripyTypeCopy(copy){
  const el=document.getElementById('tripy-welcome-copy');el.textContent='';
@@ -3358,7 +3358,7 @@ function tripyTypeCopy(copy){
 }
 let tripyCopyPart=0;
 function tripyShowStop(index){
- tripySetExpression(tripyExpressions[index]||'Coucou.webp');
+ tripySetExpression(tripyExpressions[index]||'Renew%20coucou.gif');
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose=String([0,7,2,1,6,3,7,2,4,5,6][index]??0);
  tripyClearTimers();tripyRemoveHighlight();tripyStopIndex=index;tripyCopyPart=0;
  const stop=tripyStops[index];if(!stop){closeTripyWelcome();return;}
@@ -3390,7 +3390,7 @@ function tripyShowStop(index){
  }
 }
 function openTripyWelcome(preview){
- tripySetExpression('Apparition.webp');
+ tripySetExpression('Renew%20coucou.gif');
  if(profile==='helene')tripyDisplayName='Hélène';else if(profile==='david')tripyDisplayName='David';
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
@@ -3418,7 +3418,7 @@ function closeTripyWelcome(){
  const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
-document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}tripySetExpression('Apparition.webp');document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
+document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}tripySetExpression('Renew%20coucou.gif');document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
 const tripyNameInput=document.getElementById('tripy-name-input');
 const tripyNameOverlay=document.getElementById('tripy-welcome');
 function tripyFitNameForKeyboard(){
