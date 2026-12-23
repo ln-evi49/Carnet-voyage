@@ -4225,7 +4225,7 @@ function guidePlainText(value){return plainCarnetText(value);}
 function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
   const cat = catById(a.category);
   const icon = iconById(activityIconId(a));
-  const isLocked = !!a.surprise && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
+  const isLocked = !!a.surprise && (profile==='david'||profile==='soline') && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
   const el = document.createElement('div');
   const dayIndex = trip.days.findIndex(day=>day.id===dayId);
   const hasTitleRelief = [2,5,7,9].includes(dayIndex);
@@ -4400,13 +4400,9 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
     imageBlock = a.image ? `<img src="${a.image}" class="activity-image" />` : '';
   }
 
-  const displayTitle = isLocked ? '🎁 Surprise ??? ???' : escapeHtml(guidePlainText(a.title) || 'Sans titre');
+  const displayTitle = isLocked ? '🎁 Surprise ??? ???' : escapeHtml(guidePlainText(a.title) || 'Sans titre') + ((a.surprise && (profile==='helene'||profile==='family')) ? ' <span class="surprise-reminder" style="display:inline-block;margin-left:6px;padding:3px 8px;border-radius:20px;background:#fff0c9;color:#805b16;font-size:.72em;font-weight:800;vertical-align:middle">🎁 Surprise</span>' : '');
   const displayIcon = isLocked ? renderIconSvg('surprise') : renderIconSvg(icon.id);
-  const surpriseToggleBtn = a.surprise
-    ? (isLocked
-        ? `<button class="icon-btn" title="Révéler la surprise" onclick="unlockSurprise('${dayId}','${a.id}')">🔓</button>`
-        : `<button class="icon-btn" title="Recacher la surprise" onclick="lockSurprise('${a.id}')">🔒</button>`)
-    : '';
+  const surpriseToggleBtn = '';
 
   if(a.category === 'info' && !isLocked){
     if(profile==='soline'||profile==='family'){
@@ -4551,7 +4547,7 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
 
 function renderCarnetStyleActivities(day){
  const all=Array.isArray(day.activities)?day.activities:[];
- const visible=all.filter(a=>a&&typeof a==='object'&&(!a.surprise||unlockedSurprises.has(a.id)||isSurpriseTimeUnlocked(day,a)));
+ const visible=all.filter(a=>a&&typeof a==='object'&&(!a.surprise||profile==='helene'||profile==='family'||unlockedSurprises.has(a.id)||isSurpriseTimeUnlocked(day,a)));
  if(!visible.length)return '<p class="muted">Le programme détaillé de cette journée arrive bientôt.</p>';
  const carnetDayIndex=trip.days.findIndex(item=>item.id===day.id);
  const exactDayColor=carnetDayColor(day,carnetDayIndex<0?0:carnetDayIndex);
@@ -4588,7 +4584,7 @@ function renderCarnetStyleActivities(day){
 }
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
- const activities=allActivities.filter(a=>a.surprise!==true||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
+ const activities=allActivities.filter(a=>a.surprise!==true||profile==='helene'||profile==='family'||unlockedSurprises.has(String(a.id))||isSurpriseTimeUnlocked(day,a));
  let out='';
  const intro=[];
  if(day.weather&&guideShareOn(day,'weather'))intro.push('<span>☀️ '+esc(plainCarnetText(day.weather))+'</span>');
@@ -4688,7 +4684,7 @@ function renderRealFirstDay(day){
   }
   if(profile==='helene')details+=renderHélèneCarnetExtras(a);
   const media=hasImage?'<div class="editorial-image"><img src="'+esc(image)+'" alt="'+esc(title)+'">'+(image.startsWith('data:image/')?'<small>Photo enregistrée sur cet appareil</small>':'')+'</div>':'';
-  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);activityCards.push({optionGroup:isOption?optionGroup:'',html:'<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<div class="journey-more guide-carnet-blocks">'+details+'</div>':'')+'</div></div></article>'});
+  const optionGroup=String(a.optionGroup||'').trim(),isOption=!!optionGroup,optionChosen=isOption&&guideOptionSelected(optionGroup,a.id);activityCards.push({optionGroup:isOption?optionGroup:'',html:'<article class="journey-stop'+(isOption?' is-choice':'')+(optionChosen?' is-selected':'')+'"'+(isOption?' data-option-group="'+esc(optionGroup)+'" data-option-id="'+esc(a.id)+'"':'')+'><div class="journey-rail"><span>'+String(index+1).padStart(2,'0')+'</span></div><div class="journey-card">'+media+'<div class="journey-card-body"><div class="journey-time">'+esc(time)+'</div><h4>'+esc(title)+(a.surprise&&(profile==='helene'||profile==='family')?' <span class="surprise-reminder" style="display:inline-block;margin-left:6px;padding:3px 8px;border-radius:20px;background:#fff0c9;color:#805b16;font-size:.72em;font-weight:800;vertical-align:middle">🎁 Surprise</span>':'')+'</h4>'+(route?'<div class="journey-transport">'+esc(route)+'</div>':'')+(isOption?'<button type="button" class="guide-option-select" aria-pressed="'+(optionChosen?'true':'false')+'" onclick="selectGuideOption(\''+esc(optionGroup)+'\',\''+esc(a.id)+'\',this)">'+(optionChosen?'✓ Option choisie':'Choisir cette option')+'</button>':'')+(details?'<div class="journey-more guide-carnet-blocks">'+details+'</div>':'')+'</div></div></article>'});
  });
  for(let i=0;i<activityCards.length;){
   const card=activityCards[i];
@@ -4698,7 +4694,7 @@ function renderRealFirstDay(day){
    out+='<div class="journey-choice-pair" data-option-group="'+esc(group)+'">'+paired.join('')+'</div>';
   }else{out+=card.html;i++;}
  }
- allActivities.filter(a=>a.surprise===true&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a)).forEach(a=>{
+ allActivities.filter(a=>a.surprise===true&&(profile==='david'||profile==='soline')&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a)).forEach(a=>{
   const practical=[];
   if(guideShareOn(a,'schedule')&&(a.timeStart||a.timeEnd))practical.push('🕒 '+[a.timeStart,a.timeEnd].map(plainCarnetText).filter(Boolean).join(' – '));
   if(guideShareOn(a,'address')&&a.address)practical.push('📍 '+plainCarnetText(a.address));
@@ -4709,8 +4705,8 @@ function renderRealFirstDay(day){
   if(guideShareOn(a,'attention')&&(a.attention||a.alertText))practical.push('⚠️ '+plainCarnetText(a.alertText||a.attention));
   if(guideShareOn(a,'parking')&&a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+plainCarnetText(a.parking.addresses));
   const practicalHtml=practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'';
-  const revealHtml=profile!=='soline'?'<button type="button" class="quiz-submit reveal-surprise-now" data-surprise-id="'+esc(a.id)+'">🎁 Dévoiler la surprise</button>':'';
-  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+(profile==='soline'?'Encore un peu de patience… la surprise sera dévoilée 10 minutes avant le moment prévu.':'La surprise est prête quand tu le souhaites !')+'</p>'+practicalHtml+revealHtml+'</div>';
+  const revealHtml='';
+  out+='<div class="locked surprise-lock"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>'+'La surprise sera dévoilée automatiquement 10 minutes avant le moment prévu.'+'</p>'+practicalHtml+revealHtml+'</div>';
  });
  const nextDepartureText=guideShareOn(day,'nextDeparture')?plainCarnetText(day.nextDeparture):'',nextInfoText=guideShareOn(day,'nextInfo')?plainCarnetText(day.nextInfo):'';
  if(nextDepartureText||nextInfoText||(guideShareOn(day,'steps')&&day.steps!==undefined)){
