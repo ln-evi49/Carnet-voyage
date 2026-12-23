@@ -1636,10 +1636,6 @@ body.family-guide-readonly .guide-walk-frieze,body.family-guide-readonly .guide-
         <option value="soline">Soline · Programme sans tarifs</option>
       </select>
     </div>
-    <div class="field"><label for="familyPreviewDay">Journée à examiner</label>
-      <select id="familyPreviewDay" onchange="renderFamilyPublicationPreview()"></select>
-    </div>
-    <div id="familyPreviewReport" aria-live="polite"></div>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px;">
       <h4 style="margin:0 0 8px;">☁️ Publier les quatre guides</h4>
       <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication met à jour quatre guides distincts : Hélène et David avec les tarifs, Soline sans tarifs et le Guide Famille sans tarifs avec ses propres accès.</p>
@@ -2759,29 +2755,13 @@ function openHeleneFamilyGuide(){
 }
 function openFamilyPublicationPreview(){
   const overlay=document.getElementById('familyPublicationOverlay');
-  const select=document.getElementById('familyPreviewDay');
-  const profile=document.getElementById('familyPreviewProfile');
-  const host=document.getElementById('familyPreviewReport');
-  if(!overlay||!select||!profile||!host){
-    alert('La fenêtre « Mes quatre guides » est incomplète. Recharge le carnet (actualisation forcée) et réessaie.');
+  if(!overlay){
+    alert('La fenêtre « Mes quatre guides » est introuvable. Recharge le carnet et réessaie.');
     return;
   }
-  if(!window.FamilyPublication||typeof window.FamilyPublication.prepare!=='function'){
-    alert('Le module de préparation du guide familial est introuvable. Recharge le carnet.');
-    return;
-  }
-  try{
-    pushCarnetBackState();
-    loadFamilyGuideDesignControls();
-    select.innerHTML=(state.days||[]).map((d,i)=>'<option value="'+i+'">'+escapeHtml(d.title||('Jour '+(i+1)))+(d.date?' · '+escapeHtml(d.date):'')+'</option>').join('');
-    profile.value='helene';
-    overlay.classList.add('active');
-    renderFamilyPublicationPreview();
-  }catch(error){
-    overlay.classList.add('active');
-    host.innerHTML='<div role="alert" style="padding:12px;border:1px solid #d66;border-radius:10px;color:var(--ink);background:var(--card-bg);"><strong>Erreur à l’ouverture des quatre guides</strong><p style="margin:6px 0 0;">'+escapeHtml(error&&error.message?error.message:String(error))+'</p><p style="margin:6px 0 0;font-size:12px;">Le carnet reste ouvert : cette erreur est isolée à l’aperçu des guides.</p></div>';
-    console.error('Mes quatre guides :',error);
-  }
+  pushCarnetBackState();
+  loadFamilyGuideDesignControls();
+  overlay.classList.add('active');
 }
 function closeFamilyPublicationPreview(){
   syncCarnetModalBack();
