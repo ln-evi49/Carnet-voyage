@@ -3350,7 +3350,7 @@ function tripySetExpression(file){
  const img=document.getElementById('tripy-expression');if(!img)return;
  img.src=file;img.alt='Tripy, la petite raie manta animée';
 }
-const tripyExpressions=['Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif','Renew%20coucou.gif'];
+const tripyExpressions=Array(11).fill('raie_bulles_coucou.webp');
 function tripyRemoveHighlight(){document.querySelectorAll('.tripy-highlight').forEach(el=>el.classList.remove('tripy-highlight'));}
 function tripyTypeCopy(copy){
  const el=document.getElementById('tripy-welcome-copy');el.textContent='';
@@ -3358,7 +3358,7 @@ function tripyTypeCopy(copy){
 }
 let tripyCopyPart=0;
 function tripyShowStop(index){
- tripySetExpression(tripyExpressions[index]||'Renew%20coucou.gif');
+ tripySetExpression(tripyExpressions[index]||'raie_bulles_coucou.webp');
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose=String([0,7,2,1,6,3,7,2,4,5,6][index]??0);
  tripyClearTimers();tripyRemoveHighlight();tripyStopIndex=index;tripyCopyPart=0;
  const stop=tripyStops[index];if(!stop){closeTripyWelcome();return;}
@@ -3390,7 +3390,7 @@ function tripyShowStop(index){
  }
 }
 function openTripyWelcome(preview){
- tripySetExpression('Renew%20coucou.gif');
+ tripySetExpression('raie_bulles_coucou.webp');
  if(profile==='helene')tripyDisplayName='Hélène';else if(profile==='david')tripyDisplayName='David';
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
@@ -3418,7 +3418,7 @@ function closeTripyWelcome(){
  const overlay=document.getElementById('tripy-welcome');overlay.classList.remove('tripy-locating');overlay.hidden=true;document.body.style.overflow='';
  if(!tripyPreviewMode){try{localStorage.setItem(TRIPY_WELCOME_KEY,'1');}catch(e){}}
 }
-document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}tripySetExpression('Renew%20coucou.gif');document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
+document.getElementById('tripy-intro-next').addEventListener('click',()=>{if(tripyDisplayName){tripyStartTour(tripyDisplayName);return;}tripySetExpression('raie_bulles_coucou.webp');document.getElementById('tripy-intro-actions').hidden=true;document.getElementById('tripy-name-form').hidden=false;document.getElementById('tripy-name-input').focus({preventScroll:true});});
 const tripyNameInput=document.getElementById('tripy-name-input');
 const tripyNameOverlay=document.getElementById('tripy-welcome');
 function tripyFitNameForKeyboard(){
@@ -5568,7 +5568,7 @@ async function saveGuideForOffline(){
    });
   }
   collectImages(trip,'');
-  const registration=await navigator.serviceWorker.register('./sw.js?v=20261220-3',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=20261224-1',{updateViaCache:'none'});
   const ready=await navigator.serviceWorker.ready;
   const worker=ready.active||registration.active;
   if(!worker)throw new Error('Le service de sauvegarde ne démarre pas. Recharge le guide puis réessaie.');
