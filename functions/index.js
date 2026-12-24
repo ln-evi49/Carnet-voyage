@@ -10,7 +10,7 @@ initializeApp();
 const db = getFirestore();
 const vapidPrivateKey = defineSecret("VAPID_PRIVATE_KEY");
 const vapidPublicKey = defineString("VAPID_PUBLIC_KEY");
-const vapidSubject = defineString("VAPID_SUBJECT", { default: "mailto:notifications@carnet-voyage.app" });
+const vapidSubject = defineString("VAPID_SUBJECT");
 
 
 const VALID_ROLES = ["carnet", "helene", "david", "soline", "family"];
