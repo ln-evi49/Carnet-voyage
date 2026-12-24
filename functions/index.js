@@ -38,9 +38,9 @@ exports.dispatchDuePushNotifications = onSchedule({
     const item = scheduleDoc.data();
     try {
       const recipients = Array.isArray(item.recipients) ? item.recipients.filter(x => typeof x === "string") : [];
-      if (!item.tripCode || recipients.length === 0) throw new Error("Aucun destinataire défini.");
+      if (!item.voyageKey || recipients.length === 0) throw new Error("Aucun destinataire défini.");
       const subsSnap = await db.collection("pushSubscriptions")
-        .where("tripCode", "==", item.tripCode)
+        .where("voyageKey", "==", item.voyageKey)
         .where("recipientId", "in", recipients.slice(0, 10))
         .get();
 
