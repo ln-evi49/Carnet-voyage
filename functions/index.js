@@ -3,7 +3,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const crypto = require("crypto");
 const { defineSecret, defineString } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
-const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const { getFirestore, Timestamp, FieldValue } = require("firebase-admin/firestore");
 const webpush = require("web-push");
 
 initializeApp();
@@ -37,7 +37,7 @@ exports.registerPushSubscription = onCall({ region: "europe-west1" }, async requ
   }
   const id = crypto.createHash("sha256").update(sub.endpoint).digest("hex");
   await db.collection("pushSubscriptions").doc(id).set({
-    voyageKey, recipientId, endpoint: sub.endpoint,
+    voyageKey, recipientIds: FieldValue.arrayUnion(recipientId), endpoint: sub.endpoint,
     expirationTime: sub.expirationTime || null, keys: sub.keys,
     updatedAt: Timestamp.now(),
     userAgent: String(data.userAgent || "").slice(0, 250)
@@ -129,7 +129,6 @@ exports.dispatchDuePushNotifications = onSchedule({
       if (!item.voyageKey || recipients.length === 0) throw new Error("Aucun destinataire défini.");
       const subsSnap = await db.collection("pushSubscriptions")
         .where("voyageKey", "==", item.voyageKey)
-        .where("recipientId", "in", recipients.slice(0, 10))
         .get();
 
       const payload = JSON.stringify({
@@ -141,6 +140,8 @@ exports.dispatchDuePushNotifications = onSchedule({
       let sent = 0, expired = 0, failed = 0;
       for (const subDoc of subsSnap.docs) {
         const sub = subDoc.data();
+        const subscribedRoles = Array.isArray(sub.recipientIds) ? sub.recipientIds : [sub.recipientId].filter(Boolean);
+        if (!subscribedRoles.some(role => recipients.includes(role))) continue;
         if (!sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) continue;
         try {
           await webpush.sendNotification({
