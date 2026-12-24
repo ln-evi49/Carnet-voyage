@@ -6035,3 +6035,41 @@ html.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
  background:transparent!important;border:0!important;box-shadow:none!important;
 }
 </style>
+
+<style id="trip-departure-countdown-style">
+/* Petit compte à rebours superposé : il ne participe pas à la mise en page et ne décale aucun élément. */
+.hero-copy{position:relative}
+#trip-departure-countdown{
+ position:absolute;z-index:5;right:0;top:32px;display:inline-flex;align-items:center;gap:4px;
+ max-width:118px;padding:5px 7px;border:1px solid rgba(255,255,255,.58);border-radius:999px;
+ background:rgba(255,255,255,.20);color:#fff;font:800 11px/1.1 var(--font-body,system-ui);
+ white-space:nowrap;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ box-shadow:0 1px 5px rgba(30,20,45,.12);font-variant-numeric:tabular-nums
+}
+#trip-departure-countdown .countdown-clock{font-size:13px;line-height:1}
+@media(max-width:390px){#trip-departure-countdown{right:0;top:32px;padding:4px 6px;font-size:10px;max-width:108px}}
+</style>
+<script id="trip-departure-countdown-script">
+(function(){
+ const target=new Date('2027-06-15T00:00:00+02:00').getTime();
+ function start(){
+  const title=document.getElementById('trip-name');
+  const host=title&&title.parentElement;
+  if(!host)return;
+  let el=document.getElementById('trip-departure-countdown');
+  if(!el){el=document.createElement('div');el.id='trip-departure-countdown';el.setAttribute('aria-label','Compte à rebours avant le départ du voyage');el.innerHTML='<span class="countdown-clock" aria-hidden="true">◷</span><span id="trip-countdown-value"></span>';host.appendChild(el);}
+  function tick(){
+   const out=document.getElementById('trip-countdown-value');if(!out)return;
+   const remaining=target-Date.now();
+   if(remaining<=0){out.textContent='C’est parti !';return;}
+   const days=Math.floor(remaining/86400000);
+   const hours=Math.floor((remaining%86400000)/3600000);
+   const minutes=Math.floor((remaining%3600000)/60000);
+   out.textContent=days+' j '+String(hours).padStart(2,'0')+' h';
+  }
+  tick();if(window.tripDepartureCountdownTimer)clearInterval(window.tripDepartureCountdownTimer);
+  window.tripDepartureCountdownTimer=setInterval(tick,60000);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
