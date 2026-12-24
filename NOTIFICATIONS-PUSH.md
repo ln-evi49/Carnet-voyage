@@ -28,7 +28,7 @@ firebase functions:secrets:set VAPID_PRIVATE_KEY
 Coller la clé privée lorsque Firebase la demande. Déployer ensuite :
 
 ```bash
-firebase deploy --only functions:dispatchDuePushNotifications --project carnet-voyage-ln-evi49
+firebase deploy --only functions,firestore:indexes --project carnet-voyage-ln-evi49
 ```
 
 Au premier déploiement, Firebase peut demander d'activer les API Cloud Functions, Cloud Build et Cloud Scheduler.
@@ -40,7 +40,7 @@ Au premier déploiement, Firebase peut demander d'activer les API Cloud Function
 3. Créer un message, choisir la date, l'heure et les destinataires.
 4. Le serveur vérifie les notifications dues chaque minute et les envoie aux appareils inscrits pour le voyage et le rôle choisis.
 
-Les rôles disponibles sont : Carnet, Hélène, David, Soline et Famille. Chaque téléphone doit autoriser les notifications depuis le carnet ou le guide correspondant. Le carnet et les quatre guides doivent avoir été publiés au moins une fois pour que leurs identifiants soient reliés.
+Les rôles disponibles sont : Carnet, Hélène, David, Soline et Famille. Chaque téléphone doit autoriser les notifications depuis le carnet ou le guide correspondant. Le carnet et les quatre guides doivent avoir été publiés au moins une fois pour que leurs identifiants soient reliés. Les fonctions callable utilisent l'authentification anonyme Firebase ; elle doit rester activée.
 
 ## Données
 
