@@ -191,8 +191,11 @@ async function loadPushSchedules() {
     host.innerHTML = items.map(item => {
       const when = item.sendAtMs ? new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.sendAtMs)) : "Date inconnue";
       const names = (item.recipients || []).map(roleLabel).join(", ");
+      const statusNames = {scheduled:"programmée",processing:"en cours d'envoi",sent:"envoyée",cancelled:"annulée",error:"erreur"};
+      const statusText = item.status === "sent" && item.noSubscribers ? "aucun appareil inscrit" : (statusNames[item.status] || item.status || "programmée");
+      const deliveryText = item.status === "sent" && item.deliveryCount ? " · " + item.deliveryCount + " appareil(s)" : "";
       const canCancel = item.status === "scheduled";
-      return `<article class="trip-push-item"><div><strong>${escapeHtml(when)}</strong><small>${escapeHtml(names)} · ${escapeHtml(item.status || "programmé")}</small><p>${escapeHtml(item.body || "")}</p></div>${canCancel ? `<button type="button" data-cancel="${escapeHtml(item.id)}">Annuler</button>` : ""}</article>`;
+      return `<article class="trip-push-item"><div><strong>${escapeHtml(when)}</strong><small>${escapeHtml(names)} · ${escapeHtml(statusText)}${escapeHtml(deliveryText)}</small><p>${escapeHtml(item.body || "")}</p></div>${canCancel ? `<button type="button" data-cancel="${escapeHtml(item.id)}">Annuler</button>` : ""}</article>`;
     }).join("");
     host.querySelectorAll("[data-cancel]").forEach(button => button.addEventListener("click", async () => {
       try { await pushCallable("cancelPushSchedule")({voyageKey:currentVoyageKey(),scheduleId:button.dataset.cancel}); await loadPushSchedules(); }
