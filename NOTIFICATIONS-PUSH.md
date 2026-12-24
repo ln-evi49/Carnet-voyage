@@ -1,0 +1,50 @@
+# Notifications push du carnet de voyage
+
+Le code prépare l'inscription des appareils, la programmation Firestore et l'envoi serveur. Les notifications ne seront réellement envoyées application fermée qu'après le déploiement des Cloud Functions.
+
+## Pré-requis Firebase
+
+- Projet Firebase : `carnet-voyage-ln-evi49`
+- Activer Cloud Functions et Cloud Scheduler. Le plan Blaze (facturation) est requis pour les fonctions planifiées.
+- Installer Firebase CLI et être connecté au compte qui administre ce projet.
+
+## Générer les clés Web Push
+
+Sur un ordinateur avec Node.js :
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+Conserver la clé privée uniquement comme secret Firebase. La clé publique doit être renseignée dans `carnet-voyage-hebergement/push-notifications.js`, à la place de `REMPLACER_PAR_LA_CLE_PUBLIQUE_VAPID`.
+
+Puis, depuis la racine du dépôt :
+
+```bash
+firebase use carnet-voyage-ln-evi49
+firebase functions:secrets:set VAPID_PRIVATE_KEY
+```
+
+Coller la clé privée lorsque Firebase la demande. Déployer ensuite :
+
+```bash
+firebase deploy --only functions:dispatchDuePushNotifications --project carnet-voyage-ln-evi49
+```
+
+Au premier déploiement, Firebase peut demander d'activer les API Cloud Functions, Cloud Build et Cloud Scheduler.
+
+## Utilisation
+
+1. Ouvrir le carnet ou un guide en étant connecté à Internet.
+2. Dans « Notifications », autoriser les notifications sur cet appareil.
+3. Créer un message, choisir la date, l'heure et les destinataires.
+4. Le serveur vérifie les notifications dues chaque minute et les envoie aux appareils inscrits pour le voyage et le rôle choisis.
+
+Les rôles disponibles sont : Carnet, Hélène, David, Soline et Famille. Chaque téléphone doit autoriser les notifications depuis le carnet ou le guide correspondant.
+
+## Données
+
+- `pushSubscriptions` : abonnements Web Push par voyage et rôle.
+- `pushSchedules` : messages, destinataires, date d'envoi et état d'exécution.
+
+Le code de synchronisation du voyage sert à rattacher les abonnements et les programmations au bon voyage, comme pour la synchronisation existante.
