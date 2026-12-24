@@ -1,7 +1,7 @@
 // Programmation des notifications pour le carnet et les quatre guides.
 const FB_VER = "10.12.2";
 const FB_BASE = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
-const VAPID_PUBLIC_KEY = "REMPLACER_PAR_LA_CLE_PUBLIQUE_VAPID";
+const VAPID_PUBLIC_KEY = "BJZMjSpv4rdURh-z4qkLEPi3ehwODyN8oljSc7J1-mbzi_SUeeQkA20SdJTrgOFXFL9gLzlRWfvRcJz2Z11DDGc";
 const ROLES = [["carnet","Carnet"],["helene","Hélène"],["david","David"],["soline","Soline"],["family","Famille"]];
 let pushRole = "carnet", pushAuth = null, pushCallable = null, pushModal = null;
 
