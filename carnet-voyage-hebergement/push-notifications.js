@@ -54,7 +54,7 @@ function urlBase64ToUint8Array(value) {
   const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
-async function enablePushForCurrentRole() {
+async function enablePushForCurrentRole(permissionPromise) {
   await initPushFirebase();
   const voyageKey = currentVoyageKey();
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
@@ -63,7 +63,7 @@ async function enablePushForCurrentRole() {
   if (VAPID_PUBLIC_KEY.startsWith("REMPLACER_")) {
     throw new Error("La clé publique Web Push doit encore être configurée (voir NOTIFICATIONS-PUSH.md).");
   }
-  const permission = await Notification.requestPermission();
+  const permission = await permissionPromise;
   if (permission !== "granted") throw new Error("Les notifications ne sont pas autorisées sur cet appareil.");
   const registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
@@ -132,8 +132,11 @@ function createPushModal() {
   overlay.querySelector("#tripPushEnable").addEventListener("click", async () => {
     const status = overlay.querySelector("#tripPushDeviceStatus");
     status.textContent = "Activation en cours…";
-    try { status.textContent = await enablePushForCurrentRole(); }
-    catch (e) { status.textContent = e.message || String(e); }
+    try {
+      if (!("Notification" in window)) throw new Error("Les notifications ne sont pas prises en charge sur cet appareil.");
+      const permissionPromise = Notification.requestPermission();
+      status.textContent = await enablePushForCurrentRole(permissionPromise);
+    } catch (e) { status.textContent = e.message || String(e); }
   });
   overlay.querySelector("#tripPushForm").addEventListener("submit", savePushSchedule);
   overlay.querySelector("#tripPushRecipients").innerHTML = ROLES.map(([id,label]) => `<label><input type="checkbox" value="${id}" ${id === pushRole ? "checked" : ""}><span>${label}</span></label>`).join("");
