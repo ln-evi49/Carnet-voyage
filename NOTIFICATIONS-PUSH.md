@@ -21,8 +21,7 @@ Conserver la clé privée uniquement comme secret Firebase. La clé publique doi
 Puis, depuis la racine du dépôt :
 
 ```bash
-firebase use carnet-voyage-ln-evi49
-firebase functions:secrets:set VAPID_PRIVATE_KEY
+firebase functions:secrets:set VAPID_PRIVATE_KEY --project carnet-voyage-ln-evi49
 ```
 
 Coller la clé privée lorsque Firebase la demande. Déployer ensuite :
@@ -47,4 +46,4 @@ Les rôles disponibles sont : Carnet, Hélène, David, Soline et Famille. Chaque
 - `pushSubscriptions` : abonnements Web Push par voyage et rôle.
 - `pushSchedules` : messages, destinataires, date d'envoi et état d'exécution.
 
-Le code de synchronisation du voyage sert à rattacher les abonnements et les programmations au bon voyage, comme pour la synchronisation existante.
+Les identifiants de publication des quatre guides relient les abonnements et les programmations au même voyage. Une même installation de guide peut s'inscrire à plusieurs rôles ; le serveur conserve ces rôles ensemble.
