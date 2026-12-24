@@ -1,20 +1,6 @@
 {
   "indexes": [
     {
-      "collectionGroup": "pushSubscriptions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "voyageKey",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "recipientId",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "pushSchedules",
       "queryScope": "COLLECTION",
       "fields": [
