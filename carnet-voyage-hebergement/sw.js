@@ -1,7 +1,27 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v280';;
+const CACHE = 'carnet-voyage-v281';
 const IMAGE_CACHE = 'carnet-images-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'Carnet de voyage', {
+    body: data.body || 'Tu as un nouveau rappel.',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: data.tag || 'carnet-voyage-push',
+    data: { url: data.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data && event.notification.data.url || './', self.location.href).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+    for (const client of clients) { if ('focus' in client) { client.navigate(target); return client.focus(); } }
+    return self.clients.openWindow ? self.clients.openWindow(target) : undefined;
+  }));
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
