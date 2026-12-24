@@ -5769,6 +5769,6 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
 <script type="module">if(new URLSearchParams(location.search).get('familyGuideDay')!=='1')import('./sync.js');</script>
-<script type="module" src="./push-notifications.js?v=1"></script>
+<script type="module">if(new URLSearchParams(location.search).get("familyGuideDay")!=="1")import("./push-notifications.js?v=1");</script>
 </body>
 </html>
