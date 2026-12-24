@@ -76,7 +76,9 @@ exports.listPushSchedules = onCall({ region: "europe-west1" }, async request => 
       id: d.id, body: v.body || "", title: v.title || "",
       recipients: Array.isArray(v.recipients) ? v.recipients : [],
       status: v.status || "scheduled",
-      sendAtMs: v.sendAt && typeof v.sendAt.toMillis === "function" ? v.sendAt.toMillis() : 0
+      sendAtMs: v.sendAt && typeof v.sendAt.toMillis === "function" ? v.sendAt.toMillis() : 0,
+      noSubscribers: !!v.noSubscribers,
+      deliveryCount: Number(v.deliveryCount || 0)
     };
   }).sort((a,b) => a.sendAtMs - b.sendAtMs);
   return { items };
