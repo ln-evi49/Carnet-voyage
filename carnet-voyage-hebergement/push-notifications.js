@@ -15,6 +15,25 @@ let pushModal = null;
 function currentTripCode() {
   try { return localStorage.getItem("trip-sync-code") || ""; } catch (_) { return ""; }
 }
+function guideLinks() {
+  const links = Object.assign({}, window.GUIDE_LINKS || (window.familyClockTrip && window.familyClockTrip.guideLinks) || {});
+  const keys = { helene:"family-guide-helene-share-id-v1", david:"family-guide-david-share-id-v1", soline:"family-guide-soline-share-id-v1", family:"family-guide-family-share-id-v1" };
+  Object.entries(keys).forEach(([role,key]) => {
+    if (!/^[a-f0-9]{48}$/i.test(String(links[role] || ""))) {
+      try { const saved = localStorage.getItem(key); if (/^[a-f0-9]{48}$/i.test(String(saved || ""))) links[role] = saved; } catch (_) {}
+    }
+  });
+  const ownId = new URLSearchParams(location.search).get("id") || "";
+  const ownRole = currentRole();
+  if (ownId && ["helene","david","soline","family"].includes(ownRole) && !links[ownRole]) links[ownRole] = ownId;
+  return links;
+}
+function currentVoyageKey() {
+  const links = guideLinks();
+  const key = links.david || links.helene || links.soline || links.family || currentTripCode();
+  if (!key) throw new Error("Les guides doivent d'abord être publiés depuis le carnet pour relier leurs notifications.");
+  return key;
+}
 function currentRole() {
   const role = new URLSearchParams(location.search).get("role");
   return ROLES.some(([id]) => id === role) ? role : "carnet";
@@ -48,14 +67,14 @@ async function initPushFirebase() {
   pushFs = fsMod;
   pushDb = fsMod.getFirestore(app);
 }
-function getPushTripCode() {
+function currentVoyageKey() {
   const code = currentTripCode();
   if (!code) throw new Error("La synchronisation du voyage n'est pas activée sur cet appareil. Active-la d'abord pour rattacher les notifications au bon voyage.");
   return code;
 }
 async function enablePushForCurrentRole() {
   await initPushFirebase();
-  const tripCode = getPushTripCode();
+  const voyageKey = currentVoyageKey();
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     throw new Error("Ce navigateur ne prend pas en charge les notifications push.");
   }
@@ -75,7 +94,7 @@ async function enablePushForCurrentRole() {
   const json = subscription.toJSON();
   const id = await endpointId(subscription.endpoint);
   await pushFs.setDoc(pushFs.doc(pushDb, "pushSubscriptions", id), {
-    tripCode,
+    voyageKey,
     recipientId: pushRole,
     endpoint: subscription.endpoint,
     expirationTime: json.expirationTime || null,
@@ -141,18 +160,21 @@ async function savePushSchedule(event) {
   status.textContent = "Enregistrement…";
   try {
     await initPushFirebase();
-    const tripCode = getPushTripCode();
+    const voyageKey = currentVoyageKey();
     const body = pushModal.querySelector("#tripPushMessage").value.trim();
     const dateValue = pushModal.querySelector("#tripPushDate").value;
     const timeValue = pushModal.querySelector("#tripPushTime").value;
     const recipients = Array.from(pushModal.querySelectorAll("#tripPushRecipients input:checked")).map(el => el.value);
+    const links = guideLinks();
+    const missing = recipients.filter(role => role !== "carnet" && !links[role]);
+    if (missing.length) throw new Error("Lien de guide manquant pour : " + missing.map(roleLabel).join(", ") + ". Republie les quatre guides depuis le carnet.");
     if (!body) throw new Error("Écris le message à envoyer.");
     if (!dateValue || !timeValue) throw new Error("Choisis une date et une heure.");
     if (!recipients.length) throw new Error("Choisis au moins un destinataire.");
     const sendAt = new Date(dateValue + "T" + timeValue + ":00");
     if (Number.isNaN(sendAt.getTime()) || sendAt.getTime() <= Date.now()) throw new Error("Choisis une date et une heure dans le futur.");
     await pushFs.addDoc(pushFs.collection(pushDb, "pushSchedules"), {
-      tripCode,
+      voyageKey,
       title: "Carnet de voyage",
       body,
       recipients,
@@ -175,10 +197,10 @@ async function loadPushSchedules() {
   const host = pushModal.querySelector("#tripPushList");
   try {
     await initPushFirebase();
-    const tripCode = getPushTripCode();
+    const voyageKey = currentVoyageKey();
     const snap = await pushFs.getDocs(pushFs.query(
       pushFs.collection(pushDb, "pushSchedules"),
-      pushFs.where("tripCode", "==", tripCode)
+      pushFs.where("voyageKey", "==", voyageKey)
     ));
     const items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a,b) => (a.sendAt?.toMillis?.() || 0) - (b.sendAt?.toMillis?.() || 0));
