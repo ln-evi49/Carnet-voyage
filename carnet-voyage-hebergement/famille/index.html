@@ -2,7 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#6e5791"><title>Programme de voyage – Guide familial</title>
+<meta name="theme-color" content="#6e5791"><title>WeTrip – Guide de voyage</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-tripy-avion.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-tripy-avion.svg">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Winky+Rough:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#30283b;--muted:#71697d;--lav:#d8bdf0;--lav-dark:#70558f;--pink:#f2b8d5;--blue:#a9d8f0;--mint:#a7e4d4;--paper:#fbf9fd;--line:#e9e1ef;--shadow:0 12px 32px #49335e12}
@@ -3259,7 +3263,10 @@ function updateWorldClock(){
 updateWorldClock();
 setInterval(updateWorldClock,30000);
 
-const shareId=params.get('id')||'';
+const storedIdKeys={helene:'family-guide-helene-share-id-v1',david:'family-guide-david-share-id-v1',soline:'family-guide-soline-share-id-v1',family:'family-guide-family-share-id-v1'};
+let storedShareId='';
+try{if(profile&&storedIdKeys[profile])storedShareId=localStorage.getItem(storedIdKeys[profile])||'';}catch(e){}
+const shareId=params.get('id')||storedShareId;
 const collection=(profile==='helene'||profile==='david')?'familyGuidesDavid':'familyGuidesSoline';
 const statusEl=document.getElementById('guide-status');
 const quickNavTrigger=document.getElementById('quicknav-trigger'),quickNavBackdrop=document.getElementById('quicknav-backdrop'),quickNavDrawer=document.getElementById('quicknav-drawer');if(quickNavTrigger)quickNavTrigger.addEventListener('click',()=>{renderQuickNav();quickNavDrawer.classList.add('open');quickNavBackdrop.classList.add('open');quickNavDrawer.setAttribute('aria-hidden','false');quickNavTrigger.setAttribute('aria-expanded','true');});if(quickNavBackdrop)quickNavBackdrop.addEventListener('click',closeQuickNav);const quickNavClose=document.getElementById('quicknav-close');if(quickNavClose)quickNavClose.addEventListener('click',closeQuickNav);document.addEventListener('keydown',event=>{if(event.key==='Escape')closeQuickNav();});
