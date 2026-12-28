@@ -1,5 +1,5 @@
 /* Cache hors ligne du guide familial. Chaque appareil conserve sa propre copie. */
-const CACHE_NAME = 'family-guide-offline-v10';
+const CACHE_NAME = 'family-guide-offline-v11';
 
 self.addEventListener('push', event => {
   let data = {};
@@ -25,6 +25,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const animations = [
+      './we-trip.html',
+      './manifest.webmanifest',
+      '../icon-tripy-avion.svg',
       './Apparition.webp',
       './Coucou.webp',
       './Fait%20coeur%20doigts.webp',
