@@ -2397,6 +2397,29 @@ function loadState(){
     activeEntry={id:activeTripId,name:state.tripName||'Voyage sans nom',state:JSON.parse(JSON.stringify(state)),syncCode:localStorage.getItem('trip-sync-code')||'',updatedAt:Date.now()};
     tripLibrary.push(activeEntry);localStorage.setItem(ACTIVE_TRIP_KEY,activeTripId);
   }
+  // Récupération du carnet Indonésie depuis la copie hors ligne déjà utilisée par WeTrip.
+  // La bibliothèque existante (ex. Giverny) est conservée comme voyage distinct.
+  try{
+    const guideShareId='2a8187e6c765a0000da454d12a2f089a721a0349d022e6ed';
+    const guideCacheKey='familyGuideOfflineTrip:helene:'+guideShareId;
+    const guideRaw=localStorage.getItem(guideCacheKey);
+    if(guideRaw){
+      const guideTrip=JSON.parse(guideRaw);
+      if(guideTrip&&Array.isArray(guideTrip.days)&&guideTrip.days.length&&/indon[eé]sie/i.test(String(guideTrip.tripName||guideTrip.tripPlace||''))){
+        let indonesiaEntry=tripLibrary.find(entry=>entry&&entry.state&&/indon[eé]sie/i.test(String(entry.state.tripName||entry.name||'')));
+        if(!indonesiaEntry){
+          indonesiaEntry={id:uid(),name:guideTrip.tripName||'Indonésie',state:JSON.parse(JSON.stringify(guideTrip)),syncCode:'',updatedAt:Date.now()};
+          tripLibrary.push(indonesiaEntry);
+        }
+        activeTripId=indonesiaEntry.id;
+        activeEntry=indonesiaEntry;
+        state=JSON.parse(JSON.stringify(indonesiaEntry.state));
+        localStorage.setItem(ACTIVE_TRIP_KEY,activeTripId);
+        localStorage.setItem('trip-data-v2',JSON.stringify(state));
+        localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));
+      }
+    }
+  }catch(recoveryError){console.warn('Récupération du carnet depuis WeTrip non effectuée :',recoveryError);}
   tripLibraryReady=true;
   if(state.days.length === 0){
     state.days.push({id:uid(), title:'Jour 1', date:'', color:nextDayColor(0), activities:[]});
