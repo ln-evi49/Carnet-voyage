@@ -1,13 +1,13 @@
 /* Cache hors ligne du guide familial. Chaque appareil conserve sa propre copie. */
-const CACHE_NAME = 'family-guide-offline-v11';
+const CACHE_NAME = 'family-guide-offline-v12';
 
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(data.title || 'Guide de voyage', {
     body: data.body || 'Tu as un nouveau rappel.',
-    icon: '../icon-192.png',
-    badge: '../icon-192.png',
+    icon: '../icon-wetrip.jpg',
+    badge: '../icon-wetrip.jpg',
     tag: data.tag || 'guide-voyage-push',
     data: { url: data.url || './' }
   }));
@@ -27,6 +27,7 @@ self.addEventListener('install', event => {
     const animations = [
       './we-trip.html',
       './manifest.webmanifest',
+      '../icon-wetrip.jpg',
       '../icon-tripy-avion.svg',
       './Apparition.webp',
       './Coucou.webp',
