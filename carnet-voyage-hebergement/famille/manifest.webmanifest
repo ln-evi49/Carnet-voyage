@@ -3,7 +3,7 @@
   "name": "WeTrip",
   "short_name": "WeTrip",
   "description": "Tes guides de voyage avec Tripy.",
-  "start_url": "./we-trip.html",
+  "start_url": "./index.html?role=helene",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
