@@ -7,8 +7,6 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(data.title || 'Guide de voyage', {
     body: data.body || 'Tu as un nouveau rappel.',
     icon: '../icon-wetrip.jpg',
-      '../icon-wetrip-192.svg',
-      '../icon-wetrip-512.svg',
     badge: '../icon-wetrip.jpg',
     tag: data.tag || 'guide-voyage-push',
     data: { url: data.url || './' }
