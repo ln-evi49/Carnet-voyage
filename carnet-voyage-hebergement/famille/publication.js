@@ -52,7 +52,8 @@
     try{cached=JSON.parse(localStorage.getItem('familyGuideOfflineTrip:helene:'+legacyHeleneId)||'null');}catch(e){}
     const links=cached&&cached.guideLinks&&typeof cached.guideLinks==='object'?cached.guideLinks:{};
     Object.keys(keys).forEach(role=>{
-      if(localStorage.getItem(keys[role]))return;
+      // Les liens du cache WeTrip sont la référence historique, même si une première
+      // publication LabTrip a déjà créé par erreur de nouveaux identifiants.
       const candidate=String(links[role]|| (role==='helene'?legacyHeleneId:'')).trim();
       if(candidate&&candidate.length<=128)localStorage.setItem(keys[role],candidate);
     });
