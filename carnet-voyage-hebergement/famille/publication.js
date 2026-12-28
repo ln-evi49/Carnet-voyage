@@ -7,7 +7,8 @@
   const ACTIVITY_FIELDS = ['id','optionGroup','category','icon','timeStart','timeEnd','endNextDay','duration','walkLegs','walkFromCustomLabel','walk','walkTransport','title','address','parking','openingHours','meetingAddress','lastEntryTime','hike','hikeElevationGain','hikeElevationLoss','hikeDifficulty','hikeWebsite','ticketLinks','websiteLinks','ticket','website','siteName','phone','bookingPlatform','accommodationRooms','accommodationNights','accommodationBeds','accommodationBreakfast','accommodationWifi','accommodationParking','accommodationCoffee','accommodationCleaning','accommodationExtra','accommodationAmenities','accommodationOther','cancellation','attention','info','notes','alert','alertText','alertColor','surprise','surpriseQuiz','image','hikePhoto','guideShare'];
   const PRICE_FIELDS = ['price','priceCurrency','priceRate','priceRateDate','priceEURMin','priceEURMax','priceTotal','priceParticipants','feeParking','feeGuide','feeOtherLabel','feeOther','priceType','priceInfo','paymentCards','paymentCardOther','paymentMethod','paymentStatus','paymentOther','cashbackSite','cashbackPercent','cashbackAmount','countInTotals'];
   const STORE_HELENE='family-guide-helene-share-id-v1', STORE_DAVID='family-guide-david-share-id-v1', STORE_SOLINE='family-guide-soline-share-id-v1', STORE_FAMILY='family-guide-family-share-id-v1';
-  let appPromise=null, auth=null, db=null, authApi=null, dbApi=null;
+  let appPromise=null, auth=null, db=null, authApi=null, dbApi=null, autoPublishTimer=null;
+  const PUBLISHED_TRIP_KEY='family-guide-published-trip-name-v1';
 
   function cleanDailyQuizQuestions(value){
     if(!Array.isArray(value)) return [];
@@ -49,7 +50,26 @@
   async function login(){try{status('Vérification de la connexion Firebase…');await firebase();if(auth.currentUser&&!auth.currentUser.isAnonymous){const p=document.getElementById('familyPublishPassword');if(p)p.value='';status('Tu es déjà connectée au compte Firebase propriétaire.');return;}if(auth.currentUser&&auth.currentUser.isAnonymous){await authApi.signOut(auth);status('Ancienne session anonyme déconnectée. Connecte-toi maintenant avec le compte propriétaire.');}const email=(document.getElementById('familyPublishEmail')||{}).value.trim(),password=(document.getElementById('familyPublishPassword')||{}).value;if(!email||!password){status('Saisis ton adresse e-mail et ton mot de passe Firebase pour cette première connexion.',true);return;}status('Connexion à Firebase…');await authApi.signInWithEmailAndPassword(auth,email,password);const p=document.getElementById('familyPublishPassword');if(p)p.value='';status('Connexion mémorisée sur cet appareil. Tu pourras publier les prochaines fois sans ressaisir tes identifiants.');}catch(e){status('Connexion impossible : '+(e.code||e.message||'erreur inconnue'),true);}}
   async function logout(){try{await firebase();await authApi.signOut(auth);status('Déconnectée de Firebase.');}catch(e){status('Déconnexion impossible : '+(e.message||e),true);}}
   async function publish(){try{status('Préparation des quatre guides…');await firebase();if(!auth.currentUser||auth.currentUser.isAnonymous){status('La session Firebase est anonyme ou absente. Clique sur Connexion et utilise le compte propriétaire avant de publier.',true);return;}const prepared=prepare(window.getFamilyPrivateState?window.getFamilyPrivateState():window.__familyPrivateState);if(!prepared.david.days.length){status('Aucune journée à publier.',true);return;}const heleneId=getId(STORE_HELENE),davidId=getId(STORE_DAVID),solineId=getId(STORE_SOLINE),familyId=getId(STORE_FAMILY);prepared.david.leaderboardId=davidId;prepared.soline.leaderboardId=davidId;const publicationDate=new Date().toISOString();prepared.helene.publishedAt=publicationDate;prepared.david.publishedAt=publicationDate;prepared.soline.publishedAt=publicationDate;prepared.family.publishedAt=publicationDate;prepared.helene.guideRole='helene';prepared.david.guideRole='david';prepared.soline.guideRole='soline';prepared.family.guideRole='family';prepared.helene.guideLinks={helene:heleneId,david:davidId,soline:solineId,family:familyId};prepared.david.guideLinks={helene:heleneId,david:davidId,soline:solineId,family:familyId};
-    const helenePayload=JSON.stringify(prepared.helene),davidPayload=JSON.stringify(prepared.david),solinePayload=JSON.stringify(prepared.soline),familyPayload=JSON.stringify(prepared.family);if([helenePayload,davidPayload,solinePayload,familyPayload].some(v=>v.length>=700000)){status('Le programme dépasse la limite de 700 Ko autorisée par les règles Firestore. Rien n’a été publié.',true);return;}let authUid='inconnu';try{await auth.currentUser.getIdToken(true);authUid=auth.currentUser.uid;}catch(tokenError){}const writes=[['Guide Hélène','familyGuidesDavid',heleneId,helenePayload],['Guide de David','familyGuidesDavid',davidId,davidPayload],['Guide de Soline','familyGuidesSoline',solineId,solinePayload],['Guide Famille','familyGuidesSoline',familyId,familyPayload]];for(let i=0;i<writes.length;i++){const [label,collection,id,payload]=writes[i];try{status('Publication du '+label+' ('+(i+1)+'/4)…');await dbApi.setDoc(dbApi.doc(db,collection,id),{payload,publishedAt:dbApi.serverTimestamp(),version:1});}catch(e){status((i?'Publication partielle : ':'')+'refus Firebase pour '+label+' : '+(e.code||e.message||'erreur inconnue')+' | compte connecté : '+authUid,true);return;}}renderShareLinks(heleneId,davidId,solineId,familyId);status('Publication réussie des quatre guides. Images locales écartées : '+prepared.report.localImagesOmitted+'.');}catch(e){status('Publication non terminée : '+(e.code||e.message||'erreur inconnue'),true);}}
+    const helenePayload=JSON.stringify(prepared.helene),davidPayload=JSON.stringify(prepared.david),solinePayload=JSON.stringify(prepared.soline),familyPayload=JSON.stringify(prepared.family);if([helenePayload,davidPayload,solinePayload,familyPayload].some(v=>v.length>=700000)){status('Le programme dépasse la limite de 700 Ko autorisée par les règles Firestore. Rien n’a été publié.',true);return;}let authUid='inconnu';try{await auth.currentUser.getIdToken(true);authUid=auth.currentUser.uid;}catch(tokenError){}const writes=[['Guide Hélène','familyGuidesDavid',heleneId,helenePayload],['Guide de David','familyGuidesDavid',davidId,davidPayload],['Guide de Soline','familyGuidesSoline',solineId,solinePayload],['Guide Famille','familyGuidesSoline',familyId,familyPayload]];for(let i=0;i<writes.length;i++){const [label,collection,id,payload]=writes[i];try{status('Publication du '+label+' ('+(i+1)+'/4)…');await dbApi.setDoc(dbApi.doc(db,collection,id),{payload,publishedAt:dbApi.serverTimestamp(),version:1});}catch(e){status((i?'Publication partielle : ':'')+'refus Firebase pour '+label+' : '+(e.code||e.message||'erreur inconnue')+' | compte connecté : '+authUid,true);return;}}renderShareLinks(heleneId,davidId,solineId,familyId);try{localStorage.setItem(PUBLISHED_TRIP_KEY,String(prepared.helene.tripName||''));}catch(e){}status('Publication réussie des quatre guides. Images locales écartées : '+prepared.report.localImagesOmitted+'.');}catch(e){status('Publication non terminée : '+(e.code||e.message||'erreur inconnue'),true);}}
+  function scheduleAutoPublish(){
+    clearTimeout(autoPublishTimer);
+    autoPublishTimer=setTimeout(async()=>{
+      try{
+        const current=window.getFamilyPrivateState?window.getFamilyPrivateState():null;
+        const currentName=String((current&&current.tripName)||((document.getElementById('tripName')||{}).value)||'').trim();
+        if(!currentName)return;
+        let publishedName=localStorage.getItem(PUBLISHED_TRIP_KEY)||'';
+        const heleneId=localStorage.getItem(STORE_HELENE),davidId=localStorage.getItem(STORE_DAVID),solineId=localStorage.getItem(STORE_SOLINE),familyId=localStorage.getItem(STORE_FAMILY);
+        if(!publishedName&&heleneId&&davidId&&solineId&&familyId){
+          try{const cached=JSON.parse(localStorage.getItem('familyGuideOfflineTrip:helene:'+heleneId)||'null');if(cached&&cached.tripName)publishedName=String(cached.tripName).trim();if(publishedName)localStorage.setItem(PUBLISHED_TRIP_KEY,publishedName);}catch(e){}
+        }
+        if(!publishedName||publishedName!==currentName||!heleneId||!davidId||!solineId||!familyId||!navigator.onLine)return;
+        await firebase();
+        if(!auth.currentUser||auth.currentUser.isAnonymous)return;
+        await publish();
+      }catch(e){console.warn('Mise à jour automatique des guides non effectuée :',e);}
+    },1800);
+  }
   function renderShareLinks(heleneId,davidId,solineId,familyId){
     const statusEl=document.getElementById('familyPublishStatus');
     if(!statusEl)return;
@@ -65,7 +85,7 @@
   function showSavedShareLinks(){
     try{const h=localStorage.getItem(STORE_HELENE),d=localStorage.getItem(STORE_DAVID),s=localStorage.getItem(STORE_SOLINE);const f=localStorage.getItem(STORE_FAMILY);if(h&&d&&s&&f)renderShareLinks(h,d,s,f);}catch(e){}
   }
-  window.FamilyPublication={version:7,prepare,login,logout,publish,showSavedShareLinks};
+  window.FamilyPublication={version:8,prepare,login,logout,publish,showSavedShareLinks,schedule:scheduleAutoPublish};
   window.familyPublicationLogin=login;window.familyPublicationLogout=logout;window.familyPublicationPublish=publish;
   showSavedShareLinks();
 })();
