@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "WeTrip",
+  "short_name": "WeTrip",
+  "description": "Tes guides de voyage avec Tripy.",
+  "start_url": "./we-trip.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF9FD",
+  "theme_color": "#6e5791",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "../icon-tripy-avion.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-tripy-avion.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
