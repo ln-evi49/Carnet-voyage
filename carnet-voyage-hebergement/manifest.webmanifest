@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Guide de voyage",
-  "short_name": "Guide voyage",
-  "description": "Guide de voyage avec programme, activités, adresses, horaires et informations pratiques.",
+  "name": "Indonésie — Guide de voyage",
+  "short_name": "Indonésie",
+  "description": "Carnet et guides de voyage Indonésie avec Tripy.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,7 +11,17 @@
   "theme_color": "#D6D6D6",
   "lang": "fr",
   "icons": [
-    { "src": "icon-avion.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon-avion.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "icon-tripy-avion.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-tripy-avion.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
   ]
 }
