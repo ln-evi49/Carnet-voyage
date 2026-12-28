@@ -12,19 +12,23 @@
   "lang": "fr",
   "icons": [
     {
+      "src": "../icon-wetrip.jpg",
+      "sizes": "128x128",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
       "src": "../icon-wetrip-192.svg",
-      "sizes": "192x192",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
       "src": "../icon-wetrip-512.svg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
   ],
-  "display_override": [
-    "standalone"
-  ]
+  "display_override": ["standalone"]
 }
