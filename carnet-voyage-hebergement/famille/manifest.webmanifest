@@ -12,7 +12,7 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "../icon-wetrip.jpg",
+      "src": "../icon-wetrip.jpg?v=3",
       "sizes": "256x256",
       "type": "image/jpeg",
       "purpose": "any"
