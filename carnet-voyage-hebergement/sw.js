@@ -1,15 +1,15 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v281';
+const CACHE = 'carnet-voyage-v282';
 const IMAGE_CACHE = 'carnet-images-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-tripy-avion.svg', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js'];
 
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(data.title || 'Carnet de voyage', {
     body: data.body || 'Tu as un nouveau rappel.',
-    icon: './icon-192.png',
-    badge: './icon-192.png',
+    icon: './icon-tripy-avion.svg',
+    badge: './icon-tripy-avion.svg',
     tag: data.tag || 'carnet-voyage-push',
     data: { url: data.url || './' }
   }));
