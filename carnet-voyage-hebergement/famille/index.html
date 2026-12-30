@@ -3432,7 +3432,7 @@ const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');
  });
  const programmePageList=document.getElementById('programme-page-list');
 // Un seul gestionnaire délégué : l'index vient toujours du bouton réellement touché.
-programmePageList?.addEventListener('click',event=>{const button=event.target.closest('[data-quick-day]');if(!button||!programmePageList.contains(button))return;const selectedIndex=Number(button.dataset.quickDay);if(!Number.isInteger(selectedIndex)||!canOpen(selectedIndex))return;activeDay=selectedIndex;if(profile==='helene'||profile==='david')renderDay(selectedIndex);else setActiveTab('journee');window.scrollTo({top:0,behavior:'smooth'});});
+programmePageList?.addEventListener('click',event=>{const button=event.target.closest('[data-quick-day]');if(!button||!programmePageList.contains(button))return;const selectedIndex=Number(button.dataset.quickDay);if(!Number.isInteger(selectedIndex)||!canOpen(selectedIndex))return;activeDay=selectedIndex;renderDay(selectedIndex);window.scrollTo({top:0,behavior:'smooth'});});
  const dayfiPage=document.getElementById('dayfi-page'),dayfiContent=document.getElementById('dayfi-content'),settingsPage=document.getElementById('settings-page');
  const PROGRAMME_SIM_KEY='familyGuideProgrammeDateSimulation:'+profile+':'+shareId;
 
