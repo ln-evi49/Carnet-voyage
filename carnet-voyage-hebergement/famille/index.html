@@ -4679,7 +4679,11 @@ function renderCarnetStyleActivities(day){
     const time=[a&&a.timeStart,a&&a.timeEnd].filter(Boolean).join(' – ');
     const description=plainCarnetText(a&&(a.info||a.description||a.notes));
     const image=safeUrl(a&&(a.image||a.hikePhoto));
-    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div>'+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-description">'+renderCarnetText(description)+'</div>':'')+'</article>';
+    const fallbackCategory=catById(a&&a.category);
+    const fallbackNumber=grouped?(displayNumber||activityNumber):(activityNumber||index+1);
+    const fallbackIcon=(a&&a.category)==='hebergement'?'🏡':(a&&a.category)==='transport'?'🚙':(a&&a.category)==='visite'?'📍':'🌿';
+    const fallbackSummary=[time?('🕐 '+time):'',a&&a.duration?('⏳ '+plainCarnetText(a.duration)):''].filter(Boolean).join(' · ');
+    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+fallbackNumber+'</span><span class="activity-icon">'+fallbackIcon+'</span><div style="flex:1"><div class="activity-title">'+esc(title)+'</div><div class="activity-cat">'+esc(fallbackCategory.label||'Activité')+'</div></div></div><div class="activity-controls-row"><div class="activity-actions"><button type="button" class="icon-btn" title="Modifier" data-day-id="'+esc(day.id)+'" data-activity-id="'+esc(a&&a.id)+'" onclick="openEditActivityModal(this.dataset.dayId,this.dataset.activityId)">✎</button></div></div>'+(grouped?'<button type="button" class="option-pick'+(a&&a.countInTotals===false?'':' on')+'" data-day-id="'+esc(day.id)+'" data-activity-id="'+esc(a&&a.id)+'" onclick="selectOption(this.dataset.dayId,this.dataset.activityId)"><span class="option-pick-label">'+(a&&a.countInTotals===false?'☐ Choisir cette option':'✅ Option retenue')+'</span></button>':'')+(fallbackSummary?'<div class="activity-quickmeta"><span>'+esc(fallbackSummary)+'</span></div>':'')+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-notes">'+renderCarnetText(description)+'</div>':'')+'</article>';
    }
   };
   if(!grouped)return renderOne(block[0],blockIndex);
