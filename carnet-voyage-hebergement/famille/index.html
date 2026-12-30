@@ -4680,12 +4680,12 @@ function renderCarnetStyleActivities(day){
     const description=plainCarnetText(a&&(a.info||a.description||a.notes));
     const image=safeUrl(a&&(a.image||a.hikePhoto));
     const safeDayId=esc(day.id),safeActivityId=esc(a&&a.id);
-    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(displayNumber||index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div><div class="activity-controls-row"><div class="activity-actions"><button type="button" class="icon-btn" title="Modifier" aria-label="Modifier cette activité" onclick="event.preventDefault();openEditActivityModal(\\''+safeDayId+'\\',\\''+safeActivityId+'\\')">✎</button></div></div>'+(grouped?'<button class="option-pick'+(a.countInTotals===false?'':' on')+'" onclick="selectOption(\\''+safeDayId+'\\',\\''+safeActivityId+'\\')"><span class="option-pick-label">'+(a.countInTotals===false?'☐ Choisir cette option':'✅ Option retenue')+'</span></button>':'')+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<details class="guide-fallback-details"><summary>Informations</summary><div class="activity-notes">'+renderCarnetText(description)+'</div></details>':'')+'</article>';
+    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(activityNumber||index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div><div class="activity-controls-row"><div class="activity-actions"><button type="button" class="icon-btn" title="Modifier" aria-label="Modifier cette activité" onclick="event.preventDefault();openEditActivityModal(\\''+safeDayId+'\\',\\''+safeActivityId+'\\')">✎</button></div></div>'+(grouped?'<button class="option-pick'+(a.countInTotals===false?'':' on')+'" onclick="selectOption(\\''+safeDayId+'\\',\\''+safeActivityId+'\\')"><span class="option-pick-label">'+(a.countInTotals===false?'☐ Choisir cette option':'✅ Option retenue')+'</span></button>':'')+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<details class="guide-fallback-details"><summary>Informations</summary><div class="activity-notes">'+renderCarnetText(description)+'</div></details>':'')+'</article>';
    }
   };
   if(!grouped)return renderOne(block[0],blockIndex);
   const choices=block.map((a,index)=>renderOne(a,blockIndex+index)).join('');
-  return '<div class="option-block guide-option-block"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div><div class="option-row">'+choices+'</div></div>';
+  return '<div class="option-block guide-option-block"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div><div class="option-group-content"><span class="option-group-number">'+activityNumber+'</span><div class="option-row">'+choices+'</div></div></div>';
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
@@ -5720,14 +5720,12 @@ loadGuide();
 </style>
 
 <style id="guide-option-pair-layout">
-/* Deux activités d'un même groupe d'options restent côte à côte, sans défilement horizontal. */
-#journee-page-content .guide-carnet-activities .guide-option-block .option-row{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:8px!important;overflow:visible!important;padding-bottom:0!important;
-}
-#journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity{
- width:100%!important;min-width:0!important;max-width:100%!important;flex:initial!important;
-}
+/* Un seul numéro pour tout le groupe ; les fiches restent côte à côte quand la place le permet. */
+#journee-page-content .guide-carnet-activities .guide-option-block .option-group-content{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;}
+#journee-page-content .guide-carnet-activities .guide-option-block .option-group-number{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;border-radius:50%!important;background:var(--cat-color,#9edfcf)!important;color:#253b36!important;font-weight:800!important;font-size:19px!important;box-shadow:0 2px 5px #0002!important;}
+#journee-page-content .guide-carnet-activities .guide-option-block .option-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;flex:1 1 auto!important;min-width:0!important;gap:10px!important;overflow:visible!important;padding:0!important;}
+#journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity{width:100%!important;min-width:0!important;max-width:100%!important;flex:initial!important;}
+#journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-number{display:none!important;}
 </style>
 
 <style id="dark-mode-option-cards-fix">
@@ -6169,8 +6167,10 @@ html.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
 </script>
 <script type="module" src="../push-notifications.js?v=2"></script>
 <style id="guide-option-mobile-single-column">
-/* Sur téléphone, chaque option reste une vraie fiche lisible et ses commandes restent accessibles. */
+/* Sur téléphone, numéro unique à gauche et options empilées en pleine largeur. */
 @media (max-width:560px){
+ #journee-page-content .guide-carnet-activities .guide-option-block .option-group-content{align-items:stretch!important;gap:9px!important;}
+ #journee-page-content .guide-carnet-activities .guide-option-block .option-group-number{align-self:center!important;flex-basis:34px!important;width:34px!important;height:34px!important;font-size:16px!important;}
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;}
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;}
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-top{flex-wrap:wrap!important;}
