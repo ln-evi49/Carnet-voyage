@@ -1191,6 +1191,23 @@ html[data-color-mode="dark"] .region-day-button small{
   -webkit-text-fill-color:#C8C1D2!important;
 }
 </style>
+<style id="labtrip-dark-region-day-number">
+/* Numéro J1/J2… : reprendre la couleur du jour avec un contour assorti */
+html[data-color-mode="dark"] .region-day-button>span:first-child{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:38px!important;
+  min-height:34px!important;
+  padding:3px 7px!important;
+  border:1.5px solid var(--day-color)!important;
+  border-radius:9px!important;
+  background:color-mix(in srgb,var(--day-color) 16%,#292331)!important;
+  color:var(--day-color)!important;
+  -webkit-text-fill-color:var(--day-color)!important;
+  box-sizing:border-box!important;
+}
+</style>
 </head>
 <body>
   <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
