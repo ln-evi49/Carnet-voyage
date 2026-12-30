@@ -3175,6 +3175,46 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 }
 </style>
 
+
+<style id="dark-day-header-neutral-background">
+/* En mode sombre, les bandeaux des journées gardent la couleur du jour pour le titre,
+   mais utilisent un fond sombre reposant pour éviter les aplats pastel lumineux. */
+:root[data-theme="dark"] #journee-page-content .programme-dayhead,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead{
+  background:#292331!important;
+  border-color:#51465f!important;
+  border-left:5px solid var(--day-title-color,#d8bdf0)!important;
+  color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .programme-dayhead h2,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead h2,
+:root[data-theme="dark"] #journee-page-content .programme-dayhead .programme-kicker,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead .programme-kicker{
+  color:var(--day-title-color,#d8bdf0)!important;
+  -webkit-text-fill-color:var(--day-title-color,#d8bdf0)!important;
+}
+:root[data-theme="dark"] #journee-page-content .programme-dayhead p,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead p{
+  color:#c8bfce!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .programme-dayhead,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead{
+    background:#292331!important;border-color:#51465f!important;
+    border-left:5px solid var(--day-title-color,#d8bdf0)!important;color:#f4eef9!important;
+  }
+  :root[data-theme="system"] #journee-page-content .programme-dayhead h2,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead h2,
+  :root[data-theme="system"] #journee-page-content .programme-dayhead .programme-kicker,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead .programme-kicker{
+    color:var(--day-title-color,#d8bdf0)!important;
+    -webkit-text-fill-color:var(--day-title-color,#d8bdf0)!important;
+  }
+  :root[data-theme="system"] #journee-page-content .programme-dayhead p,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead p{color:#c8bfce!important}
+}
+</style>
+
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
