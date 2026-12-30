@@ -3378,7 +3378,7 @@ function tripyShowStop(index){
  document.getElementById('tripy-tour-progress-fill').style.width=((index+1)/tripyStops.length*100)+'%';
  document.getElementById('tripy-tour-next').textContent=stop.copy2?'Voir la suite →':(index===tripyStops.length-1?'Terminer ✨':'Continuer →');
  document.getElementById('tripy-tour-actions').hidden=false;
- const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.phase==='inside'&&stop.view!=='voyage')target.scrollIntoView({behavior:'smooth',block:'center'});}
+ const target=document.querySelector(stop.target);if(target){target.classList.add('tripy-highlight');if(stop.phase==='inside')target.scrollIntoView({behavior:'smooth',block:'center'});}
  tripyTypeCopy(stop.copy);
  // À l'étape Programme, ouvrir une journée sert uniquement à la consulter.
  // Tripy se replace en haut pour laisser la journée défiler ; seule l'action « Continuer » passe à DAY'FI.
