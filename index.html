@@ -1120,6 +1120,42 @@ body.family-guide-readonly .activity-controls-row .sec-toolbar button{display:in
 /* Sécurité : aucune frise de marcheurs dans une journée du carnet intégrée au guide */
 body.family-guide-readonly .guide-walk-frieze,body.family-guide-readonly .guide-walk-frieze *{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
 </style>
+<style id="labtrip-dark-activity-cards">
+html[data-color-mode="dark"] .activity{
+  background:#292331!important;
+  border-color:#51465F!important;
+  border-left:5px solid var(--cat-color,var(--day-accent,#D8BDF0))!important;
+  color:#F0EFF7!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.18)!important;
+}
+html[data-color-mode="dark"] .activity .activity-title,
+html[data-color-mode="dark"] .activity .activity-time{
+  color:var(--cat-color,var(--day-accent,#D8BDF0))!important;
+  -webkit-text-fill-color:var(--cat-color,var(--day-accent,#D8BDF0))!important;
+  text-shadow:none!important;
+}
+html[data-color-mode="dark"] .activity .activity-quickmeta,
+html[data-color-mode="dark"] .activity .activity-meta,
+html[data-color-mode="dark"] .activity .activity-annulation,
+html[data-color-mode="dark"] .activity .activity-block-label,
+html[data-color-mode="dark"] .activity .activity-parking,
+html[data-color-mode="dark"] .activity .activity-nextday-info,
+html[data-color-mode="dark"] .activity .activity-gap,
+html[data-color-mode="dark"] .activity .activity-gap b,
+html[data-color-mode="dark"] .activity .activity-address,
+html[data-color-mode="dark"] .activity .activity-cat,
+html[data-color-mode="dark"] .activity .info-free-text,
+html[data-color-mode="dark"] .activity .activity-notes{
+  color:#E9E5F0!important;
+  -webkit-text-fill-color:#E9E5F0!important;
+}
+html[data-color-mode="dark"] .activity .activity-nextday{
+  background:#343044!important;border-color:#51465F!important;color:#E9E5F0!important;
+}
+html[data-color-mode="dark"] .activity .activity-icon{
+  background:#393246!important;
+}
+</style>
 </head>
 <body>
   <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
