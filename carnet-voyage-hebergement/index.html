@@ -1073,13 +1073,28 @@
     background:#FFF5E6!important;border-color:#F6BD60!important;
   }
 
-/* LabTrip — texte foncé dans les encadrés pastel des sections d'activité en mode sombre */
+/* LabTrip — texte normal blanc, uniquement le texte surligné en foncé en mode sombre */
 html[data-color-mode="dark"] .activity .sec-body .activity-notes,
 html[data-color-mode="dark"] .activity .sec-body .activity-notes *,
 html[data-color-mode="dark"] .activity .sec-body .activity-notes-alt,
 html[data-color-mode="dark"] .activity .sec-body .activity-notes-alt *,
 html[data-color-mode="dark"] .activity .sec-body .info-free-text,
 html[data-color-mode="dark"] .activity .sec-body .info-free-text * {
+  color:#F0EFF7!important;
+  -webkit-text-fill-color:#F0EFF7!important;
+}
+html[data-color-mode="dark"] .activity .sec-body .activity-notes mark,
+html[data-color-mode="dark"] .activity .sec-body .activity-notes span[style*="background-color"],
+html[data-color-mode="dark"] .activity .sec-body .activity-notes-alt mark,
+html[data-color-mode="dark"] .activity .sec-body .activity-notes-alt span[style*="background-color"],
+html[data-color-mode="dark"] .activity .sec-body .info-free-text mark,
+html[data-color-mode="dark"] .activity .sec-body .info-free-text span[style*="background-color"],
+html[data-color-mode="dark"] .activity .sec-body .activity-notes mark *,
+html[data-color-mode="dark"] .activity .sec-body .activity-notes span[style*="background-color"] *,
+html[data-color-mode="dark"] .activity .sec-body .activity-notes-alt mark *,
+html[data-color-mode="dark"] .activity .sec-body .activity-notes-alt span[style*="background-color"] *,
+html[data-color-mode="dark"] .activity .sec-body .info-free-text mark *,
+html[data-color-mode="dark"] .activity .sec-body .info-free-text span[style*="background-color"] * {
   color:#17141D!important;
   -webkit-text-fill-color:#17141D!important;
 }
