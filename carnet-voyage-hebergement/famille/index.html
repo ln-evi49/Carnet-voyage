@@ -4679,8 +4679,7 @@ function renderCarnetStyleActivities(day){
     const time=[a&&a.timeStart,a&&a.timeEnd].filter(Boolean).join(' – ');
     const description=plainCarnetText(a&&(a.info||a.description||a.notes));
     const image=safeUrl(a&&(a.image||a.hikePhoto));
-    const safeDayId=esc(day.id),safeActivityId=esc(a&&a.id);
-    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(displayNumber||index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div><div class="activity-controls-row"><div class="activity-actions"><button type="button" class="icon-btn" title="Modifier" aria-label="Modifier cette activité" onclick="event.preventDefault();openEditActivityModal(\\''+safeDayId+'\\',\\''+safeActivityId+'\\')">✎</button></div></div>'+(grouped?'<button class="option-pick'+(a.countInTotals===false?'':' on')+'" onclick="selectOption(\\''+safeDayId+'\\',\\''+safeActivityId+'\\')"><span class="option-pick-label">'+(a.countInTotals===false?'☐ Choisir cette option':'✅ Option retenue')+'</span></button>':'')+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<details class="guide-fallback-details"><summary>Informations</summary><div class="activity-notes">'+renderCarnetText(description)+'</div></details>':'')+'</article>';
+    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+(index+1)+'</span><div class="activity-title-wrap"><h3>'+esc(title)+'</h3>'+(time?'<p>'+esc(time)+'</p>':'')+'</div></div>'+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-description">'+renderCarnetText(description)+'</div>':'')+'</article>';
    }
   };
   if(!grouped)return renderOne(block[0],blockIndex);
