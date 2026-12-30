@@ -6167,6 +6167,15 @@ html.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
 })();
 </script>
 <script type="module" src="../push-notifications.js?v=2"></script>
+<style id="guide-option-mobile-single-column">
+/* Sur téléphone, chaque option reste une vraie fiche lisible et ses commandes restent accessibles. */
+@media (max-width:560px){
+ #journee-page-content .guide-carnet-activities .guide-option-block .option-row{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;}
+ #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;}
+ #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-top{flex-wrap:wrap!important;}
+ #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-actions{width:100%!important;justify-content:flex-end!important;}
+}
+</style>
 </body></html>
 
 <style id="guide-chevron-square-root-fix">
