@@ -3401,7 +3401,7 @@ function openTripyWelcome(preview){
  if(profile==='helene')tripyDisplayName='Hélène';else if(profile==='david')tripyDisplayName='David';
  const manta=document.querySelector('.tripy-manta');if(manta)manta.dataset.pose='0';
  tripyPreviewMode=!!preview;tripyClearTimers();tripyRemoveHighlight();
- const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='hidden';
+ const overlay=document.getElementById('tripy-welcome');overlay.hidden=false;document.body.style.overflow='';
  document.getElementById('tripy-tour-actions').hidden=true;
  document.getElementById('tripy-intro-actions').hidden=false;
  document.getElementById('tripy-name-form').hidden=true;
