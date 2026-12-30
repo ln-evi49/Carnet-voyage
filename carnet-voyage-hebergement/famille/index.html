@@ -3215,6 +3215,43 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 }
 </style>
 
+
+<style id="dark-activity-cards-neutral-background">
+/* Activités : fond sombre comme les bandeaux de journée, couleur du jour réservée aux titres. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities>.activity,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .guide-option-block>.option-row>.activity{
+ background:#292331!important;background-image:none!important;
+ border:1px solid #51465f!important;border-left:4px solid var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+ color:#f4eef9!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-title,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-title h3,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .activity-title{
+ color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+ -webkit-text-fill-color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-head{
+ background:#342b40!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities>.activity,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .guide-option-block>.option-row>.activity{
+  background:#292331!important;background-image:none!important;border:1px solid #51465f!important;
+  border-left:4px solid var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+  color:#f4eef9!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-title,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-title h3,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-top .activity-title{
+  color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+  -webkit-text-fill-color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-head{
+  background:#342b40!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
