@@ -1158,6 +1158,39 @@ html[data-color-mode="dark"] .activity .activity-nextday{
 }
 html[data-color-mode="dark"] .activity .activity-icon{background:#393246!important;}
 </style>
+
+<style id="labtrip-dark-toolbar-and-region-days">
+/* Barre de commandes des activités */
+html[data-color-mode="dark"] .activity-controls-row{
+  background:#343044!important;
+  border-color:#51465F!important;
+}
+html[data-color-mode="dark"] .activity-controls-row .icon-btn,
+html[data-color-mode="dark"] .activity-controls-row .sec-toolbar button{
+  background:#403951!important;
+  color:#EEE9F6!important;
+  border:1px solid #625875!important;
+}
+html[data-color-mode="dark"] .activity-controls-row .icon-btn:disabled{
+  color:#9B93A6!important;
+  opacity:.35!important;
+}
+/* Liste des journées dans une page de zone (J1, J2, etc.) */
+html[data-color-mode="dark"] .region-day-button{
+  background:#292331!important;
+  color:#EEE9F6!important;
+  -webkit-text-fill-color:#EEE9F6!important;
+  border-color:#51465F!important;
+}
+html[data-color-mode="dark"] .region-day-button strong{
+  color:color-mix(in srgb,var(--day-color) 78%,#FFFFFF)!important;
+  -webkit-text-fill-color:color-mix(in srgb,var(--day-color) 78%,#FFFFFF)!important;
+}
+html[data-color-mode="dark"] .region-day-button small{
+  color:#C8C1D2!important;
+  -webkit-text-fill-color:#C8C1D2!important;
+}
+</style>
 </head>
 <body>
   <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
