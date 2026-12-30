@@ -1177,10 +1177,11 @@ html[data-color-mode="dark"] .activity-controls-row .icon-btn:disabled{
 }
 /* Liste des journées dans une page de zone (J1, J2, etc.) */
 html[data-color-mode="dark"] .region-day-button{
-  background:#292331!important;
+  background:color-mix(in srgb,var(--day-color) 13%,#292331)!important;
   color:#EEE9F6!important;
   -webkit-text-fill-color:#EEE9F6!important;
-  border-color:#51465F!important;
+  border:1.5px solid var(--day-color)!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.16)!important;
 }
 html[data-color-mode="dark"] .region-day-button strong{
   color:color-mix(in srgb,var(--day-color) 78%,#FFFFFF)!important;
