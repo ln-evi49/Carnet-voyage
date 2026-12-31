@@ -5561,12 +5561,14 @@ function coverSettingsKey(){return 'familyGuideCover:'+shareId;}
 function readCoverSettings(){try{const value=JSON.parse(localStorage.getItem(coverSettingsKey())||'{}');return value&&typeof value==='object'?value:{};}catch(e){return {};}}
 function setPermanentCover(cover,url){
  if(!cover)return;
+ const image=cover.matches&&cover.matches('img')?cover:cover.querySelector('img');
+ if(!image)return;
  const fallback=trip&&/indonésie/i.test(String(trip.tripName||''))?'https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/indonesia-cover.webp':'';
  const source=typeof url==='string'&&url?url:fallback;
- if(!source){cover.removeAttribute('src');cover.hidden=true;return;}
- cover.onload=()=>{const hero=cover.closest('.hero-cover');if(hero&&cover.naturalWidth&&cover.naturalHeight)hero.style.aspectRatio=cover.naturalWidth+'/'+cover.naturalHeight;};
- cover.onerror=()=>{cover.hidden=true;};
- cover.src=source;cover.hidden=false;
+ if(!source){image.removeAttribute('src');image.hidden=true;return;}
+ image.onload=()=>{const hero=image.closest('.hero-cover');if(hero&&image.naturalWidth&&image.naturalHeight)hero.style.aspectRatio=image.naturalWidth+'/'+image.naturalHeight;};
+ image.onerror=()=>{image.hidden=true;};
+ image.src=source;image.hidden=false;
 }
 function applyCoverSettings(){
  const title=document.getElementById('trip-name'),outsideTitle=document.getElementById('cover-title-display'),subtitle=document.getElementById('hero-subtitle'),cover=document.getElementById('cover-photo'),place=document.getElementById('trip-place');
@@ -6205,6 +6207,10 @@ html.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-top{flex-wrap:wrap!important;}
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-actions{width:100%!important;justify-content:flex-end!important;}
 }
+</style>
+<style id="guide-navigation-visibility-recovery">
+html body nav.bottom-tabs{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
+html body nav.bottom-tabs>.bottom-tab{visibility:visible!important;opacity:1!important}
 </style>
 </body></html>
 
