@@ -3633,7 +3633,7 @@ function render(){
     const daysSection=sections[1];
     const list=document.createElement('div');list.className='region-day-list';const entries=groupedDays.get(region.id)||[];
     if(!entries.length){const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Aucune journée rattachée à cette zone pour le moment.';list.appendChild(empty);}
-    entries.forEach(({day,index})=>{const dc=savedDayColor(day,index),b=document.createElement('button');b.type='button';b.className='region-day-button';b.style.setProperty('--day-color',dc);
+    entries.forEach(({day,index})=>{const dc=savedDayColor(day,index),b=document.createElement('button');b.type='button';b.className='region-day-button';b.style.setProperty('--day-color',dc);if(region.id==='java'){b.style.border='2px solid '+dc;b.style.boxShadow='0 1px 4px '+dc+'55';}
       b.innerHTML='<span style="font-size:20px;font-weight:700;color:'+dc+'">J'+(index+1)+'</span><span><strong>'+escapeHtml(day.title||'Sans titre')+'</strong><small>'+(day.date?escapeHtml(shortDate(day.date)):'Date à définir')+'</small></span>';
       b.onclick=()=>goDay(day.id);list.appendChild(b);});
     daysSection.appendChild(list);panels.appendChild(regionPanel);
