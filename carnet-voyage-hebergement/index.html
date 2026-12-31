@@ -2768,7 +2768,8 @@ function persistTripLibrary(){
   const entry=tripLibrary.find(x=>x.id===activeTripId);if(!entry)return;
   entry.name=state.tripName||'Voyage sans nom';
   entry.state=JSON.parse(JSON.stringify(state));
-  entry.syncCode=localStorage.getItem('trip-sync-code')||'';
+  const savedSyncCode=localStorage.getItem('trip-sync-code');
+  if(savedSyncCode)entry.syncCode=savedSyncCode;
   entry.updatedAt=Date.now();
   try{localStorage.setItem(TRIP_LIBRARY_KEY,JSON.stringify(tripLibrary));}catch(e){console.error('Bibliothèque de voyages non enregistrée',e);}
 }
