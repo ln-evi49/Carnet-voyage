@@ -3654,80 +3654,22 @@ function downloadDayPdf(dayId, mode){
 
 /* Mode clair PC : palette très vive. Les variables sont forcées pour passer devant les réglages enregistrés en ligne. */
 @media (min-width: 900px) {
-  html[data-color-mode="light"] {
-    --theme-paper: #fff8ff !important;
-    --theme-surface: #ffffff !important;
-    --theme-text: #24132f !important;
-    --theme-muted: #563d68 !important;
-    --theme-border: #a64bd4 !important;
-    --theme-header: #4b087e !important;
-    --theme-button: #4b087e !important;
-    --theme-activity: #3d1263 !important;
-    --theme-section: #6500a8 !important;
-    --theme-lavender: #bd5cff !important;
-    --theme-pink: #ff238b !important;
-    --theme-blue: #287cff !important;
-    --theme-sky: #00b8f0 !important;
-    --theme-mint: #00c99a !important;
-    --theme-green: #72d900 !important;
-    --theme-rainbow: linear-gradient(90deg,#ff238b,#bd35ff,#287cff,#00b8f0,#00c99a,#72d900,#ff9b00,#ff238b) !important;
-  }
-  html[data-color-mode="light"] body {
-    background: #fff8ff !important;
-    color: #24132f !important;
-  }
-  html[data-color-mode="light"] .trip-name {
-    background: linear-gradient(110deg,#3b006d,#7600bd,#c026ff) !important;
-    border: 2px solid #4b087e !important;
-    color: #ffffff !important;
-  }
-  html[data-color-mode="light"] .trip-header::before,
-  html[data-color-mode="light"] .trip-name-rainbow,
-  html[data-color-mode="light"] .trip-frieze::before,
-  html[data-color-mode="light"] .region-menu::before,
-  html[data-color-mode="light"] .region-scenery {
-    background-image: linear-gradient(90deg,#ff238b,#bd35ff,#287cff,#00b8f0,#00c99a,#72d900,#ff9b00,#ff238b) !important;
-  }
-  html[data-color-mode="light"] .cover-trip-total-title {
-    background: #ffcf24 !important;
-    color: #35104b !important;
-    border: 2px solid #d88a00 !important;
-  }
-  html[data-color-mode="light"] .side-menu-item.current {
-    background: #efcaff !important;
-    color: #4b087e !important;
-    border: 2px solid #a000d4 !important;
-  }
-  html[data-color-mode="light"] .region-page {
-    background: #baffea !important;
-    border: 3px solid #8a00c2 !important;
-  }
-  html[data-color-mode="light"] .region-page-title-java {
-    background: linear-gradient(115deg,#e7aaff,#72f0cb) !important;
-    border: 2px solid #8a00c2 !important;
-    color: #3d006b !important;
-  }
-  html[data-color-mode="light"] .guide-activity-item,
-  html[data-color-mode="light"] .guide-activity-pane {
-    border: 2px solid #a64bd4 !important;
-    box-shadow: 0 5px 20px rgba(101,0,168,.25) !important;
-  }
-  html[data-color-mode="light"] .day-mode-btn,
-  html[data-color-mode="light"] .btn.primary,
-  html[data-color-mode="light"] .day-photo-search-row button {
-    background: #4b087e !important;
-    border-color: #4b087e !important;
-    color: #ffffff !important;
-  }
-  html[data-color-mode="light"] .cover-title,
-  html[data-color-mode="light"] .cover-section-title,
-  html[data-color-mode="light"] .region-menu-title,
-  html[data-color-mode="light"] .region-page-title,
-  html[data-color-mode="light"] .day-evening-title,
-  html[data-color-mode="light"] .activity-block-label {
-    color: #6500a8 !important;
-    -webkit-text-fill-color: #6500a8 !important;
-  }
+html[data-color-mode="light"]{
+--theme-paper:#fff7fd!important;--theme-surface:#fff!important;--theme-text:#24132f!important;--theme-muted:#51345f!important;--theme-border:#a64bd4!important;
+--theme-header:#4b087e!important;--theme-button:#4b087e!important;--theme-activity:#3d1263!important;--theme-section:#6500a8!important;
+--theme-lavender:#bd5cff!important;--theme-pink:#ff238b!important;--theme-blue:#287cff!important;--theme-sky:#00b8f0!important;--theme-mint:#00c99a!important;--theme-green:#72d900!important;
+--theme-day0:#ff238b!important;--theme-day1:#00a6a6!important;--theme-day2:#287cff!important;--theme-day3:#ff9b00!important;--theme-day4:#ff684d!important;--theme-day5:#72c900!important;--theme-day6:#a832e8!important;--theme-day7:#00bfa5!important;--theme-day8:#ec3ca6!important;--theme-day9:#00a8e8!important;--theme-day10:#7650e8!important;
+--theme-rainbow:linear-gradient(90deg,#ff238b,#bd35ff,#287cff,#00b8f0,#00c99a,#72d900,#ff9b00,#ff238b)!important}
+html[data-color-mode="light"] body{background:#fff7fd!important;color:#24132f!important}
+html[data-color-mode="light"] .trip-name{background:linear-gradient(110deg,#3b006d,#7600bd,#c026ff)!important;border:2px solid #4b087e!important;color:#fff!important}
+html[data-color-mode="light"] .trip-header::before,html[data-color-mode="light"] .trip-name-rainbow,html[data-color-mode="light"] .trip-frieze::before,html[data-color-mode="light"] .region-menu::before,html[data-color-mode="light"] .region-scenery{background-image:linear-gradient(90deg,#ff238b,#bd35ff,#287cff,#00b8f0,#00c99a,#72d900,#ff9b00,#ff238b)!important}
+html[data-color-mode="light"] .cover-trip-total-title{background:#ffcf24!important;color:#35104b!important;border:2px solid #d88a00!important}
+html[data-color-mode="light"] .side-menu-item.current{background:#efcaff!important;color:#4b087e!important;border:2px solid #a000d4!important}
+html[data-color-mode="light"] .region-page{background:#baffea!important;border:3px solid #8a00c2!important}
+html[data-color-mode="light"] .region-page-title-java{background:linear-gradient(115deg,#e7aaff,#72f0cb)!important;border:2px solid #8a00c2!important;color:#3d006b!important}
+html[data-color-mode="light"] .guide-activity-item,html[data-color-mode="light"] .guide-activity-pane{border:2px solid #a64bd4!important;box-shadow:0 5px 20px rgba(101,0,168,.25)!important}
+html[data-color-mode="light"] .day-mode-btn,html[data-color-mode="light"] .btn.primary,html[data-color-mode="light"] .day-photo-search-row button{background:#4b087e!important;border-color:#4b087e!important;color:#fff!important}
+html[data-color-mode="light"] .cover-title,html[data-color-mode="light"] .cover-section-title,html[data-color-mode="light"] .region-menu-title,html[data-color-mode="light"] .region-page-title,html[data-color-mode="light"] .day-evening-title,html[data-color-mode="light"] .activity-block-label{color:#6500a8!important;-webkit-text-fill-color:#6500a8!important}
 }</style>
 </head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
