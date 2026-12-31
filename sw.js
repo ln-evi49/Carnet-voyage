@@ -1,7 +1,7 @@
 // Mode hors ligne du carnet de voyage
-const CACHE = 'carnet-voyage-v294';
+const CACHE = 'carnet-voyage-v295';
 const IMAGE_CACHE = 'carnet-images-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-labtrip.jpg', './icon-tripy-avion.svg', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js', './carnet-voyage-hebergement/push-notifications.js'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-labtrip.jpg', './icon-tripy-avion.svg', './icon-avion.svg', './icon-192.png', './icon-512.png', './sync.js', './firebase-config.js', './carnet-voyage-hebergement/push-notifications.js', './carnet-voyage-hebergement/', './carnet-voyage-hebergement/index.html', './carnet-voyage-hebergement/manifest.webmanifest'];
 
 self.addEventListener('push', (event) => {
   let data = {};
