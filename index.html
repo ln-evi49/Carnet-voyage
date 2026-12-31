@@ -2475,9 +2475,28 @@ function loadState(){
   if(state.days.length === 0){
     state.days.push({id:uid(), title:'Jour 1', date:'', color:nextDayColor(0), activities:[]});
   }
-  if(state.paletteVersion !== 3){
-    state.days.forEach((d,i)=>{ d.color = nextDayColor(i); });
-    state.paletteVersion = 3;
+  if(state.paletteVersion !== 4){
+    // Migration des anciennes palettes pastel vers les nouvelles couleurs vives.
+    // Les couleurs choisies manuellement (hors anciennes palettes intégrées) sont conservées.
+    const legacyDayPalettes = [
+      ['#D778A3','#D98BB8','#D48BA8','#D7789B','#C9809A','#D778A3','#DFB400'],
+      ['#568F9B','#6F9EA8','#4E8492','#7399A0','#6F9380'],
+      ['#B8C9F4','#C5C9F3','#B8D7EA','#C9D5EF','#C9D8EE'],
+      ['#F6BD60','#EFC276','#E8BC79','#F0BE7A','#E5BD7D'],
+      ['#F3A58A','#E8A995','#E5A98F','#F3A58A','#E7A995'],
+      ['#C4E7B8','#D0E8C2','#C5E7D1','#D5E8C5','#C6E5B5'],
+      ['#D8BDF0','#CBB7EE','#C9D8F0','#DCC7E9','#D6CBEA'],
+      ['#A7E4D4','#B9E6DC','#A7E2D6','#BFE5D8','#A9DDC7'],
+      ['#F2B8D5','#E9C1E0','#F0C9D8','#F3B8CB','#F0C9D0'],
+      ['#A9D8F0','#B9DDF0','#9FD5E5','#C1E1EC','#B8DCE2'],
+      ['#9C7BB5','#A58BC2','#779BAF','#A786B7','#9AAB8C']
+    ];
+    state.days.forEach((day,index)=>{
+      const saved = String(day.color||'').toUpperCase();
+      const legacy = legacyDayPalettes[index % legacyDayPalettes.length].includes(saved);
+      if(!saved || legacy) day.color = nextDayColor(index);
+    });
+    state.paletteVersion = 4;
     saveState();
   }
   activeDayId = '__cover__';
