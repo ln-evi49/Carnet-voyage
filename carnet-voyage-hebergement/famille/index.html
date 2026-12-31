@@ -3261,6 +3261,76 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 #journee-page-content .guide-carnet-activities .guide-option-block.helene-choice-layout>.option-row>.activity{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
 @media(min-width:760px){#journee-page-content .guide-carnet-activities .guide-option-block.helene-choice-layout>.option-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}}
 </style>
+<style>
+
+/* Couleurs plus vives sur grand écran, sans modifier le thème sombre ni le mobile. */
+@media (min-width: 900px) {
+  :root[data-theme="light"] {
+    --lav: #c99af2;
+    --lav-dark: #7136a8;
+    --pink: #ff9fc9;
+    --blue: #79c9f3;
+    --mint: #72dfc1;
+    --line: #d9c4ed;
+  }
+  :root[data-theme="light"][data-palette="blue"] {
+    --palette-accent: #0879b8;
+    --palette-soft: #d8f1ff;
+    --palette-gradient: linear-gradient(110deg,#075b9c,#078dcc,#35b9e8,#8adcf3,#d2f5ff);
+  }
+  :root[data-theme="light"][data-palette="pink"] {
+    --palette-accent: #c52d78;
+    --palette-soft: #ffe0ef;
+    --palette-gradient: linear-gradient(110deg,#a91560,#dc397f,#f36ba4,#ffabd0,#ffe0ef);
+  }
+  :root[data-theme="light"][data-palette="lavender"],
+  :root[data-theme="light"]:not([data-palette]) {
+    --palette-accent: #7136a8;
+    --palette-soft: #ead9ff;
+    --palette-gradient: linear-gradient(110deg,#552080,#8142bd,#ae70e6,#d29af5,#f0ddff);
+  }
+  :root[data-theme="light"][data-palette="sunset"] {
+    --palette-accent: #b94b25;
+    --palette-soft: #ffe3c9;
+    --palette-gradient: linear-gradient(110deg,#a92e28,#e45b36,#f58b43,#ffc05a,#ffe4a0);
+  }
+  :root[data-theme="light"][data-palette="nature"] {
+    --palette-accent: #26764c;
+    --palette-soft: #d8f5df;
+    --palette-gradient: linear-gradient(110deg,#145b42,#278b5b,#56b978,#9bdc83,#e0f3a5);
+  }
+  :root[data-theme="light"] .hero {
+    background: var(--palette-gradient,linear-gradient(110deg,#552080,#8142bd,#ae70e6)) !important;
+    box-shadow: 0 14px 34px color-mix(in srgb,var(--palette-accent) 24%,transparent);
+  }
+  :root[data-theme="light"] .daynav button.active {
+    background: var(--palette-soft) !important;
+    border-width: 2px;
+    color: var(--palette-accent) !important;
+  }
+  :root[data-theme="light"] .section-title h2,
+  :root[data-theme="light"] .programme-dayhead h2,
+  :root[data-theme="light"] .journey-heading h3,
+  :root[data-theme="light"] .journey-time,
+  :root[data-theme="light"] .detail-label,
+  :root[data-theme="light"] .next-step>span {
+    color: var(--palette-accent) !important;
+  }
+  :root[data-theme="light"] .journey-transport,
+  :root[data-theme="light"] .route-chip,
+  :root[data-theme="light"] .journey-rail span {
+    background: var(--palette-soft) !important;
+    color: var(--palette-accent) !important;
+    border-color: color-mix(in srgb,var(--palette-accent) 28%,white) !important;
+  }
+  :root[data-theme="light"] .day,
+  :root[data-theme="light"] .journey-card,
+  :root[data-theme="light"] .activity-card {
+    border-color: color-mix(in srgb,var(--palette-accent) 20%,white);
+    box-shadow: 0 7px 22px color-mix(in srgb,var(--palette-accent) 9%,transparent);
+  }
+}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
