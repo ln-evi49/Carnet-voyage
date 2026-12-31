@@ -498,6 +498,7 @@
   .activity-controls-row{display:flex;align-items:center;justify-content:center;gap:5px;margin:7px auto 0;width:calc(100% - 12px);max-width:100%;min-width:0;padding:4px 6px;border:1px solid rgba(86,143,155,.38);border-radius:9px;background:#F4FAF9;}
   .activity-actions{display:flex;align-items:center;justify-content:flex-start;gap:2px;flex:1 1 auto;min-width:0;}
   .activity-actions .icon-btn{font-size:14px;padding:4px 6px;}
+  .copy-day-btn{display:inline-flex!important;align-items:center;gap:3px;font-size:12px!important;font-weight:800;padding:4px 6px!important;border:1px solid #007F91;border-radius:7px;background:#E5F7F7;color:#006477;white-space:nowrap;}
   .activity-controls-row .sec-toolbar{display:flex;justify-content:flex-start;flex:0 0 auto;margin:0;}
   .activity-controls-row .sec-toolbar button{width:29px;height:28px;}
   .activity.compact .activity-controls-row{width:calc(100% - 12px);max-width:100%;margin-left:auto;margin-right:auto;order:5;flex-wrap:nowrap;}
@@ -2063,22 +2064,37 @@ const PAYMENT_METHOD_LABELS = {cb:'💳 CB', cash:'💵 Cash', autre:'Autre'};
 const PAYMENT_STATUS_LABELS = {paye:'✅ Déjà payé', surplace:'🕓 À payer sur place', autre:'Autre'};
 
 const DAY_COLORS = [
-  {id:'j2',  label:'Fuchsia doux', color:'#D778A3'},
-  {id:'j1',  label:'Bleu canard doux', color:'#568F9B'},
-  {id:'j3',  label:'Bleu pastel', color:'#B8C9F4'},
-  {id:'j4',  label:'Orange melon', color:'#F6BD60'},
-  {id:'j5',  label:'Pêche corail', color:'#F3A58A'},
-  {id:'j6',  label:'Vert tendre', color:'#C4E7B8'},
-  {id:'j7',  label:'Lavande', color:'#D8BDF0'},
-  {id:'j8',  label:'Turquoise', color:'#A7E4D4'},
-  {id:'j9',  label:'Rose pastel', color:'#F2B8D5'},
-  {id:'j10', label:'Bleu ciel', color:'#A9D8F0'},
-  {id:'j11', label:'Violet doux', color:'#9C7BB5'},
+  {id:'j1', label:'Bleu canard intense', color:'#007F91'},
+  {id:'j2', label:'Fuchsia électrique', color:'#F00078'},
+  {id:'j3', label:'Bleu électrique', color:'#246BFF'},
+  {id:'j4', label:'Orange vitaminé', color:'#FF9900'},
+  {id:'j5', label:'Corail flamboyant', color:'#FF5638'},
+  {id:'j6', label:'Vert prairie intense', color:'#45B800'},
+  {id:'j7', label:'Violet vibrant', color:'#9138D8'},
+  {id:'j8', label:'Turquoise puissant', color:'#00BFA6'},
+  {id:'j9', label:'Rose pop', color:'#FF3294'},
+  {id:'j10', label:'Bleu lagon', color:'#009FE3'},
+  {id:'j11', label:'Violet profond', color:'#7136B8'}
 ];
 const DAY_COLOR_DEFAULTS=DAY_COLORS.map(c=>c.color);
-function nextDayColor(index){ return themeSettings&&themeSettings['day'+(index%DAY_COLORS.length)]||DAY_COLORS[index % DAY_COLORS.length].color; }
-function savedDayColor(day,index=0){ const color=day&&day.color;if(color&&color.toUpperCase()==='#DFB400')return '#FFE500';if(color&&color.toUpperCase()!==String(DAY_COLOR_DEFAULTS[index%DAY_COLOR_DEFAULTS.length]).toUpperCase())return color;return nextDayColor(index); }
-
+function nextDayColor(index){ return DAY_COLOR_DEFAULTS[index % DAY_COLOR_DEFAULTS.length]; }
+function savedDayColor(day,index=0){
+  /* La palette validée est la source unique : les anciennes couleurs enregistrées
+     dans le carnet ne doivent plus écraser les nouvelles couleurs vives. */
+  let chosen=nextDayColor(index);
+  /* Sur PC en mode clair, on conserve la teinte de chaque journée et son contraste. */
+  if(window.matchMedia&&window.matchMedia('(min-width: 900px)').matches&&document.documentElement.getAttribute('data-color-mode')!=='dark'&&/^#[0-9a-f]{6}$/i.test(chosen)){
+    const r=parseInt(chosen.slice(1,3),16)/255,g=parseInt(chosen.slice(3,5),16)/255,b=parseInt(chosen.slice(5,7),16)/255;
+    const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+    let h=0, sat=0;
+    if(d){sat=d/(1-Math.abs(2*l-1));if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;}
+    sat=Math.max(0.78,Math.min(0.92,sat));const light=h>=38&&h<=68?0.56:0.50;
+    const c=(1-Math.abs(2*light-1))*sat,x=c*(1-Math.abs((h/60)%2-1)),m=light-c/2;
+    let rr=0,gg=0,bb=0;if(h<60){rr=c;gg=x;}else if(h<120){rr=x;gg=c;}else if(h<180){gg=c;bb=x;}else if(h<240){gg=x;bb=c;}else if(h<300){rr=x;bb=c;}else{rr=c;bb=x;}
+    chosen='#'+[rr,gg,bb].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+  }
+  return chosen;
+}
 function parseDurationMinutes(str){
   if(!str) return 0;
   const h = str.match(/(\d+)\s*h\s*(\d+)?/i);
@@ -2873,7 +2889,7 @@ applyThemeSettings();
 function applyThemeSettings(){const root=document.documentElement;THEME_FIELDS.forEach(g=>root.style.setProperty('--theme-'+g.id,themeSettings[g.id]));root.style.setProperty('--paper',themeSettings.paper);root.style.setProperty('--paper-raised',themeSettings.surface);DAY_COLORS.forEach((day,i)=>{day.color=themeSettings['day'+i]||DAY_COLOR_DEFAULTS[i];});if(typeof pickedDayColor!=='undefined'&&DAY_COLOR_DEFAULTS.includes(pickedDayColor))pickedDayColor=themeSettings.day0;root.style.setProperty('--ink',themeSettings.text);root.style.setProperty('--ink-soft',themeSettings.muted);root.style.setProperty('--line',themeSettings.border);root.style.setProperty('--theme-rainbow','linear-gradient(90deg,'+[themeSettings.pink,themeSettings.lavender,themeSettings.blue,themeSettings.sky,themeSettings.mint,themeSettings.green,themeSettings.pink].join(',')+')');try{localStorage.setItem(THEME_STORAGE_KEY,JSON.stringify(themeSettings));}catch(e){}}
 function renderThemeSettings(){const host=document.getElementById('themeSettingsFields');if(!host)return;host.innerHTML=THEME_FIELDS.map(g=>'<div class="theme-color-row"><label for="theme-'+g.id+'">'+g.label+'</label><input id="theme-'+g.id+'" type="color" value="'+themeSettings[g.id]+'" data-theme-color="'+g.id+'" onchange="changeThemeColor(this.dataset.themeColor,this.value)" /></div>').join('');}
 function changeThemeColor(id,value){if(!THEME_FIELDS.some(g=>g.id===id)||!/^#[0-9a-f]{6}$/i.test(value))return;themeSettings[id]=value;applyThemeSettings();const preset=document.getElementById('themePreset');if(preset)preset.value='custom';}
-function applyThemePreset(id){if(!THEME_PRESETS[id])return;themeSettings={...THEME_PRESETS[id]};applyThemeSettings();if(typeof state!=='undefined'&&state&&Array.isArray(state.days)){state.days.forEach((day,i)=>{day.color=themeSettings['day'+(i%DAY_COLORS.length)]||DAY_COLOR_DEFAULTS[i%DAY_COLOR_DEFAULTS.length];});saveState();render();}renderThemeSettings();}
+function applyThemePreset(id){if(!THEME_PRESETS[id])return;themeSettings={...THEME_PRESETS[id]};DAY_COLOR_DEFAULTS.forEach((color,i)=>themeSettings['day'+i]=color);applyThemeSettings();if(typeof state!=='undefined'&&state&&Array.isArray(state.days)){state.days.forEach((day,i)=>{day.color=themeSettings['day'+(i%DAY_COLORS.length)]||DAY_COLOR_DEFAULTS[i%DAY_COLOR_DEFAULTS.length];});saveState();render();}renderThemeSettings();}
 
 const FONT_GROUPS=[
   {id:'trip',label:'Titre principal du voyage',selector:'.trip-name,.trip-name-rainbow',default:'Baloo 2'},
@@ -4750,6 +4766,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
         <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>`}
         <button class="icon-btn option-add" title="Ajouter une autre option au même moment" aria-label="Ajouter une autre option au même moment" onclick="addOption('${dayId}','${a.id}')">+1</button>
+        <button type="button" class="icon-btn copy-day-btn" title="Copier cette activité vers une autre journée" aria-label="Copier cette activité vers une autre journée" onclick="copyActivityToDay('${dayId}','${a.id}')">📅 Copier</button>
         <button type="button" class="icon-btn" title="Modifier" onclick="event.preventDefault(); openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div>
       ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
@@ -5881,6 +5898,34 @@ function deleteActivity(){
   closeActModal();
   render();
 }
+function copyActivityToDay(dayId, activityId){
+  const sourceDay = state.days.find(x=>x.id===dayId);
+  const source = sourceDay && sourceDay.activities.find(x=>x.id===activityId);
+  if(!source) return;
+  const destinations = state.days.filter(day=>day.id!==dayId);
+  if(!destinations.length){ alert('Ajoute d’abord une autre journée pour pouvoir y copier cette activité.'); return; }
+  const choices = destinations.map((day,index)=>{
+    const date = day.date ? ' — '+day.date : '';
+    return (index+1)+'. '+(day.title||day.name||'Journée '+(index+1))+date;
+  }).join('\n');
+  const answer = prompt('Copier « '+(source.title||'Sans titre')+' » vers quelle journée ?\n\n'+choices+'\n\nSaisis le numéro de la journée :');
+  if(answer===null || !answer.trim()) return;
+  const selectedIndex = Number(answer.trim())-1;
+  if(!Number.isInteger(selectedIndex) || selectedIndex<0 || selectedIndex>=destinations.length){
+    alert('Numéro de journée invalide. Aucune copie effectuée.');
+    return;
+  }
+  const targetDay = destinations[selectedIndex];
+  const copy = JSON.parse(JSON.stringify(source));
+  copy.id = uid();
+  // La copie est autonome : elle ne reste pas liée à un groupe d'options de la journée source.
+  delete copy.optionGroup;
+  copy.countInTotals = true;
+  targetDay.activities.push(copy);
+  saveState();
+  render();
+  alert('Activité copiée dans « '+(targetDay.title||targetDay.name||'la journée choisie')+' ».');
+}
 function duplicateActivity(dayId, activityId){
   const d = state.days.find(x=>x.id===dayId);
   const idx = d.activities.findIndex(x=>x.id===activityId);
@@ -5997,7 +6042,7 @@ if(new URLSearchParams(location.search).get('familyGuideDay')!=='1'){
   setInterval(render, 60000);
 }
 if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js?v=293',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}); });
 }
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
