@@ -1880,38 +1880,24 @@ const DAY_COLORS = [
   {id:'j11', label:'Violet profond', color:'#7136B8'}
 ];
 const DAY_COLOR_DEFAULTS=DAY_COLORS.map(c=>c.color);
-function nextDayColor(index){ return themeSettings&&themeSettings['day'+(index%DAY_COLORS.length)]||DAY_COLORS[index % DAY_COLORS.length].color; }
+function nextDayColor(index){ return DAY_COLOR_DEFAULTS[index % DAY_COLOR_DEFAULTS.length]; }
 function savedDayColor(day,index=0){
-  const color=day&&day.color;
-  const legacyDayColors = new Set([
-    '#D778A3','#D98BB8','#D48BA8','#D7789B','#C9809A','#DFB400',
-    '#568F9B','#6F9EA8','#4E8492','#7399A0','#6F9380',
-    '#B8C9F4','#C5C9F3','#B8D7EA','#C9D5EF','#C9D8EE',
-    '#F6BD60','#EFC276','#E8BC79','#F0BE7A','#E5BD7D',
-    '#F3A58A','#E8A995','#E5A98F','#E7A995',
-    '#C4E7B8','#D0E8C2','#C5E7D1','#D5E8C5','#C6E5B5',
-    '#D8BDF0','#CBB7EE','#C9D8F0','#DCC7E9','#D6CBEA',
-    '#A7E4D4','#B9E6DC','#A7E2D6','#BFE5D8','#A9DDC7',
-    '#F2B8D5','#E9C1E0','#F0C9D8','#F3B8CB','#F0C9D0',
-    '#A9D8F0','#B9DDF0','#9FD5E5','#C1E1EC','#B8DCE2',
-    '#9C7BB5','#A58BC2','#779BAF','#A786B7','#9AAB8C'
-  ]);
-  const normalizedColor=String(color||'').toUpperCase();
-  let chosen=!color||legacyDayColors.has(normalizedColor)||normalizedColor===String(DAY_COLOR_DEFAULTS[index%DAY_COLOR_DEFAULTS.length]).toUpperCase()?nextDayColor(index):color;
-  /* Sur PC en mode clair, on conserve la teinte de chaque journée mais on augmente franchement sa saturation et son contraste. */
+  /* La palette validée est la source unique : les anciennes couleurs enregistrées
+     dans le carnet ne doivent plus écraser les nouvelles couleurs vives. */
+  let chosen=nextDayColor(index);
+  /* Sur PC en mode clair, on conserve la teinte de chaque journée et son contraste. */
   if(window.matchMedia&&window.matchMedia('(min-width: 900px)').matches&&document.documentElement.getAttribute('data-color-mode')!=='dark'&&/^#[0-9a-f]{6}$/i.test(chosen)){
     const r=parseInt(chosen.slice(1,3),16)/255,g=parseInt(chosen.slice(3,5),16)/255,b=parseInt(chosen.slice(5,7),16)/255;
     const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
     let h=0, sat=0;
     if(d){sat=d/(1-Math.abs(2*l-1));if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;}
-    sat=Math.max(0.78,Math.min(0.92,sat));const light= h>=38&&h<=68?0.56:0.50;
+    sat=Math.max(0.78,Math.min(0.92,sat));const light=h>=38&&h<=68?0.56:0.50;
     const c=(1-Math.abs(2*light-1))*sat,x=c*(1-Math.abs((h/60)%2-1)),m=light-c/2;
     let rr=0,gg=0,bb=0;if(h<60){rr=c;gg=x;}else if(h<120){rr=x;gg=c;}else if(h<180){gg=c;bb=x;}else if(h<240){gg=x;bb=c;}else if(h<300){rr=x;bb=c;}else{rr=c;bb=x;}
     chosen='#'+[rr,gg,bb].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
   }
   return chosen;
 }
-
 function parseDurationMinutes(str){
   if(!str) return 0;
   const h = str.match(/(\d+)\s*h\s*(\d+)?/i);
@@ -2746,7 +2732,7 @@ applyThemeSettings();
 function applyThemeSettings(){const root=document.documentElement;THEME_FIELDS.forEach(g=>root.style.setProperty('--theme-'+g.id,themeSettings[g.id]));root.style.setProperty('--paper',themeSettings.paper);root.style.setProperty('--paper-raised',themeSettings.surface);DAY_COLORS.forEach((day,i)=>{day.color=themeSettings['day'+i]||DAY_COLOR_DEFAULTS[i];});if(typeof pickedDayColor!=='undefined'&&DAY_COLOR_DEFAULTS.includes(pickedDayColor))pickedDayColor=themeSettings.day0;root.style.setProperty('--ink',themeSettings.text);root.style.setProperty('--ink-soft',themeSettings.muted);root.style.setProperty('--line',themeSettings.border);root.style.setProperty('--theme-rainbow','linear-gradient(90deg,'+[themeSettings.pink,themeSettings.lavender,themeSettings.blue,themeSettings.sky,themeSettings.mint,themeSettings.green,themeSettings.pink].join(',')+')');try{localStorage.setItem(THEME_STORAGE_KEY,JSON.stringify(themeSettings));}catch(e){}}
 function renderThemeSettings(){const host=document.getElementById('themeSettingsFields');if(!host)return;host.innerHTML=THEME_FIELDS.map(g=>'<div class="theme-color-row"><label for="theme-'+g.id+'">'+g.label+'</label><input id="theme-'+g.id+'" type="color" value="'+themeSettings[g.id]+'" data-theme-color="'+g.id+'" onchange="changeThemeColor(this.dataset.themeColor,this.value)" /></div>').join('');}
 function changeThemeColor(id,value){if(!THEME_FIELDS.some(g=>g.id===id)||!/^#[0-9a-f]{6}$/i.test(value))return;themeSettings[id]=value;applyThemeSettings();const preset=document.getElementById('themePreset');if(preset)preset.value='custom';}
-function applyThemePreset(id){if(!THEME_PRESETS[id])return;themeSettings={...THEME_PRESETS[id]};applyThemeSettings();if(typeof state!=='undefined'&&state&&Array.isArray(state.days)){state.days.forEach((day,i)=>{day.color=themeSettings['day'+(i%DAY_COLORS.length)]||DAY_COLOR_DEFAULTS[i%DAY_COLOR_DEFAULTS.length];});saveState();render();}renderThemeSettings();}
+function applyThemePreset(id){if(!THEME_PRESETS[id])return;themeSettings={...THEME_PRESETS[id]};DAY_COLOR_DEFAULTS.forEach((color,i)=>themeSettings['day'+i]=color);applyThemeSettings();if(typeof state!=='undefined'&&state&&Array.isArray(state.days)){state.days.forEach((day,i)=>{day.color=themeSettings['day'+(i%DAY_COLORS.length)]||DAY_COLOR_DEFAULTS[i%DAY_COLOR_DEFAULTS.length];});saveState();render();}renderThemeSettings();}
 
 const FONT_GROUPS=[
   {id:'trip',label:'Titre principal du voyage',selector:'.trip-name,.trip-name-rainbow',default:'Baloo 2'},
@@ -4587,7 +4573,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="activity-controls-row"><div class="activity-actions">
         <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
         <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
-        <button class="icon-btn" title="Copier vers une autre journée" aria-label="Copier vers une autre journée" onclick="copyActivityToDay('${dayId}','${a.id}')">📅</button>
+        <button type="button" class="icon-btn copy-day-btn" title="Copier cette activité vers une autre journée" aria-label="Copier cette activité vers une autre journée" onclick="copyActivityToDay('${dayId}','${a.id}')">📅 Copier</button>
         <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>
         <button type="button" class="icon-btn" title="Modifier" onclick="event.preventDefault(); openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div></div>
@@ -5979,7 +5965,12 @@ if(new URLSearchParams(location.search).get('familyGuideDay')!=='1'){
   setInterval(render, 60000);
 }
 if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  window.addEventListener('load', async ()=>{
+    try{
+      const registration=await navigator.serviceWorker.register('./sw.js?v=294',{updateViaCache:'none'});
+      await registration.update();
+    }catch(error){console.warn('Mise à jour du mode hors ligne impossible',error);}
+  });
 }
 </script>
 <script src="carnet-voyage-hebergement/famille/publication.js?v=family-link-2"></script>
