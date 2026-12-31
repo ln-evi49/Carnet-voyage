@@ -5428,7 +5428,8 @@ function renderDay(index){
   content.innerHTML='<div class="locked-day"><h2>Cette journée est encore verrouillée</h2><p>'+(profile==='soline'&&unlockDate?'Elle sera accessible à partir du '+unlockDate.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+'.':'Le DAY\'FI obligatoire de la veille doit d’abord être validé.')+'</p></div>';return;
  }
  content.classList.toggle('carnet-day-layout',profile==='helene'||profile==='david');
- renderNav();syncOverviewDaySelection(index,true);syncRegionDaySelection(index);
+ // Ouvrir et rendre d'abord la journée demandée : une erreur secondaire de navigation/carte
+ // ne doit jamais laisser visible le contenu de la journée consultée précédemment.
  // Ouvrir la journée dans la page du guide, sans iframe ni interface du carnet.
  currentView='journee';document.body.dataset.view='journee';
  document.querySelectorAll('.bottom-tab').forEach(button=>button.classList.toggle('active',button.id==='tab-programme'));
@@ -5451,6 +5452,10 @@ function renderDay(index){
  if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
  html+='<div class="dayfi-day-shortcut-wrap"><button type="button" class="dayfi-day-shortcut" id="open-current-dayfi">✨ Accéder au DAY’FI de cette journée <span aria-hidden="true">→</span></button></div>';
  content.innerHTML=html;
+ // Synchroniser les éléments secondaires après le rendu principal, sans bloquer la journée.
+ try{renderNav();}catch(error){console.error('Erreur de synchronisation de la navigation du guide',error);}
+ try{syncOverviewDaySelection(index,true);}catch(error){console.error('Erreur de synchronisation de la carte générale',error);}
+ try{syncRegionDaySelection(index);}catch(error){console.error('Erreur de synchronisation de la carte régionale',error);}
  // Rendu direct en fiches pour Soline et Famille : les contenus sont sortis des accordéons.
  if(profile==='soline'||profile==='family'){
   content.querySelectorAll('.guide-carnet-activities .activity').forEach(card=>{
