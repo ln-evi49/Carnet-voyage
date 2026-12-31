@@ -3652,53 +3652,56 @@ function downloadDayPdf(dayId, mode){
   `;
   const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js"><\/script><script src="https://cdn.jsdelivr.net/npm/html-to-pdfmake@2.5.36/browser.js"><\/script><style>
 
-/* Mode clair PC : palette LabTrip plus vive, sans toucher au thème sombre ni au mobile. */
+/* Mode clair PC : couleurs franchement saturées, sans toucher au thème sombre ni au mobile. */
 @media (min-width: 900px) {
   html[data-color-mode="light"] {
-    --theme-lavender: #c99af2;
-    --theme-pink: #ff9fc9;
-    --theme-blue: #79c9f3;
-    --theme-sky: #55bde9;
-    --theme-mint: #72dfc1;
-    --theme-green: #a7e86f;
-    --theme-header: #7136a8;
-    --theme-section: #7136a8;
-    --theme-button: #7136a8;
-    --theme-border: #d9c4ed;
+    --theme-lavender: #a855e8;
+    --theme-pink: #ff4f9a;
+    --theme-blue: #249fe0;
+    --theme-sky: #00a9d6;
+    --theme-mint: #00bd91;
+    --theme-green: #70c92e;
+    --theme-header: #5b1596;
+    --theme-section: #5b1596;
+    --theme-button: #5b1596;
+    --theme-border: #a77ad1;
   }
   html[data-color-mode="light"] .trip-name {
-    background: linear-gradient(110deg,#552080,#8142bd,#ae70e6) !important;
-    border-color: #7136a8 !important;
+    background: linear-gradient(110deg,#43106f,#7020ad,#a13be0) !important;
+    border-color: #5b1596 !important;
   }
   html[data-color-mode="light"] .trip-header::before,
   html[data-color-mode="light"] .trip-name-rainbow,
   html[data-color-mode="light"] .trip-frieze::before,
   html[data-color-mode="light"] .region-menu::before,
   html[data-color-mode="light"] .region-scenery {
-    background-image: linear-gradient(90deg,#ff75b5,#b875f2,#6d9cff,#43c5ee,#39d5b0,#a7e86f,#ffad55,#ff75b5) !important;
+    background-image: linear-gradient(90deg,#ff3290,#a52be0,#4169ff,#00a9e8,#00c49a,#78d52d,#ff8a19,#ff3290) !important;
   }
   html[data-color-mode="light"] .cover-trip-total-title {
-    background: #c99af2 !important;
+    background: #a855e8 !important;
+    color: #241033 !important;
   }
   html[data-color-mode="light"] .side-menu-item.current {
-    background: #ead9ff !important;
-    color: #7136a8 !important;
+    background: #ddbdff !important;
+    color: #4b087e !important;
+    border-color: #9c55d5 !important;
   }
   html[data-color-mode="light"] .region-page {
-    background: #e7fbf3 !important;
-    border-color: #c99af2 !important;
+    background: #c9f5e5 !important;
+    border: 2px solid #9c55d5 !important;
   }
   html[data-color-mode="light"] .region-page-title-java {
-    background: linear-gradient(115deg,#ead9ff,#d2f7e9) !important;
+    background: linear-gradient(115deg,#d9b5ff,#9cebd1) !important;
+    border-color: #8e42c8 !important;
   }
   html[data-color-mode="light"] .guide-activity-item,
   html[data-color-mode="light"] .guide-activity-pane {
-    border-color: #d9c4ed;
-    box-shadow: 0 5px 18px rgba(113,54,168,.12);
+    border-color: #a77ad1;
+    box-shadow: 0 5px 18px rgba(91,21,150,.2);
   }
   html[data-color-mode="light"] .day-mode-btn {
-    background: #7136a8 !important;
-    border-color: #7136a8 !important;
+    background: #5b1596 !important;
+    border-color: #5b1596 !important;
   }
 }
 </style>
