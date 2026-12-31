@@ -12,13 +12,13 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "icon-labtrip-192.svg",
+      "src": "icon-labtrip-192.svg?v=2",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icon-labtrip-512.svg",
+      "src": "icon-labtrip-512.svg?v=2",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
