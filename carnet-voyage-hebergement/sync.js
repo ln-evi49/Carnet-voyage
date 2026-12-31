@@ -20,7 +20,28 @@
   var clientId = localStorage.getItem(CLIENT_KEY);
   if(!clientId){ clientId = rand(16); localStorage.setItem(CLIENT_KEY, clientId); }
 
-  var sync = { status: 'loading', detail: '', code: localStorage.getItem(CODE_KEY) || '', ready: false };
+  function savedTripSyncCode(){
+    var code=localStorage.getItem(CODE_KEY)||'';
+    if(code)return code;
+    try{
+      var activeId=localStorage.getItem('carnet-active-trip-v1');
+      var trips=JSON.parse(localStorage.getItem('carnet-trip-library-v1')||'[]');
+      var active=Array.isArray(trips)?trips.find(function(t){return t&&t.id===activeId;}):null;
+      code=active&&typeof active.syncCode==='string'?active.syncCode:'';
+      if(code)localStorage.setItem(CODE_KEY,code);
+    }catch(e){}
+    return code;
+  }
+  function saveActiveTripSyncCode(code){
+    try{
+      var activeId=localStorage.getItem('carnet-active-trip-v1');
+      var trips=JSON.parse(localStorage.getItem('carnet-trip-library-v1')||'[]');
+      if(!Array.isArray(trips))return;
+      var active=trips.find(function(t){return t&&t.id===activeId;});
+      if(active){active.syncCode=code||'';localStorage.setItem('carnet-trip-library-v1',JSON.stringify(trips));}
+    }catch(e){}
+  }
+  var sync = { status: 'loading', detail: '', code: savedTripSyncCode(), ready: false };
   window.__sync = sync;
 
   var load = window.__FB_LOADER || function(u){ return import(u); };
@@ -60,6 +81,7 @@
     disconnectListener();
     sync.code = code;
     localStorage.setItem(CODE_KEY, code);
+    saveActiveTripSyncCode(code);
     joining = !!opts.join;
     setStatus('connecting');
     var ref = fs.doc(db, 'trips', code);
@@ -131,6 +153,7 @@
     sync.code = '';
     localStorage.removeItem(CODE_KEY);
     localStorage.removeItem(DIRTY_KEY);
+    saveActiveTripSyncCode('');
     setStatus(sync.ready ? 'off' : sync.status);
   };
 
