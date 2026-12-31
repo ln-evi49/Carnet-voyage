@@ -4556,6 +4556,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
       <div class="activity-controls-row"><div class="activity-actions">
         <button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
         <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
+        <button class="icon-btn" title="Copier vers une autre journée" aria-label="Copier vers une autre journée" onclick="copyActivityToDay('${dayId}','${a.id}')">📅</button>
         <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>
         <button type="button" class="icon-btn" title="Modifier" onclick="event.preventDefault(); openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div></div>
@@ -4669,6 +4670,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         ${surpriseToggleBtn}
         ${grouped ? '' : `<button class="icon-btn" title="Monter" ${idx===0?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',-1)">▲</button>
         <button class="icon-btn" title="Descendre" ${idx===total-1?'disabled style="opacity:.25;"':''} onclick="moveActivity('${dayId}','${a.id}',1)">▼</button>
+        <button class="icon-btn" title="Copier vers une autre journée" aria-label="Copier vers une autre journée" onclick="copyActivityToDay('${dayId}','${a.id}')">📅</button>
         <button class="icon-btn" title="Dupliquer" onclick="duplicateActivity('${dayId}','${a.id}')">⧉</button>`}
         <button class="icon-btn option-add" title="Ajouter une autre option au même moment" aria-label="Ajouter une autre option au même moment" onclick="addOption('${dayId}','${a.id}')">+1</button>
         <button type="button" class="icon-btn" title="Modifier" onclick="event.preventDefault(); openEditActivityModal('${dayId}','${a.id}')">✎</button>
@@ -5801,6 +5803,34 @@ function deleteActivity(){
   saveState();
   closeActModal();
   render();
+}
+function copyActivityToDay(dayId, activityId){
+  const sourceDay = state.days.find(x=>x.id===dayId);
+  const source = sourceDay && sourceDay.activities.find(x=>x.id===activityId);
+  if(!source) return;
+  const destinations = state.days.filter(day=>day.id!==dayId);
+  if(!destinations.length){ alert('Ajoute d’abord une autre journée pour pouvoir y copier cette activité.'); return; }
+  const choices = destinations.map((day,index)=>{
+    const date = day.date ? ' — '+day.date : '';
+    return (index+1)+'. '+(day.title||day.name||'Journée '+(index+1))+date;
+  }).join('\n');
+  const answer = prompt('Copier « '+(source.title||'Sans titre')+' » vers quelle journée ?\n\n'+choices+'\n\nSaisis le numéro de la journée :');
+  if(answer===null || !answer.trim()) return;
+  const selectedIndex = Number(answer.trim())-1;
+  if(!Number.isInteger(selectedIndex) || selectedIndex<0 || selectedIndex>=destinations.length){
+    alert('Numéro de journée invalide. Aucune copie effectuée.');
+    return;
+  }
+  const targetDay = destinations[selectedIndex];
+  const copy = JSON.parse(JSON.stringify(source));
+  copy.id = uid();
+  // La copie est autonome : elle ne reste pas liée à un groupe d'options de la journée source.
+  delete copy.optionGroup;
+  copy.countInTotals = true;
+  targetDay.activities.push(copy);
+  saveState();
+  render();
+  alert('Activité copiée dans « '+(targetDay.title||targetDay.name||'la journée choisie')+' ».');
 }
 function duplicateActivity(dayId, activityId){
   const d = state.days.find(x=>x.id===dayId);
