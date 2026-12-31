@@ -1354,6 +1354,12 @@ html[data-color-mode="dark"] .activity .sec-head {
   -webkit-text-fill-color:#F0EFF7!important;
 }
 </style>
+
+<style id="labtrip-simple-activity-fold-triangle">
+/* Petit triangle noir pour déplier/replier toutes les rubriques d'une activité */
+.activity-controls-row .sec-toolbar button{width:26px!important;height:26px!important;min-width:26px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:0!important;border-radius:5px!important;background:#FFFFFF!important;color:#000000!important;-webkit-text-fill-color:#000000!important;font:900 13px/1 Arial,sans-serif!important;box-shadow:none!important;}
+html[data-color-mode="dark"] .activity-controls-row .sec-toolbar button{background:#FFFFFF!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border:0!important;}
+</style>
 </head>
 <body>
   <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="if(event.target===this)toggleSideMenu(false)">
@@ -4453,7 +4459,7 @@ function toggleActivitySections(btn, actId){
     if(head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
     if(key) openSections[actId + ':' + key] = open;
   });
-  btn.innerHTML = activitySectionsIcon(open);
+  btn.textContent = open ? '▲' : '▼';
   btn.title = open ? 'Tout replier' : 'Tout déplier';
   btn.setAttribute('aria-label', btn.title);
   saveOpenSections();
@@ -4772,7 +4778,7 @@ function renderActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grou
         <button type="button" class="icon-btn copy-day-btn" title="Copier cette activité vers une autre journée" aria-label="Copier cette activité vers une autre journée" onclick="copyActivityToDay('${dayId}','${a.id}')">📅 Copier</button>
         <button type="button" class="icon-btn" title="Modifier" onclick="event.preventDefault(); openEditActivityModal('${dayId}','${a.id}')">✎</button>
       </div>
-      ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${activitySectionsIcon(secsHtml.every(section=>/class="sec open/.test(section)))}</button></div>` : ''}
+      ${secsHtml.length ? `<div class="sec-toolbar"><button type="button" title="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" aria-label="${secsHtml.every(section=>/class="sec open/.test(section)) ? 'Tout replier' : 'Tout déplier'}" onclick="toggleActivitySections(this,'${a.id}')">${secsHtml.every(section=>/class="sec open/.test(section)) ? '▲' : '▼'}</button></div>` : ''}
     </div>
     ${grouped ? `<button class="option-pick${a.countInTotals === false ? '' : ' on'}" onclick="selectOption('${dayId}','${a.id}')"><span class="option-pick-label">${a.countInTotals === false ? '☐ Choisir cette option' : '✅ Option retenue'}</span>${!isLocked ? `<span class="option-pick-details">${legsForGap.length ? `<span class="option-pick-route">${legsForGap.map(leg=>`➜ ${escapeHtml(leg.text || '')}`).join(' · ')}</span>` : ''}${optionPriceSummary ? `<span class="option-pick-price">${optionPriceSummary}</span>` : ''}</span>` : ''}</button>` : ''}
     ${summaryHtml}
