@@ -5446,12 +5446,18 @@ function renderDay(index){
  const weekdayDate=parsedDayDate?parsedDayDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):formatDayDate(d.date);
  const dayDateLabel=weekdayDate?weekdayDate.charAt(0).toLocaleUpperCase('fr-FR')+weekdayDate.slice(1):weekdayDate;
  let html='<header class="programme-dayhead carnet-guide-dayhead" style="--day-title-color:'+dayTitleColor+'"><h2>'+esc(d.title||('Journée '+(index+1)))+'</h2><p>'+esc(dayDateLabel)+'</p></header>';
- html+=renderGuideDayStats(day);
- html+=renderCarnetStyleActivities(day);
- html+=renderNextDepartureBlock(day);
- if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d))&&!dailyPassed.has(index))html+=renderQuiz(d,index);
- html+='<div class="dayfi-day-shortcut-wrap"><button type="button" class="dayfi-day-shortcut" id="open-current-dayfi">✨ Accéder au DAY’FI de cette journée <span aria-hidden="true">→</span></button></div>';
+ // Remplacer immédiatement l'ancienne journée : une erreur dans une fiche ne doit jamais
+ // laisser à l'écran le contenu de la journée consultée précédemment.
  content.innerHTML=html;
+ const appendDaySection=(label,render)=>{
+  try{const section=render();if(section)content.insertAdjacentHTML('beforeend',section);}
+  catch(error){console.error('Erreur de rendu '+label+' pour le jour '+(index+1),error);}
+ };
+ appendDaySection('récapitulatif',()=>renderGuideDayStats(day));
+ appendDaySection('activités',()=>renderCarnetStyleActivities(day));
+ appendDaySection('départ du lendemain',()=>renderNextDepartureBlock(day));
+ if((profile==='family'?(Array.isArray(d.dailyQuizQuestions)&&d.dailyQuizQuestions.length>0):quizRequired(d)))appendDaySection('DAY’FI',()=>!dailyPassed.has(index)?renderQuiz(d,index):'');
+ content.insertAdjacentHTML('beforeend','<div class="dayfi-day-shortcut-wrap"><button type="button" class="dayfi-day-shortcut" id="open-current-dayfi">✨ Accéder au DAY’FI de cette journée <span aria-hidden="true">→</span></button></div>');
  // Synchroniser les éléments secondaires après le rendu principal, sans bloquer la journée.
  try{renderNav();}catch(error){console.error('Erreur de synchronisation de la navigation du guide',error);}
  try{syncOverviewDaySelection(index,true);}catch(error){console.error('Erreur de synchronisation de la carte générale',error);}
