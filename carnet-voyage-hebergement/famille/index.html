@@ -4311,14 +4311,14 @@ function categoryHasSection(category, section){
 }
 
 function normalizeRichMarkup(value){
-  let raw=String(value??'').replace(/^\\uFEFF/,'').trim();
-  while(/^RICH:\\s*/i.test(raw))raw=raw.replace(/^RICH:\\s*/i,'');
+  let raw=String(value??'').replace(/^\uFEFF/,'').trim();
+  while(/^RICH:\s*/i.test(raw))raw=raw.replace(/^RICH:\s*/i,'');
   for(let i=0;i<3;i++){
     raw=raw.replace(/&amp;lt;/gi,'&lt;').replace(/&amp;gt;/gi,'&gt;');
-    raw=raw.replace(/\\\\+\\s*(?=<br\\s*\\/?\\s*>)/gi,'');
-    raw=raw.replace(/&lt;\\s*br\\s*\\/?\\s*&gt;/gi,'<br>');
+    raw=raw.replace(/\\+\s*(?=<br\s*\/?\s*>)/gi,'');
+    raw=raw.replace(/&lt;\s*br\s*\/?\s*&gt;/gi,'<br>');
   }
-  return raw.replace(/\\\\+(?=<\\/?[a-z][^>]*>)/gi,'');
+  return raw.replace(/\\+(?=<\/?[a-z][^>]*>)/gi,'');
 }
 function accommodationPlainText(value){
   const raw=normalizeRichMarkup(value);
