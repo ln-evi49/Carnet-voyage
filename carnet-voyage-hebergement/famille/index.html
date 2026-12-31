@@ -1013,7 +1013,7 @@ body[data-view="programme"] #programme-page,body[data-view="dayfi"] #dayfi-page,
 .daynav{display:none!important}
 body[data-view="voyage"] #day-content{display:none!important}
 /* Présentation animée de Tripy */
-.tripy-welcome-overlay{position:fixed;inset:0;z-index:30000;display:flex;align-items:flex-end;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:transparent;overflow:visible;pointer-events:none}
+.tripy-welcome-overlay{position:fixed;inset:0;z-index:30000;display:flex;align-items:flex-end;justify-content:center;padding:10px 10px calc(96px + env(safe-area-inset-bottom));background:transparent;overflow:visible;pointer-events:none}
 .tripy-welcome-overlay[hidden]{display:none}
 .tripy-welcome-overlay.tripy-locating{align-items:flex-start;padding-top:12px}
 .tripy-welcome-card{position:relative;width:min(100%,440px);max-height:min(42vh,330px);overflow:auto;margin:0 auto;padding:8px 11px 9px;border:2px solid #a9e7e1;border-radius:21px;background:linear-gradient(145deg,#fff 0%,#f2f4ff 58%,#e6fbf7 100%);box-shadow:0 12px 34px #14233c44,0 0 0 4px #ffffffb8;color:#34465e;text-align:left;animation:tripy-card-in .45s cubic-bezier(.2,1.2,.4,1) both;pointer-events:auto}
@@ -5563,11 +5563,14 @@ function setPermanentCover(cover,url){
  if(!cover)return;
  const image=cover.matches&&cover.matches('img')?cover:cover.querySelector('img');
  if(!image)return;
- const fallback=trip&&/indonésie/i.test(String(trip.tripName||''))?'https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/indonesia-cover.webp':'';
+ const fallback='https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/indonesia-cover.webp';
  const source=typeof url==='string'&&url?url:fallback;
- if(!source){image.removeAttribute('src');image.hidden=true;return;}
+ let fallbackAttempted=source===fallback;
  image.onload=()=>{const hero=image.closest('.hero-cover');if(hero&&image.naturalWidth&&image.naturalHeight)hero.style.aspectRatio=image.naturalWidth+'/'+image.naturalHeight;};
- image.onerror=()=>{image.hidden=true;};
+ image.onerror=()=>{
+  if(!fallbackAttempted){fallbackAttempted=true;image.hidden=false;image.src=fallback;return;}
+  image.hidden=true;
+ };
  image.src=source;image.hidden=false;
 }
 function applyCoverSettings(){
