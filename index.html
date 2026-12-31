@@ -3685,7 +3685,65 @@ html[data-color-mode="light"] .region-page-title-java{background:linear-gradient
 html[data-color-mode="light"] .guide-activity-item,html[data-color-mode="light"] .guide-activity-pane{border:2px solid #a64bd4!important;box-shadow:0 5px 20px rgba(101,0,168,.25)!important}
 html[data-color-mode="light"] .day-mode-btn,html[data-color-mode="light"] .btn.primary,html[data-color-mode="light"] .day-photo-search-row button{background:#4b087e!important;border-color:#4b087e!important;color:#fff!important}
 html[data-color-mode="light"] .cover-title,html[data-color-mode="light"] .cover-section-title,html[data-color-mode="light"] .region-menu-title,html[data-color-mode="light"] .region-page-title,html[data-color-mode="light"] .day-evening-title,html[data-color-mode="light"] .activity-block-label{color:#6500a8!important;-webkit-text-fill-color:#6500a8!important}
-}</style>
+}
+/* Palette franche pour LabTrip sur grand écran uniquement : fini les teintes délavées. */
+@media (min-width:900px){
+ html[data-color-mode="light"] .day-header-row{
+  background:color-mix(in srgb,var(--day-accent) 72%,white)!important;
+  border:3px solid var(--day-accent)!important;
+  box-shadow:0 4px 14px color-mix(in srgb,var(--day-accent) 25%,transparent)!important;
+ }
+ html[data-color-mode="light"] .day-header-row .day-date-big,
+ html[data-color-mode="light"] .day-header-row .day-title-big{
+  color:color-mix(in srgb,var(--day-accent) 82%,#171326)!important;
+  -webkit-text-fill-color:color-mix(in srgb,var(--day-accent) 82%,#171326)!important;
+  text-shadow:1px 1px 0 rgba(255,255,255,.55)!important;
+ }
+ html[data-color-mode="light"] .activity{
+  background:color-mix(in srgb,var(--cat-color) 48%,white)!important;
+  border:2px solid color-mix(in srgb,var(--cat-color) 78%,#24132f)!important;
+  border-left:8px solid var(--cat-color)!important;
+ }
+ html[data-color-mode="light"] .activity-number{
+  background:color-mix(in srgb,var(--cat-color) 82%,#24132f)!important;
+  color:#fff!important;
+ }
+ html[data-color-mode="light"] .day-nav-day{
+  background:color-mix(in srgb,var(--day-color) 52%,white)!important;
+  border:2px solid color-mix(in srgb,var(--day-color) 82%,#24132f)!important;
+ }
+ html[data-color-mode="light"] .day-nav-day.active{
+  background:var(--day-color)!important;color:#fff!important;border-color:var(--day-color)!important;
+ }
+ html[data-color-mode="light"] .region-day-button{
+  background:color-mix(in srgb,var(--day-color) 52%,white)!important;
+  border:2px solid var(--day-color)!important;
+ }
+ html[data-color-mode="light"] .region-day-button>span:first-child{
+  color:color-mix(in srgb,var(--day-color) 80%,#171326)!important;
+ }
+ html[data-color-mode="light"] .region-section-card{
+  border:2px solid #8a00c2!important;
+  background:#f0d7ff!important;
+ }
+ html[data-color-mode="light"] .day-stats-box{
+  background:#ffe29a!important;border:2px solid #e18a00!important;
+ }
+ html[data-color-mode="light"] .day-pdf-btn{
+  background:#d8eaff!important;border:2px solid #287cff!important;color:#163d83!important;
+ }
+ html[data-color-mode="light"] .day-pdf-btn.personal{
+  background:#ffd7eb!important;border-color:#ff238b!important;color:#791047!important;
+ }
+ html[data-color-mode="light"] .activity-block-label,
+ html[data-color-mode="light"] .cover-section-title,
+ html[data-color-mode="light"] .region-menu-title,
+ html[data-color-mode="light"] .region-page-title,
+ html[data-color-mode="light"] .day-evening-title{
+  color:#6500a8!important;-webkit-text-fill-color:#6500a8!important;
+ }
+}
+</style>
 </head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
