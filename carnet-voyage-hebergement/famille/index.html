@@ -4698,7 +4698,7 @@ function renderCarnetStyleActivities(day){
   };
   if(!grouped)return renderOne(block[0],blockIndex);
   const choices=block.map((a,index)=>renderOne(a,blockIndex+index)).join('');
-  return '<div class="option-block guide-option-block"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div><div class="option-row">'+choices+'</div></div>';
+  return '<div class="option-block guide-option-block"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div><div class="option-group-line"><div class="option-group-number" aria-hidden="true">'+activityNumber+'</div><div class="option-row">'+choices+'</div></div></div>';
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
@@ -6204,6 +6204,26 @@ html.simple-family-guide .programme-dayhead.carnet-guide-dayhead{
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;}
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-top{flex-wrap:wrap!important;}
  #journee-page-content .guide-carnet-activities .guide-option-block .option-row>.activity .activity-actions{width:100%!important;justify-content:flex-end!important;}
+}
+</style>
+
+<style id="guide-option-group-number-layout">
+/* Le numéro appartient au groupe entier et reste centré verticalement, quel que soit le nombre d'options. */
+#journee-page-content .guide-option-block .option-group-line{
+ display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;align-items:stretch!important;column-gap:7px!important;
+}
+#journee-page-content .guide-option-block .option-group-number{
+ display:flex!important;align-items:center!important;justify-content:center!important;align-self:stretch!important;
+ width:26px!important;min-width:26px!important;height:auto!important;box-sizing:border-box!important;
+ font-size:.8rem!important;font-weight:800!important;color:var(--ink)!important;
+}
+#journee-page-content .guide-option-block .option-row{min-width:0!important;}
+#journee-page-content .guide-option-block .option-row>.activity .activity-number{display:none!important;}
+:root[data-theme="dark"] #journee-page-content .guide-option-block .option-group-number,
+:root[data-theme="system"] #journee-page-content .guide-option-block .option-group-number{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px #0008!important;}
+@media(max-width:560px){
+ #journee-page-content .guide-option-block .option-group-line{grid-template-columns:26px minmax(0,1fr)!important;column-gap:6px!important;}
+ #journee-page-content .guide-option-block .option-row{grid-template-columns:minmax(0,1fr)!important;}
 }
 </style>
 </body></html>
