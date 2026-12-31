@@ -6225,11 +6225,32 @@ html body nav.bottom-tabs{display:grid!important;visibility:visible!important;op
 html body nav.bottom-tabs>.bottom-tab{visibility:visible!important;opacity:1!important}
 </style>
 
-<style id="compact-collapsed-activity-rubrics">
-/* Réduire uniquement la hauteur des rubriques repliées dans les activités. */
-#journee-page-content .guide-carnet-activities .sec:not(.open) > .sec-headrow > .sec-head{
-  padding-top:4px!important;
-  padding-bottom:4px!important;
+<style id="compact-activity-rubric-rows-final">
+/* WeTrip : réduire réellement la hauteur de toutes les lignes de rubrique,
+   y compris dans les fiches des options, sans toucher au contenu déplié. */
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head{
+  min-height:0!important;
+  padding:2px 2px!important;
+  line-height:1.15!important;
+  gap:5px!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev{
+  flex:0 0 22px!important;
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:22px!important;min-height:22px!important;max-height:22px!important;
+  margin:0 1px 0 auto!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-head .sec-chev svg{
+  width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;
+  flex:0 0 14px!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-speak{
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  flex:0 0 24px!important;font-size:12px!important;
+}
+#journee-page-content .guide-carnet-activities .sec-headrow .sec-ico-info{
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  flex-basis:18px!important;font-size:12px!important;
 }
 </style>
 </body></html>
