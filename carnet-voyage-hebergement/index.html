@@ -3584,6 +3584,10 @@ function render(){
     const element=document.querySelector(selector);
     if(element) element.style.display=compactHeader?'none':'';
   });
+  // La photo de couverture est un réglage global du voyage : l'afficher uniquement à l'accueil,
+  // jamais au bas des écrans de région ou de journée.
+  const tripCoverControl=document.querySelector('.trip-cover-control');
+  if(tripCoverControl) tripCoverControl.style.display=currentView==='home'?'':'none';
   if(speakingKey && lastActiveView !== undefined && lastActiveView !== activeDayId) stopSpeaking();
   lastActiveView = activeDayId;
   setIfNotFocused('tripName', state.tripName);
