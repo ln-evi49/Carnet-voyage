@@ -3252,6 +3252,15 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 }
 </style>
 
+<style id="helene-three-choice-number-layout">
+/* WeTrip Hélène : un seul numéro à gauche, centré sur tout le groupe d’options. */
+#journee-page-content .guide-option-block.helene-choice-layout{display:grid!important;grid-template-columns:27px minmax(0,1fr)!important;column-gap:8px!important;align-items:center!important}
+#journee-page-content .guide-option-block.helene-choice-layout>.option-head{grid-column:1 / -1!important;margin-bottom:5px!important}
+#journee-page-content .guide-option-block.helene-choice-layout>.helene-choice-number{grid-column:1!important;grid-row:2!important;align-self:center!important;justify-self:center!important;display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border-radius:50%!important;background:var(--day-title-color,var(--lav))!important;color:#fff!important;font-size:12px!important;font-weight:850!important}
+#journee-page-content .guide-option-block.helene-choice-layout>.option-row{grid-column:2!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;min-width:0!important;padding:0!important;overflow:visible!important}
+#journee-page-content .guide-option-block.helene-choice-layout>.option-row>.activity{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+@media(min-width:760px){#journee-page-content .guide-option-block.helene-choice-layout>.option-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}}
+</style>
 </head>
 <body>
 <section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
@@ -4338,7 +4347,7 @@ function isAutoUnlocked(dayDate,timeStart){if(!dayDate||!timeStart)return false;
 // Adaptateur du renderer du carnet : le guide utilise le même nettoyage du texte riche.
 function guidePlainText(value){return plainCarnetText(value);}
 
-function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber){
+function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, dayDate, grouped, displayNumber, hideActivityNumber=false){
   const cat = catById(a.category);
   const icon = iconById(activityIconId(a));
   const isLocked = !!a.surprise && (profile==='david'||profile==='soline') && !unlockedSurprises.has(a.id) && !isAutoUnlocked(dayDate, a.timeStart);
@@ -4635,7 +4644,7 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
 
   el.innerHTML = `
     <div class="activity-top">
-      ${a.category === 'info' ? '' : `<div class="activity-number">${displayNumber || idx+1}</div>`}
+      ${a.category === 'info' || hideActivityNumber ? '' : `<div class="activity-number">${displayNumber || idx+1}</div>`}
       <div class="activity-icon${!isLocked && a.category === 'info' ? ' info-icon' : ''}">${displayIcon}</div>
       <div style="flex:1;">
         <div class="activity-title">${displayTitle} ${(!isLocked && a.alert) ? '<span class="activity-siren" title="Il reste quelque chose à faire">🚨</span>' : ''}</div>
@@ -4680,7 +4689,7 @@ function renderCarnetStyleActivities(day){
   if(!isInfoBlock)activityNumber++;
   const renderOne=(a,index)=>{
    try{
-    const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length, '',day.date,grouped,activityNumber);
+    const el=renderGuideCopiedActivity(day.id,exactDayColor,a,index,visible.length, '',day.date,grouped,activityNumber,profile==='helene'&&grouped);
     if(el&&el.outerHTML)return el.outerHTML;
     throw new Error('Le rendu de cette activité est vide');
    }catch(error){
@@ -4693,12 +4702,12 @@ function renderCarnetStyleActivities(day){
     const fallbackNumber=activityNumber||index+1;
     const fallbackIcon=(a&&a.category)==='hebergement'?'🏡':(a&&a.category)==='transport'?'🚙':(a&&a.category)==='visite'?'📍':'🌿';
     const fallbackSummary=[time?('🕐 '+time):'',a&&a.duration?('⏳ '+plainCarnetText(a.duration)):''].filter(Boolean).join(' · ');
-    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top"><span class="activity-number">'+fallbackNumber+'</span><span class="activity-icon">'+fallbackIcon+'</span><div style="flex:1"><div class="activity-title">'+esc(title)+'</div><div class="activity-cat">'+esc(fallbackCategory.label||'Activité')+'</div></div></div><div class="activity-controls-row"><div class="activity-actions"><button type="button" class="icon-btn" title="Modifier" data-day-id="'+esc(day.id)+'" data-activity-id="'+esc(a&&a.id)+'" onclick="openEditActivityModal(this.dataset.dayId,this.dataset.activityId)">✎</button></div></div>'+(grouped?'<button type="button" class="option-pick'+(a&&a.countInTotals===false?'':' on')+'" data-day-id="'+esc(day.id)+'" data-activity-id="'+esc(a&&a.id)+'" onclick="selectOption(this.dataset.dayId,this.dataset.activityId)"><span class="option-pick-label">'+(a&&a.countInTotals===false?'☐ Choisir cette option':'✅ Option retenue')+'</span></button>':'')+(fallbackSummary?'<div class="activity-quickmeta"><span>'+esc(fallbackSummary)+'</span></div>':'')+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-notes">'+renderCarnetText(description)+'</div>':'')+'</article>'
+    return '<article class="activity guide-activity-fallback" style="--cat-color:'+esc(exactDayColor)+'"><div class="activity-top">'+(profile==='helene'&&grouped?'':'<span class="activity-number">'+fallbackNumber+'</span>')+'<span class="activity-icon">'+fallbackIcon+'</span><div style="flex:1"><div class="activity-title">'+esc(title)+'</div><div class="activity-cat">'+esc(fallbackCategory.label||'Activité')+'</div></div></div><div class="activity-controls-row"><div class="activity-actions"><button type="button" class="icon-btn" title="Modifier" data-day-id="'+esc(day.id)+'" data-activity-id="'+esc(a&&a.id)+'" onclick="openEditActivityModal(this.dataset.dayId,this.dataset.activityId)">✎</button></div></div>'+(grouped?'<button type="button" class="option-pick'+(a&&a.countInTotals===false?'':' on')+'" data-day-id="'+esc(day.id)+'" data-activity-id="'+esc(a&&a.id)+'" onclick="selectOption(this.dataset.dayId,this.dataset.activityId)"><span class="option-pick-label">'+(a&&a.countInTotals===false?'☐ Choisir cette option':'✅ Option retenue')+'</span></button>':'')+(fallbackSummary?'<div class="activity-quickmeta"><span>'+esc(fallbackSummary)+'</span></div>':'')+(image?'<img class="activity-image" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+(description?'<div class="activity-notes">'+renderCarnetText(description)+'</div>':'')+'</article>'
    }
   };
   if(!grouped)return renderOne(block[0],blockIndex);
   const choices=block.map((a,index)=>renderOne(a,blockIndex+index)).join('');
-  return '<div class="option-block guide-option-block"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div><div class="option-row">'+choices+'</div></div>';
+  return '<div class="option-block guide-option-block'+(profile==='helene'?' helene-choice-layout':'')+'"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div>'+(profile==='helene'?'<div class="helene-choice-number" aria-label="Activité numéro '+activityNumber+'">'+activityNumber+'</div>':'')+'<div class="option-row">'+choices+'</div></div>';
  }).join('');
  return '<section class="guide-carnet-activities">'+cards+'</section>';
 }
