@@ -4310,6 +4310,16 @@ function categoryHasSection(category, section){
   return (visible[category] || []).includes(section);
 }
 
+function normalizeRichMarkup(value){
+  let raw=String(value??'').replace(/^\\uFEFF/,'').trim();
+  while(/^RICH:\\s*/i.test(raw))raw=raw.replace(/^RICH:\\s*/i,'');
+  for(let i=0;i<3;i++){
+    raw=raw.replace(/&amp;lt;/gi,'&lt;').replace(/&amp;gt;/gi,'&gt;');
+    raw=raw.replace(/\\\\+\\s*(?=<br\\s*\\/?\\s*>)/gi,'');
+    raw=raw.replace(/&lt;\\s*br\\s*\\/?\\s*&gt;/gi,'<br>');
+  }
+  return raw.replace(/\\\\+(?=<\\/?[a-z][^>]*>)/gi,'');
+}
 function accommodationPlainText(value){
   const raw=normalizeRichMarkup(value);
   const doc=new DOMParser().parseFromString(raw,'text/html');
@@ -4675,7 +4685,6 @@ function renderCarnetStyleActivities(day){
     throw new Error('Le rendu de cette activité est vide');
    }catch(error){
     console.error('Erreur de rendu activité du guide', {dayId:day.id,activityId:a&&a.id,title:a&&a.title,error});
-    if(/Dodo Kampoeng Joglo Ijen/i.test(plainCarnetText(a&&a.title))){const diagnostic=document.createElement('div');diagnostic.className='activity-attention';diagnostic.textContent='Diagnostic temporaire : '+(error&&error.name||'Erreur')+' — '+(error&&error.message||String(error));return diagnostic.outerHTML;}
     const title=plainCarnetText(a&&a.title)||('Étape '+(index+1));
     const time=[a&&a.timeStart,a&&a.timeEnd].filter(Boolean).join(' – ');
     const description=plainCarnetText(a&&(a.info||a.description||a.notes));
