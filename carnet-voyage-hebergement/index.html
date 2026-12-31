@@ -1957,7 +1957,7 @@ html[data-color-mode="dark"] .activity-controls-row .sec-toolbar button{backgrou
   <div class="modal">
     <h3>📚 Mes quatre guides</h3>
     <p style="font-size:13px;color:var(--ink-soft);">Retrouve ici les quatre accès — Hélène, David, Soline et Famille — et publie les mises à jour de leurs guides.</p>
-      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Les changements ne seront publiés qu'au prochain clic sur « Publier les quatre guides ».</p>
+      <p id="familyDesignStatus" role="status" style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Après la première publication, les modifications enregistrées dans LabTrip sont publiées automatiquement si la session propriétaire Firebase est active et que l'appareil est connecté.</p>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px;">
       <h4 style="margin:0 0 8px;">☁️ Publier les quatre guides</h4>
       <p style="font-size:12px;color:var(--ink-soft);">Connecte-toi avec le compte Firebase propriétaire. La publication met à jour quatre guides distincts : Hélène et David avec les tarifs, Soline sans tarifs et le Guide Famille sans tarifs avec ses propres accès.</p>
@@ -2864,6 +2864,7 @@ function tryApplyRemote(){
   persistTripLibrary();
   try{if(localStorage.getItem('trip-sync-code'))localStorage.setItem('trip-sync-dirty',String(Date.now()));}catch(e){}
   if(typeof window.__syncSchedule==='function')window.__syncSchedule();
+  if(window.FamilyPublication && typeof window.FamilyPublication.schedule==='function')window.FamilyPublication.schedule();
   if(activeDayId !== '__cover__' && !state.days.find(d=>d.id === activeDayId)){ activeDayId='__cover__'; currentView='home'; }
   render();
 }
