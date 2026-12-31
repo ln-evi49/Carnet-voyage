@@ -1172,7 +1172,7 @@ html[data-color-mode="dark"] .activity .sec-body .info-free-text span[style*="ba
     min-height:94px;height:94px;display:flex;align-items:center;isolation:isolate;
     overflow:hidden;border:2px solid #007F91;border-radius:16px;
     background-color:#007F91;
-    background-image:linear-gradient(90deg,rgba(0,127,145,.08),rgba(0,127,145,.02)),url("indonesia-banner.svg");
+    background-image:linear-gradient(90deg,rgba(0,127,145,.08),rgba(0,127,145,.02)),url("indonesia-banner.jpg");
     background-size:cover;background-position:center 51%;background-repeat:no-repeat;
     box-shadow:0 3px 9px rgba(0,55,70,.22);
   }
@@ -6160,7 +6160,7 @@ if(new URLSearchParams(location.search).get('familyGuideDay')!=='1'){
   setInterval(render, 60000);
 }
 if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js?v=306',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}); });
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js?v=307',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}); });
 }
 </script>
 <script src="famille/publication.js?v=family-link-1"></script>
