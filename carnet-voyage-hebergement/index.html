@@ -3387,7 +3387,7 @@ function updateAppChromeColor(){
 
 function guidePlainText(value, maxLength){
   let raw=normalizeRichMarkup(value);
-  try{raw=new DOMParser().parseFromString(raw,'text/html').body.textContent||'';}catch(e){raw=raw.replace(/<[^>]*>/g,' ');}
+  try{raw=decodeHtmlEntities(new DOMParser().parseFromString(raw,'text/html').body.textContent||'');}catch(e){raw=raw.replace(/<[^>]*>/g,' ');}
   raw=raw.replace(/\s+/g,' ').trim();
   return maxLength && raw.length>maxLength ? raw.slice(0,maxLength-1)+'…' : raw;
 }
@@ -4883,9 +4883,20 @@ function richSanitize(html){
   }
   return Array.from(doc.body.childNodes).map(clean).join('').replace(/(?:<br>){2,}$/,'<br>').replace(/^(?:<br>)+/,'');
 }
+function decodeHtmlEntities(value){
+  let raw=String(value??'');
+  // Certains anciens champs contiennent déjà des entités HTML (ex. L&#39;avance).
+  // Les décoder avant escapeHtml évite de montrer le code de l'entité à l'écran.
+  for(let i=0;i<3;i++){
+    const decoded=new DOMParser().parseFromString(raw,'text/html').body.textContent||'';
+    if(decoded===raw) break;
+    raw=decoded;
+  }
+  return raw;
+}
 function renderRichText(value){
   const str=normalizeRichMarkup(value);
-  return /<[a-z][^>]*>/i.test(str)?richSanitize(str):escapeHtml(str).replace(/\n/g,'<br>');
+  return /<[a-z][^>]*>/i.test(str)?richSanitize(str):escapeHtml(decodeHtmlEntities(str)).replace(/\n/g,'<br>');
 }
 function initRichEditors(){
   document.querySelectorAll('#actOverlay textarea:not(#fParkingAddresses)').forEach(source=>{
