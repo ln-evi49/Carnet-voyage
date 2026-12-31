@@ -3650,7 +3650,59 @@ function downloadDayPdf(dayId, mode){
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
-  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js"><\/script><script src="https://cdn.jsdelivr.net/npm/html-to-pdfmake@2.5.36/browser.js"><\/script></head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
+  const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js"><\/script><script src="https://cdn.jsdelivr.net/npm/html-to-pdfmake@2.5.36/browser.js"><\/script><style>
+
+/* Mode clair PC : palette LabTrip plus vive, sans toucher au thème sombre ni au mobile. */
+@media (min-width: 900px) {
+  html[data-color-mode="light"] {
+    --theme-lavender: #c99af2;
+    --theme-pink: #ff9fc9;
+    --theme-blue: #79c9f3;
+    --theme-sky: #55bde9;
+    --theme-mint: #72dfc1;
+    --theme-green: #a7e86f;
+    --theme-header: #7136a8;
+    --theme-section: #7136a8;
+    --theme-button: #7136a8;
+    --theme-border: #d9c4ed;
+  }
+  html[data-color-mode="light"] .trip-name {
+    background: linear-gradient(110deg,#552080,#8142bd,#ae70e6) !important;
+    border-color: #7136a8 !important;
+  }
+  html[data-color-mode="light"] .trip-header::before,
+  html[data-color-mode="light"] .trip-name-rainbow,
+  html[data-color-mode="light"] .trip-frieze::before,
+  html[data-color-mode="light"] .region-menu::before,
+  html[data-color-mode="light"] .region-scenery {
+    background-image: linear-gradient(90deg,#ff75b5,#b875f2,#6d9cff,#43c5ee,#39d5b0,#a7e86f,#ffad55,#ff75b5) !important;
+  }
+  html[data-color-mode="light"] .cover-trip-total-title {
+    background: #c99af2 !important;
+  }
+  html[data-color-mode="light"] .side-menu-item.current {
+    background: #ead9ff !important;
+    color: #7136a8 !important;
+  }
+  html[data-color-mode="light"] .region-page {
+    background: #e7fbf3 !important;
+    border-color: #c99af2 !important;
+  }
+  html[data-color-mode="light"] .region-page-title-java {
+    background: linear-gradient(115deg,#ead9ff,#d2f7e9) !important;
+  }
+  html[data-color-mode="light"] .guide-activity-item,
+  html[data-color-mode="light"] .guide-activity-pane {
+    border-color: #d9c4ed;
+    box-shadow: 0 5px 18px rgba(113,54,168,.12);
+  }
+  html[data-color-mode="light"] .day-mode-btn {
+    background: #7136a8 !important;
+    border-color: #7136a8 !important;
+  }
+}
+</style>
+</head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
     +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
