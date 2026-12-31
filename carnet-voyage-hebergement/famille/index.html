@@ -4233,7 +4233,7 @@ function parseActivityPrice(a){
   if((a.priceCurrency || 'EUR') === 'EUR') base = parsePriceRange(a.price);
   else if(Number.isFinite(Number(a.priceEURMin)) && Number.isFinite(Number(a.priceEURMax)) && a.priceEURMin !== '' && a.priceEURMax !== '') base = {min:Number(a.priceEURMin),max:Number(a.priceEURMax)};
   else base = {min:0,max:0};
-  if(a.priceType === 'personne' && a.priceTotal !== false){const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);base={min:base.min*n,max:base.max*n};}
+  if(a.priceType === 'personne' && a.priceTotal !== false){const n=Math.max(1,Number(a.priceParticipants)||Number(trip.travelers)||3);base={min:base.min*n,max:base.max*n};}
   const extras=[a.feeParking,a.feeGuide,a.feeOther].reduce((sum,v)=>sum+(parseFloat(String(v||'').replace(',','.'))||0),0);
   return {min:base.min+extras,max:base.max+extras};
 }
