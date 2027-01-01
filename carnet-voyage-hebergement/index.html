@@ -5077,13 +5077,11 @@ function getRichDayColor(){
   return d?savedDayColor(d,state.days.indexOf(d)):'#D6247A';
 }
 function getRichHighlightColor(){
+  // Le surlignage reprend la teinte du jour, adoucie en pastel.
   const hex=getRichDayColor().replace('#','');
-  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
-  const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
-  if(luminance>=0.58) return '#'+hex;
-  const mix=Math.min(0.72,0.58-luminance+0.38);
-  const lighten=v=>Math.round(v+(255-v)*mix).toString(16).padStart(2,'0');
-  return '#'+lighten(r)+lighten(g)+lighten(b);
+  const channels=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  const pastel=channels.map(v=>Math.round(v+(255-v)*0.72).toString(16).padStart(2,'0'));
+  return '#'+pastel.join('');
 }
 function syncRichSource(source,editor){source.value='RICH:'+richSanitize(editor.innerHTML);}
 function syncRichEditorsFromSources(){
@@ -5091,7 +5089,7 @@ function syncRichEditorsFromSources(){
     const ed=source._richEditor;if(!ed)return;
     const value=source.value||'';
     ed.innerHTML=value.startsWith('RICH:')?richSanitize(value.slice(5)):escapeHtml(value).replace(/\n/g,'<br>');
-    ed.closest('.rich-editor').style.setProperty('--day-highlight',getRichDayColor());
+    ed.closest('.rich-editor').style.setProperty('--day-highlight',getRichHighlightColor());
   });
 }
 function syncRichEditorsToSources(){
