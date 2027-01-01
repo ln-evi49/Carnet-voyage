@@ -6543,6 +6543,12 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
 .programme-zone-day-arrow{margin-left:auto;font-size:1.1rem}
 .programme-zone-day.active{border:2px solid color-mix(in srgb,var(--day-accent) 72%,var(--ink));background:color-mix(in srgb,var(--day-accent) 29%,var(--paper))}
 .programme-zone-day.locked{opacity:.6}
+/* Java · Yogyakarta : les cartes gardent la vraie teinte flashy, même si la journée est verrouillée ou sélectionnée. */
+.programme-zone-day.flashy,.programme-zone-day.flashy.active,.programme-zone-day.flashy.locked{opacity:1!important;filter:none!important;background:var(--day-accent)!important;background-color:var(--day-accent)!important;border-color:var(--day-accent)!important;color:#fff!important}
+.programme-zone-day.flashy.active{border:2px solid #fff!important;outline:2px solid var(--day-accent)!important;outline-offset:1px}
+.programme-zone-day.flashy .programme-zone-day-number{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.programme-zone-day.flashy .programme-zone-day-copy strong,.programme-zone-day.flashy .programme-zone-day-copy small,.programme-zone-day.flashy .programme-zone-day-arrow{color:#fff!important}
+.programme-zone-day.flashy .programme-zone-day-copy small{background:rgba(255,255,255,.18)!important}
 .programme-zone-past{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .programme-zone-past summary{font-size:.78rem;color:var(--muted);font-weight:800;cursor:pointer;margin-bottom:8px}
 :root[data-theme="dark"] .programme-zone-day{background:color-mix(in srgb,var(--day-accent) 16%,#292331);border-color:color-mix(in srgb,var(--day-accent) 52%,#51465f);color:#f4eef9}:root[data-theme="dark"] .programme-zone-day.active{background:color-mix(in srgb,var(--day-accent) 25%,#292331);border-color:color-mix(in srgb,var(--day-accent) 75%,#c9b8d8)}:root[data-theme="dark"] .programme-zone-day-number{background:color-mix(in srgb,var(--day-accent) 30%,#292331);color:#f4eef9}
