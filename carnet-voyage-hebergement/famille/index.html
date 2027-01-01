@@ -4792,7 +4792,20 @@ function renderCarnetStyleActivities(day){
   const choices=block.map((a,index)=>renderOne(a,blockIndex+index)).join('');
   return '<div class="option-block guide-option-block'+(profile==='helene'?' helene-choice-layout':'')+'"><div class="option-head"><span>🔀 Au choix · une seule option retenue</span></div>'+(profile==='helene'?'<div class="helene-choice-number" aria-label="Activité numéro '+activityNumber+'">'+activityNumber+'</div>':'')+'<div class="option-row">'+choices+'</div></div>';
  }).join('');
- return '<section class="guide-carnet-activities">'+cards+'</section>';
+ const lockedSurprises=all.filter(a=>a&&a.surprise===true&&(profile==='david'||profile==='soline')&&!unlockedSurprises.has(String(a.id))&&!isSurpriseTimeUnlocked(day,a));
+ const lockedHtml=lockedSurprises.map(a=>{
+  const practical=[];
+  if(guideShareOn(a,'schedule')&&(a.timeStart||a.timeEnd))practical.push('🕒 '+[a.timeStart,a.timeEnd].map(guidePlainText).filter(Boolean).join(' – '));
+  if(guideShareOn(a,'address')&&a.address)practical.push('📍 '+guidePlainText(a.address));
+  if(guideShareOn(a,'address')&&a.meetingAddress)practical.push('🤝 Rendez-vous : '+guidePlainText(a.meetingAddress));
+  if(guideShareOn(a,'site')&&a.openingHours)practical.push('Horaires : '+guidePlainText(a.openingHours));
+  if(guideShareOn(a,'route')&&a.walk)practical.push(transportIcon(guidePlainText(a.walkTransport))+' '+guidePlainText(a.walk));
+  if(guideShareOn(a,'site')&&a.phone)practical.push('☎ '+guidePlainText(a.phone));
+  if(guideShareOn(a,'attention')&&(a.attention||a.alertText))practical.push('⚠️ '+guidePlainText(a.alertText||a.attention));
+  if(guideShareOn(a,'parking')&&a.parking&&typeof a.parking==='object'&&a.parking.addresses)practical.push('🅿️ Stationnement : '+guidePlainText(a.parking.addresses));
+  return '<article class="activity surprise-lock guide-surprise-placeholder"><div class="secret">✦</div><h3>Une expérience spéciale</h3><p>La surprise sera dévoilée automatiquement 10 minutes avant le moment prévu.</p>'+(practical.length?'<div class="editorial-practical surprise-practical">'+practical.map(v=>'<div><strong>'+escapeHtml(v)+'</strong></div>').join('')+'</div>':'')+'</article>';
+ }).join('');
+ return '<section class="guide-carnet-activities">'+cards+lockedHtml+'</section>';
 }
 function renderRealFirstDay(day){
  const allActivities=(Array.isArray(day.activities)?day.activities:[]).filter(a=>a&&typeof a==='object');
