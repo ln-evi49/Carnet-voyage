@@ -6490,3 +6490,11 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
  stroke:none!important;
 }
 </style>
+
+<style id="family-hide-suitcase-tab">
+/* Le style display:flex des onglets ne doit jamais annuler hidden pour le profil Famille. */
+html body[data-guide-profile="family"] nav.bottom-tabs #tab-suitcase,
+html body[data-guide-profile="family"] #tab-suitcase[hidden]{
+ display:none!important;
+}
+</style>
