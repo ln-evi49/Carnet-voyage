@@ -1712,7 +1712,7 @@ html[data-color-mode="dark"] .activity-controls-row .sec-toolbar button{backgrou
                   </select>
                 </div>
                 <div id="priceConversionPreview" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
-                <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field"><label>Devise des frais annexes</label><select id="fFeeCurrency" onchange="updateFeeCurrencyConversion()"><option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option></select><div id="feeCurrencyPreview" style="font-size:12px;color:var(--muted);margin-top:5px;">Frais en euros.</div></div><div class="field-row"><div class="field"><label>🅿️ Parking</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /></div><div class="field"><label>🧭 Guide</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /></div><div class="field"><label>Montant</label><input id="fFeeOther" inputmode="decimal" placeholder="0" /></div></div></div></div>
+                <div class="modal-box" style="margin-top:10px;"><label class="checkbox-line" style="margin-top:0;"><input type="checkbox" id="fPriceTotal" checked onchange="togglePriceTotalFields()" /><span>Calculer le total (prix par personne × participants)</span></label><div id="priceTotalFields" style="margin-top:8px;"><div class="field"><label>Participants pour cette activité (vide = nombre du voyage)</label><input id="fPriceParticipants" type="number" min="1" step="1" placeholder="3" /></div><div class="field-row"><div class="field"><label>🅿️ Parking</label><input id="fFeeParking" inputmode="decimal" placeholder="0" /><select id="fFeeParkingCurrency" onchange="updateFeeCurrencyConversion('parking')"><option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option></select></div><div class="field"><label>🧭 Guide</label><input id="fFeeGuide" inputmode="decimal" placeholder="0" /><select id="fFeeGuideCurrency" onchange="updateFeeCurrencyConversion('guide')"><option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option></select></div></div><div class="field-row"><div class="field"><label>Autre frais – intitulé</label><input id="fFeeOtherLabel" placeholder="Ex. chauffeur, péage…" /><input id="fFeeOther" inputmode="decimal" placeholder="Montant" /><select id="fFeeOtherCurrency" onchange="updateFeeCurrencyConversion('other')"><option value="EUR">EUR €</option><option value="IDR">IDR Rp</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="JPY">JPY ¥</option><option value="AUD">AUD $</option><option value="SGD">SGD $</option><option value="THB">THB ฿</option><option value="MYR">MYR RM</option><option value="CAD">CAD $</option><option value="CHF">CHF</option><option value="CNY">CNY ¥</option><option value="KRW">KRW ₩</option><option value="INR">INR ₹</option><option value="PHP">PHP ₱</option></select></div></div></div></div>
                 <textarea id="fPriceInfo" style="margin-top:8px;min-height:56px;" placeholder="Infos sur le tarif (ex. visite en anglais, gratuit - de 12 ans, supplément audioguide...)"></textarea>
                 <div class="field" style="margin-top:8px;">
                   <label>Carte / banque utilisée (plusieurs choix possibles)</label>
@@ -2263,14 +2263,14 @@ function parsePriceRange(str){
   if(nums.length===1) return {min:nums[0]*multiplier, max:nums[0]*multiplier};
   return {min:nums[0]*multiplier, max:nums[1]*multiplier};
 }
-async function updateFeeCurrencyConversion(){
- const currencyEl=document.getElementById('fFeeCurrency'),preview=document.getElementById('feeCurrencyPreview');
- if(!currencyEl||!preview)return;
+async function updateFeeCurrencyConversion(kind){
+ const id={parking:'fFeeParkingCurrency',guide:'fFeeGuideCurrency',other:'fFeeOtherCurrency'}[kind];
+ const currencyEl=document.getElementById(id);if(!currencyEl||!feeRates[kind])return;
  const currency=currencyEl.value||'EUR';
- if(currency==='EUR'){currentFeeRate=1;currentFeeRateDate=new Date().toISOString().slice(0,10);preview.textContent='Frais en euros.';return;}
- currentFeeRate=0;currentFeeRateDate='';preview.textContent='Récupération du taux de change…';
- try{const result=await getPriceRate(currency);if(currencyEl.value!==currency)return;currentFeeRate=result.rate;currentFeeRateDate=result.date;preview.textContent='Conversion pour le total : taux du '+result.date;}
- catch(e){currentFeeRate=0;currentFeeRateDate='';preview.textContent='Conversion indisponible : vérifie ta connexion avant d’enregistrer les frais.';}
+ if(currency==='EUR'){feeRates[kind]={rate:1,date:new Date().toISOString().slice(0,10)};return;}
+ feeRates[kind]={rate:0,date:''};
+ try{const result=await getPriceRate(currency);if(currencyEl.value!==currency)return;feeRates[kind]={rate:result.rate,date:result.date};}
+ catch(e){feeRates[kind]={rate:0,date:''};}
 }
 function parseActivityPrice(a){
   let base;
@@ -2278,8 +2278,7 @@ function parseActivityPrice(a){
   else if(Number.isFinite(Number(a.priceEURMin)) && Number.isFinite(Number(a.priceEURMax)) && a.priceEURMin !== '' && a.priceEURMax !== '') base = {min:Number(a.priceEURMin),max:Number(a.priceEURMax)};
   else base = {min:0,max:0};
   if(a.priceType === 'personne' && a.priceTotal !== false){const n=Math.max(1,Number(a.priceParticipants)||Number(state.travelers)||3);base={min:base.min*n,max:base.max*n};}
-  const feeRate=(a.feeCurrency||'EUR')==='EUR'?1:(Number(a.feeRate)||0);
-  const extras=feeRate>0?[a.feeParking,a.feeGuide,a.feeOther].reduce((sum,v)=>sum+(parseFloat(String(v||'').replace(',','.'))||0),0)*feeRate:0;
+  const extras=[['feeParking','feeParkingCurrency','feeParkingRate'],['feeGuide','feeGuideCurrency','feeGuideRate'],['feeOther','feeOtherCurrency','feeOtherRate']].reduce((sum,[amount,currency,rate])=>{const r=(a[currency]||'EUR')==='EUR'?1:Number(a[rate])||0;return sum+(r>0?(parseFloat(String(a[amount]||'').replace(',','.'))||0)*r:0);},0);
   return {min:base.min+extras,max:base.max+extras};
 }
 function formatEuros(n){
@@ -2633,8 +2632,7 @@ let pickedWalkLegs = [{transport:'voiture', text:''}];
 let pickedCashbackManual = false;
 let currentPriceRate = 1;
 let currentPriceRateDate = '';
-let currentFeeRate = 1;
-let currentFeeRateDate = '';
+let feeRates = {parking:{rate:1,date:''},guide:{rate:1,date:''},other:{rate:1,date:''}};
 async function getPriceRate(currency){
   if(currency === 'EUR') return {rate:1,date:new Date().toISOString().slice(0,10)};
   const cacheKey = 'carnet-fx-'+currency;
@@ -5724,7 +5722,7 @@ function openNewActivityModal(dayId){
    'fParkingType','fParkingPrice','fParkingAddresses'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   ['fCardFortuneo','fCardBourso','fCardOther'].forEach(id=>document.getElementById(id).checked=false);
   document.getElementById('fPriceCurrency').value='EUR';
-  document.getElementById('fFeeCurrency').value='EUR';currentFeeRate=1;currentFeeRateDate=new Date().toISOString().slice(0,10);document.getElementById('feeCurrencyPreview').textContent='Frais en euros.';
+  ['Parking','Guide','Other'].forEach(x=>document.getElementById('fFee'+x+'Currency').value='EUR');feeRates={parking:{rate:1,date:''},guide:{rate:1,date:''},other:{rate:1,date:''}};
   document.getElementById('fPriceTotal').checked=true;
   ['fPriceParticipants','fFeeParking','fFeeGuide','fFeeOtherLabel','fFeeOther'].forEach(id=>document.getElementById(id).value=''); togglePriceTotalFields();
   currentPriceRate=1; currentPriceRateDate=new Date().toISOString().slice(0,10);
@@ -5797,8 +5795,8 @@ function openEditActivityModal(dayId, activityId){
   document.getElementById('fPriceParticipants').value = a.priceParticipants||'';
   document.getElementById('fFeeParking').value = a.feeParking||''; document.getElementById('fFeeGuide').value = a.feeGuide||'';
   document.getElementById('fFeeOtherLabel').value = a.feeOtherLabel||''; document.getElementById('fFeeOther').value = a.feeOther||'';
-  document.getElementById('fFeeCurrency').value=a.feeCurrency||'EUR';currentFeeRate=(a.feeCurrency||'EUR')==='EUR'?1:Number(a.feeRate)||0;currentFeeRateDate=a.feeRateDate||'';
-  updateFeeCurrencyConversion();
+  const feeFields=[['Parking','parking'],['Guide','guide'],['Other','other']];
+  feeFields.forEach(([label,key])=>{const cur=a['fee'+label+'Currency']||'EUR';document.getElementById('fFee'+label+'Currency').value=cur;feeRates[key]={rate:cur==='EUR'?1:Number(a['fee'+label+'Rate'])||0,date:a['fee'+label+'RateDate']||''};if(cur!=='EUR')updateFeeCurrencyConversion(key);});
   togglePriceTotalFields();
   document.getElementById('fLastEntryTime').value = a.lastEntryTime||'';
   document.getElementById('fPriceInfo').value = a.priceInfo||'';
@@ -5950,9 +5948,8 @@ function saveActivity(){
   if(currency!=='EUR' && document.getElementById('fPrice').value.trim() && !(currentPriceRate>0)){
     alert('Le taux de change du tarif principal n’est pas disponible. Réessayez avant d’enregistrer.');return;
   }
-  const feeCurrency=document.getElementById('fFeeCurrency').value||'EUR';
-  const hasFees=['fFeeParking','fFeeGuide','fFeeOther'].some(id=>document.getElementById(id).value.trim()!=='');
-  if(feeCurrency!=='EUR'&&hasFees&&!(currentFeeRate>0)){alert('Le taux de change des frais annexes n’est pas disponible. Réessayez avant d’enregistrer.');return;}
+  const feeKinds=[['parking','fFeeParking','fFeeParkingCurrency'],['guide','fFeeGuide','fFeeGuideCurrency'],['other','fFeeOther','fFeeOtherCurrency']];
+  for(const [kind,amountId,currencyId] of feeKinds){const cur=document.getElementById(currencyId).value||'EUR';if(cur!=='EUR'&&document.getElementById(amountId).value.trim()&&!(feeRates[kind].rate>0)){await updateFeeCurrencyConversion(kind);if(!(feeRates[kind].rate>0)){alert('Taux de change indisponible pour '+kind+'. Réessaie avant d’enregistrer.');return;}}}
   syncRichEditorsToSources();
   const d = state.days.find(x=>x.id===editingActivity.dayId);
   const existingActivity = editingActivity.activityId ? d.activities.find(x=>x.id===editingActivity.activityId) : null;
@@ -5979,9 +5976,9 @@ function saveActivity(){
     priceEURMax: parsePriceRange(document.getElementById('fPrice').value).max*currentPriceRate,
     priceTotal: document.getElementById('fPriceTotal').checked,
     priceParticipants: document.getElementById('fPriceParticipants').value.trim(),
-    feeCurrency, feeRate:feeCurrency==='EUR'?1:currentFeeRate, feeRateDate:currentFeeRateDate,
-    feeParking: document.getElementById('fFeeParking').value.trim(), feeGuide: document.getElementById('fFeeGuide').value.trim(),
-    feeOtherLabel: document.getElementById('fFeeOtherLabel').value.trim(), feeOther: document.getElementById('fFeeOther').value.trim(),
+    feeParking: document.getElementById('fFeeParking').value.trim(),feeParkingCurrency:document.getElementById('fFeeParkingCurrency').value,feeParkingRate:feeRates.parking.rate,feeParkingRateDate:feeRates.parking.date,
+    feeGuide: document.getElementById('fFeeGuide').value.trim(),feeGuideCurrency:document.getElementById('fFeeGuideCurrency').value,feeGuideRate:feeRates.guide.rate,feeGuideRateDate:feeRates.guide.date,
+    feeOtherLabel: document.getElementById('fFeeOtherLabel').value.trim(),feeOther: document.getElementById('fFeeOther').value.trim(),feeOtherCurrency:document.getElementById('fFeeOtherCurrency').value,feeOtherRate:feeRates.other.rate,feeOtherRateDate:feeRates.other.date,
     priceType: document.getElementById('fPriceType').value,
     lastEntryTime: document.getElementById('fLastEntryTime').value.trim(),
     priceInfo: document.getElementById('fPriceInfo').value.trim(),
