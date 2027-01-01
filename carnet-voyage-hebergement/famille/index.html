@@ -3051,13 +3051,27 @@ body[data-view="journee"] #journee-page{
 </style>
 
 <style id="guide-tab-back-style">
-/* Bouton de retour visible uniquement dans les onglets intérieurs du guide. */
-#guide-tab-back{display:none;position:fixed;top:calc(68px + env(safe-area-inset-top));right:12px;z-index:1450;border:1px solid var(--border,#d8dce5);border-radius:999px;padding:8px 13px;background:var(--card,#fff);color:var(--text,#263246);font:600 13px/1.2 inherit;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer}
+/* Bouton de retour en haut à droite, sans recouvrir le titre Itinéraire. */
+#guide-tab-back{
+ display:none;position:fixed;top:calc(68px + env(safe-area-inset-top));right:12px;left:auto;
+ z-index:1450;border:1px solid #d8dce5;border-radius:999px;padding:8px 13px;
+ background:#fff;color:#263246;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;
+ box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer
+}
 body[data-view="programme"] #guide-tab-back,
 body[data-view="dayfi"] #guide-tab-back,
 body[data-view="settings"] #guide-tab-back{display:block}
-/* Contraste garanti en mode sombre : bouton et libellé bien lisibles. */
-:root[data-theme="dark"] #guide-tab-back{background:#30283b!important;color:#fff!important;border-color:#81728f!important;box-shadow:0 2px 12px rgba(0,0,0,.4)!important}
+/* En thème sombre, le libellé reste explicitement clair et contrasté. */
+:root[data-theme="dark"] #guide-tab-back,
+:root[data-theme="system"] #guide-tab-back{
+ background:#30283b!important;color:#fff!important;border-color:#81728f!important;
+ box-shadow:0 2px 12px rgba(0,0,0,.4)!important
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #guide-tab-back{
+  background:#30283b!important;color:#fff!important;border-color:#81728f!important
+ }
+}
 </style>
 <style id="family-bottom-tabs-centered">
 /* Guide Famille : trois onglets regroupés et centrés après le retrait de Valise. */
