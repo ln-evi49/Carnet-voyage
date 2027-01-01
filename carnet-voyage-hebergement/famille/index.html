@@ -3657,7 +3657,7 @@ function renderProgrammePage(){
  const today=programmeReferenceDate();today.setHours(0,0,0,0);
  const upcoming=selected.filter(x=>{const d=parseDate(x.day.date);return !d||d>=today;});
  const past=selected.filter(x=>{const d=parseDate(x.day.date);return d&&d<today;});
- const dayButton=x=>'<button type="button" class="programme-zone-day'+(x.index===activeDay?' active':'')+(canOpen(x.index)?'':' locked')+'" data-programme-day="'+x.index+'"><span class="programme-zone-day-number">J'+(x.index+1)+'</span><span class="programme-zone-day-copy"><strong>'+esc(x.day.title||'Journée '+(x.index+1))+'</strong><small>'+esc(formatDayDate(x.day.date))+'</small></span><span class="programme-zone-day-arrow">'+(canOpen(x.index)?'›':'🔒')+'</span></button>';
+ const dayButton=x=>'<button type="button" class="programme-zone-day'+(x.index===activeDay?' active':'')+(canOpen(x.index)?'':' locked')+'" data-programme-day="'+x.index+'" style="--day-accent:'+carnetDayColor(x.day,x.index)+'"><span class="programme-zone-day-number">J'+(x.index+1)+'</span><span class="programme-zone-day-copy"><strong>'+esc(x.day.title||'Journée '+(x.index+1))+'</strong><small>'+esc(formatDayDate(x.day.date))+'</small></span><span class="programme-zone-day-arrow">'+(canOpen(x.index)?'›':'🔒')+'</span></button>';
  const stops=selected.map(x=>{
   const activities=Array.isArray(x.day.activities)?x.day.activities:[];
   const activity=activities.find(a=>a&&guideShareOn(a,'address')&&(a.meetingAddress||a.address));
