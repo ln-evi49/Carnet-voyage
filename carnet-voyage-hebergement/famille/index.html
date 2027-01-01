@@ -3645,31 +3645,35 @@ document.getElementById('tripy-replay-welcome').addEventListener('click',()=>{op
 document.getElementById('tripy-floating-button').addEventListener('click',()=>{let saved='';try{saved=localStorage.getItem(TRIPY_NAME_KEY)||'';}catch(e){}tripyDisplayName=profile==='helene'?'Hélène':profile==='david'?'David':saved;openTripyWelcome(true);});
 function programmeReferenceDate(){try{const saved=localStorage.getItem(PROGRAMME_SIM_KEY);if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){const parts=saved.split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2]);}}catch(e){}const d=new Date();d.setHours(0,0,0,0);return d;}
 function setupProgrammeDateSimulation(){const panel=document.getElementById('programme-date-simulator');if(!panel)return;if(profile!=='helene'){panel.hidden=true;return;}panel.hidden=false;const input=document.getElementById('programme-sim-date'),reset=document.getElementById('programme-sim-reset'),status=document.getElementById('programme-sim-status');let saved='';try{saved=localStorage.getItem(PROGRAMME_SIM_KEY)||'';}catch(e){}if(input)input.value=saved;if(status)status.textContent=saved?'Simulation active : '+saved+'.':'Affichage basé sur la date réelle.';if(input)input.addEventListener('change',()=>{try{if(input.value)localStorage.setItem(PROGRAMME_SIM_KEY,input.value);else localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(status)status.textContent=input.value?'Simulation active : '+input.value+'.':'Affichage basé sur la date réelle.';renderProgrammePage();});if(reset)reset.addEventListener('click',()=>{try{localStorage.removeItem(PROGRAMME_SIM_KEY);}catch(e){}if(input)input.value='';if(status)status.textContent='Affichage basé sur la date réelle.';renderProgrammePage();});}
+let activeProgrammeRegion='';
 function renderProgrammePage(){
-  if(!programmePageList||!trip||!Array.isArray(trip.days))return;
-  // Reconstruire la liste source avant de la recopier : le Programme ne dépend plus
-  // d'un rendu antérieur du tiroir de navigation masqué.
-  renderQuickNav();
-  const source=document.getElementById('quicknav-list');
-  if(source&&source.children.length){programmePageList.innerHTML=source.innerHTML;}
-  else{programmePageList.innerHTML='';}
-  // Les journées passées restent accessibles, mais sont regroupées en bas pour mettre en avant aujourd'hui.
-  const today=programmeReferenceDate();today.setHours(0,0,0,0);
-  const pastButtons=[];
-  programmePageList.querySelectorAll('[data-quick-day]').forEach(button=>{
-   const index=Number(button.dataset.quickDay),day=trip.days[index],date=parseDate(day&&day.date);
-   if(date){date.setHours(0,0,0,0);if(date.getTime()===today.getTime())button.classList.add('today');if(date<today){pastButtons.push(button);button.remove();}}
-  });
-  programmePageList.querySelectorAll('.quicknav-region').forEach(section=>{if(!section.querySelector('[data-quick-day]'))section.remove();});
-  if(pastButtons.length){
-   const pastSection=document.createElement('section');pastSection.className='quicknav-region programme-past-section';
-   const heading=document.createElement('h3');heading.className='quicknav-region-title';heading.textContent='Journées précédentes';
-   const pastList=document.createElement('div');pastList.className='programme-past-list';
-   pastButtons.forEach(button=>{button.classList.add('past');pastList.appendChild(button);});
-   pastSection.append(heading,pastList);programmePageList.appendChild(pastSection);
-  }
-  
+ if(!programmePageList||!trip||!Array.isArray(trip.days))return;
+ const groups=new Map();
+ trip.days.forEach((day,index)=>{const region=guideRegionForDay(day)||'other';if(!groups.has(region))groups.set(region,[]);groups.get(region).push({day,index});});
+ const regions=[...groups.keys()];
+ if(!regions.length){programmePageList.innerHTML='<p class="muted">Aucune journée n’est encore enregistrée.</p>';return;}
+ if(!regions.includes(activeProgrammeRegion))activeProgrammeRegion=regions[0];
+ const selected=groups.get(activeProgrammeRegion)||[];
+ const today=programmeReferenceDate();today.setHours(0,0,0,0);
+ const upcoming=selected.filter(x=>{const d=parseDate(x.day.date);return !d||d>=today;});
+ const past=selected.filter(x=>{const d=parseDate(x.day.date);return d&&d<today;});
+ const dayButton=x=>'<button type="button" class="programme-zone-day'+(x.index===activeDay?' active':'')+(canOpen(x.index)?'':' locked')+'" data-programme-day="'+x.index+'"><span class="programme-zone-day-number">J'+(x.index+1)+'</span><span class="programme-zone-day-copy"><strong>'+esc(x.day.title||'Journée '+(x.index+1))+'</strong><small>'+esc(formatDayDate(x.day.date))+'</small></span><span class="programme-zone-day-arrow">'+(canOpen(x.index)?'›':'🔒')+'</span></button>';
+ const stops=selected.map(x=>{
+  const activities=Array.isArray(x.day.activities)?x.day.activities:[];
+  const activity=activities.find(a=>a&&guideShareOn(a,'address')&&(a.meetingAddress||a.address));
+  const address=(guideShareOn(x.day,'address')?x.day.morningAddress:'')||(activity&&(activity.meetingAddress||activity.address));
+  if(!address)return null;
+  return {address,label:'Jour '+(x.index+1)+' · '+(x.day.title||activity&&activity.title||'Étape'),dayIndex:x.index,date:x.day.date||'',timeStart:'00:00',timeEnd:'23:59'};
+ }).filter(Boolean);
+ if(!stops.length&&selected.length){
+  const fallback={'java-yogyakarta':'Yogyakarta, Java, Indonesia','java-bromo':'Mount Bromo, East Java, Indonesia','java-ijen':'Kawah Ijen, Banyuwangi, East Java, Indonesia',ubud:'Ubud, Bali, Indonesia',penida:'Nusa Penida, Bali, Indonesia',gili:'Gili Trawangan, Indonesia',bali:'Denpasar, Bali, Indonesia'};
+  if(fallback[activeProgrammeRegion])stops.push({address:fallback[activeProgrammeRegion],label:regionLabel(activeProgrammeRegion)+' · repère de zone',dayIndex:selected[0].index,date:selected[0].day.date||'',timeStart:'00:00',timeEnd:'23:59'});
  }
+ programmePageList.innerHTML='<nav class="programme-region-tabs" aria-label="Zones géographiques">'+regions.map(id=>'<button type="button" class="programme-region-tab'+(id===activeProgrammeRegion?' active':'')+'" data-programme-region="'+esc(id)+'">'+esc(regionLabel(id))+'</button>').join('')+'</nav><section class="programme-zone-map"><div class="programme-zone-map-heading"><div><strong>'+esc(regionLabel(activeProgrammeRegion))+'</strong><small>Les grands spots de cette zone</small></div><span>CARTE ILLUSTRÉE</span></div><div id="programme-region-map" class="guide-map programme-region-map" role="group" aria-label="Carte illustrée des grands spots de la zone"></div><p class="guide-map-status" id="programme-region-map-status">'+(stops.length?'Préparation de la carte…':'Ajoute les adresses des étapes dans LabTrip pour les positionner.')+'</p><div class="programme-zone-day-heading">Les journées de cette zone</div><div class="programme-zone-days">'+upcoming.map(dayButton).join('')+'</div>'+(past.length?'<details class="programme-zone-past"><summary>Journées précédentes ('+past.length+')</summary><div class="programme-zone-days">'+past.map(dayButton).join('')+'</div></details>':'')+'</section>';
+ programmePageList.querySelectorAll('[data-programme-region]').forEach(button=>button.addEventListener('click',()=>{activeProgrammeRegion=button.dataset.programmeRegion;renderProgrammePage();}));
+ programmePageList.querySelectorAll('[data-programme-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.programmeDay);if(Number.isInteger(index)){renderDay(index);setActiveTab('journee');}}));
+ if(stops.length)renderGuideMap('programme-region-map',stops,'illustrated',regionLabel(activeProgrammeRegion),stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex)){renderDay(stop.dayIndex);setActiveTab('journee');}});
+}
  function setActiveTab(name){
   if(currentView==='settings'&&name!=='settings')cancelGuideAppearanceDraft();
   if(name==='settings'&&currentView!=='settings')beginGuideAppearanceDraft();
@@ -4956,7 +4960,7 @@ function renderNextDepartureBlock(day){
 
 function daySummary(d){return [d.departure?'Départ '+plainCarnetText(d.departure):'',d.region?regionLabel(guideRegionForDay(d)):''].filter(Boolean).join(' · ')||'Programme de la journée';}
 
-let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0,globalDayMarkers={},dayMapMarkerEntries=[],dayMapScheduleStops=[],regionMapMarkerEntries=[],regionMapScheduleStops=[];
+let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,programmeRegionMapInstance=null,leafletPromise=null,geoLastRequest=0,globalDayMarkers={},dayMapMarkerEntries=[],dayMapScheduleStops=[],regionMapMarkerEntries=[],regionMapScheduleStops=[],programmeRegionMapMarkerEntries=[],programmeRegionMapScheduleStops=[];
 const geoCacheKey='familyGuideGeoCacheV1';
 function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
@@ -5063,7 +5067,7 @@ function guideMapActiveStop(stops){
 function refreshDayMapActiveMarker(){
  const update=(entries,stops)=>{const active=guideMapActiveStop(stops);entries.forEach(entry=>{const node=entry.marker.getElement()&&entry.marker.getElement().querySelector('.guide-map-marker');if(node)node.classList.toggle('is-active',entry.stop===active);});};
  if(dayMapInstance)update(dayMapMarkerEntries,dayMapScheduleStops);
- if(regionMapInstance)update(regionMapMarkerEntries,regionMapScheduleStops);
+ if(regionMapInstance)update(regionMapMarkerEntries,regionMapScheduleStops);\n if(programmeRegionMapInstance)update(programmeRegionMapMarkerEntries,programmeRegionMapScheduleStops);
 }
 if(!window.__guideDayMapPulseTimer)window.__guideDayMapPulseTimer=setInterval(refreshDayMapActiveMarker,60000);
 async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
@@ -5071,12 +5075,12 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
  try{
   const L=await loadLeaflet();const map=makeGuideMap(containerId,mode);if(!map)return;
   if(containerId==='global-map'&&globalMapInstance){globalMapInstance.remove();globalMapInstance=map;}
-  if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}
+  if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}\n  if(containerId==='programme-region-map'&&programmeRegionMapInstance){programmeRegionMapInstance.remove();programmeRegionMapInstance=map;}
   if(containerId==='day-map'&&dayMapInstance){dayMapInstance.remove();dayMapInstance=map;}
-  if(containerId==='global-map')globalMapInstance=map;if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;
+  if(containerId==='global-map')globalMapInstance=map;if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;if(containerId==='programme-region-map')programmeRegionMapInstance=map;
   const points=[];
   if(containerId==='global-map')globalDayMarkers={};\n  if(containerId==='day-map'){dayMapMarkerEntries=[];dayMapScheduleStops=stops;}
-  if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}
+  if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}\n  if(containerId==='programme-region-map'){programmeRegionMapMarkerEntries=[];programmeRegionMapScheduleStops=stops;}
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
    if(point)points.push({...point,stop,number:i+1});
@@ -5086,7 +5090,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   const latlngs=points.map(p=>[p.lat,p.lng]);
   if(points.length>1)window.L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
   points.forEach(p=>{
-   const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);\n   if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});\n   if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
+   const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map'||containerId==='programme-region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);\n   if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});\n   if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});\n   if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
    marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
    if(containerId==='global-map'&&Number.isInteger(p.stop.dayIndex))globalDayMarkers[p.stop.dayIndex]=marker;
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
@@ -6507,6 +6511,33 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
 .stage-card.selected .stage-number{background:#cbb9df!important;color:#433650!important}
 :root[data-theme="dark"] .stage-card{background:#292331!important;border-color:#51465f!important;color:#f4eef9!important}
 :root[data-theme="dark"] .stage-card.selected{background:#40334d!important;border-color:#b8a0d2!important;color:#fff!important}
+</style>
+<style id="programme-region-map-tabs">
+.programme-region-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;margin-bottom:12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.programme-region-tab{flex:0 0 auto;padding:9px 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:700 .78rem system-ui,sans-serif;white-space:nowrap;scroll-snap-align:start}
+.programme-region-tab.active{background:color-mix(in srgb,var(--lav) 28%,var(--card));border-color:var(--lav-dark);box-shadow:inset 0 0 0 1px var(--lav-dark)}
+.programme-zone-map{padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.programme-zone-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.programme-zone-map-heading strong{display:block;font-size:1rem;color:var(--ink)}
+.programme-zone-map-heading small{display:block;margin-top:3px;color:var(--muted);font-size:.75rem}
+.programme-zone-map-heading>span{font-size:.62rem;font-weight:850;letter-spacing:.04em;color:var(--lav-dark);background:color-mix(in srgb,var(--lav) 25%,var(--card));padding:6px 8px;border-radius:99px;white-space:nowrap}
+.programme-region-map{height:clamp(280px,62vw,390px);margin-bottom:8px}
+.programme-zone-day-heading{margin:15px 2px 8px;font-size:.84rem;font-weight:850;color:var(--ink)}
+.programme-zone-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.programme-zone-day{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:left}
+.programme-zone-day-number{flex:none;padding:6px 7px;border-radius:9px;background:color-mix(in srgb,var(--lav) 30%,var(--card));font-size:.68rem;font-weight:900;color:var(--lav-dark)}
+.programme-zone-day-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.programme-zone-day-copy strong{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.programme-zone-day-copy small{font-size:.65rem;color:var(--muted)}
+.programme-zone-day-arrow{margin-left:auto;font-size:1.1rem}
+.programme-zone-day.active{border:2px solid var(--lav-dark);background:color-mix(in srgb,var(--lav) 18%,var(--card))}
+.programme-zone-day.locked{opacity:.6}
+.programme-zone-past{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.programme-zone-past summary{font-size:.78rem;color:var(--muted);font-weight:800;cursor:pointer;margin-bottom:8px}
+:root[data-theme="dark"] .programme-zone-day{background:#292331;border-color:#51465f;color:#f4eef9}
+:root[data-theme="dark"] .programme-region-tab{background:#292331;border-color:#51465f;color:#f4eef9}
+:root[data-theme="dark"] .programme-region-tab.active{background:#40334d;border-color:#b8a0d2}
+@media(max-width:390px){.programme-zone-days{grid-template-columns:1fr}}
 </style>
 </body></html>
 
