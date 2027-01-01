@@ -4650,9 +4650,10 @@ function renderGuideCopiedActivity(dayId, dayColor, a, idx, total, prevTitle, da
       priceSummary += ` · Total estimé : ${formatBudget(pr)}`;
       if(a.priceType === 'personne') priceSummary += ` pour ${n} participant${n>1?'s':''}`;
       const extras=[];
-      if(Number(a.feeParking)) extras.push('parking');
-      if(Number(a.feeGuide)) extras.push('guide');
-      if(a.feeOtherLabel && Number(a.feeOther)) extras.push(escapeHtml(guidePlainText(a.feeOtherLabel)));
+      const feeCur=escapeHtml(a.feeCurrency||'EUR');
+      if(Number(a.feeParking)) extras.push('parking : '+escapeHtml(guidePlainText(a.feeParking))+' '+feeCur);
+      if(Number(a.feeGuide)) extras.push('guide : '+escapeHtml(guidePlainText(a.feeGuide))+' '+feeCur);
+      if(a.feeOtherLabel && Number(a.feeOther)) extras.push(escapeHtml(guidePlainText(a.feeOtherLabel))+ ' : '+escapeHtml(guidePlainText(a.feeOther))+' '+feeCur);
       if(extras.length) priceSummary += ' (dont '+extras.join(', ')+')';
     }
     sumParts.push(priceSummary);
