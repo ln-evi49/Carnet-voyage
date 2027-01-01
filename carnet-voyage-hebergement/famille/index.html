@@ -5075,7 +5075,8 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(containerId==='day-map'&&dayMapInstance){dayMapInstance.remove();dayMapInstance=map;}
   if(containerId==='global-map')globalMapInstance=map;if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;
   const points=[];
-  if(containerId==='global-map')globalDayMarkers={};\n  if(containerId==='day-map'){dayMapMarkerEntries=[];dayMapScheduleStops=stops;}\n  if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}
+  if(containerId==='global-map')globalDayMarkers={};\n  if(containerId==='day-map'){dayMapMarkerEntries=[];dayMapScheduleStops=stops;}
+  if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
    if(point)points.push({...point,stop,number:i+1});
