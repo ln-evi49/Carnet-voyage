@@ -6394,6 +6394,33 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
  :root[data-theme="system"] .region-day-link>span:first-child{background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 26%,#211c29)!important;color:var(--day-accent)!important}
 }
 </style>
+
+<style id="day-coloured-fold-triangles">
+/* Les deux types de triangles de pliage reprennent la couleur de la journée. */
+#journee-page-content .guide-carnet-activities .sec-head .sec-chev{
+ color:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+ -webkit-text-fill-color:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+}
+#journee-page-content .guide-carnet-activities .sec-head .sec-chev svg path{
+ fill:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;stroke:none!important;
+}
+#journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button{
+ color:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+ -webkit-text-fill-color:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+ border-color:color-mix(in srgb,var(--day-title-color,var(--cat-color,var(--ink-soft))) 65%,transparent)!important;
+ background:color-mix(in srgb,var(--day-title-color,var(--cat-color,var(--ink-soft))) 12%,var(--card,#fff))!important;
+}
+#journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg,
+#journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg path{
+ color:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+ fill:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+ stroke:none!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button{
+ background:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 17%,#211c29)!important;
+ border-color:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 65%,#51465f)!important;
+}
+</style>
 </body></html>
 
 <style id="guide-chevron-square-root-fix">
