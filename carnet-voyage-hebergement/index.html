@@ -3785,7 +3785,7 @@ function render(){
       +'<button class="backup-btn" id="saveRegionInfoBtn" onclick="saveRegionInfo()">Enregistrer les informations</button></div>'
       +'<div class="region-section-card"><div class="cover-section-title">🗓️ Les journées de cette zone</div></div>';
     const sections=regionPanel.querySelectorAll('.region-section-card');
-    const daysSection=sections[1];
+    const daysSection=sections[2];
     const list=document.createElement('div');list.className='region-day-list';const entries=groupedDays.get(region.id)||[];
     if(!entries.length){const empty=document.createElement('div');empty.className='cover-empty';empty.textContent='Aucune journée rattachée à cette zone pour le moment.';list.appendChild(empty);}
     entries.forEach(({day,index})=>{const dc=savedDayColor(day,index),b=document.createElement('button');b.type='button';b.className='region-day-button';b.style.setProperty('--day-color',dc);b.style.border='2px solid '+dc;b.style.boxShadow='0 1px 4px '+dc+'55';
