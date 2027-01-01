@@ -3987,14 +3987,7 @@ function downloadDayPdf(dayId, mode){
     +'<h2 class="pdf-section-title">Programme de la journée</h2>'+(activityMarkup.join('')||'<p>Aucune activité renseignée.</p>')
     +eveningMarkup
     +'<footer class="pdf-footer">'+(personal?'Document personnel · Contient les informations privées et les liens de billets. Les fichiers hébergés sur OneDrive ne sont pas intégrés au PDF et nécessitent une connexion.':'Version famille · Sans liens de billets ni informations de paiement.')+'</footer></main>
-<style id="compact-region-name-input">
-/* Champ de renommage d'une zone : une seule ligne, hauteur compacte. */
-#regionNameInput.region-info-field{
- min-height:0!important;height:44px!important;max-height:44px!important;
- padding:8px 10px!important;margin:2px 0!important;line-height:1.2!important;
- resize:none!important;box-sizing:border-box!important;
-}
-</style>
+
 </body></html>';
   printWindow.document.open();
   printWindow.document.write(documentHtml);
