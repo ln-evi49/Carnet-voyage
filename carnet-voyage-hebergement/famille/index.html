@@ -4954,7 +4954,7 @@ function renderNextDepartureBlock(day){
  return '<section class="story-copy next-departure-block"><div class="next-departure-heading"><span>Demain, départ à</span>'+(nextDepartureText?'<strong>'+renderCarnetText(day.nextDeparture)+'</strong>':'')+weward+'</div>'+(nextInfoText?'<div class="next-departure-info">'+renderCarnetText(day.nextInfo)+'</div>':'')+stepText+'</section>';
 }
 
-function daySummary(d){return [d.departure?'Départ '+plainCarnetText(d.departure):'',d.region?regionLabel(d.region):''].filter(Boolean).join(' · ')||'Programme de la journée';}
+function daySummary(d){return [d.departure?'Départ '+plainCarnetText(d.departure):'',d.region?regionLabel(guideRegionForDay(d)):''].filter(Boolean).join(' · ')||'Programme de la journée';}
 
 let globalMapInstance=null,regionMapInstance=null,dayMapInstance=null,leafletPromise=null,geoLastRequest=0,globalDayMarkers={},dayMapMarkerEntries=[],dayMapScheduleStops=[];
 const geoCacheKey='familyGuideGeoCacheV1';
