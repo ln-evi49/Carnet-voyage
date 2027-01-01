@@ -5175,7 +5175,7 @@ function getWeatherPoint(day){
  if(/ijen|licin|banyuwangi/.test(t))return {lat:-8.058,lon:114.242,label:'Kawah Ijen'};
  if(/bromo|probolinggo|cemoro|tengger/.test(t))return {lat:-7.9425,lon:112.953,label:'Bromo'};
  if(/malang/.test(t))return {lat:-7.9666,lon:112.6326,label:'Malang'};
- if(/ijen|banyuwangi|licin/.test(t))return WEATHER_POINTS['java-ijen'];\n if(/bromo|probolinggo|malang/.test(t))return WEATHER_POINTS['java-bromo'];\n if(/yogyakarta|jogja|borobudur|merapi|prambanan|goa pindul/.test(t))return WEATHER_POINTS['java-yogyakarta'];
+ if(/yogyakarta|jogja|borobudur|merapi|prambanan|goa pindul/.test(t))return WEATHER_POINTS['java-yogyakarta'];
  return WEATHER_POINTS[getDayRegion(day)]||WEATHER_POINTS.other;
 }
 async function getWeatherClimatology(day){
