@@ -2790,7 +2790,7 @@ function renderSideMenu(){
   const count=state.days.reduce((n,d)=>n+(d.activities||[]).filter(a=>a.alert).length,0);
   const alert=document.createElement('button');alert.className='side-menu-item'+(currentView==='alerts'?' current':'');alert.textContent='🔔 Alertes'+(count?' ('+count+')':'');alert.onclick=()=>{toggleSideMenu(false);goAlerts();};current.appendChild(alert);
   regions.innerHTML='';regions.className='side-menu-regions-grid';
-  REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='side-region-tile'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.setAttribute('aria-label',r.label);if(r.photo){const img=document.createElement('img');img.src=r.photo;img.alt='';img.loading='lazy';b.appendChild(img);}else{const placeholder=document.createElement('span');placeholder.className='side-region-placeholder';placeholder.textContent=r.icon;b.appendChild(placeholder);}const label=document.createElement('strong');label.textContent=r.label;b.appendChild(label);b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
+  REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='side-region-tile'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.setAttribute('aria-label',getRegionLabel(r.id));if(r.photo){const img=document.createElement('img');img.src=r.photo;img.alt='';img.loading='lazy';b.appendChild(img);}else{const placeholder=document.createElement('span');placeholder.className='side-region-placeholder';placeholder.textContent=r.icon;b.appendChild(placeholder);}const label=document.createElement('strong');label.textContent=getRegionLabel(r.id);b.appendChild(label);b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
 }
 function toggleSideMenu(open){
   const el=document.getElementById('sideMenuBackdrop');if(!el)return;
@@ -3459,6 +3459,22 @@ function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
     + '</div>';
 }
 const REGION_DEFS=[{id:'java',label:'Île de Java',icon:'🌋',photo:'https://upload.wikimedia.org/wikipedia/commons/b/bb/Mount_Bromo%2C_Java%2C_Indonesia.jpg',photoCredit:'Sara Marlowe · CC BY 2.0 · Wikimedia Commons'},{id:'ubud',label:'Ubud',icon:'🌿',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Rice_terraces%2C_Ubud%2C_Bali.jpg/1280px-Rice_terraces%2C_Ubud%2C_Bali.jpg',photoCredit:'Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons'},{id:'penida',label:'Nusa Penida',icon:'🏝️',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Nusapenida.jpg/960px-Nusapenida.jpg',photoCredit:'Laurencefauteux · CC BY-SA 4.0 · Wikimedia Commons'},{id:'gili',label:'Îles Gili',icon:'🐢',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/20160316145630_-_Gili_Air_beach%2C_West_side%2C_towards_Lombok_%2825736339441%29.jpg/960px-20160316145630_-_Gili_Air_beach%2C_West_side%2C_towards_Lombok_%2825736339441%29.jpg',photoCredit:'Felix Dance · CC BY 2.0 · Wikimedia Commons'},{id:'bali',label:'Bali',icon:'🌺',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Bali_-_Temple_gate.jpg/960px-Bali_-_Temple_gate.jpg',photoCredit:'P. Hughes · CC BY 4.0 · Wikimedia Commons'},{id:'other',label:'Autres étapes',icon:'📍'}];
+function getRegionLabel(id){
+ const def=REGION_DEFS.find(r=>r.id===id);
+ const custom=state&&state.regionNames&&typeof state.regionNames[id]==='string'?state.regionNames[id].trim():'';
+ return custom|| (def?def.label:'Zone');
+}
+function saveRegionName(){
+ if(!activeRegionId)return;
+ const input=document.getElementById('regionNameInput');
+ const name=String(input&&input.value||'').trim();
+ if(!name){alert('Le nom de la zone ne peut pas être vide.');return;}
+ if(name.length>60){alert('Le nom de la zone est limité à 60 caractères.');return;}
+ if(!state.regionNames||typeof state.regionNames!=='object')state.regionNames={};
+ state.regionNames[activeRegionId]=name;
+ saveState();
+ render();
+}
 function getDayRegion(day){
  if(!day||typeof day!=='object')return 'other';
  if(day.region && day.region!=='other' && REGION_DEFS.some(r=>r.id===day.region)) return day.region;
@@ -3696,7 +3712,7 @@ function render(){
   const topNav=document.createElement('div');topNav.className='day-nav-top';
   const homeBtn=document.createElement('button');homeBtn.className='day-nav-cover home-nav-btn';const homeIcon=document.createElement('span');homeIcon.className='home-nav-icon';homeIcon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z"/><path d="M9 21v-7h6v7"/></svg>';const homeLabel=document.createElement('span');homeLabel.textContent=currentView==='home'?'Accueil · sélectionné':'Accueil';homeBtn.append(homeIcon,homeLabel);homeBtn.onclick=goHome;topNav.appendChild(homeBtn);
   if(currentView==='region'||currentView==='alerts'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← Accueil';b.onclick=goHome;topNav.appendChild(b);}
-  else if(currentView==='day'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← '+(REGION_DEFS.find(x=>x.id===activeRegionId)||{label:'Zone'}).label;b.onclick=()=>goRegion(activeRegionId);topNav.appendChild(b);}
+  else if(currentView==='day'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← '+getRegionLabel(activeRegionId);b.onclick=()=>goRegion(activeRegionId);topNav.appendChild(b);}
   const addDayBtn=document.createElement('button');addDayBtn.className='add-day-btn';addDayBtn.textContent='+ Jour';addDayBtn.onclick=openNewDayModal;topNav.appendChild(addDayBtn);tabs.appendChild(topNav);
   const groupedDays=new Map(REGION_DEFS.map(r=>[r.id,[]]));
   state.days.forEach((day,index)=>groupedDays.get(getDayRegion(day)).push({day,index}));
@@ -3738,7 +3754,10 @@ function render(){
   if(region){
     const regionPanel=document.createElement('div');regionPanel.className='day-panel region-page'+(currentView==='region'?' active':'');
     const info=(state.regionInfo&&state.regionInfo[region.id])||{};
-    regionPanel.innerHTML='<div class="region-page-title'+(region.id==='java'?' region-page-title-java':'')+'">'+region.icon+' '+region.label+'</div>'
+    regionPanel.innerHTML='<div class="region-page-title'+(region.id==='java'?' region-page-title-java':'')+'">'+region.icon+' '+getRegionLabel(region.id)+'</div>'
+      +'<div class="region-section-card"><div class="cover-section-title">✏️ Nom de la zone</div>'
+      +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input id="regionNameInput" class="region-info-field" style="flex:1;min-width:180px;" maxlength="60" aria-label="Nom de la zone" value="'+escapeHtml(getRegionLabel(region.id))+'"><button class="backup-btn" type="button" onclick="saveRegionName()">Renommer</button></div>'
+      +'</div>'
       +'<div class="region-section-card"><div class="cover-section-title">🌏 Présentation de la zone</div>'
       +'<textarea id="regionDescription" class="region-info-field" placeholder="Ambiance, paysages, particularités, histoire…">'+escapeHtml(info.description||'')+'</textarea>'
       +'<button class="backup-btn" id="saveRegionInfoBtn" onclick="saveRegionInfo()">Enregistrer les informations</button></div>'
@@ -3954,7 +3973,7 @@ function downloadDayPdf(dayId, mode){
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
   const documentHtml='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(fileTitle)+'</title><style>'+css+'\\n'+extraCss+'\\nhtml,body{width:80mm!important;min-width:80mm!important;max-width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}.pdf-page{width:80mm!important;max-width:80mm!important;min-width:80mm!important;padding:5mm!important;margin:0!important;box-sizing:border-box!important}*{box-sizing:border-box}</style><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js"><\/script><script src="https://cdn.jsdelivr.net/npm/html-to-pdfmake@2.5.36/browser.js"><\/script></head><body><div id="pdf-status" style="font:14px Arial;padding:12px">Préparation du PDF au format téléphone…</div><main class="pdf-page" style="display:none">'
-    +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?region.label:'')+'</div></header>'
+    +'<header class="pdf-heading"><div class="pdf-trip">'+tripName+'</div><div class="pdf-date">'+escapeHtml(day.date?formatDate(day.date):'Date à définir')+'</div><h1 class="pdf-title">'+escapeHtml(day.title||'Jour '+(dayIndex+1))+'</h1><div class="pdf-region">'+escapeHtml(region?getRegionLabel(region.id):'')+'</div></header>'
     +attentionMarkup+departureMarkup+morningMarkup+weatherMarkup+stepsMarkup
     +(photoMarkup?'<h2 class="pdf-section-title">📷 En images</h2><div class="pdf-photo-grid">'+photoMarkup+'</div>':'')
     +(statsMarkup?'<h2 class="pdf-section-title">📋 Récapitulatif</h2>'+statsMarkup:'')
@@ -5120,7 +5139,7 @@ function populateDayPlacement(day, index){
   region.innerHTML='';
   REGION_DEFS.forEach(item=>{
     const option=document.createElement('option');
-    option.value=item.id; option.textContent=item.label;
+    option.value=item.id; option.textContent=getRegionLabel(item.id);
     region.appendChild(option);
   });
   region.value=day?getDayRegion(day):(activeRegionId||'other');
@@ -6167,7 +6186,7 @@ if(new URLSearchParams(location.search).get('familyGuideDay')!=='1'){
   setInterval(render, 60000);
 }
 if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js?v=309',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}); });
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js?v=310',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}); });
 }
 </script>
 <script src="famille/publication.js?v=family-link-2"></script>
