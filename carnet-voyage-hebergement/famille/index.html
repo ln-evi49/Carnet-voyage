@@ -3050,6 +3050,14 @@ body[data-view="journee"] #journee-page{
 #profile-badge .profile-guide-menu button:not(:disabled):hover{background:var(--lav)}
 </style>
 
+<style id="family-bottom-tabs-centered">
+/* Guide Famille : trois onglets regroupés et centrés après le retrait de Valise. */
+html body nav.bottom-tabs{
+  grid-template-columns:repeat(3,minmax(88px,112px))!important;
+  justify-content:center!important;
+  column-gap:8px!important;
+}
+</style>
 <style id="bottom-tabs-fixed-viewport">
 /* Ancre les onglets au bord visible du téléphone, même si Android réduit le visual viewport. */
 html body nav.bottom-tabs{
