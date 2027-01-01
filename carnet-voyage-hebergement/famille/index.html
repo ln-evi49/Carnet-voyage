@@ -6471,3 +6471,22 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
 </style>
 
 
+
+
+<style id="remove-circle-global-fold-button">
+/* Le bouton global de pliage garde son triangle coloré, sans cercle ni pastille. */
+#journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button,
+:root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-color:transparent!important;border-radius:0!important;
+ box-shadow:none!important;outline:0!important;
+}
+#journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg{
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#journee-page-content .guide-carnet-activities .activity-top .sec-toolbar button svg path{
+ fill:var(--day-title-color,var(--cat-color,var(--ink-soft)))!important;
+ stroke:none!important;
+}
+</style>
