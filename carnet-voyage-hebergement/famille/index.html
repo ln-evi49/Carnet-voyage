@@ -3657,7 +3657,7 @@ function renderProgrammePage(){
  const today=programmeReferenceDate();today.setHours(0,0,0,0);
  const upcoming=selected.filter(x=>{const d=parseDate(x.day.date);return !d||d>=today;});
  const past=selected.filter(x=>{const d=parseDate(x.day.date);return d&&d<today;});
- const useFlashyDays=activeProgrammeRegion==='java-yogyakarta';
+ const useFlashyDays=true;
  const dayButton=x=>{const accent=useFlashyDays?carnetFlashyPalette[x.index%carnetFlashyPalette.length]:carnetDayColor(x.day,x.index);return '<button type="button" class="programme-zone-day'+(useFlashyDays?' flashy':'')+(x.index===activeDay?' active':'')+(canOpen(x.index)?'':' locked')+'" data-programme-day="'+x.index+'" style="--day-accent:'+accent+'"><span class="programme-zone-day-number">J'+(x.index+1)+'</span><span class="programme-zone-day-copy"><strong>'+esc(x.day.title||'Journée '+(x.index+1))+'</strong><small>'+esc(formatDayDate(x.day.date))+'</small></span><span class="programme-zone-day-arrow">'+(canOpen(x.index)?'›':'🔒')+'</span></button>';};
  const stops=selected.map(x=>{
   const activities=Array.isArray(x.day.activities)?x.day.activities:[];
@@ -6543,7 +6543,7 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
 .programme-zone-day-arrow{margin-left:auto;font-size:1.1rem}
 .programme-zone-day.active{border:2px solid color-mix(in srgb,var(--day-accent) 72%,var(--ink));background:color-mix(in srgb,var(--day-accent) 29%,var(--paper))}
 .programme-zone-day.locked{opacity:.6}
-/* Java · Yogyakarta : les cartes gardent la vraie teinte flashy, même si la journée est verrouillée ou sélectionnée. */
+/* Toutes les zones : contour et pastille flashy, fond sombre légèrement teinté. */
 .programme-zone-day.flashy,.programme-zone-day.flashy.active,.programme-zone-day.flashy.locked{opacity:1!important;filter:none!important;background:color-mix(in srgb,var(--day-accent) 20%,#292331)!important;background-color:color-mix(in srgb,var(--day-accent) 20%,#292331)!important;border-color:var(--day-accent)!important;color:#f4eef9!important}
 .programme-zone-day.flashy.active{border:2px solid var(--day-accent)!important;box-shadow:inset 0 0 0 1px var(--day-accent),0 0 0 1px var(--day-accent)!important}
 .programme-zone-day.flashy .programme-zone-day-number{background:var(--day-accent)!important;color:#fff!important}
