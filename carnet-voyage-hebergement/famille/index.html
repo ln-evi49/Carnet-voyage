@@ -5416,7 +5416,7 @@ function renderRegionMap(regionId){
  const days=trip.days.map((d,i)=>({d,i})).filter(x=>regionKey(x.d.region)===regionKey(regionId));
  const stops=days.map(x=>{const a=(Array.isArray(x.d.activities)?x.d.activities:[]).find(v=>v&&guideShareOn(v,'address')&&(v.meetingAddress||v.address));return a?{address:a.meetingAddress||a.address,label:'Jour '+(x.i+1)+' · '+(x.d.title||a.title||'Étape'),dayIndex:x.i}:guideShareOn(x.d,'address')&&x.d.morningAddress?{address:x.d.morningAddress,label:'Jour '+(x.i+1)+' · '+(x.d.title||'Étape'),dayIndex:x.i}:null;}).filter(Boolean);
  const panel=document.getElementById('region-map-panel');if(!panel)return;
- panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les étapes du séjour sur une image satellite enregistrée</small></div><span class="guide-map-chip">IMAGE SATELLITE</span></div><div id="region-map" class="static-satellite-frame" role="group" aria-label="Image satellite fixe de '+esc(label)+' avec étapes numérotées"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées localisées</span><span>Tracé indicatif entre les étapes</span></div><div class="region-day-list"><strong>Les journées de cette étape</strong><div>'+days.map(x=>'<button type="button" class="region-day-link" data-region-day="'+x.i+'"><span>J'+(x.i+1)+'</span><span>'+esc(x.d.title||'Journée '+(x.i+1))+'</span><small>'+(stops.some(stop=>stop.dayIndex===x.i)?'⌖ sur la carte':'Lieu à préciser')+'</small></button>').join('')+'</div></div>';
+ panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les étapes du séjour sur une image satellite enregistrée</small></div><span class="guide-map-chip">IMAGE SATELLITE</span></div><div id="region-map" class="static-satellite-frame" role="group" aria-label="Image satellite fixe de '+esc(label)+' avec étapes numérotées"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées localisées</span><span>Tracé indicatif entre les étapes</span></div><div class="region-day-list"><strong>Les journées de cette étape</strong><div>'+days.map(x=>'<button type="button" class="region-day-link" data-region-day="'+x.i+'" style="--day-accent:'+carnetDayColor(x.d,x.i)+'"><span>J'+(x.i+1)+'</span><span>'+esc(x.d.title||'Journée '+(x.i+1))+'</span><small>'+(stops.some(stop=>stop.dayIndex===x.i)?'⌖ sur la carte':'Lieu à préciser')+'</small></button>').join('')+'</div></div>';
  if(!stops.length){
   const fallback={java:'Yogyakarta, Java, Indonesia',ubud:'Ubud, Bali, Indonesia',penida:'Nusa Penida, Bali, Indonesia',gili:'Gili Trawangan, Indonesia',bali:'Denpasar, Bali, Indonesia'};
   const firstDay=days[0];
@@ -5443,7 +5443,7 @@ function renderNav(){
 }
 function closeQuickNav(){const drawer=document.getElementById('quicknav-drawer'),backdrop=document.getElementById('quicknav-backdrop'),trigger=document.getElementById('quicknav-trigger');if(drawer)drawer.classList.remove('open');if(backdrop)backdrop.classList.remove('open');if(drawer)drawer.setAttribute('aria-hidden','true');if(trigger)trigger.setAttribute('aria-expanded','false');}
 function quickNavDateStatus(day){const date=parseDate(day&&day.date);if(!date)return '';const today=new Date();today.setHours(0,0,0,0);date.setHours(0,0,0,0);return date<today?'past':date.getTime()===today.getTime()?'today':'future';}
-function renderQuickNav(){const list=document.getElementById('quicknav-list');if(!list||!trip||!Array.isArray(trip.days))return;const groups=new Map();trip.days.forEach((day,index)=>{const region=regionKey(day.region)||'other';if(!groups.has(region))groups.set(region,[]);groups.get(region).push({day,index});});const icons={java:'🌋',ubud:'🌿',penida:'🐠',gili:'🏝️',bali:'🌺'};list.innerHTML=[...groups.entries()].map(([region,items])=>'<section class="quicknav-region"><h3 class="quicknav-region-title"><span aria-hidden="true">'+(icons[region]||'📍')+'</span>'+esc(regionLabel(region)||'Autres étapes')+'</h3>'+items.map(({day,index})=>{const palette=document.documentElement.dataset.palette||'guide';const colors=palette==='carnet'?carnetPalette:(palettePresets[palette]||palettePresets.guide);const color=palette==='carnet'?carnetDayColor(day,index):colors[index%colors.length];const dateStatus=quickNavDateStatus(day);return '<button type="button" class="quicknav-day'+(index===activeDay?' active':'')+(dateStatus==='past'?' past':'')+'" data-quick-day="'+index+'" style="--day-chip-color:'+color+'"><span class="quicknav-day-number">'+String(index+1).padStart(2,'0')+'</span><span class="quicknav-day-copy"><strong>'+esc(day.title||('Journée '+(index+1)))+'</strong><small>'+esc(formatDayDate(day.date))+'</small></span><span class="quicknav-day-state" aria-hidden="true">'+(canOpen(index)?'›':'🔒')+'</span></button>';}).join('')+'</section>').join('');list.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)){renderDay(index);closeQuickNav();document.getElementById('day-content').scrollIntoView({behavior:'smooth',block:'start'});}}));}
+function renderQuickNav(){const list=document.getElementById('quicknav-list');if(!list||!trip||!Array.isArray(trip.days))return;const groups=new Map();trip.days.forEach((day,index)=>{const region=regionKey(day.region)||'other';if(!groups.has(region))groups.set(region,[]);groups.get(region).push({day,index});});const icons={java:'🌋',ubud:'🌿',penida:'🐠',gili:'🏝️',bali:'🌺'};list.innerHTML=[...groups.entries()].map(([region,items])=>'<section class="quicknav-region"><h3 class="quicknav-region-title"><span aria-hidden="true">'+(icons[region]||'📍')+'</span>'+esc(regionLabel(region)||'Autres étapes')+'</h3>'+items.map(({day,index})=>{const palette=document.documentElement.dataset.palette||'guide';const colors=palette==='carnet'?carnetPalette:(palettePresets[palette]||palettePresets.guide);const color=palette==='carnet'?carnetDayColor(day,index):colors[index%colors.length];const dateStatus=quickNavDateStatus(day);return '<button type="button" class="quicknav-day'+(index===activeDay?' active':'')+(dateStatus==='past'?' past':'')+'" data-quick-day="'+index+'" style="--day-chip-color:'+color+';--day-accent:'+color+'"><span class="quicknav-day-number">'+String(index+1).padStart(2,'0')+'</span><span class="quicknav-day-copy"><strong>'+esc(day.title||('Journée '+(index+1)))+'</strong><small>'+esc(formatDayDate(day.date))+'</small></span><span class="quicknav-day-state" aria-hidden="true">'+(canOpen(index)?'›':'🔒')+'</span></button>';}).join('')+'</section>').join('');list.querySelectorAll('[data-quick-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.quickDay);if(Number.isInteger(index)){renderDay(index);closeQuickNav();document.getElementById('day-content').scrollIntoView({behavior:'smooth',block:'start'});}}));}
 function renderQuiz(d,index){
  const qs=Array.isArray(d.dailyQuizQuestions)?d.dailyQuizQuestions:[];
  if(!qs.length||dailyPassed.has(index))return '';
@@ -6335,6 +6335,63 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-details{
   background:#292331!important;
  }
+}
+</style>
+
+<style id="family-colourful-day-cards">
+/* Identité colorée des journées : couleurs réelles du carnet, déclinées selon le thème. */
+.quicknav-day{
+ border:1.5px solid color-mix(in srgb,var(--day-accent,var(--lav-dark)) 78%,transparent)!important;
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 13%,var(--card,#fff))!important;
+ border-radius:15px!important;padding:10px 12px!important;min-height:62px;
+}
+.quicknav-day-number{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 25%,var(--card,#fff))!important;
+ color:var(--day-accent,var(--lav-dark))!important;border:1px solid color-mix(in srgb,var(--day-accent,var(--lav-dark)) 75%,transparent);
+ border-radius:11px!important;width:36px!important;height:36px!important;flex-basis:36px!important;
+}
+.quicknav-day-copy strong{color:var(--day-accent,var(--ink))!important;font-weight:850}
+.quicknav-day-copy small{color:var(--muted)!important}
+.quicknav-day.active{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 23%,var(--card,#fff))!important;
+ border-width:2px!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--day-accent,var(--lav-dark)) 35%,transparent),0 4px 12px rgba(0,0,0,.08);
+}
+.quicknav-day.past:not(.active){opacity:.58;filter:grayscale(.72)}
+:root[data-theme="dark"] .quicknav-day{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 19%,#211c29)!important;
+ border-color:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 82%,#51465f)!important;color:#f4eef9!important;
+}
+:root[data-theme="dark"] .quicknav-day-number{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 24%,#211c29)!important;color:var(--day-accent)!important
+}
+:root[data-theme="dark"] .quicknav-day.active{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 29%,#211c29)!important
+}
+.region-day-link{
+ border-color:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 75%,var(--line))!important;
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 12%,var(--card))!important;
+}
+.region-day-link>span:first-child{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 24%,var(--card))!important;
+ color:var(--day-accent,var(--lav-dark))!important;border:1px solid color-mix(in srgb,var(--day-accent,var(--lav-dark)) 70%,transparent)
+}
+.region-day-link>span:nth-child(2){color:var(--day-accent,var(--ink))}
+:root[data-theme="dark"] .region-day-link{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 18%,#211c29)!important;
+ border-color:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 78%,#51465f)!important;color:#f4eef9!important
+}
+:root[data-theme="dark"] .region-day-link>span:first-child{
+ background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 26%,#211c29)!important;color:var(--day-accent)!important
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] .quicknav-day{
+  background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 19%,#211c29)!important;
+  border-color:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 82%,#51465f)!important;color:#f4eef9!important
+ }
+ :root[data-theme="system"] .quicknav-day-number{background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 24%,#211c29)!important;color:var(--day-accent)!important}
+ :root[data-theme="system"] .quicknav-day.active{background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 29%,#211c29)!important}
+ :root[data-theme="system"] .region-day-link{background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 18%,#211c29)!important;border-color:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 78%,#51465f)!important;color:#f4eef9!important}
+ :root[data-theme="system"] .region-day-link>span:first-child{background:color-mix(in srgb,var(--day-accent,var(--lav-dark)) 26%,#211c29)!important;color:var(--day-accent)!important}
 }
 </style>
 </body></html>
