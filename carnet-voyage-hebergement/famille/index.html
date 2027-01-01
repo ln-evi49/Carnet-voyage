@@ -3948,7 +3948,8 @@ function canOpen(index){
  return true;
 }
 function esc(value){
-  return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const text=String(value==null?'':value).replace(/(?:&#0*39;|&#x0*27;|&apos;)/gi,"'");
+  return text.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  }
  function transportIcon(value){
   const mode=String(value||'').toLowerCase();
@@ -4274,7 +4275,7 @@ function getWalkLegs(a){
 }
 
 
-function escapeHtml(str){return String(str==null?'':str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function escapeHtml(str){const text=String(str==null?'':str).replace(/(?:&#0*39;|&#x0*27;|&apos;)/gi,"'");return text.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function escapeAttr(str){return String(str==null?'':str).replace(/"/g,'&quot;');}
 function renderRichText(value){return renderCarnetText(value);}
 function parsePriceRange(str){
