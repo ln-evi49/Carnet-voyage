@@ -1470,7 +1470,7 @@ html[data-color-mode="dark"] .activity-controls-row .sec-toolbar button{backgrou
         </select>
       </div>
       <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">📚 Mes quatre guides</button>
-      <div class="side-menu-section">Zones géographiques</div>
+      <div class="side-menu-section" id="sideMenuRegionsHeading">Zones géographiques</div>
       <div id="sideMenuRegions"></div>
       <div class="side-menu-divider"></div>
       <button class="side-menu-item" onclick="exportData();toggleSideMenu(false)">⬇️ Sauvegarder une copie</button>
@@ -2794,6 +2794,13 @@ function renderSideMenu(){
   const alert=document.createElement('button');alert.className='side-menu-item'+(currentView==='alerts'?' current':'');alert.textContent='🔔 Alertes'+(count?' ('+count+')':'');alert.onclick=()=>{toggleSideMenu(false);goAlerts();};current.appendChild(alert);
   regions.innerHTML='';regions.className='side-menu-regions-grid';
   REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='side-region-tile'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.setAttribute('aria-label',getRegionLabel(r.id));if(r.photo){const img=document.createElement('img');img.src=r.photo;img.alt='';img.loading='lazy';b.appendChild(img);}else{const placeholder=document.createElement('span');placeholder.className='side-region-placeholder';placeholder.textContent=r.icon;b.appendChild(placeholder);}const label=document.createElement('strong');label.textContent=getRegionLabel(r.id);b.appendChild(label);b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
+}
+function openRegionPicker(){
+  toggleSideMenu(true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const heading=document.getElementById('sideMenuRegionsHeading');
+    if(heading)heading.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
 }
 function toggleSideMenu(open){
   const el=document.getElementById('sideMenuBackdrop');if(!el)return;
