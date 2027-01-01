@@ -1467,7 +1467,7 @@ html[data-color-mode="dark"] .activity-controls-row .sec-toolbar button{backgrou
         </select>
       </div>
       <button class="side-menu-item" onclick="toggleSideMenu(false);openFamilyPublicationPreview()">📚 Mes quatre guides</button>
-      <div class="side-menu-section">Zones géographiques</div>
+      <div class="side-menu-section" id="sideMenuRegionsHeading">Zones géographiques</div>
       <div id="sideMenuRegions"></div>
       <div class="side-menu-divider"></div>
       <button class="side-menu-item" onclick="exportData();toggleSideMenu(false)">⬇️ Sauvegarder une copie</button>
@@ -2792,6 +2792,13 @@ function renderSideMenu(){
   regions.innerHTML='';regions.className='side-menu-regions-grid';
   REGION_DEFS.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='side-region-tile'+((currentView==='region'&&activeRegionId===r.id)?' current':'');b.setAttribute('aria-label',getRegionLabel(r.id));if(r.photo){const img=document.createElement('img');img.src=r.photo;img.alt='';img.loading='lazy';b.appendChild(img);}else{const placeholder=document.createElement('span');placeholder.className='side-region-placeholder';placeholder.textContent=r.icon;b.appendChild(placeholder);}const label=document.createElement('strong');label.textContent=getRegionLabel(r.id);b.appendChild(label);b.onclick=()=>{toggleSideMenu(false);goRegion(r.id);};regions.appendChild(b);});
 }
+function openRegionPicker(){
+  toggleSideMenu(true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const heading=document.getElementById('sideMenuRegionsHeading');
+    if(heading)heading.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+}
 function toggleSideMenu(open){
   const el=document.getElementById('sideMenuBackdrop');if(!el)return;
   el.classList.toggle('open',!!open);document.body.classList.toggle('menu-open',!!open);
@@ -3711,7 +3718,7 @@ function render(){
   const tabs=document.getElementById('dayTabs'); tabs.innerHTML='';
   const topNav=document.createElement('div');topNav.className='day-nav-top';
   const homeBtn=document.createElement('button');homeBtn.className='day-nav-cover home-nav-btn';const homeIcon=document.createElement('span');homeIcon.className='home-nav-icon';homeIcon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z"/><path d="M9 21v-7h6v7"/></svg>';const homeLabel=document.createElement('span');homeLabel.textContent=currentView==='home'?'Accueil · sélectionné':'Accueil';homeBtn.append(homeIcon,homeLabel);homeBtn.onclick=goHome;topNav.appendChild(homeBtn);
-  if(currentView==='region'||currentView==='alerts'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent=currentView==='region'?'← Toutes les zones':'← Accueil';b.setAttribute('aria-label',currentView==='region'?'Revenir au choix de toutes les zones géographiques':'Retour à l’accueil');b.onclick=goHome;topNav.appendChild(b);}
+  if(currentView==='region'||currentView==='alerts'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent=currentView==='region'?'← Choisir une zone':'← Accueil';b.setAttribute('aria-label',currentView==='region'?'Ouvrir la liste des zones géographiques':'Retour à l’accueil');b.onclick=currentView==='region'?openRegionPicker:goHome;topNav.appendChild(b);}
   else if(currentView==='day'){const b=document.createElement('button');b.className='day-nav-cover';b.textContent='← '+getRegionLabel(activeRegionId);b.onclick=()=>goRegion(activeRegionId);topNav.appendChild(b);}
   const addDayBtn=document.createElement('button');addDayBtn.className='add-day-btn';addDayBtn.textContent='+ Jour';addDayBtn.onclick=openNewDayModal;topNav.appendChild(addDayBtn);tabs.appendChild(topNav);
   const groupedDays=new Map(REGION_DEFS.map(r=>[r.id,[]]));
