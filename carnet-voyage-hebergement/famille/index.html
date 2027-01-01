@@ -5067,7 +5067,8 @@ function guideMapActiveStop(stops){
 function refreshDayMapActiveMarker(){
  const update=(entries,stops)=>{const active=guideMapActiveStop(stops);entries.forEach(entry=>{const node=entry.marker.getElement()&&entry.marker.getElement().querySelector('.guide-map-marker');if(node)node.classList.toggle('is-active',entry.stop===active);});};
  if(dayMapInstance)update(dayMapMarkerEntries,dayMapScheduleStops);
- if(regionMapInstance)update(regionMapMarkerEntries,regionMapScheduleStops);\n if(programmeRegionMapInstance)update(programmeRegionMapMarkerEntries,programmeRegionMapScheduleStops);
+ if(regionMapInstance)update(regionMapMarkerEntries,regionMapScheduleStops);
+ if(programmeRegionMapInstance)update(programmeRegionMapMarkerEntries,programmeRegionMapScheduleStops);
 }
 if(!window.__guideDayMapPulseTimer)window.__guideDayMapPulseTimer=setInterval(refreshDayMapActiveMarker,60000);
 async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
@@ -5075,12 +5076,15 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
  try{
   const L=await loadLeaflet();const map=makeGuideMap(containerId,mode);if(!map)return;
   if(containerId==='global-map'&&globalMapInstance){globalMapInstance.remove();globalMapInstance=map;}
-  if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}\n  if(containerId==='programme-region-map'&&programmeRegionMapInstance){programmeRegionMapInstance.remove();programmeRegionMapInstance=map;}
+  if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}
+  if(containerId==='programme-region-map'&&programmeRegionMapInstance){programmeRegionMapInstance.remove();programmeRegionMapInstance=map;}
   if(containerId==='day-map'&&dayMapInstance){dayMapInstance.remove();dayMapInstance=map;}
   if(containerId==='global-map')globalMapInstance=map;if(containerId==='region-map')regionMapInstance=map;if(containerId==='day-map')dayMapInstance=map;if(containerId==='programme-region-map')programmeRegionMapInstance=map;
   const points=[];
-  if(containerId==='global-map')globalDayMarkers={};\n  if(containerId==='day-map'){dayMapMarkerEntries=[];dayMapScheduleStops=stops;}
-  if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}\n  if(containerId==='programme-region-map'){programmeRegionMapMarkerEntries=[];programmeRegionMapScheduleStops=stops;}
+  if(containerId==='global-map')globalDayMarkers={};
+  if(containerId==='day-map'){dayMapMarkerEntries=[];dayMapScheduleStops=stops;}
+  if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}
+  if(containerId==='programme-region-map'){programmeRegionMapMarkerEntries=[];programmeRegionMapScheduleStops=stops;}
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
    if(point)points.push({...point,stop,number:i+1});
@@ -5090,7 +5094,10 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   const latlngs=points.map(p=>[p.lat,p.lng]);
   if(points.length>1)window.L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
   points.forEach(p=>{
-   const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map'||containerId==='programme-region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);\n   if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});\n   if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});\n   if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
+   const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map'||containerId==='programme-region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);
+   if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});
+   if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
+   if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
    marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
    if(containerId==='global-map'&&Number.isInteger(p.stop.dayIndex))globalDayMarkers[p.stop.dayIndex]=marker;
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
