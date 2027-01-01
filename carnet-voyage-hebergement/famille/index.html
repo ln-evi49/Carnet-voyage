@@ -6495,6 +6495,19 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
  border-color:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 65%,#51465f)!important;
 }
 </style>
+<style id="guide-region-tabs">
+/* Les grandes étapes deviennent de vrais onglets horizontaux, faciles à parcourir sur téléphone. */
+.stage-grid{display:flex!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 10px!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.stage-card{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;padding:9px 12px!important;border:1px solid #d9d2e4!important;border-radius:13px!important;background:#fff!important;color:#484052!important;box-shadow:none!important;scroll-snap-align:start}
+.stage-card:before,.stage-card .stage-image{display:none!important}
+.stage-card .stage-number{margin:0!important;padding:3px 6px!important;border-radius:99px!important;background:#eee9f5!important;color:#77648d!important;font-size:.62rem!important;letter-spacing:0!important;opacity:1!important}
+.stage-card strong{font-size:.82rem!important;line-height:1.15!important;white-space:nowrap}
+.stage-card small,.stage-card em{display:none!important}
+.stage-card.selected{background:#e8e0f2!important;border:1.5px solid #947bb0!important;color:#433650!important;box-shadow:inset 0 0 0 1px #b8a5cc!important}
+.stage-card.selected .stage-number{background:#cbb9df!important;color:#433650!important}
+:root[data-theme="dark"] .stage-card{background:#292331!important;border-color:#51465f!important;color:#f4eef9!important}
+:root[data-theme="dark"] .stage-card.selected{background:#40334d!important;border-color:#b8a0d2!important;color:#fff!important}
+</style>
 </body></html>
 
 <style id="guide-chevron-square-root-fix">
