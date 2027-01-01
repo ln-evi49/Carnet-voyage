@@ -3354,7 +3354,20 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
   }
 }
 </style>
-\n<style id="profile-specific-suitcase-tabs">\n/* La valise reste disponible dans Hélène, David et Soline, jamais dans Famille. */\nhtml body:not([data-guide-profile="family"]) nav.bottom-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}\nhtml body[data-guide-profile="family"] nav.bottom-tabs{grid-template-columns:repeat(3,minmax(88px,112px))!important;justify-content:center!important;column-gap:8px!important}\n</style>\n<style id="violet-suitcase-tab-icon">
+\n<style id="profile-specific-suitcase-tabs">
+/* Hélène, David et Soline : quatre onglets sur une seule rangée. Famille : trois onglets centrés. */
+html body:not([data-guide-profile="family"]) nav.bottom-tabs{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:column!important;flex-wrap:nowrap!important;justify-content:stretch!important;
+}
+html body:not([data-guide-profile="family"]) nav.bottom-tabs>.bottom-tab{
+ min-width:0!important;width:100%!important;white-space:nowrap!important;
+}
+html body[data-guide-profile="family"] nav.bottom-tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(88px,112px))!important;
+ grid-auto-flow:column!important;justify-content:center!important;column-gap:8px!important;
+}
+</style>\n<style id="violet-suitcase-tab-icon">
 .bottom-tab .suitcase-tab-icon{color:#9463c6!important;display:grid;place-items:center}
 .bottom-tab .suitcase-tab-icon svg{width:21px;height:21px;display:block}
 .bottom-tab.active .suitcase-tab-icon{color:#a879dc!important}
