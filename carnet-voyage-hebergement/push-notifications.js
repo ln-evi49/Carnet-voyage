@@ -104,6 +104,31 @@ function injectPushStyles() {
   .trip-push-item strong,.trip-push-item small{display:block}.trip-push-item small{font-size:.75rem;color:var(--ink-soft,#687087)}.trip-push-item p{margin:4px 0 0;font-size:.86rem;overflow-wrap:anywhere}
   .trip-push-item button{flex:none;background:#a84e5a}.trip-push-footnote{font-size:.73rem;color:var(--ink-soft,#687087);margin:12px 0 0}
   .trip-push-panel{margin-top:16px}.trip-push-settings-card{border:1px solid var(--line,#ddd);border-radius:15px;padding:14px;background:var(--paper-raised,#fff)}.trip-push-settings-card h2{margin:0 0 5px;font-size:1rem}.trip-push-settings-card p{margin:0 0 10px;color:var(--ink-soft,#687087);font-size:.86rem}.trip-push-settings-card button{border:0;border-radius:10px;padding:9px 13px;font:inherit;font-weight:800;background:var(--palette-accent,#9b80bd);color:white;cursor:pointer}
+  /* Contraste des cartes de notifications dans les paramètres en thème sombre. */
+  :root[data-theme="dark"] .trip-push-settings-card,
+  :root[data-theme="dark"] .trip-push-modal{
+    background:#211c29!important;color:#eee8f5!important;border-color:#51465e!important
+  }
+  :root[data-theme="dark"] .trip-push-settings-card p,
+  :root[data-theme="dark"] .trip-push-modal .trip-push-head p{
+    color:#c8bfd1!important
+  }
+  :root[data-theme="system"] .trip-push-settings-card,
+  :root[data-theme="system"] .trip-push-modal{
+    background:#211c29!important;color:#eee8f5!important;border-color:#51465e!important
+  }
+  :root[data-theme="system"] .trip-push-settings-card p,
+  :root[data-theme="system"] .trip-push-modal .trip-push-head p{
+    color:#c8bfd1!important
+  }
+  @media(prefers-color-scheme:dark){
+    :root[data-theme="system"] .trip-push-settings-card,
+    :root[data-theme="system"] .trip-push-modal{
+      background:#211c29!important;color:#eee8f5!important;border-color:#51465e!important
+    }
+    :root[data-theme="system"] .trip-push-settings-card p,
+    :root[data-theme="system"] .trip-push-modal .trip-push-head p{color:#c8bfd1!important}
+  }
   @media(max-width:390px){.trip-push-modal{padding:14px}.trip-push-permission{align-items:flex-start;flex-direction:column}.trip-push-item{align-items:flex-start}.trip-push-item button{font-size:.78rem}}
   `;
   document.head.appendChild(style);
