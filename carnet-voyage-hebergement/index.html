@@ -3978,7 +3978,7 @@ function downloadDayPdf(dayId, mode){
     .pdf-option-title{font-size:12px;font-weight:bold;margin:8px 0;}
     .pdf-extra{margin-top:16px;padding:10px;border:1px solid #d9e0e3;border-radius:8px;break-inside:avoid;}
     .pdf-extra h2{font-size:14px;margin:0 0 6px;}
-    .pdf-footer{margin-top:18px;padding-top:7px;border-top:1px solid #ddd;font-size:9px;color:#75828a;}
+    +'<footer class="pdf-footer">'+(personal?"Document personnel · Contient les informations privées et les liens de billets. Les fichiers hébergés sur OneDrive ne sont pas intégrés au PDF et nécessitent une connexion.":"Version famille · Sans liens de billets ni informations de paiement.")+'</footer></main>'
     a{color:inherit;}
     @media print{.pdf-page{width:100%;}.activity,.pdf-photo,.pdf-extra{break-inside:avoid-page;}}
   `;
