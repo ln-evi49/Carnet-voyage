@@ -3103,6 +3103,378 @@ html body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
   const vv=window.visualViewport;
   const gap=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
   document.documentElement.style.setProperty('--guide-viewport-bottom',Math.min(gap,120)+'px');
+ };
+ let updateTimer=0;
+ const scheduleUpdate=()=>{
+  clearTimeout(updateTimer);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   update();
+   updateTimer=setTimeout(update,180);
+  }));
+ };
+ update();
+ const viewObserver=new MutationObserver(scheduleUpdate);
+ if(document.body)viewObserver.observe(document.body,{attributes:true,attributeFilter:['data-view']});
+ window.addEventListener('resize',scheduleUpdate,{passive:true});
+ window.addEventListener('scroll',scheduleUpdate,{passive:true});
+ window.addEventListener('load',scheduleUpdate,{once:true});
+ window.addEventListener('pageshow',scheduleUpdate);
+ window.addEventListener('focus',scheduleUpdate);
+ document.addEventListener('visibilitychange',scheduleUpdate);
+ window.addEventListener('orientationchange',()=>setTimeout(scheduleUpdate,180),{passive:true});
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',scheduleUpdate,{passive:true});window.visualViewport.addEventListener('scroll',scheduleUpdate,{passive:true});}
+ [100,250,500,800,1200,1800,2500,3500,5000,7000,9000].forEach(delay=>setTimeout(scheduleUpdate,delay));
+ const startupUntil=Date.now()+10000;
+ const startupWatch=setInterval(()=>{
+  scheduleUpdate();
+  if(Date.now()>=startupUntil)clearInterval(startupWatch);
+ },300);
+})();
+</script>
+
+<style id="walk-frieze-spacing-refine">
+/* La ligne sous le texte d'accueil n'apporte rien : on l'enlève.
+   Toute la frise (silhouettes, icônes et sable) remonte ensemble. */
+.trip-welcome{border-bottom:0!important}
+:root[data-theme="dark"] .trip-welcome,:root[data-theme="system"] .trip-welcome{border-bottom:0!important}
+.guide-walk-frieze{top:-23px!important}
+</style>
+
+<style id="dark-phone-data-card">
+/* Même méthode que le correctif validé hier : cibler directement le contenu texte intérieur, pas le conteneur de la fiche. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text{
+  background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+  color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;border:1px solid #655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text *{
+  background-color:transparent!important;color:#f4eef9!important;
+  -webkit-text-fill-color:#f4eef9!important;border-color:#655273!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text a{
+  color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text{
+    background:#342b40!important;background-color:#342b40!important;background-image:none!important;
+    color:#f4eef9!important;-webkit-text-fill-color:#f4eef9!important;border:1px solid #655273!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text *{
+    background-color:transparent!important;color:#f4eef9!important;
+    -webkit-text-fill-color:#f4eef9!important;border-color:#655273!important;
+  }
+  :root[data-theme="system"] #journee-page-content .guide-carnet-activities .phone-data-detail > .info-free-text a{
+    color:#e4d3f5!important;-webkit-text-fill-color:#e4d3f5!important;
+  }
+}
+</style>
+
+<style id="dayfi-desktop-dark-background-fix">
+/* DAY'FI : le fond de la page entière suit le thème sombre, y compris sur grand écran. */
+:root[data-theme="dark"] body[data-view="dayfi"],
+:root[data-theme="dark"] body[data-view="dayfi"] #dayfi-page{
+  background:#17141d!important;
+  color:#f4eef9!important;
+}
+:root[data-theme="dark"] body[data-view="dayfi"] #dayfi-page .tab-page-inner{
+  background:transparent!important;
+  color:#f4eef9!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] body[data-view="dayfi"],
+  :root[data-theme="system"] body[data-view="dayfi"] #dayfi-page{
+    background:#17141d!important;
+    color:#f4eef9!important;
+  }
+  :root[data-theme="system"] body[data-view="dayfi"] #dayfi-page .tab-page-inner{
+    background:transparent!important;
+    color:#f4eef9!important;
+  }
+}
+</style>
+
+
+<style id="dark-day-header-neutral-background">
+/* En mode sombre, les bandeaux des journées gardent la couleur du jour pour le titre,
+   mais utilisent un fond sombre reposant pour éviter les aplats pastel lumineux. */
+:root[data-theme="dark"] #journee-page-content .programme-dayhead,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead{
+  background:#292331!important;
+  border-color:#51465f!important;
+  border-left:5px solid var(--day-title-color,#d8bdf0)!important;
+  color:#f4eef9!important;
+}
+:root[data-theme="dark"] #journee-page-content .programme-dayhead h2,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead h2,
+:root[data-theme="dark"] #journee-page-content .programme-dayhead .programme-kicker,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead .programme-kicker{
+  color:var(--day-title-color,#d8bdf0)!important;
+  -webkit-text-fill-color:var(--day-title-color,#d8bdf0)!important;
+}
+:root[data-theme="dark"] #journee-page-content .programme-dayhead p,
+:root[data-theme="dark"] .programme-page-list .programme-dayhead p{
+  color:#c8bfce!important;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] #journee-page-content .programme-dayhead,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead{
+    background:#292331!important;border-color:#51465f!important;
+    border-left:5px solid var(--day-title-color,#d8bdf0)!important;color:#f4eef9!important;
+  }
+  :root[data-theme="system"] #journee-page-content .programme-dayhead h2,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead h2,
+  :root[data-theme="system"] #journee-page-content .programme-dayhead .programme-kicker,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead .programme-kicker{
+    color:var(--day-title-color,#d8bdf0)!important;
+    -webkit-text-fill-color:var(--day-title-color,#d8bdf0)!important;
+  }
+  :root[data-theme="system"] #journee-page-content .programme-dayhead p,
+  :root[data-theme="system"] .programme-page-list .programme-dayhead p{color:#c8bfce!important}
+}
+</style>
+
+
+<style id="dark-activity-cards-neutral-background">
+/* Activités : fond sombre comme les bandeaux de journée, couleur du jour réservée aux titres. */
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities>.activity,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .guide-option-block>.option-row>.activity{
+ background:#292331!important;background-image:none!important;
+ border:1px solid #51465f!important;border-left:4px solid var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+ color:#f4eef9!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-title,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-title h3,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-top .activity-title{
+ color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+ -webkit-text-fill-color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity .sec-head{
+ background:#342b40!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities>.activity,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .guide-option-block>.option-row>.activity{
+  background:#292331!important;background-image:none!important;border:1px solid #51465f!important;
+  border-left:4px solid var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+  color:#f4eef9!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-title,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-title h3,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-top .activity-title{
+  color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+  -webkit-text-fill-color:var(--cat-color,var(--day-title-color,#d8bdf0))!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity .sec-head{
+  background:#342b40!important;background-image:none!important;color:#f4eef9!important;border-color:#655273!important;
+ }
+}
+</style>
+
+<style id="helene-three-choice-number-layout">
+/* WeTrip Hélène : un seul numéro à gauche, centré sur tout le groupe d’options. */
+#journee-page-content .guide-option-block.helene-choice-layout{display:grid!important;grid-template-columns:27px minmax(0,1fr)!important;column-gap:8px!important;align-items:center!important}
+#journee-page-content .guide-option-block.helene-choice-layout>.option-head{grid-column:1 / -1!important;margin-bottom:5px!important}
+#journee-page-content .guide-option-block.helene-choice-layout>.helene-choice-number{grid-column:1!important;grid-row:2!important;align-self:center!important;justify-self:center!important;display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border-radius:50%!important;background:var(--day-title-color,var(--lav))!important;color:#fff!important;font-size:12px!important;font-weight:850!important}
+#journee-page-content .guide-carnet-activities .guide-option-block.helene-choice-layout>.option-row{grid-column:2!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;min-width:0!important;padding:0!important;overflow:visible!important}
+#journee-page-content .guide-carnet-activities .guide-option-block.helene-choice-layout>.option-row>.activity{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+@media(min-width:760px){#journee-page-content .guide-carnet-activities .guide-option-block.helene-choice-layout>.option-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}}
+</style>
+<style>
+
+/* Couleurs plus vives sur grand écran, sans modifier le thème sombre ni le mobile. */
+@media (min-width: 900px) {
+  :root[data-theme="light"] {
+    --lav: #c99af2;
+    --lav-dark: #7136a8;
+    --pink: #ff9fc9;
+    --blue: #79c9f3;
+    --mint: #72dfc1;
+    --line: #d9c4ed;
+  }
+  :root[data-theme="light"][data-palette="blue"] {
+    --palette-accent: #0879b8;
+    --palette-soft: #d8f1ff;
+    --palette-gradient: linear-gradient(110deg,#075b9c,#078dcc,#35b9e8,#8adcf3,#d2f5ff);
+  }
+  :root[data-theme="light"][data-palette="pink"] {
+    --palette-accent: #c52d78;
+    --palette-soft: #ffe0ef;
+    --palette-gradient: linear-gradient(110deg,#a91560,#dc397f,#f36ba4,#ffabd0,#ffe0ef);
+  }
+  :root[data-theme="light"][data-palette="lavender"],
+  :root[data-theme="light"]:not([data-palette]) {
+    --palette-accent: #7136a8;
+    --palette-soft: #ead9ff;
+    --palette-gradient: linear-gradient(110deg,#552080,#8142bd,#ae70e6,#d29af5,#f0ddff);
+  }
+  :root[data-theme="light"][data-palette="sunset"] {
+    --palette-accent: #b94b25;
+    --palette-soft: #ffe3c9;
+    --palette-gradient: linear-gradient(110deg,#a92e28,#e45b36,#f58b43,#ffc05a,#ffe4a0);
+  }
+  :root[data-theme="light"][data-palette="nature"] {
+    --palette-accent: #26764c;
+    --palette-soft: #d8f5df;
+    --palette-gradient: linear-gradient(110deg,#145b42,#278b5b,#56b978,#9bdc83,#e0f3a5);
+  }
+  :root[data-theme="light"] .hero {
+    background: var(--palette-gradient,linear-gradient(110deg,#552080,#8142bd,#ae70e6)) !important;
+    box-shadow: 0 14px 34px color-mix(in srgb,var(--palette-accent) 24%,transparent);
+  }
+  :root[data-theme="light"] .daynav button.active {
+    background: var(--palette-soft) !important;
+    border-width: 2px;
+    color: var(--palette-accent) !important;
+  }
+  :root[data-theme="light"] .section-title h2,
+  :root[data-theme="light"] .programme-dayhead h2,
+  :root[data-theme="light"] .journey-heading h3,
+  :root[data-theme="light"] .journey-time,
+  :root[data-theme="light"] .detail-label,
+  :root[data-theme="light"] .next-step>span {
+    color: var(--palette-accent) !important;
+  }
+  :root[data-theme="light"] .journey-transport,
+  :root[data-theme="light"] .route-chip,
+  :root[data-theme="light"] .journey-rail span {
+    background: var(--palette-soft) !important;
+    color: var(--palette-accent) !important;
+    border-color: color-mix(in srgb,var(--palette-accent) 28%,white) !important;
+  }
+  :root[data-theme="light"] .day,
+  :root[data-theme="light"] .journey-card,
+  :root[data-theme="light"] .activity-card {
+    border-color: color-mix(in srgb,var(--palette-accent) 20%,white);
+    box-shadow: 0 7px 22px color-mix(in srgb,var(--palette-accent) 9%,transparent);
+  }
+}
+</style>
+</head>
+<body>
+<section class="tripy-welcome-overlay" id="tripy-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tripy-welcome-title">
+ <div class="tripy-welcome-card">
+  <button class="tripy-welcome-skip" id="tripy-welcome-skip" type="button" aria-label="Passer la présentation">Passer ✕</button>
+  <div class="tripy-scene-count" id="tripy-scene-count">FAISONS CONNAISSANCE</div>
+  <div class="tripy-speech-bubble" aria-live="polite"><h2 id="tripy-welcome-title">Coucou, moi c’est Tripy !</h2>
+  <p id="tripy-welcome-copy">Je suis Tripy, une petite raie manta. Je vais t’accompagner pour découvrir ce guide et ses surprises, pas à pas !</p></div>
+  <div class="tripy-tour-actions" id="tripy-intro-actions"><button type="button" class="tripy-next" id="tripy-intro-next">Et toi, comment tu t’appelles ?</button></div>
+  <form class="tripy-name-form" id="tripy-name-form" hidden><input id="tripy-name-input" type="text" maxlength="18" size="12" autocomplete="given-name" placeholder="Ton prénom" aria-label="Ton prénom" required><button class="tripy-next" type="submit">C’est parti !</button></form>
+  <div class="tripy-tour-actions" id="tripy-tour-actions" hidden><button type="button" class="tripy-next" id="tripy-tour-next">Suivant →</button></div>
+  <div class="tripy-tour-progress"><span id="tripy-tour-progress-fill"></span></div>
+ </div>
+ <div class="tripy-manta" aria-label="Tripy, petite raie manta animée"><img class="tripy-original-mascot" id="tripy-expression" src="raie_bulles_coucou.webp" alt="Tripy, la petite raie manta animée" /><span class="tripy-bubble b1"></span><span class="tripy-bubble b2"></span><span class="tripy-bubble b3"></span><span class="tripy-bubble b4"></span><span class="tripy-bubble b5"></span><span class="tripy-bubble b6"></span><span class="tripy-sparkle s1">✦</span><span class="tripy-sparkle s2">✧</span></div>
+</section>
+<main class="wrap">
+ <div class="top"><div class="brand">✦ GUIDE DE VOYAGE
+ <div class="world-clock" id="world-clock" aria-live="off"></div>
+</div><div class="top-actions"><span class="score-chip" id="score-total" aria-live="polite">⭐ 0 point</span><button class="leaderboard-toggle" id="leaderboard-toggle" type="button" aria-expanded="false">🏆 Classement</button><div class="settings-wrap"><button class="settings-toggle" id="settings-toggle" type="button" aria-label="Ouvrir les réglages" aria-expanded="false" aria-controls="guide-settings">⚙️</button><section class="settings-panel" id="guide-settings" hidden><h2>Personnaliser le guide</h2><label class="theme-control" for="theme-choice"><span>Apparence</span><select id="theme-choice" aria-label="Choisir le thème"><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option></select></label><label class="theme-control" for="palette-choice"><span>Palette de couleurs</span><select id="palette-choice" aria-label="Choisir la palette de couleurs"><option value="guide">Guide classique</option><option value="carnet">🎨 Couleurs de mon carnet</option><option value="blue">💙 Bleu océan</option><option value="pink">🌸 Rose poudré</option><option value="lavender">💜 Lavande</option><option value="sunset">🍑 Soleil & corail</option><option value="nature">🌿 Nature</option></select></label><div class="palette-swatches" id="palette-swatches" aria-hidden="true"></div>
+<div class="guide-personal-design">
+ <h3>🖋️ Polices et couleurs du guide</h3>
+ <label class="theme-control" for="guide-font-heading"><span>Police des titres</span><select id="guide-font-heading"><option value="Winky Rough">Winky Rough</option><option value="Fredoka">Fredoka</option><option value="Playfair Display">Playfair Display</option><option value="DM Sans">DM Sans</option></select></label>
+ <label class="theme-control" for="guide-font-body"><span>Police des textes</span><select id="guide-font-body"><option value="DM Sans">DM Sans</option><option value="Nunito">Nunito</option><option value="Winky Rough">Winky Rough</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select></label>
+ <div class="guide-color-grid">
+  <label>Couleur principale <input type="color" id="guide-color-primary"></label>
+  <label>Couleur secondaire <input type="color" id="guide-color-accent"></label>
+  <label>Fond du guide <input type="color" id="guide-color-paper"></label>
+  <label>Fond des encadrés <input type="color" id="guide-color-card"></label>
+  <label>Couleur du texte <input type="color" id="guide-color-ink"></label>
+ </div>
+ <p>Ces réglages sont personnels à cet appareil et ne modifient pas le carnet.</p>
+</div><section class="programme-date-simulator" id="programme-date-simulator" hidden><h3>🧪 Tester l’affichage du programme</h3><p>Simule une date pour vérifier la mise en avant du jour actuel et le déplacement des journées passées. Cela ne change ni les vraies dates, ni les accès, ni les DAY’FI.</p><label class="theme-control" for="programme-sim-date"><span>Date simulée</span><input id="programme-sim-date" type="date"></label><button class="settings-apply" id="programme-sim-reset" type="button">Revenir à la date réelle</button><p id="programme-sim-status" aria-live="polite"></p></section><section class="offline-save-panel"><h3>👋 Ton prénom pour Tripy</h3><p>Tu peux le modifier à tout moment sur ce téléphone.</p><button class="settings-apply" id="tripy-change-name" type="button">Modifier mon prénom</button><button class="settings-apply" id="tripy-replay-welcome" type="button">✨ Revoir la présentation animée de Tripy</button></section><section class="offline-save-panel"><h3>📥 Garder ton guide sur ce téléphone</h3><p>Enregistre le programme et ses photos pour les retrouver même sans connexion. Fais-le après la dernière mise à jour du guide.</p><button class="settings-apply" id="offline-save-button" type="button">📥 Enregistrer mon guide hors ligne</button><p id="offline-save-status" role="status" aria-live="polite">Aucune copie hors ligne enregistrée sur cet appareil.</p></section><button class="settings-apply" id="settings-apply" type="button">Appliquer l’apparence</button><p id="guide-appearance-status" role="status" aria-live="polite">Les réglages sont personnels à cet appareil.</p></section></div></div></div>
+ <section class="leaderboard-panel" id="leaderboard-panel" aria-live="polite"><h2>🏆 Classement familial</h2><div class="leaderboard-name-row"><label for="leaderboard-player-name">Ton prénom</label><input id="leaderboard-player-name" maxlength="30" autocomplete="given-name"><button id="leaderboard-save-name" type="button">Valider</button></div><p class="leaderboard-note" id="leaderboard-status">Chargement du classement…</p><div class="dayfi-podium" id="leaderboard-podium" aria-label="Podium des trois premiers"></div><ol class="leaderboard-list" id="leaderboard-list"></ol><p class="leaderboard-note">Classement basé sur les points gagnés dans les quiz. Les scores sont partagés entre les appareils.</p></section>
+  <div class="demo" id="profile-badge">Guide Hélène</div>
+ <header class="cover-title-outside"><h1 id="cover-title-display">Notre voyage</h1></header>
+ <header class="hero hero-cover"><div class="cover-photo"><img id="cover-photo" alt="Paysage du voyage" hidden></div><div class="cover-shade"></div><div class="hero-copy"><div class="eyebrow" id="trip-place">VOTRE VOYAGE</div><h1 id="trip-name">Chargement du programme…</h1><p id="hero-subtitle">Votre itinéraire et ses découvertes</p><div class="meta"><span class="pill">✈ Aventure en famille</span><span class="pill">⌖ Étapes & découvertes</span></div></div></header>
+ <div class="guide-cloud-frieze" aria-hidden="true"><span class="guide-cloud-shadow"></span><div class="tripy-fab-slot"><button class="tripy-fab" id="tripy-floating-button" type="button" aria-label="Ouvrir Tripy"><img class="tripy-fab-face" src="https://raw.githubusercontent.com/ln-evi49/Carnet-voyage/main/carnet-voyage-hebergement/famille/raie_bulles_coucou.webp?v=2" alt=""><span>Tripy</span></button></div></div>
+ <section class="trip-welcome"><div class="welcome-kicker">LE VOYAGE COMMENCE ICI</div><h2 id="welcome-title">Bienvenue dans votre voyage !</h2><p id="welcome-copy">Retrouvez les étapes, les journées et toutes les informations utiles.</p></section>
+ <div class="guide-walk-frieze" aria-hidden="true"><div class="guide-walk-sand"></div></div>
+ <section class="trip-overview"><div class="overview-heading"><span>VOTRE ITINÉRAIRE</span><h2>Les grandes étapes</h2></div><div class="stage-grid" id="stage-grid"></div></section>
+ <section id="air-journey-panel" class="air-journey-panel" hidden></section>
+ <div class="guide-status" id="guide-status" role="status" aria-live="polite">Connexion au guide…</div>
+ 
+ <nav class="daynav" id="day-nav" aria-label="Journées du voyage"></nav>
+ <section class="day" id="day-content" aria-live="polite"></section>
+ <p class="guide-publication-date" id="guide-publication-date">Date de publication en cours de chargement…</p>
+</main>
+<section class="tab-page journee-page" id="journee-page" aria-label="Programme de la journée"><div class="tab-page-inner"><button type="button" class="journee-back" id="journee-back">← Retour au programme</button><div id="journee-page-content"></div></div></section>
+<section class="tab-page programme-page" id="programme-page" aria-label="Programme du voyage"><div class="tab-page-inner"><div class="tab-page-title"><span>🗺️ VOTRE ITINÉRAIRE</span><h1>Programme</h1><p>Toutes les journées, classées par région.</p></div><div class="programme-page-list" id="programme-page-list"></div></div></section>
+<section class="tab-page dayfi-page" id="dayfi-page" aria-label="Défi DAY'FI"><div class="tab-page-inner"><div class="tab-page-title"><span>✨ L’AVENTURE CONTINUE</span><h1>DAY'FI</h1><p>Les défis et quiz de votre voyage.</p></div><div id="dayfi-content"></div></div></section>
+<section class="tab-page settings-page" id="settings-page" aria-label="Paramètres du guide"><div class="tab-page-inner"><div class="tab-page-title"><span>⚙️ VOTRE GUIDE</span><h1>Paramètres</h1><p>Personnalisez l’apparence de votre guide et gérez les notifications. Le contenu et la couverture viennent du carnet.</p></div><section class="admin-tools-panel" id="admin-tools-panel" hidden><div class="admin-tools-heading"><span>🧰</span><div><h2>Outils de préparation</h2><p>Les outils de test du guide, réservés au profil Hélène.</p></div></div><div id="admin-tools-content"></div></section><section class="trip-push-panel" id="push-notifications-panel" aria-label="Notifications programmées"></section></div></section>
+<section class="tab-page suitcase-page" id="suitcase-page" aria-label="Préparer la valise"><div class="tab-page-inner"><div class="tab-page-title"><span>🧳 AVANT LE DÉPART</span><h1>La valise</h1><p>Tout ce que tu emportes, rangé par pièce de la maison. Coche chaque affaire au fur et à mesure.</p></div><div id="suitcase-content"></div></div></section>
+<div class="quicknav-backdrop" id="quicknav-backdrop" aria-hidden="true"></div>
+<button id="guide-tab-back" class="guide-tab-back" type="button" aria-label="Retour à l’accueil du guide">← Retour</button>
+<nav class="bottom-tabs" aria-label="Navigation principale"><button class="bottom-tab" id="tab-programme" type="button"><span class="tab-icon" aria-hidden="true">🗺️</span><span>Programme</span></button><button class="bottom-tab" id="tab-dayfi" type="button"><span class="tab-icon" aria-hidden="true">✨</span><span>DAY&#39;FI</span></button><button class="bottom-tab" id="tab-settings" type="button"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Paramètres</span></button></nav>
+
+<aside class="quicknav-drawer" id="quicknav-drawer" aria-label="Navigation dans le programme" aria-hidden="true"><div class="quicknav-head"><h2>Où souhaitez-vous aller ?</h2><button class="quicknav-close" id="quicknav-close" type="button" aria-label="Fermer">×</button></div><p class="quicknav-hint">Toutes les journées, regroupées par région. La journée consultée est mise en évidence ; les journées passées sont grisées.</p><div class="quicknav-list" id="quicknav-list"></div></aside>
+
+<script src="../firebase-config.js"></script>
+<script>
+(function(){
+ const status=document.getElementById('guide-status');
+
+ if(!status)return;
+ status.textContent='Préparation du guide…';
+ let reported=false;
+ function report(message){
+  if(reported)return;reported=true;
+  status.textContent='Erreur de démarrage du guide : '+message;
+ }
+ window.addEventListener('error',function(e){
+  const message=e&&e.message?e.message:'erreur JavaScript (détails indisponibles)';
+  report(message);
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e&&e.reason;
+  report(reason&&(reason.message||String(reason))||'promesse rejetée');
+ });
+ window.setTimeout(function(){
+  if(!reported&&status.textContent==='Préparation du guide…'){
+   report('le script principal ne s’est pas lancé. Vérification nécessaire du chargement de la page.');
+  }
+ },12000);
+})();
+</script>
+<script type="module">
+// Les modules Firebase sont chargés dans loadGuide() pour que toute erreur réseau
+// soit interceptée et affichée à l'écran au lieu de laisser le statut bloqué.
+const config=window.FIREBASE_CONFIG;
+const params=new URLSearchParams(location.search);
+const requestedProfile=params.get('role');
+const profile=['helene','david','family','soline'].includes(requestedProfile)?requestedProfile:'';
+document.documentElement.classList.toggle('simple-family-guide',profile==='soline'||profile==='family');
+document.body.classList.toggle('simple-family-guide',profile==='soline'||profile==='family');
+function updateWorldClock(){
+ const box=document.getElementById('world-clock');if(!box)return;
+ const format=zone=>new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+ if(profile==='family'){
+  const days=window.familyClockTrip&&Array.isArray(window.familyClockTrip.days)?window.familyClockTrip.days:[];
+  const today=new Date();today.setHours(0,0,0,0);
+  let current=days.length?days[0]:null;
+  days.forEach(day=>{const date=parseDate(day&&day.date);if(date){date.setHours(0,0,0,0);if(date<=today)current=day;}});
+  const region=String(current&&current.region||'')+' '+String(current&&current.title||'');
+  const inBali=/bali|ubud|nusa\\s*penida|gili|komodo|labuan\\s*bajo/i.test(region);
+  const label=inBali?'Bali':'Java',zone=inBali?'Asia/Makassar':'Asia/Jakarta';
+  box.innerHTML='<span class="world-clock-line">🇮🇩 En Indonésie · '+label+'</span><span class="world-clock-inline">il est <time>'+format(zone)+'</time></span>';
+ }else{
+  box.innerHTML='<span class="world-clock-line">🇫🇷 En France,</span><span class="world-clock-inline">il est <time>'+format('Europe/Paris')+'</time></span>';
+ }
+ box.classList.add('world-clock-centered');
+}
+updateWorldClock();
+setInterval(updateWorldClock,30000);
+
+const storedIdKeys={helene:'family-guide-helene-share-id-v1',david:'family-guide-david-share-id-v1',soline:'family-guide-soline-share-id-v1',family:'family-guide-family-share-id-v1'};
+let storedShareId='';
+try{if(profile&&storedIdKeys[profile])storedShareId=localStorage.getItem(storedIdKeys[profile])||'';}catch(e){}
+const shareId=params.get('id')||storedShareId;
+const collection=(profile==='helene'||profile==='david')?'familyGuidesDavid':'familyGuidesSoline';
+const statusEl=document.getElementById('guide-status');
+const quickNavTrigger=document.getElementById('quicknav-trigger'),quickNavBackdrop=document.getElementById('quicknav-backdrop'),quickNavDrawer=document.getElementById('quicknav-drawer');if(quickNavTrigger)quickNavTrigger.addEventListener('click',()=>{renderQuickNav();quickNavDrawer.classList.add('open');quickNavBackdrop.classList.add('open');quickNavDrawer.setAttribute('aria-hidden','false');quickNavTrigger.setAttribute('aria-expanded','true');});if(quickNavBackdrop)quickNavBackdrop.addEventListener('click',closeQuickNav);const quickNavClose=document.getElementById('quicknav-close');if(quickNavClose)quickNavClose.addEventListener('click',closeQuickNav);document.addEventListener('keydown',event=>{if(event.key==='Escape')closeQuickNav();});
+const content=document.getElementById('day-content');
+const nav=document.getElementById('day-nav');
+const themeChoice=document.getElementById('theme-choice');
+const paletteChoice=document.getElementById('palette-choice');
+const settingsToggle=document.getElementById('settings-toggle'),settingsPanel=document.getElementById('guide-settings'),paletteSwatches=document.getElementById('palette-swatches');
+const settingsPageHost=document.querySelector('#settings-page .tab-page-inner');if(settingsPanel&&settingsPageHost)settingsPageHost.appendChild(settingsPanel);
  const adminToolsPanel=document.getElementById('admin-tools-panel'),adminToolsContent=document.getElementById('admin-tools-content'),dateSimulationPanel=document.getElementById('programme-date-simulator');if(false&&profile==='helene'&&adminToolsPanel&&adminToolsContent&&dateSimulationPanel){adminToolsPanel.hidden=false;adminToolsContent.appendChild(dateSimulationPanel);}
  setupProgrammeDateSimulation();
  const tabProgramme=document.getElementById('tab-programme'),tabDayfi=document.getElementById('tab-dayfi'),tabSettings=document.getElementById('tab-settings'),tabSuitcase=document.getElementById('tab-suitcase');
