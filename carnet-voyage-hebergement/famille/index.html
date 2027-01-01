@@ -3657,7 +3657,8 @@ function renderProgrammePage(){
  const today=programmeReferenceDate();today.setHours(0,0,0,0);
  const upcoming=selected.filter(x=>{const d=parseDate(x.day.date);return !d||d>=today;});
  const past=selected.filter(x=>{const d=parseDate(x.day.date);return d&&d<today;});
- const dayButton=x=>'<button type="button" class="programme-zone-day'+(x.index===activeDay?' active':'')+(canOpen(x.index)?'':' locked')+'" data-programme-day="'+x.index+'" style="--day-accent:'+carnetDayColor(x.day,x.index)+'"><span class="programme-zone-day-number">J'+(x.index+1)+'</span><span class="programme-zone-day-copy"><strong>'+esc(x.day.title||'Journée '+(x.index+1))+'</strong><small>'+esc(formatDayDate(x.day.date))+'</small></span><span class="programme-zone-day-arrow">'+(canOpen(x.index)?'›':'🔒')+'</span></button>';
+ const useFlashyDays=activeProgrammeRegion==='java-yogyakarta';
+ const dayButton=x=>{const accent=useFlashyDays?carnetFlashyPalette[x.index%carnetFlashyPalette.length]:carnetDayColor(x.day,x.index);return '<button type="button" class="programme-zone-day'+(useFlashyDays?' flashy':'')+(x.index===activeDay?' active':'')+(canOpen(x.index)?'':' locked')+'" data-programme-day="'+x.index+'" style="--day-accent:'+accent+'"><span class="programme-zone-day-number">J'+(x.index+1)+'</span><span class="programme-zone-day-copy"><strong>'+esc(x.day.title||'Journée '+(x.index+1))+'</strong><small>'+esc(formatDayDate(x.day.date))+'</small></span><span class="programme-zone-day-arrow">'+(canOpen(x.index)?'›':'🔒')+'</span></button>';};
  const stops=selected.map(x=>{
   const activities=Array.isArray(x.day.activities)?x.day.activities:[];
   const activity=activities.find(a=>a&&guideShareOn(a,'address')&&(a.meetingAddress||a.address));
@@ -3854,6 +3855,7 @@ function renderSuitcase(){
 
 const THEME_KEY='familyGuideTheme',PALETTE_KEY='familyGuidePalette';
 const carnetPalette=['#D778A3','#568F9B','#B8C9F4','#F6BD60','#F3A58A','#C4E7B8','#D8BDF0','#A7E4D4','#F2B8D5','#A9D8F0','#9C7BB5'];
+const carnetFlashyPalette=['#F00078','#007F91','#246BFF','#FF9900','#FF5638','#45B800','#9138D8','#00BFA6','#FF3294','#009FE3','#7136B8'];
 const palettePresets={
  guide:['#6e5791','#d8bdf0','#f3ecfa','#b99bd7','#9277b2'],
  carnet:carnetPalette,
@@ -6533,6 +6535,7 @@ html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-
 .programme-zone-day-heading{margin:15px 2px 8px;font-size:.84rem;font-weight:850;color:var(--ink)}
 .programme-zone-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .programme-zone-day{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid color-mix(in srgb,var(--day-accent) 48%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--day-accent) 19%,var(--paper));color:var(--ink);text-align:left}
+.programme-zone-day.flashy{background:var(--day-accent);border-color:var(--day-accent);color:#fff}.programme-zone-day.flashy .programme-zone-day-number{background:rgba(255,255,255,.22);color:#fff}.programme-zone-day.flashy .programme-zone-day-copy strong,.programme-zone-day.flashy .programme-zone-day-copy small,.programme-zone-day.flashy .programme-zone-day-arrow{color:#fff}.programme-zone-day.flashy .programme-zone-day-copy small{background:rgba(255,255,255,.18)}.programme-zone-day.flashy.active{outline:3px solid color-mix(in srgb,var(--day-accent) 55%,#222);outline-offset:1px}
 .programme-zone-day-number{flex:none;padding:6px 7px;border-radius:9px;background:color-mix(in srgb,var(--day-accent) 34%,var(--card));font-size:.68rem;font-weight:900;color:var(--ink)}
 .programme-zone-day-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
 .programme-zone-day-copy strong{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
