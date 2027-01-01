@@ -5943,7 +5943,7 @@ function applyActivityDictation(){
   if(notes&&!notes.value.trim())notes.value=raw;
   status.textContent='Fiche préremplie. Vérifie et ajuste les champs, puis enregistre toi-même quand tout est correct.';
 }
-function saveActivity(){
+async function saveActivity(){
   const currency=document.getElementById('fPriceCurrency').value||'EUR';
   if(currency!=='EUR' && document.getElementById('fPrice').value.trim() && !(currentPriceRate>0)){
     alert('Le taux de change du tarif principal n’est pas disponible. Réessayez avant d’enregistrer.');return;
