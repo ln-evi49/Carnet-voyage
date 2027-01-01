@@ -3477,7 +3477,7 @@ function dayNavHtml(prevId, prevLabel, nextId, nextLabel, showUp){
     + (nextId ? `<button class="day-nav-btn" onclick="goDay('${nextId}')">${nextLabel} ▶</button>` : '<span></span>')
     + '</div>';
 }
-const REGION_DEFS=[{id:'java',label:'Île de Java',icon:'🌋',photo:'https://upload.wikimedia.org/wikipedia/commons/b/bb/Mount_Bromo%2C_Java%2C_Indonesia.jpg',photoCredit:'Sara Marlowe · CC BY 2.0 · Wikimedia Commons'},{id:'ubud',label:'Ubud',icon:'🌿',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Rice_terraces%2C_Ubud%2C_Bali.jpg/1280px-Rice_terraces%2C_Ubud%2C_Bali.jpg',photoCredit:'Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons'},{id:'penida',label:'Nusa Penida',icon:'🏝️',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Nusapenida.jpg/960px-Nusapenida.jpg',photoCredit:'Laurencefauteux · CC BY-SA 4.0 · Wikimedia Commons'},{id:'gili',label:'Îles Gili',icon:'🐢',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/20160316145630_-_Gili_Air_beach%2C_West_side%2C_towards_Lombok_%2825736339441%29.jpg/960px-20160316145630_-_Gili_Air_beach%2C_West_side%2C_towards_Lombok_%2825736339441%29.jpg',photoCredit:'Felix Dance · CC BY 2.0 · Wikimedia Commons'},{id:'bali',label:'Bali',icon:'🌺',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Bali_-_Temple_gate.jpg/960px-Bali_-_Temple_gate.jpg',photoCredit:'P. Hughes · CC BY 4.0 · Wikimedia Commons'},{id:'other',label:'Autres étapes',icon:'📍'}];
+const REGION_DEFS=[{id:'java-yogyakarta',label:'Java · Yogyakarta',icon:'🏛️',photo:'https://upload.wikimedia.org/wikipedia/commons/8/8e/Borobudur-Nothwest-view.jpg'},{id:'java-bromo',label:'Java · Bromo',icon:'🌋',photo:'https://upload.wikimedia.org/wikipedia/commons/b/bb/Mount_Bromo%2C_Java%2C_Indonesia.jpg'},{id:'java-ijen',label:'Java · Ijen & Banyuwangi',icon:'🌋',photo:'https://upload.wikimedia.org/wikipedia/commons/6/6e/Ijen_Crater.jpg'},{id:'ubud',label:'Ubud',icon:'🌿',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Rice_terraces%2C_Ubud%2C_Bali.jpg/1280px-Rice_terraces%2C_Ubud%2C_Bali.jpg',photoCredit:'Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons'},{id:'penida',label:'Nusa Penida',icon:'🏝️',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Nusapenida.jpg/960px-Nusapenida.jpg',photoCredit:'Laurencefauteux · CC BY-SA 4.0 · Wikimedia Commons'},{id:'gili',label:'Îles Gili',icon:'🐢',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/20160316145630_-_Gili_Air_beach%2C_West_side%2C_towards_Lombok_%2825736339441%29.jpg/960px-20160316145630_-_Gili_Air_beach%2C_West_side%2C_towards_Lombok_%2825736339441%29.jpg',photoCredit:'Felix Dance · CC BY 2.0 · Wikimedia Commons'},{id:'bali',label:'Bali',icon:'🌺',photo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Bali_-_Temple_gate.jpg/960px-Bali_-_Temple_gate.jpg',photoCredit:'P. Hughes · CC BY 4.0 · Wikimedia Commons'},{id:'other',label:'Autres étapes',icon:'📍'}];
 function getRegionLabel(id){
  const def=REGION_DEFS.find(r=>r.id===id);
  const custom=state&&state.regionNames&&typeof state.regionNames[id]==='string'?state.regionNames[id].trim():'';
@@ -3496,14 +3496,17 @@ function saveRegionName(){
 }
 function getDayRegion(day){
  if(!day||typeof day!=='object')return 'other';
- if(day.region && day.region!=='other' && REGION_DEFS.some(r=>r.id===day.region)) return day.region;
- if(state.tripName && /indon[eé]sie/i.test(state.tripName) && day.date && day.date===state.startDate) return 'java';
  const activities=Array.isArray(day.activities)?day.activities.filter(a=>a&&typeof a==='object'):[];
- const text=[day.title,day.morningAddress,...activities.flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').toLowerCase();
+ const text=[day.title,day.morningAddress,...activities.flatMap(a=>[a.title,a.address,a.meetingAddress,a.siteName])].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const existing=String(day.region||'');
+ if(existing&&existing!=='other'&&REGION_DEFS.some(r=>r.id===existing))return existing;
  if(/\b(gili|trawangan|meno island|gili air)\b/.test(text))return 'gili';
  if(/\b(nusa penida|penida|kelingking|broken beach|diamond beach|angel.?s billabong|atuh)\b/.test(text))return 'penida';
  if(/\b(ubud|tegallalang|tegalalang|goa gajah|tirta empul|campuhan|monkey forest|sukawati)\b/.test(text))return 'ubud';
- if(/\b(java|yogyakarta|jogja|borobudur|merapi|mérapi|bromo|ijen|banyuwangi|licin|malang|probolinggo|surabaya|prambanan|goa pindul)\b/.test(text))return 'java';
+ if(/\b(ijen|banyuwangi|licin|ketapang|kawah ijen)\b/.test(text))return 'java-ijen';
+ if(/\b(bromo|probolinggo|malang|pasuruan|cemoro lawang)\b/.test(text))return 'java-bromo';
+ if(/\b(yogyakarta|jogja|borobudur|merapi|prambanan|goa pindul|kulon progo|sleman)\b/.test(text))return 'java-yogyakarta';
+ if(existing==='java'||/\bjava\b/.test(text)||(state.tripName&&/indon[eé]sie/i.test(state.tripName)&&day.date&&day.date===state.startDate))return 'java-yogyakarta';
  if(/\b(bali|uluwatu|canggu|seminyak|kuta|sanur|denpasar|amed|sidemen|lovina|munduk|bedugul|nusa dua|jimbaran)\b/.test(text))return 'bali';
  return 'other';
 }
@@ -3773,7 +3776,7 @@ function render(){
   if(region){
     const regionPanel=document.createElement('div');regionPanel.className='day-panel region-page'+(currentView==='region'?' active':'');
     const info=(state.regionInfo&&state.regionInfo[region.id])||{};
-    regionPanel.innerHTML='<div class="region-page-title'+(region.id==='java'?' region-page-title-java':'')+'">'+region.icon+' '+getRegionLabel(region.id)+'</div>'
+    regionPanel.innerHTML='<div class="region-page-title'+(region.id.startsWith('java-')?' region-page-title-java':'')+'">'+region.icon+' '+getRegionLabel(region.id)+'</div>'
       +'<div class="region-section-card"><div class="cover-section-title">✏️ Nom de la zone</div>'
       +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input id="regionNameInput" class="region-info-field" style="flex:1;min-width:180px;" maxlength="60" aria-label="Nom de la zone" value="'+escapeHtml(getRegionLabel(region.id))+'"><button class="backup-btn" type="button" onclick="saveRegionName()">Renommer</button></div>'
       +'</div>'
@@ -5160,7 +5163,7 @@ function populateDayPlacement(day, index){
 
 /* ---------- Météo : normales quotidiennes historiques ---------- */
 const WEATHER_POINTS={
- java:{lat:-7.7956,lon:110.3695,label:'Yogyakarta'},
+ 'java-yogyakarta':{lat:-7.7956,lon:110.3695,label:'Yogyakarta'},'java-bromo':{lat:-7.9425,lon:112.9530,label:'Bromo'},'java-ijen':{lat:-8.0580,lon:114.2420,label:'Ijen'},
  ubud:{lat:-8.5069,lon:115.2625,label:'Ubud'},
  penida:{lat:-8.7270,lon:115.5444,label:'Nusa Penida'},
  gili:{lat:-8.3500,lon:116.0580,label:'Îles Gili'},
@@ -5172,7 +5175,7 @@ function getWeatherPoint(day){
  if(/ijen|licin|banyuwangi/.test(t))return {lat:-8.058,lon:114.242,label:'Kawah Ijen'};
  if(/bromo|probolinggo|cemoro|tengger/.test(t))return {lat:-7.9425,lon:112.953,label:'Bromo'};
  if(/malang/.test(t))return {lat:-7.9666,lon:112.6326,label:'Malang'};
- if(/yogyakarta|jogja|borobudur|merapi|prambanan|goa pindul/.test(t))return {lat:-7.7956,lon:110.3695,label:'Yogyakarta'};
+ if(/ijen|banyuwangi|licin/.test(t))return WEATHER_POINTS['java-ijen'];\n if(/bromo|probolinggo|malang/.test(t))return WEATHER_POINTS['java-bromo'];\n if(/yogyakarta|jogja|borobudur|merapi|prambanan|goa pindul/.test(t))return WEATHER_POINTS['java-yogyakarta'];
  return WEATHER_POINTS[getDayRegion(day)]||WEATHER_POINTS.other;
 }
 async function getWeatherClimatology(day){
