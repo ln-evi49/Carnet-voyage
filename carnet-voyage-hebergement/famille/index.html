@@ -6308,6 +6308,35 @@ html body nav.bottom-tabs>.bottom-tab{visibility:visible!important;opacity:1!imp
   margin-bottom:3px!important;
 }
 </style>
+
+<style id="family-activity-dark-day-tint">
+/* En mode sombre, une touche très légère de la couleur du jour sur chaque fiche.
+   Les rubriques intérieures gardent leur surface sombre neutre pour préserver la lecture. */
+html[data-theme="dark"].simple-family-guide #journee-page-content .guide-carnet-activities .activity,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities>.activity{
+  background:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 9%,#211c29)!important;
+  border-color:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 22%,#393142)!important;
+}
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-box,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .stats-group,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .sec-inner,
+:root[data-theme="dark"] #journee-page-content .guide-carnet-activities .activity-details{
+  background:#292331!important;
+}
+@media(prefers-color-scheme:dark){
+ html[data-theme="system"].simple-family-guide #journee-page-content .guide-carnet-activities .activity,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities>.activity{
+  background:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 9%,#211c29)!important;
+  border-color:color-mix(in srgb,var(--day-title-color,var(--cat-color,#9b83b7)) 22%,#393142)!important;
+ }
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-box,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .stats-group,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .sec-inner,
+ :root[data-theme="system"] #journee-page-content .guide-carnet-activities .activity-details{
+  background:#292331!important;
+ }
+}
+</style>
 </body></html>
 
 <style id="guide-chevron-square-root-fix">
