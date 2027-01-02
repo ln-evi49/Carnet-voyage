@@ -3668,7 +3668,7 @@ function renderProgrammePage(){
   activities.forEach((activity,i)=>{
    if(!activity||!guideShareOn(activity,'address'))return;
    const address=String(activity.meetingAddress||activity.address||'').trim();
-   if(address){const isHome=activity.category==='hebergement'||/dodo|hébergement|logement/i.test(String(activity.title||''));result.push({address,label:isHome?'Dodo':(activity.title||'Spot '+(i+1)),kind:isHome?'home':'spot',dayIndex:x.index,date:x.day.date||'',timeStart:activity.timeStart||'00:00',timeEnd:activity.timeEnd||'23:59'});}
+   if(address){const isHome=activity.category==='hebergement'||/dodo|hébergement|logement/i.test(String(activity.title||''));const rawLabel=String(activity.title||'Spot '+(i+1)).trim();const spotLabel=rawLabel.replace(/^transport\\s+(?:vers|à|pour)\\s+/i,'').trim()||rawLabel;result.push({address,label:isHome?'Dodo':spotLabel,kind:isHome?'home':'spot',dayIndex:x.index,date:x.day.date||'',timeStart:activity.timeStart||'00:00',timeEnd:activity.timeEnd||'23:59'});}
   });
   return result;
  });
