@@ -3674,6 +3674,7 @@ function renderProgrammePage(){
   });
   return result;
  });
+ if(activeProgrammeRegion==='java-yogyakarta'){stops.splice(0,stops.length,{lat:-7.7956,lng:110.3695,address:'Yogyakarta, Indonésie',label:'Yogyakarta',dayIndex:selected[0]?.index??null,date:selected[0]?.day.date||'',timeStart:'00:00',timeEnd:'23:59',regional:true});}
  const uniqueStops=[];const seenAddresses=new Set();stops.forEach(stop=>{const key=String(stop.address||'').trim().toLowerCase().replace(/\\s+/g,' ');if(!key||seenAddresses.has(key))return;seenAddresses.add(key);uniqueStops.push(stop);});stops.splice(0,stops.length,...uniqueStops);
  if(!stops.length&&selected.length){
   const fallback={
