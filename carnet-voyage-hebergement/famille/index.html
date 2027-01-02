@@ -5526,7 +5526,8 @@ function guideRegionForDay(day){
 }
 function regionLabel(value){
  const id=regionKey(value),labels={java:'Java', 'java-yogyakarta':'Java · Yogyakarta','java-bromo':'Java · Bromo','java-ijen':'Java · Ijen & Banyuwangi',ubud:'Ubud',penida:'Nusa Penida',gili:'Îles Gili',bali:'Bali'};
- return labels[id]||String(value||'');
+ const custom=trip&&trip.regionNames&&typeof trip.regionNames[id]==='string'?trip.regionNames[id].trim():'';
+ return custom||labels[id]||String(value||'');
 }
 function buildOverview(){
  const stageDefs=[
