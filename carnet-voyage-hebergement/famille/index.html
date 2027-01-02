@@ -5101,7 +5101,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
    if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
-   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});
+   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});marker.bindPopup('<strong>'+esc(p.stop.label||'Étape')+'</strong><br><span>'+esc(p.stop.address||'Adresse non renseignée')+'</span>');
    if(containerId==='global-map'&&Number.isInteger(p.stop.dayIndex))globalDayMarkers[p.stop.dayIndex]=marker;
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
   });
