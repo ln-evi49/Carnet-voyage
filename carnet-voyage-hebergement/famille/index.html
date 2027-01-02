@@ -3667,8 +3667,16 @@ function renderProgrammePage(){
   return {address,label:'Jour '+(x.index+1)+' · '+(x.day.title||activity&&activity.title||'Étape'),dayIndex:x.index,date:x.day.date||'',timeStart:'00:00',timeEnd:'23:59'};
  }).filter(Boolean);
  if(!stops.length&&selected.length){
-  const fallback={'java-yogyakarta':'Yogyakarta, Java, Indonesia','java-bromo':'Mount Bromo, East Java, Indonesia','java-ijen':'Kawah Ijen, Banyuwangi, East Java, Indonesia',ubud:'Ubud, Bali, Indonesia',penida:'Nusa Penida, Bali, Indonesia',gili:'Gili Trawangan, Indonesia',bali:'Denpasar, Bali, Indonesia'};
-  if(fallback[activeProgrammeRegion])stops.push({address:fallback[activeProgrammeRegion],label:regionLabel(activeProgrammeRegion)+' · repère de zone',dayIndex:selected[0].index,date:selected[0].day.date||'',timeStart:'00:00',timeEnd:'23:59'});
+  const fallback={
+   'java-yogyakarta':[{label:'Yogyakarta',lat:-7.7956,lng:110.3695},{label:'Borobudur',lat:-7.6079,lng:110.2038},{label:'Merapi',lat:-7.5407,lng:110.4460},{label:'Prambanan',lat:-7.7520,lng:110.4910},{label:'Goa Pindul',lat:-7.9290,lng:110.6510}],
+   'java-bromo':[{label:'Mont Bromo',lat:-7.9425,lng:112.9530}],
+   'java-ijen':[{label:'Kawah Ijen',lat:-8.0580,lng:114.2420},{label:'Banyuwangi',lat:-8.2192,lng:114.3691}],
+   ubud:[{label:'Ubud',lat:-8.5069,lng:115.2625}],
+   penida:[{label:'Nusa Penida',lat:-8.7270,lng:115.5440}],
+   gili:[{label:'Gili Trawangan',lat:-8.3500,lng:116.0400}],
+   bali:[{label:'Denpasar',lat:-8.6500,lng:115.2167}]
+  };
+  (fallback[activeProgrammeRegion]||[]).forEach((spot,i)=>stops.push({lat:spot.lat,lng:spot.lng,address:spot.label+', Indonesia',label:spot.label,dayIndex:selected[Math.min(i,selected.length-1)].index,date:selected[0].day.date||'',timeStart:'00:00',timeEnd:'23:59',regional:true}));
  }
  const regionPastelPalette=['#D778A3','#568F9B','#B8C9F4','#F6BD60','#F3A58A','#C4E7B8','#D8BDF0','#A7E4D4','#F2B8D5','#A9D8F0','#9C7BB5'];
  programmePageList.innerHTML='<nav class="programme-region-tabs" aria-label="Zones géographiques">'+regions.map((id,regionIndex)=>{const accent=regionPastelPalette[regionIndex%regionPastelPalette.length];return '<button type="button" class="programme-region-tab'+(id===activeProgrammeRegion?' active':'')+'" data-programme-region="'+esc(id)+'" style="--region-day-accent:'+accent+'">'+esc(regionLabel(id))+'</button>';}).join('')+'</nav><section class="programme-zone-map"><div class="programme-zone-map-heading"><div><strong>'+esc(regionLabel(activeProgrammeRegion))+'</strong><small>Les grands spots de cette zone</small></div><span>CARTE ILLUSTRÉE</span></div><div id="programme-region-map" class="guide-map programme-region-map" role="group" aria-label="Carte illustrée des grands spots de la zone"></div><p class="guide-map-status" id="programme-region-map-status">'+(stops.length?'Préparation de la carte…':'Ajoute les adresses des étapes dans LabTrip pour les positionner.')+'</p><div class="programme-zone-day-heading">Les journées de cette zone</div><div class="programme-zone-days">'+upcoming.map(dayButton).join('')+'</div>'+(past.length?'<details class="programme-zone-past"><summary>Journées précédentes ('+past.length+')</summary><div class="programme-zone-days">'+past.map(dayButton).join('')+'</div></details>':'')+'</section>';
@@ -5089,7 +5097,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(containerId==='region-map'){regionMapMarkerEntries=[];regionMapScheduleStops=stops;}
   if(containerId==='programme-region-map'){programmeRegionMapMarkerEntries=[];programmeRegionMapScheduleStops=stops;}
   for(let i=0;i<stops.length;i++){
-   const stop=stops[i];const point=await geocodePlace(stop.address,regionLabel);
+   const stop=stops[i];const point=Number.isFinite(Number(stop.lat))&&Number.isFinite(Number(stop.lng))?{lat:Number(stop.lat),lng:Number(stop.lng)}:await geocodePlace(stop.address,regionLabel);
    if(point)points.push({...point,stop,number:i+1});
   }
   if(!document.getElementById(containerId))return;
@@ -5506,9 +5514,18 @@ function renderRegionMap(regionId){
  const panel=document.getElementById('region-map-panel');if(!panel)return;
  panel.innerHTML='<div class="guide-map-heading"><div><strong>'+esc(label)+' · votre parcours</strong><small>Les grands spots de la zone sur une carte illustrée</small></div><span class="guide-map-chip">CARTE ILLUSTRÉE</span></div><div id="region-map" class="static-satellite-frame" role="group" aria-label="Carte illustrée de '+esc(label)+' avec les grands spots numérotés"></div><p class="guide-map-status" id="region-map-status">'+(stops.length?'Préparation de la carte…':'Les journées de cette zone seront ajoutées au fur et à mesure.')+'</p><div class="guide-map-legend"><span><i class="guide-map-dot"></i> Journées localisées</span><span>Tracé indicatif entre les étapes</span></div><div class="region-day-list"><strong>Les journées de cette étape</strong><div>'+days.map(x=>'<button type="button" class="region-day-link" data-region-day="'+x.i+'" style="--day-accent:'+carnetDayColor(x.d,x.i)+'"><span>J'+(x.i+1)+'</span><span>'+esc(x.d.title||'Journée '+(x.i+1))+'</span><small>'+(stops.some(stop=>stop.dayIndex===x.i)?'⌖ sur la carte':'Lieu à préciser')+'</small></button>').join('')+'</div></div>';
  if(!stops.length){
-  const fallback={java:'Yogyakarta, Java, Indonesia','java-yogyakarta':'Yogyakarta, Java, Indonesia','java-bromo':'Mount Bromo, East Java, Indonesia','java-ijen':'Kawah Ijen, Banyuwangi, East Java, Indonesia',ubud:'Ubud, Bali, Indonesia',penida:'Nusa Penida, Bali, Indonesia',gili:'Gili Trawangan, Indonesia',bali:'Denpasar, Bali, Indonesia'};
+  const fallback={
+   java:[{label:'Yogyakarta',lat:-7.7956,lng:110.3695},{label:'Borobudur',lat:-7.6079,lng:110.2038},{label:'Prambanan',lat:-7.7520,lng:110.4910}],
+   'java-yogyakarta':[{label:'Yogyakarta',lat:-7.7956,lng:110.3695},{label:'Borobudur',lat:-7.6079,lng:110.2038},{label:'Merapi',lat:-7.5407,lng:110.4460},{label:'Prambanan',lat:-7.7520,lng:110.4910},{label:'Goa Pindul',lat:-7.9290,lng:110.6510}],
+   'java-bromo':[{label:'Mont Bromo',lat:-7.9425,lng:112.9530}],
+   'java-ijen':[{label:'Kawah Ijen',lat:-8.0580,lng:114.2420},{label:'Banyuwangi',lat:-8.2192,lng:114.3691}],
+   ubud:[{label:'Ubud',lat:-8.5069,lng:115.2625}],
+   penida:[{label:'Nusa Penida',lat:-8.7270,lng:115.5440}],
+   gili:[{label:'Gili Trawangan',lat:-8.3500,lng:116.0400}],
+   bali:[{label:'Denpasar',lat:-8.6500,lng:115.2167}]
+  };
   const firstDay=days[0];
-  if(firstDay&&fallback[regionId])stops.push({address:fallback[regionId],label:label+' · grande étape',dayIndex:firstDay.i,regional:true});
+  if(firstDay)(fallback[regionId]||[]).forEach(spot=>stops.push({lat:spot.lat,lng:spot.lng,address:spot.label+', Indonesia',label:spot.label,dayIndex:firstDay.i,regional:true}));
  }
  panel.querySelectorAll('[data-region-day]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.regionDay);if(Number.isInteger(index)&&canOpen(index))renderDay(index);}));
  if(stops.length)renderGuideMap('region-map',stops,'illustrated',label,stop=>{if(Number.isInteger(stop.dayIndex)&&canOpen(stop.dayIndex))renderDay(stop.dayIndex);});
