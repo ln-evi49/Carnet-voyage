@@ -5132,10 +5132,10 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(containerId==='programme-region-map'){programmeRegionMapMarkerEntries=[];programmeRegionMapScheduleStops=stops;}
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=Number.isFinite(Number(stop.lat))&&Number.isFinite(Number(stop.lng))?{lat:Number(stop.lat),lng:Number(stop.lng)}:await geocodePlace(stop.address,regionLabel);
-   if(point)points.push({...point,stop,number:i+1});
+   if(point)points.push({...point,stop,number:points.length+1});
   }
   if(!document.getElementById(containerId))return;
-  if(!points.length&&(containerId==='programme-region-map'||containerId==='region-map')){
+  if(containerId==='programme-region-map'||containerId==='region-map'){
    const known={
     'java-yogyakarta':[['Yogyakarta',-7.7956,110.3695],['Borobudur',-7.6079,110.2038],['Merapi',-7.5407,110.4460],['Prambanan',-7.7520,110.4910],['Goa Pindul',-7.9290,110.6510]],
     'java-bromo':[['Mont Bromo',-7.9425,112.9530]],
@@ -5143,7 +5143,10 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
     ubud:[['Ubud',-8.5069,115.2625]],penida:[['Nusa Penida',-8.7270,115.5440]],gili:[['Gili Trawangan',-8.3500,116.0400]],bali:[['Denpasar',-8.6500,115.2167]]
    };
    const regionId=regionKey(regionLabel);
-   (known[regionId]||[]).forEach((spot,i)=>points.push({lat:spot[1],lng:spot[2],stop:{label:spot[0],address:spot[0]+', Indonésie',dayIndex:i},number:i+1}));
+   (known[regionId]||[]).forEach((spot,i)=>{
+    const nearby=points.some(p=>{const dy=(p.lat-spot[1])*111,dx=(p.lng-spot[2])*111*Math.cos(spot[1]*Math.PI/180);return Math.sqrt(dx*dx+dy*dy)<2;});
+    if(!nearby)points.push({lat:spot[1],lng:spot[2],stop:{label:spot[0],address:spot[0]+', Indonésie',dayIndex:null,regional:true},number:points.length+1});
+   });
   }
   if(!points.length){if(status)status.textContent='Impossible de localiser les adresses pour le moment. Les adresses du carnet sont conservées ; réessaie avec une connexion Internet.';map.remove();return;}
   const latlngs=points.map(p=>[p.lat,p.lng]);
@@ -5153,7 +5156,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
    if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
-   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22]});marker.bindPopup('<strong>'+esc(p.stop.label||'Étape')+'</strong><br><span>'+esc(p.stop.address||'Adresse non renseignée')+'</span>');
+   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22],permanent:containerId==='programme-region-map'||containerId==='region-map'});marker.bindPopup('<strong>'+esc(p.stop.label||'Étape')+'</strong><br><span>'+esc(p.stop.address||'Adresse non renseignée')+'</span>');
    if(containerId==='global-map'&&Number.isInteger(p.stop.dayIndex))globalDayMarkers[p.stop.dayIndex]=marker;
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
   });
