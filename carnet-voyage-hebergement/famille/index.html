@@ -4989,6 +4989,22 @@ function loadLeaflet(){
  });
  return leafletPromise;
 }
+let mapLibreLeafletPromise=null;
+function loadMapLibreLeaflet(){
+ if(window.L&&window.L.maplibreGL)return Promise.resolve(window.L);
+ if(mapLibreLeafletPromise)return mapLibreLeafletPromise;
+ mapLibreLeafletPromise=(async()=>{
+  if(!document.getElementById('maplibre-gl-css')){
+   const css=document.createElement('link');css.id='maplibre-gl-css';css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css';document.head.appendChild(css);
+  }
+  const maplibregl=await import('https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs');
+  window.maplibregl=maplibregl;
+  await import('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js');
+  if(!window.L||!window.L.maplibreGL)throw new Error('Extension de carte vectorielle indisponible.');
+  return window.L;
+ })();
+ return mapLibreLeafletPromise;
+}
 function readGeoCache(){try{return JSON.parse(localStorage.getItem(geoCacheKey)||'{}')}catch(e){return {};}}
 async function geocodePlace(label,regionLabel){
  const raw=String(label||'').trim();if(!raw)return null;
@@ -5016,28 +5032,29 @@ async function geocodePlace(label,regionLabel){
  }
  return null;
 }
-function makeGuideMap(containerId,mode){
- const el=document.getElementById(containerId);if(!el) return null;
- const map=window.L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
- // Fond cartographique doux et illustré : géographie réelle, reliefs simplifiés,
- // couleurs éditoriales et noms de lieux lisibles. La carte des vols reste satellite.
- const tiles=mode==='satellite'
-  ? window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})
-  : mode==='illustrated'
-   ? window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'})
-   : window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
- tiles.addTo(map);
- if(mode==='satellite'||mode==='illustrated'){
-  let fallbackUsed=false;
-  tiles.on('tileerror',()=>{
-   if(fallbackUsed)return;fallbackUsed=true;
-   const fallback=window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
-   fallback.addTo(map);tiles.remove();
-   const status=document.getElementById(containerId+'-status');
-   if(status)status.textContent=mode==='satellite'?'La vue satellite ne répond pas sur cet appareil : affichage du plan de secours pour garder le parcours visible.':'Le fond illustré ne répond pas : affichage d’un plan de secours pour garder le parcours visible.';
-  });
+async function makeGuideMap(containerId,mode){
+ const el=document.getElementById(containerId);if(!el)return null;
+ const L=window.L;
+ const map=window.L.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true,minZoom:1});
+ let tiles;
+ if(mode==='satellite'){
+  tiles=window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
+  tiles.addTo(map);
+ }else if(mode==='illustrated'){
+  try{
+   await loadMapLibreLeaflet();
+   tiles=window.L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',interactive:false});
+   tiles.addTo(map);
+  }catch(error){
+   tiles=window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'});
+   tiles.addTo(map);
+   const status=document.getElementById(containerId+'-status');if(status)status.textContent='Le fond illustré est momentanément indisponible : plan de secours affiché.';
+  }
+ }else{
+  tiles=window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'});
+  tiles.addTo(map);
  }
- setTimeout(()=>{try{map.invalidateSize(true);}catch(e){}},180);
+ setTimeout(()=>{try{map.invalidateSize(true);}catch(e){}},220);
  return map;
 }
 async function renderStaticSatelliteMap(containerId,stops,regionLabel,onSelect){
@@ -5102,7 +5119,7 @@ if(!window.__guideDayMapPulseTimer)window.__guideDayMapPulseTimer=setInterval(re
 async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
  const status=document.getElementById(containerId+'-status');if(!stops.length){if(status)status.textContent='Les adresses des étapes seront nécessaires pour afficher le parcours.';return;}
  try{
-  const L=await loadLeaflet();const map=makeGuideMap(containerId,mode);if(!map)return;
+  const L=await loadLeaflet();const map=await makeGuideMap(containerId,mode);if(!map)return;
   if(containerId==='global-map'&&globalMapInstance){globalMapInstance.remove();globalMapInstance=map;}
   if(containerId==='region-map'&&regionMapInstance){regionMapInstance.remove();regionMapInstance=map;}
   if(containerId==='programme-region-map'&&programmeRegionMapInstance){programmeRegionMapInstance.remove();programmeRegionMapInstance=map;}
