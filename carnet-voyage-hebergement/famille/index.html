@@ -5151,9 +5151,9 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   }
   if(!points.length){if(status)status.textContent='Impossible de localiser les adresses pour le moment. Les adresses du carnet sont conservées ; réessaie avec une connexion Internet.';map.remove();return;}
   const latlngs=points.map(p=>[p.lat,p.lng]);
-  if(points.length>1)window.L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
+  if(points.length>1&&containerId!=='programme-region-map')window.L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
   points.forEach(p=>{
-   const marker=window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map'||containerId==='programme-region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);
+   const marker=containerId==='programme-region-map'?window.L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:2,fillColor:'#765b98',fillOpacity:1}):window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);if(containerId==='programme-region-map')marker.addTo(map);
    if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
