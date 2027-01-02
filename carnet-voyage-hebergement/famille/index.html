@@ -3674,7 +3674,6 @@ function renderProgrammePage(){
   });
   return result;
  });
- if(activeProgrammeRegion==='java-yogyakarta'){stops.splice(0,stops.length,{lat:-7.7956,lng:110.3695,address:'Yogyakarta, Indonésie',label:'Yogyakarta',dayIndex:selected[0]?.index??null,date:selected[0]?.day.date||'',timeStart:'00:00',timeEnd:'23:59',regional:true});}
  const uniqueStops=[];const seenAddresses=new Set();stops.forEach(stop=>{const key=String(stop.address||'').trim().toLowerCase().replace(/\\s+/g,' ');if(!key||seenAddresses.has(key))return;seenAddresses.add(key);uniqueStops.push(stop);});stops.splice(0,stops.length,...uniqueStops);
  if(!stops.length&&selected.length){
   const fallback={
@@ -5134,7 +5133,18 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(containerId==='programme-region-map'){programmeRegionMapMarkerEntries=[];programmeRegionMapScheduleStops=stops;}
   for(let i=0;i<stops.length;i++){
    const stop=stops[i];const point=Number.isFinite(Number(stop.lat))&&Number.isFinite(Number(stop.lng))?{lat:Number(stop.lat),lng:Number(stop.lng)}:await geocodePlace(stop.address,regionLabel);
-   if(point)points.push({...point,stop,number:points.length+1});
+   if(point){
+    let mappedPoint=point,mappedStop=stop;
+    if(containerId==='programme-region-map'&&regionKey(regionLabel)==='java-yogyakarta'){
+     const dy=(point.lat-(-7.7956))*111,dx=(point.lng-110.3695)*111*Math.cos(-7.7956*Math.PI/180);
+     if(Math.sqrt(dx*dx+dy*dy)<=12){
+      if(points.some(p=>p.stop.label==='Yogyakarta'))continue;
+      mappedPoint={lat:-7.7956,lng:110.3695};
+      mappedStop={...stop,label:'Yogyakarta',address:'Yogyakarta, Indonésie',regional:true};
+     }
+    }
+    points.push({...mappedPoint,stop:mappedStop,number:points.length+1});
+   }
   }
   if(!document.getElementById(containerId))return;
   if(containerId==='programme-region-map'||containerId==='region-map'){
