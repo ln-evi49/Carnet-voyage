@@ -5362,9 +5362,9 @@ async function renderAirMap(rows){
    L.polyline([a,b],{color:'#f8f4ff',weight:5,opacity:.96,dashArray:'7 7'}).addTo(map);
   });
   unique.forEach(item=>L.marker([item.point.lat,item.point.lng],{icon:markerIcon(item.number)}).addTo(map).bindTooltip(item.label,{permanent:true,direction:'top',offset:[0,-12],className:'airport-code-tooltip'}));
-  // Vue initiale centrée sur les deux vols asiatiques : ils restent lisibles au lieu d'être écrasés par la distance Paris-Asie.
-  const indonesiaBounds=[[plotted[2].from.lat,plotted[2].from.lng],[plotted[2].to.lat,plotted[2].to.lng]];
-  map.fitBounds(indonesiaBounds,{padding:[52,52],maxZoom:9});
+  // Vue initiale sur le départ de Paris : l'animation commence toujours par CDG → KUL.
+  const firstFlightBounds=[[plotted[0].from.lat,plotted[0].from.lng],[plotted[0].to.lat,plotted[0].to.lng]];
+  map.fitBounds(firstFlightBounds,{padding:[52,52],maxZoom:4});
   const plane=L.marker(route[0],{icon:L.divIcon({className:'airplane-map-icon',html:'<span class="airplane-glyph" style="display:block;width:34px;height:34px;"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path class="airplane-shape" d="M12 1.8c.8 0 1.35.7 1.35 1.55v7.1l7.2 4.2v2.05l-7.2-2.15v4.7l2.2 1.45v1.45L12 21.3l-3.55.85V20.7l2.2-1.45v-4.7l-7.2 2.15v-2.05l7.2-4.2v-7.1c0-.85.55-1.55 1.35-1.55Z" fill="#fff" stroke="#60477c" stroke-width=".7" stroke-linejoin="round"/></svg></span>',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(map);
   const play=document.getElementById('air-play'),progress=document.getElementById('air-progress'),progressText=document.getElementById('air-progress-text');
   function pointAt(leg,p){
@@ -5392,13 +5392,10 @@ async function renderAirMap(rows){
   const now=Date.now();
   let activeIndex=plotted.findIndex(leg=>leg.start&&leg.end&&leg.end>leg.start&&now>=leg.start&&now<=leg.end);
   let upcomingIndex=plotted.findIndex(leg=>leg.start&&leg.start>now);
-  // Hors vol en cours, conserver la vue détaillée sur les deux tronçons asiatiques.
-  // Le premier vol reste accessible via son bouton de rejeu, qui zoome alors sur CDG-KUL.
-  let selectedIndex=activeIndex>=0?activeIndex:1;
-  let initialProgress=0,initialLabel='Escale à Kuala Lumpur · vols vers Jakarta et Yogyakarta';
-  if(activeIndex>=0){const leg=plotted[activeIndex];initialProgress=(now-leg.start)/(leg.end-leg.start);const remaining=Math.max(0,Math.round((leg.end-now)/60000));initialLabel='En vol · environ '+remaining+' min restantes';}
-  else if(upcomingIndex>=0){initialLabel='Prochain vol : '+plotted[upcomingIndex].row.pair.from+' → '+plotted[upcomingIndex].row.pair.to+' · vue détaillée des vols asiatiques';}
-  else if(plotted.every(leg=>leg.end&&leg.end<now)){selectedIndex=plotted.length-1;initialProgress=1;initialLabel='Trajet terminé · arrivée estimée';}
+  // Au premier affichage, commencer systématiquement par le départ de Paris.
+  let selectedIndex=0;
+  let initialProgress=0,initialLabel='Départ de Paris · CDG → KUL';
+  // Les horaires ne déplacent pas le point de départ de l'animation : le premier vol reste sélectionné.
   show(plotted[selectedIndex],initialProgress,initialLabel);
   // Pendant un vol planifié, l’avion avance automatiquement selon les horaires du carnet.
   // Cette estimation est indépendante du suivi réel et des retards des compagnies.
