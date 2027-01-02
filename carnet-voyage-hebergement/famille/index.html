@@ -5335,7 +5335,7 @@ async function renderAirMap(rows){
  const flights=rows.filter(row=>row.pair);
  if(!flights.length){if(status)status.textContent='Les étapes aériennes sont listées. Pour tracer le parcours, il faut identifier les deux aéroports de chaque vol.';return;}
  try{
-  const L=await loadLeaflet();const map=makeGuideMap('air-map','satellite');if(!map)return;
+  const L=await loadLeaflet();const map=await makeGuideMap('air-map','satellite');if(!map)return;
   if(airMapInstance)airMapInstance.remove();airMapInstance=map;
   const plotted=[];
   for(const row of flights){
