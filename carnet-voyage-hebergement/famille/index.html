@@ -484,7 +484,7 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .guide-map-dot{width:10px;height:10px;border-radius:50%;background:var(--lav-dark);display:inline-block}
 .stage-card{cursor:pointer;text-align:left;font:inherit;color:inherit}
 .stage-card.selected{outline:2px solid var(--lav-dark);outline-offset:2px}
-.zone-spot-tooltip{max-width:145px;white-space:normal;text-align:center;font-size:11px;font-weight:750;line-height:1.18;padding:5px 8px;border-radius:10px;border:1px solid #c9b8d9;background:rgba(255,255,255,.96);color:#382d42;box-shadow:0 3px 12px rgba(43,30,58,.18);transform:translateY(5px)}.zone-spot-tooltip:before{display:none}.zone-home-marker{background:transparent;border:0}.zone-home-marker span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #fff;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:#a65b9a;color:#fff;font-size:20px;font-weight:900;box-shadow:0 3px 10px rgba(40,25,55,.3)}.zone-home-marker span::first-letter{transform:rotate(45deg)}.zone-home-tooltip{border-color:#a65b9a;background:#fff8ff;color:#713d70}
+.zone-spot-tooltip{max-width:145px;white-space:normal;text-align:center;font-size:11px;font-weight:750;line-height:1.18;padding:5px 8px;border-radius:10px;border:1px solid #c9b8d9;background:rgba(255,255,255,.96);color:#382d42;box-shadow:0 3px 12px rgba(43,30,58,.18);transform:translateY(5px)}.zone-spot-tooltip:before{display:none}.zone-home-marker{background:transparent;border:0}.zone-home-marker span{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:2px solid #fff;border-radius:11px;background:#765b98;box-shadow:0 3px 10px rgba(40,25,55,.28)}.zone-home-marker svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.zone-home-tooltip{border-color:#a65b9a;background:#fff8ff;color:#713d70}
 .guide-map-marker{display:grid;place-items:center;width:30px;height:30px;border:2px solid white;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--marker-color,#72558f);box-shadow:0 3px 10px #241b3b55;color:white;font-size:12px;font-weight:900}
 .guide-map-marker span{transform:rotate(45deg)}
 .guide-map-marker.is-active{animation:guideMapPulse 1.35s ease-in-out infinite;box-shadow:0 0 0 5px #f4c76b55,0 3px 12px #241b3b66;background:#c78b38!important;transform:rotate(-45deg) scale(1.13)}
@@ -3663,15 +3663,16 @@ function renderProgrammePage(){
  const stops=selected.flatMap(x=>{
   const result=[];
   const morningAddress=guideShareOn(x.day,'address')?String(x.day.morningAddress||'').trim():'';
-  if(morningAddress)result.push({address:morningAddress,label:'Dodo · Jour '+(x.index+1),kind:'home',dayIndex:x.index,date:x.day.date||'',timeStart:'00:00',timeEnd:'23:59'});
+  if(morningAddress)result.push({address:morningAddress,label:'Dodo',kind:'home',dayIndex:x.index,date:x.day.date||'',timeStart:'00:00',timeEnd:'23:59'});
   const activities=Array.isArray(x.day.activities)?x.day.activities:[];
   activities.forEach((activity,i)=>{
    if(!activity||!guideShareOn(activity,'address'))return;
    const address=String(activity.meetingAddress||activity.address||'').trim();
-   if(address)result.push({address,label:(activity.category==='hebergement'?'Dodo · ':'Jour '+(x.index+1)+' · ')+(activity.title||'Spot '+(i+1)),kind:activity.category==='hebergement'?'home':'spot',dayIndex:x.index,date:x.day.date||'',timeStart:activity.timeStart||'00:00',timeEnd:activity.timeEnd||'23:59'});
+   if(address){const isHome=activity.category==='hebergement'||/dodo|hébergement|logement/i.test(String(activity.title||''));result.push({address,label:isHome?'Dodo':(activity.title||'Spot '+(i+1)),kind:isHome?'home':'spot',dayIndex:x.index,date:x.day.date||'',timeStart:activity.timeStart||'00:00',timeEnd:activity.timeEnd||'23:59'});}
   });
   return result;
  });
+ const uniqueStops=[];const seenAddresses=new Set();stops.forEach(stop=>{const key=String(stop.address||'').trim().toLowerCase().replace(/\\s+/g,' ');if(!key||seenAddresses.has(key))return;seenAddresses.add(key);uniqueStops.push(stop);});stops.splice(0,stops.length,...uniqueStops);
  if(!stops.length&&selected.length){
   const fallback={
    'java-yogyakarta':[{label:'Yogyakarta',lat:-7.7956,lng:110.3695},{label:'Borobudur',lat:-7.6079,lng:110.2038},{label:'Merapi',lat:-7.5407,lng:110.4460},{label:'Prambanan',lat:-7.7520,lng:110.4910},{label:'Goa Pindul',lat:-7.9290,lng:110.6510}],
@@ -5153,7 +5154,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   const latlngs=points.map(p=>[p.lat,p.lng]);
   if(points.length>1&&containerId!=='programme-region-map')window.L.polyline(latlngs,{color:'#765b98',weight:4,opacity:.78,dashArray:mode==='satellite'?'7 8':'5 7'}).addTo(map);
   points.forEach(p=>{
-   const marker=containerId==='programme-region-map'?(p.stop.kind==='home'?window.L.marker([p.lat,p.lng],{icon:window.L.divIcon({className:'zone-home-marker',html:'<span>⌂</span>',iconSize:[30,30],iconAnchor:[15,15]})}):window.L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:2,fillColor:'#765b98',fillOpacity:1})):window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);if(containerId==='programme-region-map')marker.addTo(map);
+   const marker=containerId==='programme-region-map'?(p.stop.kind==='home'?window.L.marker([p.lat,p.lng],{icon:window.L.divIcon({className:'zone-home-marker',html:'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-6.5h5V21"/></svg></span>',iconSize:[30,30],iconAnchor:[15,15]})}):window.L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:2,fillColor:'#765b98',fillOpacity:1})):window.L.marker([p.lat,p.lng],{icon:markerIcon(p.number,(containerId==='day-map'||containerId==='region-map')&&guideMapActiveStop(stops)===p.stop)}).addTo(map);if(containerId==='programme-region-map')marker.addTo(map);
    if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
