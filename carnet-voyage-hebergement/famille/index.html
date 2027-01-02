@@ -5468,7 +5468,7 @@ function renderAirJourney(){
  const arrived=airJourneyHasArrived(rows);
  let alreadyViewed=false;
  try{alreadyViewed=localStorage.getItem(airJourneyViewedKey())==='1';}catch(e){}
- if(arrived){panel.hidden=true;return;}
+ // Les trois vols restent visibles sur l'accueil, même si les horaires estimés sont dépassés.
  panel.hidden=false;
  let plottedCardIndex=0;
  const cards=rows.map(row=>{
