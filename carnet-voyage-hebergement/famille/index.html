@@ -3677,7 +3677,7 @@ function renderProgrammePage(){
  const uniqueStops=[];const seenAddresses=new Set();stops.forEach(stop=>{const key=String(stop.address||'').trim().toLowerCase().replace(/\\s+/g,' ');if(!key||seenAddresses.has(key))return;seenAddresses.add(key);uniqueStops.push(stop);});stops.splice(0,stops.length,...uniqueStops);
  if(!stops.length&&selected.length){
   const fallback={
-   'java-yogyakarta':[{label:'Yogyakarta',lat:-7.7956,lng:110.3695},{label:'Borobudur',lat:-7.6079,lng:110.2038},{label:'Merapi',lat:-7.5407,lng:110.4460},{label:'Prambanan',lat:-7.7520,lng:110.4910},{label:'Goa Pindul',lat:-7.9290,lng:110.6510}],
+   'java-yogyakarta':[{label:'Yogyakarta',lat:-7.7956,lng:110.3695}],
    'java-bromo':[{label:'Mont Bromo',lat:-7.9425,lng:112.9530}],
    'java-ijen':[{label:'Kawah Ijen',lat:-8.0580,lng:114.2420},{label:'Banyuwangi',lat:-8.2192,lng:114.3691}],
    ubud:[{label:'Ubud',lat:-8.5069,lng:115.2625}],
@@ -5138,7 +5138,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
   if(!document.getElementById(containerId))return;
   if(containerId==='programme-region-map'||containerId==='region-map'){
    const known={
-    'java-yogyakarta':[['Yogyakarta',-7.7956,110.3695],['Borobudur',-7.6079,110.2038],['Merapi',-7.5407,110.4460],['Prambanan',-7.7520,110.4910],['Goa Pindul',-7.9290,110.6510]],
+    'java-yogyakarta':[['Yogyakarta',-7.7956,110.3695]],
     'java-bromo':[['Mont Bromo',-7.9425,112.9530]],
     'java-ijen':[['Kawah Ijen',-8.0580,114.2420],['Banyuwangi',-8.2192,114.3691]],
     ubud:[['Ubud',-8.5069,115.2625]],penida:[['Nusa Penida',-8.7270,115.5440]],gili:[['Gili Trawangan',-8.3500,116.0400]],bali:[['Denpasar',-8.6500,115.2167]]
