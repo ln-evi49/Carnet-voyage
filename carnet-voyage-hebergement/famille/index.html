@@ -484,6 +484,7 @@ body{background:#f7f7f5;color:#171923}.wrap{max-width:1080px;padding:18px 18px 7
 .guide-map-dot{width:10px;height:10px;border-radius:50%;background:var(--lav-dark);display:inline-block}
 .stage-card{cursor:pointer;text-align:left;font:inherit;color:inherit}
 .stage-card.selected{outline:2px solid var(--lav-dark);outline-offset:2px}
+.zone-spot-tooltip{max-width:145px;white-space:normal;text-align:center;font-size:12px;line-height:1.2;padding:4px 7px;border-radius:8px;border:1px solid #d8cce4;background:#fff;color:#382d42;box-shadow:0 2px 8px #241b3b22}.zone-spot-tooltip:before{display:none}
 .guide-map-marker{display:grid;place-items:center;width:30px;height:30px;border:2px solid white;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--marker-color,#72558f);box-shadow:0 3px 10px #241b3b55;color:white;font-size:12px;font-weight:900}
 .guide-map-marker span{transform:rotate(45deg)}
 .guide-map-marker.is-active{animation:guideMapPulse 1.35s ease-in-out infinite;box-shadow:0 0 0 5px #f4c76b55,0 3px 12px #241b3b66;background:#c78b38!important;transform:rotate(-45deg) scale(1.13)}
@@ -5156,7 +5157,7 @@ async function renderGuideMap(containerId,stops,mode,regionLabel,onSelect){
    if(containerId==='day-map')dayMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='region-map')regionMapMarkerEntries.push({marker,stop:p.stop});
    if(containerId==='programme-region-map')programmeRegionMapMarkerEntries.push({marker,stop:p.stop});
-   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22],permanent:containerId==='programme-region-map'||containerId==='region-map'});marker.bindPopup('<strong>'+esc(p.stop.label||'Étape')+'</strong><br><span>'+esc(p.stop.address||'Adresse non renseignée')+'</span>');
+   marker.bindTooltip(p.stop.label,{direction:'top',offset:[0,-22],permanent:p.stop.regional===true,className:'zone-spot-tooltip'});marker.bindPopup('<strong>'+esc(p.stop.label||'Étape')+'</strong><br><span>'+esc(p.stop.address||'Adresse non renseignée')+'</span>');
    if(containerId==='global-map'&&Number.isInteger(p.stop.dayIndex))globalDayMarkers[p.stop.dayIndex]=marker;
    if(typeof onSelect==='function')marker.on('click',()=>onSelect(p.stop));
   });
@@ -5472,7 +5473,7 @@ function syncOverviewDaySelection(index,focusMap=false){
 function regionKey(value){
  const raw=String(value||'').trim();
  const key=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
- if(/java\s+yogyakarta|yogyakarta\s+java|java\s+centre/.test(key))return 'java-yogyakarta';
+ if(/java.*yogyakarta|yogyakarta.*java|java.*centre/.test(key))return 'java-yogyakarta';
  if(/java\s+bromo|bromo\s+java|java\s+est\s+bromo/.test(key))return 'java-bromo';
  if(/java\s+ijen|ijen\s+java|banyuwangi|licin/.test(key))return 'java-ijen';
  if(/\bjava\b|\bjawa\b/.test(key))return 'java';
